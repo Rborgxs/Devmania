@@ -966,7 +966,7 @@ O Piston roda em Docker com `--privileged`, o que plataformas gerenciadas normal
 | Piston | Sandbox, acessível só pela rede interna do Docker (e por túnel SSH no desenvolvimento) |
 | Avaliador do Style | Playwright com Chromium, sem acesso à internet |
 
-O front-end Angular pode ficar no Netlify (o projeto já tem o adaptador) ou ser servido pelo próprio Nginx.
+O front-end Angular pode ficar no Netlify (o projeto já tem o adaptador) ou ser servido pelo próprio Nginx. **Decisão (Apêndice A.7): servido na VPS, atrás do Nginx.**
 
 **Opções de servidor:**
 
@@ -1266,7 +1266,7 @@ As fases não têm datas: cada uma pode ocupar uma ou mais sprints do Scrum, com
 
 ## Apêndice A: decisões de implementação
 
-Decisões tomadas em 16/12/2026, ao começar as fases 1 e 2. Elas completam ou ajustam o texto acima.
+Decisões tomadas em 16/12/2026, ao começar as fases 1 e 2 (A.1 a A.5), e na fase 3 (A.6 e A.7). Elas completam ou ajustam o texto acima.
 
 ### A.1 Regras de jogo
 
@@ -1317,3 +1317,31 @@ O foco atual é rodar tudo localmente; o deploy fica para depois. O sandbox é e
 | `Piston` | `PistonSandboxClient`: HTTP em `Sandbox:BaseUrl` | Homologação e produção (seção 10.3) |
 
 As duas implementações usam o mesmo harness e o mesmo protocolo (seção 10.2). A Prática só oferece ao jogador as linguagens que o sandbox ativo roda.
+
+### A.6 Duelos e colocação (fase 3)
+
+Pontos que as seções 4.1, 4.5, 5.2 e 5.5 deixavam em aberto, como estão implementados em `DuelRules` e `DuelMatch` (Domain), com testes:
+
+| # | Ponto | Decisão |
+|---|---|---|
+| 1 | Liga da partida | Vem da **média do rating do modo** dos dois jogadores: < 550 Madeira, 550–649 Pedra, 650–749 Safira, 750–849 Rubi, 850–949 Ametista, 950–1049 Diamante, ≥ 1050 Cristal. |
+| 2 | Dificuldade das rodadas | Pela liga da partida: Madeira F-F-M, Pedra F-M-M, Safira F-M-D, Rubi M-M-D, Ametista M-D-D, Diamante e Cristal D-D-D. A última rodada é sempre a mais difícil (seção 4.5). |
+| 3 | Desistência na 1ª rodada | O adversário **vence normalmente** (30 de ouro e ganho de rating). Quem saiu **não perde rating e não ganha ouro**. Da 2ª rodada em diante, é derrota normal (30 e 10 de ouro). Queda sem volta em 30 s conta igual. |
+| 4 | Pular | **Até 2 pulos por jogador** na partida, só no ranqueado, depois de 30 s de rodada. O adversário tem **15 s** para responder; sem resposta, o pedido expira e o problema continua. Aceito, o problema troca com o cronômetro cheio. |
+| 5 | Fila de validação | Uma fila única por partida; cada jogador tem no máximo **um envio na fila**. Resultado de um problema já trocado é descartado. |
+| 6 | Matchmaking depois de ±250 | A faixa continua abrindo **+50 por minuto** (±300, ±350...). A situação da fila vai ao jogador a cada 5 s. |
+| 7 | Colocação | Contra o **PlacementBot** ("Sombra de Treino"), 10 minutos por desafio. Tempo esgotado encerra o desafio **sem pontos**. O bot "resolve" em 3, 6 e 9 minutos só para dar ritmo: não tira pontos. Desistir encerra com os pontos já feitos. Sem ouro e sem rating. |
+| 8 | Chat e denúncia | Mensagem de até 200 caracteres; denúncia com motivo (ofensa, trapaça, abandono, outro) e comentário de até 500, também depois da partida (`POST /matches/{id}/report`). Não há denúncia contra o bot. |
+| 9 | Modos e filas | Nesta fase só o **Fit ranqueado**. Casual, Fix, Style e torneios ficam para as próximas fases. |
+
+### A.7 Deploy (homologação e produção)
+
+Decisões de 17/12/2026, ao montar o deploy da seção 15:
+
+- **Uma VPS** com Docker Compose roda homologação e produção lado a lado, cada uma com seu projeto do Compose, seus containers, seu volume do MySQL e seu `.env` (arquivos em `deploy/`).
+- **O front é servido na VPS** pelo servidor SSR do Angular, atrás do Nginx, e não no Netlify: os hubs do SignalR (`/hubs`) precisam de WebSocket na mesma origem da API, e assim `/api`, `/hubs` e as páginas ficam todas no mesmo domínio, sem CORS.
+- **Um Piston só**, compartilhado pelos dois ambientes (`sandbox/`), na rede Docker `edge` e preso em `127.0.0.1:2000` no host para o túnel SSH do desenvolvimento.
+- **Nginx e certbot** (`deploy/edge`) atendem os dois domínios; os certificados são do Let's Encrypt.
+- **Pipeline** (`.github/workflows/deploy.yml`): `develop` → homologação, `main` → produção, usando GitHub Environments com os secrets de cada ambiente. As imagens vão para o GitHub Container Registry; as migrations rodam por migration bundle num container na rede interna, antes de subir a API.
+- **Workers fora do deploy até a fase 4**: o projeto ainda não tem jobs; o Quartz.NET entra com o primeiro job (o fechamento semanal das ligas).
+- **Backup**: `mysqldump` diário com 14 dias de retenção na VPS. O destino fora da VPS (seção 15.4) ainda não foi escolhido.

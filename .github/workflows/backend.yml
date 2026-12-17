@@ -1,5 +1,5 @@
 # Build e testes da API em todo push e pull request (seção 15.5).
-# O deploy entra quando a VPS estiver pronta.
+# O deploy (deploy.yml) chama este workflow antes de publicar.
 name: backend
 
 on:
@@ -7,6 +7,8 @@ on:
     paths: [ "backend/**", ".github/workflows/backend.yml" ]
   pull_request:
     paths: [ "backend/**", ".github/workflows/backend.yml" ]
+  # Chamado pelo deploy.yml antes de publicar.
+  workflow_call:
 
 jobs:
   build-and-test:

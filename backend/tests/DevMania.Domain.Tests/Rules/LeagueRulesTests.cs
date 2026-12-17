@@ -46,7 +46,7 @@ public class LeagueRulesTests
         Assert.Equal(metric, LeagueRules.GetRankingMetric(league));
     }
 
-    // Tabela de zonas da seção 5.4: última posição promovida, primeira posição rebaixada.
+    // Tabela de zonas da seção 5.4 num grupo cheio: última posição promovida, primeira rebaixada.
     [Theory]
     [InlineData(League.Madeira, 10, null)]
     [InlineData(League.Pedra, 8, 28)]
@@ -56,26 +56,19 @@ public class LeagueRulesTests
     [InlineData(League.Diamante, 2, 26)]
     public void Zones_MatchSection54(League league, int lastPromoted, int? firstRelegated)
     {
-        Assert.Equal(WeeklyOutcome.Promoted, LeagueRules.EvaluateWeek(league, lastPromoted, 5));
-        Assert.Equal(WeeklyOutcome.Stays, LeagueRules.EvaluateWeek(league, lastPromoted + 1, 5));
+        Assert.Equal(WeeklyOutcome.Promoted, LeagueRules.EvaluateWeek(league, lastPromoted, 30));
+        Assert.Equal(WeeklyOutcome.Stays, LeagueRules.EvaluateWeek(league, lastPromoted + 1, 30));
 
         if (firstRelegated is null)
         {
-            Assert.Equal(WeeklyOutcome.Stays, LeagueRules.EvaluateWeek(league, 30, 5));
+            Assert.Equal(WeeklyOutcome.Stays, LeagueRules.EvaluateWeek(league, 30, 30));
         }
         else
         {
-            Assert.Equal(WeeklyOutcome.Stays, LeagueRules.EvaluateWeek(league, firstRelegated.Value - 1, 5));
-            Assert.Equal(WeeklyOutcome.Relegated, LeagueRules.EvaluateWeek(league, firstRelegated.Value, 5));
-            Assert.Equal(WeeklyOutcome.Relegated, LeagueRules.EvaluateWeek(league, 30, 5));
+            Assert.Equal(WeeklyOutcome.Stays, LeagueRules.EvaluateWeek(league, firstRelegated.Value - 1, 30));
+            Assert.Equal(WeeklyOutcome.Relegated, LeagueRules.EvaluateWeek(league, firstRelegated.Value, 30));
+            Assert.Equal(WeeklyOutcome.Relegated, LeagueRules.EvaluateWeek(league, 30, 30));
         }
-    }
-
-    [Fact]
-    public void FewerThanFiveDuels_StaysOutOfRanking()
-    {
-        Assert.Equal(WeeklyOutcome.NotRanked, LeagueRules.EvaluateWeek(League.Pedra, 1, 4));
-        Assert.Equal(WeeklyOutcome.NotRanked, LeagueRules.EvaluateWeek(League.Pedra, 30, 0));
     }
 
     [Fact]
@@ -128,6 +121,6 @@ public class LeagueRulesTests
     [InlineData(31)]
     public void PositionOutsideGroup_Throws(int position)
     {
-        Assert.Throws<ArgumentOutOfRangeException>(() => LeagueRules.EvaluateWeek(League.Pedra, position, 5));
+        Assert.Throws<ArgumentOutOfRangeException>(() => LeagueRules.EvaluateWeek(League.Pedra, position, 30));
     }
 }

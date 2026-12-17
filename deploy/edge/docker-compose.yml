@@ -1,0 +1,50 @@
+# Borda da VPS: Nginx (HTTPS e proxy reverso, com WebSocket para o SignalR) e o certbot
+# (certificados Let's Encrypt). Sobe uma vez e atende os dois ambientes:
+#   https://${PROD_DOMAIN}     → production-front / production-api
+#   https://${STAGING_DOMAIN}  → staging-front / staging-api
+#
+# Tudo conversa pela rede externa "edge" (docker network create edge), que também tem o Piston
+# (sandbox/) e as pilhas de cada ambiente (deploy/app). Passos em deploy/README.md.
+name: devmania-edge
+
+services:
+  nginx:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      PROD_DOMAIN: ${PROD_DOMAIN:?defina PROD_DOMAIN no .env}
+      STAGING_DOMAIN: ${STAGING_DOMAIN:?defina STAGING_DOMAIN no .env}
+    volumes:
+      # Os *.template viram /etc/nginx/conf.d/*.conf com os domínios do .env (envsubst da imagem).
+      - ./nginx/templates:/etc/nginx/templates:ro
+      - ./nginx/snippets:/etc/nginx/snippets:ro
+      - letsencrypt:/etc/letsencrypt:ro
+      - certbot-www:/var/www/certbot:ro
+    # Recarrega a cada 6 h para pegar os certificados renovados.
+    command: >
+      /bin/sh -c 'while :; do sleep 6h; nginx -s reload; done &
+      exec /docker-entrypoint.sh nginx -g "daemon off;"'
+    networks:
+      - edge
+
+  certbot:
+    image: certbot/certbot:latest
+    restart: unless-stopped
+    volumes:
+      - letsencrypt:/etc/letsencrypt
+      - certbot-www:/var/www/certbot
+    # Renovação: tenta a cada 12 h; o certbot só renova o que vence em menos de 30 dias.
+    entrypoint: >
+      /bin/sh -c 'trap exit TERM;
+      while :; do certbot renew --webroot -w /var/www/certbot --quiet; sleep 12h & wait $${!}; done'
+
+volumes:
+  letsencrypt:
+  certbot-www:
+
+networks:
+  edge:
+    external: true

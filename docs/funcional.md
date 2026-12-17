@@ -4,11 +4,12 @@
 
 O DevMania é um RPG em pixel art para programadores **estudarem, praticarem com problemas reais e competirem**. O jogador cria um personagem, escolhe um mestre que o guia e resolve desafios de programação para ganhar ouro, subir de liga e personalizar o seu mundo.
 
-Esta versão entrega as **fases 1 e 2** do roadmap:
+Esta versão entrega as **fases 1 a 3** do roadmap:
 - a conta do jogador (cadastro com verificação de e-mail, login e perfil);
-- a **Prática**: quests diárias, desafio semanal, dicas pagas, terminal e verificação do código num sandbox isolado.
+- a **Prática**: quests diárias, desafio semanal, dicas pagas, terminal e verificação do código num sandbox isolado;
+- os **duelos do modo Fit** em tempo real e a **colocação** que define a liga inicial.
 
-Duelos, ligas, loja e mundo são as fases seguintes. As regras deles já estão no [documento de arquitetura](arquitetura.md), e as que são puras (rating, bits, ligas, colocação) já estão implementadas e testadas no Domain.
+Ligas semanais, bits, baús, loja e mundo são as fases seguintes. As regras deles já estão no [documento de arquitetura](arquitetura.md), e as que são puras (bits, ligas) já estão implementadas e testadas no Domain.
 
 ## 2. Funcionalidades desta versão
 
@@ -24,6 +25,12 @@ Duelos, ligas, loja e mundo são as fases seguintes. As regras deles já estão 
 | Até 3 dicas pagas em ouro | Aba "Mestre" da batalha |
 | Terminal com comandos pré-definidos | Batalha |
 | Pop-up de recompensas | Batalha, depois de Verificar |
+| Colocação: 3 desafios contra o bot de treino, guiados pelo mestre | Arena → "Fazer colocação" (`/colocacao`) |
+| Fila do duelo ranqueado do Fit, com a faixa de busca abrindo com o tempo | Arena → "Duelar" |
+| Duelo ao vivo: editor, cronômetro do servidor, fila de validação, placar MD3 | Tela do duelo (`/duelo/{id}`) |
+| Pular problema (com aceite do adversário), desistir, chat com emojis e denúncia | Tela do duelo |
+| Aviso de queda e reconexão com o estado e o rascunho de volta | Tela do duelo |
+| Pop-up de fim de partida: resultado, ouro, saldo e rating (quando visível) | Tela do duelo |
 
 ## 3. Regras de negócio
 
@@ -77,7 +84,7 @@ Duelos, ligas, loja e mundo são as fases seguintes. As regras deles já estão 
   - Enquanto o sandbox for o executor local (desenvolvimento), só **JavaScript**.
   - Python e C# entram com o Piston.
   - Cada linguagem guarda o próprio rascunho, então trocar de linguagem não apaga o código.
-  - Nos duelos, futuramente, só JavaScript.
+  - Nos duelos, só JavaScript.
 - **Cronômetro:** o tempo conta a partir de quando o jogador abre a quest e é medido no **servidor**. Reabrir a quest não reinicia o tempo.
 - **Rodar:** roda o código só com os **testes públicos** e mostra o valor retornado por cada um.
 - **Debug:** o mesmo que Rodar, mostrando também o que o código imprimiu (`console.log`, `print`, `Console.WriteLine`).
@@ -111,9 +118,47 @@ Duelos, ligas, loja e mundo são as fases seguintes. As regras deles já estão 
   - O front nunca altera saldo: ele só mostra o valor devolvido pela API.
 - Gastos e ganhos rodam numa **transação**. Um token de concorrência no perfil impede que duas requisições simultâneas gastem o mesmo ouro.
 
-### 3.7 Regras já implementadas para as próximas fases
+### 3.7 Duelos e colocação
 
-Estas regras estão no Domain, cobertas por testes, e serão usadas pelos duelos e pelas ligas:
+Os duelos são em tempo real (SignalR) e **sempre em JavaScript**. O servidor é a autoridade: cronômetros, fila de validação, resultado, rating e ouro são decididos só no backend; a tela apenas mostra o que ele manda.
+
+**Colocação (obrigatória antes da fila):**
+- São **3 desafios fixos**, na ordem fácil, médio e difícil, contra a "Sombra de Treino" (o bot de treino), com o mestre do jogador comentando no painel "Mestre".
+- Cada desafio tem **10 minutos**. Resolver vale **25, 50 e 100 pontos**; o tempo esgotado encerra o desafio sem pontos e passa ao próximo.
+- O bot "resolve" em 3, 6 e 9 minutos, só para dar ritmo: ele **não tira pontos** do jogador.
+- Os pontos definem só a **divisão inicial**, de Madeira 4 a Pedra 3 (≥150 Pedra 3, ≥100 Pedra 4, ≥75 Madeira 1, ≥50 Madeira 2, ≥25 Madeira 3, senão Madeira 4). O rating continua em 500 e não há ouro.
+- Desistir encerra a colocação com os pontos conseguidos até ali. A colocação é feita **uma vez**.
+
+**Fila (matchmaking):**
+- Por enquanto só existe o **Fit ranqueado**. Fix e Style aparecem bloqueados ("em breve"), e o modo casual também.
+- O pareamento compara o rating do modo. A faixa de busca começa em **±50** e abre a cada minuto de espera: ±100, ±200, ±250 e depois **+50 por minuto**.
+- A tela mostra o tempo de espera, a faixa atual, o progresso até a próxima faixa e quantos jogadores estão na fila. Cancelar tira o jogador da fila.
+
+**Partida (melhor de 3):**
+- A liga da partida vem da **média do rating** dos dois e define a dificuldade de cada rodada (Madeira: fácil, fácil, médio; Pedra: fácil, médio, médio; e assim por diante, seção 4.1 da arquitetura).
+- Os dois jogadores recebem o **mesmo problema**, evitando os 3 últimos problemas que cada um já recebeu. Cada rodada tem **10 minutos**.
+- **Testar:** o código entra numa **fila única da partida**; um envio é validado por vez, com todos os testes (os ocultos aparecem mascarados). O primeiro que passa **vence a rodada**. Se falhar, a vez passa para o próximo da fila. Cada jogador tem no máximo um envio na fila.
+- **Tempo esgotado** sem ninguém resolver: o problema é **trocado** por outro da mesma dificuldade, com o cronômetro cheio.
+- **Pular:** depois de **30 segundos** de rodada, até **2 vezes por jogador**. O adversário tem **15 segundos** para aceitar; se recusar ou não responder, o problema continua. Aceito, troca o problema com o cronômetro cheio.
+- Quem vencer **2 rodadas** vence a partida.
+- **Copiar, colar, recortar e arrastar** ficam bloqueados no editor e no terminal do duelo. É uma barreira do front, não uma garantia de segurança.
+
+**Desistência e queda:**
+- **Desistir na 1ª rodada:** o adversário vence normalmente (30 de ouro e rating); quem saiu **não perde rating** e **não ganha ouro**.
+- **Desistir da 2ª rodada em diante:** conta como derrota normal.
+- **Queda de conexão:** o jogador tem **30 segundos** para voltar. Ao voltar, o estado da partida e o **rascunho** do código (salvo a cada 3 segundos) são restaurados. Sem volta, a queda conta como desistência. O adversário vê o aviso com a contagem e continua jogando.
+
+**Recompensas e rating:**
+- **Vitória: 30 de ouro. Derrota: 10 de ouro.** Tudo passa pelo livro-razão.
+- O rating do Fit muda pelo Elo (seção 3.8). Nas ligas da base (Madeira e Pedra) o rating **não aparece** para o jogador.
+
+**Chat e denúncia:**
+- Chat da partida com até **200 caracteres** por mensagem e um conjunto fixo de emojis.
+- Denúncia por ofensa, trapaça, abandono ou outro motivo, com comentário opcional (até 500 caracteres). Fica disponível durante e depois da partida, e não existe contra o bot.
+
+### 3.8 Regras já implementadas para as próximas fases
+
+Estas regras estão no Domain, cobertas por testes. O Elo, o K e a colocação já são usados pelos duelos; bits e ligas entram na fase 4:
 
 | Regra | Resumo |
 |---|---|
@@ -128,5 +173,8 @@ Estas regras estão no Domain, cobertas por testes, e serão usadas pelos duelos
 
 - Login com Google e GitHub (os botões avisam que chega em breve).
 - Chat livre com o mestre e discussão da comunidade (a aba do mestre mostra só as dicas).
-- Duelos, ligas, loja, mapa, guildas e pagamentos com Mercado Pago.
-- Os módulos Arena, Academia, Taberna e Oficina do front ainda usam dados de exemplo.
+- Modos Fix e Style, duelo casual e torneios.
+- Ligas semanais (promoção e rebaixamento), bits, baús e o job semanal (Quartz.NET).
+- Histórico de partidas na tela (a API já tem `GET /matches/history`).
+- Loja, mapa, guildas e pagamentos com Mercado Pago.
+- Na Arena, baús e barra de elo ainda usam dados de exemplo; Academia, Taberna e Oficina também.

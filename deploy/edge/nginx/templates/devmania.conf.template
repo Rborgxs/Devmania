@@ -1,0 +1,62 @@
+# Gerado pela imagem do Nginx a partir deste modelo: ${PROD_DOMAIN} e ${STAGING_DOMAIN} vêm do
+# .env do edge. As variáveis do próprio Nginx ($host, $api...) não são trocadas.
+
+# WebSocket do SignalR: repassa o pedido de upgrade da conexão.
+map $http_upgrade $connection_upgrade {
+    default upgrade;
+    ''      close;
+}
+
+# DNS interno do Docker. Com os destinos em variáveis, o Nginx sobe mesmo se um ambiente
+# estiver fora do ar (responde 502 só para ele).
+resolver 127.0.0.11 valid=10s ipv6=off;
+
+server_tokens off;
+
+# HTTP: só o desafio do Let's Encrypt; o resto vai para HTTPS.
+server {
+    listen 80;
+    listen [::]:80;
+    server_name ${PROD_DOMAIN} ${STAGING_DOMAIN};
+
+    location /.well-known/acme-challenge/ {
+        root /var/www/certbot;
+    }
+
+    location / {
+        return 301 https://$host$request_uri;
+    }
+}
+
+# Produção
+server {
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    http2 on;
+    server_name ${PROD_DOMAIN};
+
+    ssl_certificate     /etc/letsencrypt/live/${PROD_DOMAIN}/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/${PROD_DOMAIN}/privkey.pem;
+
+    set $api   http://production-api:8080;
+    set $front http://production-front:4000;
+    include /etc/nginx/snippets/devmania-locations.conf;
+}
+
+# Homologação
+server {
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    http2 on;
+    server_name ${STAGING_DOMAIN};
+
+    ssl_certificate     /etc/letsencrypt/live/${STAGING_DOMAIN}/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/${STAGING_DOMAIN}/privkey.pem;
+
+    # Homologação não deve ser indexada.
+    add_header X-Robots-Tag "noindex, nofollow" always;
+
+    set $api   http://staging-api:8080;
+    set $front http://staging-front:4000;
+    include /etc/nginx/snippets/devmania-locations.conf;
+}

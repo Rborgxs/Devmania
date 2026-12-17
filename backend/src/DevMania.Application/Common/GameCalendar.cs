@@ -16,4 +16,27 @@ public sealed class GameCalendar(TimeProvider timeProvider)
 
     /// <summary>Domingo da semana que contém <paramref name="date"/>.</summary>
     public static DateOnly WeekStart(DateOnly date) => date.AddDays(-(int)date.DayOfWeek);
+
+    /// <summary>
+    /// Semana da liga que contém <paramref name="utc"/>: de domingo 0h a domingo 0h no fuso de
+    /// São Paulo, devolvida em UTC (seção 5.4).
+    /// </summary>
+    public static (DateTime StartsAt, DateTime EndsAt) WeekBoundsUtc(DateTime utc)
+    {
+        var local = TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(utc, DateTimeKind.Utc), GameTimeZone);
+        var start = WeekStart(DateOnly.FromDateTime(local));
+        return (LocalMidnightToUtc(start), LocalMidnightToUtc(start.AddDays(7)));
+    }
+
+    private static DateTime LocalMidnightToUtc(DateOnly date)
+    {
+        var midnight = date.ToDateTime(TimeOnly.MinValue, DateTimeKind.Unspecified);
+        // Com horário de verão, a meia-noite pode não existir (o relógio pulava de 0h para 1h).
+        while (GameTimeZone.IsInvalidTime(midnight))
+        {
+            midnight = midnight.AddHours(1);
+        }
+
+        return TimeZoneInfo.ConvertTimeToUtc(midnight, GameTimeZone);
+    }
 }

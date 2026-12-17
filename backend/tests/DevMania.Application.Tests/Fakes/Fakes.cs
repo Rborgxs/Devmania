@@ -1,5 +1,6 @@
 using DevMania.Application.Abstractions;
 using DevMania.Domain.Entities;
+using DevMania.Domain.Enums;
 
 namespace DevMania.Application.Tests.Fakes;
 
@@ -51,6 +52,33 @@ public sealed class InMemoryPlayers : IPlayerRepository
     public void Add(PlayerProfile profile) => Profiles.Add(profile);
     public void AddRatings(IEnumerable<PlayerModeRating> ratings) => Ratings.AddRange(ratings);
     public void Add(PlayerLeague league) => Leagues.Add(league);
+
+    public Task<IReadOnlyDictionary<Guid, PlayerCard>> GetCardsAsync(IEnumerable<Guid> userIds, CancellationToken cancellationToken)
+    {
+        var ids = userIds.ToHashSet();
+        return Task.FromResult<IReadOnlyDictionary<Guid, PlayerCard>>(Profiles
+            .Where(p => ids.Contains(p.UserId))
+            .ToDictionary(p => p.UserId, p => new PlayerCard(p.UserId, p.DisplayName, null)));
+    }
+
+    public Task<IReadOnlyDictionary<Guid, IReadOnlyDictionary<GameMode, int>>> GetRatingsAsync(IEnumerable<Guid> userIds,
+        CancellationToken cancellationToken)
+    {
+        var ids = userIds.ToHashSet();
+        return Task.FromResult<IReadOnlyDictionary<Guid, IReadOnlyDictionary<GameMode, int>>>(Ratings
+            .Where(r => ids.Contains(r.UserId))
+            .GroupBy(r => r.UserId)
+            .ToDictionary(g => g.Key, g => (IReadOnlyDictionary<GameMode, int>)g.ToDictionary(r => r.Mode, r => r.Rating)));
+    }
+
+    public Task<IReadOnlyDictionary<Guid, PlayerLeague>> GetLeaguesAsync(IEnumerable<Guid> userIds, CancellationToken cancellationToken)
+    {
+        var ids = userIds.ToHashSet();
+        return Task.FromResult<IReadOnlyDictionary<Guid, PlayerLeague>>(Leagues.Where(l => ids.Contains(l.UserId)).ToDictionary(l => l.UserId));
+    }
+
+    public Task<IReadOnlyList<Guid>> GetUserIdsInLeagueAsync(League league, CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<Guid>>(Leagues.Where(l => l.League == league).Select(l => l.UserId).ToList());
 }
 
 public sealed class InMemoryLedger : ILedgerRepository

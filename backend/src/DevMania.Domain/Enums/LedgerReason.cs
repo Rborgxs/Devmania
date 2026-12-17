@@ -6,5 +6,9 @@ public enum LedgerReason
     SignupBonus = 1,
     QuestReward = 2,
     HintPurchase = 3,
-    DuelReward = 4
+    DuelReward = 4,
+    ItemPurchase = 5,
+
+    /// <summary>Crédito manual, só no ambiente Development (teste da loja).</summary>
+    DevGrant = 6
 }

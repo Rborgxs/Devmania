@@ -13,6 +13,7 @@ Valores marcados como "proposta" no documento contam como decididos.
 - `backend/` — solução C# (`DevMania.sln`): Domain, Application,
   Infrastructure, Api, Workers e projetos de teste em `tests/`.
 - `sandbox/` — configuração do Piston para a VPS.
+- `deploy/` — Nginx, pilha de cada ambiente e scripts da VPS.
 - `docs/` — arquitetura, documentação funcional, banco e coleção do Postman.
 
 ## Comandos geradores são do usuário
@@ -31,9 +32,9 @@ Você pode rodar: `dotnet build`, `dotnet test`, `ng build`, `ng test`.
 
 - Windows, Visual Studio, **sem Docker na máquina local**.
 - MySQL 8 instalado localmente no desenvolvimento.
-- **Foco atual: tudo completo e rodando localmente.** Deploy (homologação e
-  produção) fica para uma etapa posterior; não crie configuração de servidor,
-  Docker Compose ou pipeline de deploy antes de ser pedido.
+- **Desenvolvimento local primeiro.** O deploy (homologação e produção) já
+  existe em `deploy/`, `sandbox/` e `.github/workflows/deploy.yml`
+  (Apêndice A.7); mudanças de infraestrutura só quando forem pedidas.
 - Sandbox: duas implementações de `ISandboxClient`, escolhidas por
   `Sandbox:Provider`:
   - `Local` (agora): `LocalNodeSandboxClient` abre um processo `node` com o

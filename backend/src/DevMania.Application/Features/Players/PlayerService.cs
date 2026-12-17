@@ -25,7 +25,8 @@ public sealed class PlayerService(
         var league = await players.GetLeagueAsync(userId, cancellationToken);
 
         // Sem liga (antes da colocação) o jogador conta como base: rating oculto.
-        var ratingVisible = league?.League is { } current && LeagueRules.IsRatingVisible(current);
+        var leagueDto = PlayerLeagueDto.From(league);
+        var ratingVisible = leagueDto.RatingVisible;
         var byMode = ratings.ToDictionary(r => r.Mode, r => r.Rating);
 
         var ratingsDto = ratingVisible
@@ -46,7 +47,7 @@ public sealed class PlayerService(
             master is null ? null : MasterDto.From(master),
             profile.GoldBalance,
             profile.JewelBalance,
-            new PlayerLeagueDto(league?.League, league?.Division, league?.PlacementDone ?? false, ratingVisible),
+            leagueDto,
             ratingsDto);
     }
 

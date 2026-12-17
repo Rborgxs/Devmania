@@ -35,7 +35,21 @@ public interface IPlayerRepository
     void Add(PlayerProfile profile);
     void AddRatings(IEnumerable<PlayerModeRating> ratings);
     void Add(PlayerLeague league);
+
+    /// <summary>Nome e avatar (a imagem do mestre) de vários jogadores, para os rankings.</summary>
+    Task<IReadOnlyDictionary<Guid, PlayerCard>> GetCardsAsync(IEnumerable<Guid> userIds, CancellationToken cancellationToken);
+
+    /// <summary>Ratings por modo de vários jogadores; quem não tem linha num modo fica sem a chave.</summary>
+    Task<IReadOnlyDictionary<Guid, IReadOnlyDictionary<GameMode, int>>> GetRatingsAsync(IEnumerable<Guid> userIds, CancellationToken cancellationToken);
+
+    Task<IReadOnlyDictionary<Guid, PlayerLeague>> GetLeaguesAsync(IEnumerable<Guid> userIds, CancellationToken cancellationToken);
+
+    /// <summary>Quem está numa liga agora (o Cristal inteiro, no ranking global).</summary>
+    Task<IReadOnlyList<Guid>> GetUserIdsInLeagueAsync(League league, CancellationToken cancellationToken);
 }
+
+/// <summary>Como um jogador aparece nas listas: nome de exibição e avatar.</summary>
+public sealed record PlayerCard(Guid UserId, string DisplayName, string? AvatarUrl);
 
 public interface ILedgerRepository
 {
@@ -97,4 +111,73 @@ public interface ISubmissionRepository
 public interface ITerminalCommandRepository
 {
     Task<IReadOnlyList<TerminalCommand>> ListAsync(CancellationToken cancellationToken);
+}
+
+/// <summary>Semanas, grupos e participações da liga (seção 5.4).</summary>
+public interface ILeagueRepository
+{
+    /// <summary>Semana com StartsAt &lt;= utc &lt; EndsAt.</summary>
+    Task<LeagueWeek?> GetWeekContainingAsync(DateTime utc, CancellationToken cancellationToken);
+
+    Task<LeagueWeek?> GetWeekAsync(int weekId, CancellationToken cancellationToken);
+
+    /// <summary>A semana que começou por último.</summary>
+    Task<LeagueWeek?> GetLatestWeekAsync(CancellationToken cancellationToken);
+
+    /// <summary>Semanas abertas com EndsAt &lt;= utc, da mais antiga para a mais nova.</summary>
+    Task<IReadOnlyList<LeagueWeek>> GetOpenWeeksEndedByAsync(DateTime utc, CancellationToken cancellationToken);
+
+    /// <summary>Há semana aberta que começou antes de <paramref name="startsAt"/> (ainda não fechada pelo job)?</summary>
+    Task<bool> HasOpenWeekBeforeAsync(DateTime startsAt, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Cria a semana se ainda não existe uma com o mesmo início (índice único) e devolve a gravada.
+    /// Grava na hora, fora da unidade de trabalho: duas requisições ao mesmo tempo não falham.
+    /// </summary>
+    Task<LeagueWeek> GetOrCreateWeekAsync(DateTime startsAt, DateTime endsAt, CancellationToken cancellationToken);
+
+    /// <summary>Participação do jogador na semana, com o grupo.</summary>
+    Task<LeagueGroupMember?> GetMemberAsync(int weekId, Guid userId, CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<LeagueGroupMember>> GetGroupMembersAsync(long groupId, CancellationToken cancellationToken);
+
+    /// <summary>Participações de vários jogadores na semana.</summary>
+    Task<IReadOnlyList<LeagueGroupMember>> GetMembersAsync(int weekId, IEnumerable<Guid> userIds, CancellationToken cancellationToken);
+
+    /// <summary>Membros da semana que estão em grupos de uma liga (todos os grupos do Cristal, no ranking global).</summary>
+    Task<IReadOnlyList<LeagueGroupMember>> GetGroupedMembersInLeagueAsync(int weekId, League league, CancellationToken cancellationToken);
+
+    /// <summary>Linhas da semana ainda sem grupo e sem resultado; com <paramref name="minimumMatches"/>, só quem já jogou isso.</summary>
+    Task<IReadOnlyList<LeagueGroupMember>> GetUngroupedMembersAsync(int weekId, int minimumMatches, CancellationToken cancellationToken);
+
+    /// <summary>Primeiro grupo aberto e com vaga da divisão na semana.</summary>
+    Task<LeagueGroup?> FindOpenGroupAsync(int weekId, League league, int division, CancellationToken cancellationToken);
+
+    /// <summary>Grupos ainda não fechados da semana.</summary>
+    Task<IReadOnlyList<LeagueGroup>> GetOpenGroupsAsync(int weekId, CancellationToken cancellationToken);
+
+    Task<LeagueGroup?> GetGroupAsync(long groupId, CancellationToken cancellationToken);
+
+    void Add(LeagueGroup group);
+    void Add(LeagueGroupMember member);
+}
+
+/// <summary>Catálogo, inventário e equipamento (seção 11.5).</summary>
+public interface IShopRepository
+{
+    /// <summary>Itens à venda, com filtros opcionais.</summary>
+    Task<IReadOnlyList<Item>> ListItemsAsync(ItemType? type, ItemSlot? slot, CancellationToken cancellationToken);
+
+    Task<Item?> GetItemAsync(int itemId, CancellationToken cancellationToken);
+
+    /// <summary>Itens pelos ids, inclusive os que saíram de venda.</summary>
+    Task<IReadOnlyList<Item>> GetItemsAsync(IEnumerable<int> itemIds, CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<InventoryItem>> GetInventoryAsync(Guid userId, CancellationToken cancellationToken);
+    Task<bool> OwnsAsync(Guid userId, int itemId, CancellationToken cancellationToken);
+    void Add(InventoryItem item);
+
+    Task<IReadOnlyList<EquippedItem>> GetEquippedAsync(Guid userId, CancellationToken cancellationToken);
+    void Add(EquippedItem equipped);
+    void Remove(EquippedItem equipped);
 }

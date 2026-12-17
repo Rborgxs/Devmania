@@ -39,6 +39,8 @@ logs/
 # Segredos e configurações locais (nunca versionar)
 .env
 .env.*
+# Modelos sem valores reais (deploy/*/.env.example) vão para o Git.
+!.env.example
 appsettings.*.local.json
 
 # ---------- IDEs e editores ----------

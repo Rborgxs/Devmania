@@ -30,4 +30,24 @@ public class PlayerLeague
         (League, Division) = PlacementMapper.InitialDivision(points);
         PlacementDone = true;
     }
+
+    /// <summary>
+    /// Aplica o destino do fechamento da semana (seção 5.4): sobe ou desce uma divisão;
+    /// <see cref="WeeklyOutcome.Stays"/> e <see cref="WeeklyOutcome.NotRanked"/> não mudam nada.
+    /// Madeira 4 nunca desce (não há zona de rebaixamento em Madeira).
+    /// </summary>
+    public void ApplyWeeklyOutcome(WeeklyOutcome outcome)
+    {
+        if (League is not { } league || Division is not { } division)
+        {
+            throw new InvalidOperationException("O jogador ainda não tem liga.");
+        }
+
+        (League, Division) = outcome switch
+        {
+            WeeklyOutcome.Promoted => LeagueRules.Promote(league, division),
+            WeeklyOutcome.Relegated => LeagueRules.Relegate(league, division),
+            _ => (league, division)
+        };
+    }
 }

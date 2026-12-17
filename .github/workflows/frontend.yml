@@ -6,6 +6,8 @@ on:
     paths: [ "frontend/**", ".github/workflows/frontend.yml" ]
   pull_request:
     paths: [ "frontend/**", ".github/workflows/frontend.yml" ]
+  # Chamado pelo deploy.yml antes de publicar.
+  workflow_call:
 
 jobs:
   build-and-test:

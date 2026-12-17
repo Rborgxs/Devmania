@@ -38,6 +38,12 @@ public class DevManiaDbContext(DbContextOptions<DevManiaDbContext> options)
     public DbSet<MatchRound> MatchRounds => Set<MatchRound>();
     public DbSet<RecentChallenge> RecentChallenges => Set<RecentChallenge>();
     public DbSet<PlayerReport> PlayerReports => Set<PlayerReport>();
+    public DbSet<LeagueWeek> LeagueWeeks => Set<LeagueWeek>();
+    public DbSet<LeagueGroup> LeagueGroups => Set<LeagueGroup>();
+    public DbSet<LeagueGroupMember> LeagueGroupMembers => Set<LeagueGroupMember>();
+    public DbSet<Item> Items => Set<Item>();
+    public DbSet<InventoryItem> Inventory => Set<InventoryItem>();
+    public DbSet<EquippedItem> EquippedItems => Set<EquippedItem>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

@@ -1,0 +1,43 @@
+# Piston: o sandbox que roda o código dos jogadores (seções 10.3 e 15.3).
+# Um Piston só, compartilhado por homologação e produção na mesma VPS.
+#
+# - A API o alcança pela rede Docker "edge" (http://piston:2000), criada uma vez com
+#   `docker network create edge` (ver deploy/README.md).
+# - No host, a porta fica só em 127.0.0.1:2000: nunca exposta na internet. O desenvolvimento
+#   usa essa porta pelo túnel SSH (seção 15.1).
+# - Depois de subir, instale as linguagens com ./install-packages.sh.
+name: devmania-sandbox
+
+services:
+  piston:
+    image: ghcr.io/engineer-man/piston:latest
+    container_name: devmania-piston
+    restart: unless-stopped
+    # O Piston isola cada execução com namespaces e cgroups, por isso precisa de privilégio.
+    privileged: true
+    ports:
+      - "127.0.0.1:2000:2000"
+    environment:
+      # Limites máximos do servidor; a API pede valores menores ou iguais (Sandbox:*).
+      PISTON_RUN_TIMEOUT: "3000"
+      PISTON_COMPILE_TIMEOUT: "10000"
+      PISTON_OUTPUT_MAX_SIZE: "65536"
+      PISTON_MAX_PROCESS_COUNT: "64"
+      PISTON_DISABLE_NETWORKING: "true"
+      PISTON_LOG_LEVEL: "INFO"
+    volumes:
+      # Linguagens instaladas (sobrevivem à troca do container).
+      - piston-packages:/piston/packages
+    tmpfs:
+      # Arquivos de cada execução: em memória e apagados ao reiniciar.
+      - /piston/jobs:exec,uid=1000,gid=1000,mode=711
+    networks:
+      edge:
+        aliases: [ piston ]
+
+volumes:
+  piston-packages:
+
+networks:
+  edge:
+    external: true

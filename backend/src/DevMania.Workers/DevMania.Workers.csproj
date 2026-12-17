@@ -4,7 +4,8 @@
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <UserSecretsId>dotnet-DevMania.Workers-f3e2ca4a-fb53-4c52-93df-d8a534cd6da7</UserSecretsId>
+    <!-- Os mesmos user-secrets da Api: a connection string é configurada uma vez só. -->
+    <UserSecretsId>20847168-b3d6-43f5-9ce7-31acae89eb02</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>

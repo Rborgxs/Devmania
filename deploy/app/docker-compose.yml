@@ -1,0 +1,108 @@
+# Pilha de um ambiente (homologação ou produção): API, front (SSR) e MySQL.
+# Os dois ambientes usam este mesmo arquivo na mesma VPS, cada um com sua pasta, seu .env e seu
+# nome de projeto, e por isso com containers, volumes e banco separados (seção 15.1):
+#
+#   cd ~/devmania/staging    && docker compose -p devmania-staging    up -d
+#   cd ~/devmania/production && docker compose -p devmania-production up -d
+#
+# O .env de cada pasta é gravado pelo pipeline a partir dos secrets do GitHub (deploy.yml);
+# o modelo está em .env.example. Nenhum valor real fica no Git.
+#
+# O Nginx (deploy/edge) e o Piston (sandbox/) ficam fora desta pilha, na rede externa "edge".
+# Aqui, a API e o front entram nela com um apelido por ambiente (staging-api, production-front...).
+
+# Variáveis da API, usadas também pelo migrate (o migration bundle monta o host da API).
+x-api-environment: &api-environment
+  ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:?defina ASPNETCORE_ENVIRONMENT (Staging ou Production)}
+  ConnectionStrings__DefaultConnection: "server=mysql;port=3306;database=devmania;user=devmania;password=${MYSQL_PASSWORD}"
+  Jwt__Key: ${JWT_KEY:?defina JWT_KEY no .env}
+  Smtp__Host: ${SMTP_HOST:-}
+  Smtp__Port: ${SMTP_PORT:-587}
+  Smtp__User: ${SMTP_USER:-}
+  Smtp__Password: ${SMTP_PASSWORD:-}
+  Smtp__From: ${SMTP_FROM:-DevMania <nao-responda@devmania.dev>}
+  Admin__Emails__0: ${ADMIN_EMAIL:-}
+  # Sandbox__BaseUrl (http://piston:2000) e Cors__AllowedOrigins vêm do appsettings do ambiente.
+
+services:
+  mysql:
+    image: mysql:8.0
+    restart: unless-stopped
+    # utf8mb4 para os emojis do chat (seção 15.4).
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_0900_ai_ci
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?defina MYSQL_ROOT_PASSWORD no .env}
+      MYSQL_DATABASE: devmania
+      # Usuário da API: só tem acesso ao banco devmania.
+      MYSQL_USER: devmania
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?defina MYSQL_PASSWORD no .env}
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: [ "CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p\"$$MYSQL_ROOT_PASSWORD\" --silent" ]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    # Sem "ports": o MySQL não fica exposto, só a rede interna o alcança.
+    networks:
+      - internal
+
+  api:
+    image: ${API_IMAGE:?defina API_IMAGE no .env}
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment: *api-environment
+    volumes:
+      - api-logs:/app/logs
+    networks:
+      internal:
+      edge:
+        aliases:
+          - ${STACK:?defina STACK (staging ou production)}-api
+
+  # Migrations do EF Core (seção 15.4): o pipeline envia o migration bundle (efbundle) e o
+  # deploy.sh roda `docker compose run --rm migrate` antes de subir a nova API.
+  migrate:
+    image: mcr.microsoft.com/dotnet/runtime-deps:10.0
+    profiles: [ migrate ]
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment: *api-environment
+    volumes:
+      - ./efbundle:/migrate/efbundle:ro
+    entrypoint:
+      - /migrate/efbundle
+      - --connection
+      - "server=mysql;port=3306;database=devmania;user=devmania;password=${MYSQL_PASSWORD}"
+    networks:
+      - internal
+
+  front:
+    image: ${FRONT_IMAGE:?defina FRONT_IMAGE no .env}
+    restart: unless-stopped
+    depends_on:
+      - api
+    healthcheck:
+      test: [ "CMD", "wget", "-q", "--spider", "http://localhost:4000/" ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    networks:
+      edge:
+        aliases:
+          - ${STACK}-front
+
+volumes:
+  mysql-data:
+  api-logs:
+
+networks:
+  internal:
+  edge:
+    external: true

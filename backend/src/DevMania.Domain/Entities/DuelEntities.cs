@@ -198,7 +198,8 @@ public class MatchPlayer
     public int RatingBefore { get; private set; }
     public int? RatingDelta { get; private set; }
     public int GoldEarned { get; private set; }
-    public int BitsEarned { get; private set; }
+    /// <summary>Bits que somaram no placar da semana (decimal: o Style gera meio bit).</summary>
+    public decimal BitsEarned { get; private set; }
 
     public void UpdateProgress(int roundsWon, int skipsUsed)
     {
@@ -206,11 +207,12 @@ public class MatchPlayer
         SkipsUsed = skipsUsed;
     }
 
-    public void Close(bool forfeited, int? ratingDelta, int gold)
+    public void Close(bool forfeited, int? ratingDelta, int gold, decimal bits = 0m)
     {
         Forfeited = forfeited;
         RatingDelta = ratingDelta;
         GoldEarned = gold;
+        BitsEarned = bits;
     }
 }
 

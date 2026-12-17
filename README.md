@@ -2,13 +2,13 @@
 <img src="./frontend/src/app/assets/logo_nome_devmania.png" alt="Logo do DevMania" height="300px">
 <h1>Um mundo feito por devs e para devs</h1>
 
-![Status](https://img.shields.io/badge/Status-Fase%202%20(Pr%C3%A1tica)-8a3503?style=for-the-badge)
+![Status](https://img.shields.io/badge/Status-Fase%203%20(Duelos)-8a3503?style=for-the-badge)
 ![.NET](https://img.shields.io/badge/.NET-10-8a3503?style=for-the-badge&logo=dotnet&logoColor=white)
 ![Angular](https://img.shields.io/badge/Angular-21-8a3503?style=for-the-badge&logo=angular&logoColor=white)
 ![MySQL](https://img.shields.io/badge/MySQL-8-8a3503?style=for-the-badge&logo=mysql&logoColor=white)
 </div>
 
-O **DevMania** é um RPG em pixel art para programadores estudarem, praticarem com problemas reais e competirem. Esta entrega cobre as **fases 1 e 2** do roadmap: a fundação da API e a **Prática** (quests diárias, desafio semanal, dicas pagas em ouro, terminal e execução de código num sandbox isolado).
+O **DevMania** é um RPG em pixel art para programadores estudarem, praticarem com problemas reais e competirem. Esta entrega cobre as **fases 1 a 3** do roadmap: a fundação da API, a **Prática** (quests diárias, desafio semanal, dicas pagas em ouro, terminal e execução de código num sandbox isolado) e os **duelos do Fit em tempo real**, com fila ranqueada e colocação.
 
 - Arquitetura completa: [docs/arquitetura.md](docs/arquitetura.md)
 - Regras de negócio: [docs/funcional.md](docs/funcional.md)
@@ -29,8 +29,9 @@ O **DevMania** é um RPG em pixel art para programadores estudarem, praticarem c
 | Logs e saúde | Serilog (console e arquivo) e health checks em `/health` |
 | Documentação | Swagger (Swashbuckle) e coleção do Postman |
 | Testes | xUnit, WebApplicationFactory (integração com MySQL real), Vitest no Angular |
-| Front-end | Angular 21 com SSR, signals e roteamento com View Transitions |
-| CI | GitHub Actions: build e testes do back-end (com MySQL em container) e do front-end |
+| Tempo real | SignalR: hubs `/hubs/matchmaking` (fila) e `/hubs/duel` (partida), autenticados pelo JWT |
+| Front-end | Angular 21 com SSR, signals e roteamento com View Transitions; Monaco Editor e GSAP na tela do duelo; `@microsoft/signalr` |
+| CI e deploy | GitHub Actions: build e testes; imagens no GitHub Container Registry; deploy por SSH numa VPS com Docker Compose |
 
 ## Estrutura do repositório
 
@@ -39,14 +40,16 @@ devmania/
 ├── backend/                         # Solução C# (abre no Visual Studio: DevMania.sln)
 │   ├── src/
 │   │   ├── DevMania.Domain/         # Entidades e regras puras (Elo, K, bits, ligas, colocação, recompensas)
-│   │   ├── DevMania.Application/    # Casos de uso: Auth, Players, Practice (sem dependência do EF)
+│   │   ├── DevMania.Application/    # Casos de uso: Auth, Players, Practice, Duels (sem dependência do EF)
 │   │   ├── DevMania.Infrastructure/ # EF Core/MySQL, Identity, JWT, SMTP, cliente do Piston, harnesses, seed
-│   │   ├── DevMania.Api/            # Controllers, erros (ProblemDetails), Swagger, health checks
+│   │   ├── DevMania.Api/            # Controllers, hubs do SignalR, erros (ProblemDetails), Swagger, health checks, Dockerfile
 │   │   └── DevMania.Workers/        # Reservado para os jobs (Quartz.NET) das próximas fases
 │   └── tests/                       # Domain.Tests, Application.Tests, Api.IntegrationTests
-├── frontend/                        # Angular (Masmorra, Prática, cadastro e login ligados à API)
+├── frontend/                        # Angular (Masmorra, Prática, Arena, duelo e colocação ligados à API), Dockerfile
+├── sandbox/                         # Docker Compose do Piston e instalação das linguagens
+├── deploy/                          # VPS: Nginx/certbot (edge), pilha de cada ambiente (app) e scripts
 ├── docs/                            # Arquitetura, documento funcional, banco e Postman
-└── .github/workflows/               # backend.yml e frontend.yml
+└── .github/workflows/               # backend.yml, frontend.yml e deploy.yml
 ```
 
 ## Como executar (Windows, sem Docker)
@@ -77,7 +80,7 @@ cd backend
 dotnet ef database update --project src/DevMania.Infrastructure --startup-project src/DevMania.Api
 ```
 
-A migration `Inicial` cria as tabelas e o conteúdo inicial: os 8 mestres, os modos de jogo, os comandos do terminal e 13 problemas da Prática (6 diários e 7 semanais).
+A migration `Inicial` cria as tabelas e o conteúdo inicial: os 8 mestres, os modos de jogo, os comandos do terminal e 13 problemas da Prática (6 diários e 7 semanais). A migration `Fase3Duelos` acrescenta as tabelas dos duelos, os problemas de duelo (com os testes) e os 3 desafios da colocação.
 
 ### 3. Sandbox
 
@@ -108,9 +111,24 @@ npm install
 npx ng serve
 ```
 
-Abra http://localhost:4200. O `ng serve` encaminha `/api` para a API local (`frontend/proxy.conf.json`), então não é preciso configurar CORS no desenvolvimento.
+Abra http://localhost:4200. O `ng serve` encaminha `/api` e os hubs do SignalR em `/hubs` (WebSocket) para a API local (`frontend/proxy.conf.json`), então não é preciso configurar CORS no desenvolvimento.
 
-### 6. Testes
+### 6. Dois jogadores no mesmo computador
+
+O duelo precisa de dois jogadores logados ao mesmo tempo. O token fica no `localStorage`, que é **o mesmo para todas as abas e janelas normais** de um navegador. Por isso, abra as duas contas em sessões separadas:
+
+- uma **janela normal** e uma **janela anônima** (no Chrome, todas as janelas anônimas abertas dividem a mesma sessão entre si, então duas anônimas não servem); ou
+- **dois navegadores** (Chrome e Edge, por exemplo); ou
+- **dois perfis** do Chrome.
+
+Passo a passo:
+1. Crie duas contas. Sem SMTP configurado, o código de verificação aparece no console da API.
+2. Em cada conta, faça a **colocação** (Arena → "Fazer colocação"): 3 desafios contra o bot de treino.
+3. Nas duas janelas, Arena → **Duelar** → Ranqueado. Como as duas contas começam com rating 500, o pareamento é imediato.
+
+Para testar a queda de conexão, feche uma das abas e abra de novo a partida (`/duelo/<id>`) em menos de 30 segundos: o estado e o rascunho voltam.
+
+### 7. Testes
 
 ```powershell
 cd backend
@@ -141,7 +159,9 @@ Variáveis de ambiente usadas fora do desenvolvimento:
 - `Smtp__Host`, `Smtp__Port`, `Smtp__User`, `Smtp__Password`, `Smtp__From`;
 - `Cors__AllowedOrigins__0`.
 
-Em produção, o front chama a API pelo caminho relativo `/api`: o Nginx (ou um redirecionamento do Netlify) encaminha esse caminho para a API.
+- `Admin__Emails__0` (administrador do cadastro de problemas de duelo).
+
+Fora do desenvolvimento, o front é servido pelo próprio servidor SSR do Angular, atrás do Nginx, na mesma origem da API: o Nginx encaminha `/api` e `/hubs` (com WebSocket) para a API e o resto para o front.
 
 ## Endpoints
 
@@ -164,11 +184,36 @@ Todas as rotas têm o prefixo `/api/v1`, menos o `/health`. As marcadas com 🔒
 | POST 🔒 | `/quests/{id}/submit` | Verificar: todos os testes; paga o ouro na primeira vez |
 | POST 🔒 | `/quests/{id}/hints/{ordem}` | Compra uma das 3 dicas, na ordem |
 | POST 🔒 | `/terminal/commands` | CMD: só aceita os comandos cadastrados |
+| GET 🔒 | `/placement` | Estado da colocação: feita, divisão e partida em andamento |
+| POST 🔒 | `/placement/start` | Começa (ou retoma) a colocação contra o bot; devolve a partida |
+| GET 🔒 | `/matches/history` | Partidas encerradas do jogador |
+| GET 🔒 | `/matches/{id}` | Resumo de uma partida (placar, vencedor, motivo do fim) |
+| POST 🔒 | `/matches/{id}/report` | Denuncia o adversário depois da partida |
+| GET 🔒 | `/duel-problems` | Problemas de duelo (só administradores) |
+| POST 🔒 | `/duel-problems` | Cadastra um problema de duelo como rascunho (só administradores) |
+| POST 🔒 | `/duel-problems/{id}/approve` | Aprova um problema de duelo (só administradores) |
 | GET | `/health` | Estado da API, do MySQL e do sandbox |
+
+### Hubs do SignalR
+
+Os hubs ficam fora do prefixo `/api/v1` e recebem o JWT pela query string `access_token` (padrão do SignalR). Os nomes dos enums vão como texto e as propriedades em camelCase.
+
+| Hub | Métodos (cliente → servidor) | Eventos (servidor → cliente) |
+|---|---|---|
+| `/hubs/matchmaking` | `EnterQueue(mode)`, `LeaveQueue()` | `QueueStatus` (a cada 5 s), `MatchFound` |
+| `/hubs/duel` | `JoinMatch`, `Submit`, `SaveDraft`, `RequestSkip`, `AnswerSkip`, `Forfeit`, `SendChat`, `Report` | `RoundStarted`, `ValidationQueued`, `ValidationStarted`, `ValidationResult`, `RoundWon`, `SkipRequested`, `SkipAnswered`, `SkipExpired`, `OpponentDisconnected`, `OpponentReconnected`, `ChatMessage`, `MentorMessage`, `MatchEnded`, entre outros |
+
+As regras do jogo violadas voltam como `HubException` com a mensagem em português.
 
 ## Integração contínua
 
 - **`.github/workflows/backend.yml`**: restaura, compila e roda todos os testes contra um MySQL 8 em container a cada push ou pull request que mexa em `backend/`.
 - **`.github/workflows/frontend.yml`**: `npm ci`, `ng build` e `ng test` a cada mudança em `frontend/`.
 
-O deploy em homologação e produção entra quando a VPS estiver disponível.
+- **`.github/workflows/deploy.yml`**: push em `develop` implanta em **homologação**; push em `main`, em **produção**. Roda os dois workflows acima, publica as imagens no GitHub Container Registry, gera o migration bundle e implanta na VPS por SSH.
+
+## Deploy
+
+Uma VPS Linux com Docker roda homologação e produção lado a lado, cada uma com seus containers e seu banco, atrás de um Nginx com HTTPS, e um Piston compartilhado. O passo a passo (VPS, DNS, certificados, secrets do GitHub e backup) está em [deploy/README.md](deploy/README.md); o Piston, em [sandbox/README.md](sandbox/README.md).
+
+O Workers (jobs do Quartz.NET) ainda não é implantado: os primeiros jobs chegam na fase 4.

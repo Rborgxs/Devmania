@@ -1,0 +1,8 @@
+**/bin/
+**/obj/
+**/TestResults/
+**/logs/
+**/*.user
+**/.vs/
+tests/
+package-lock.json

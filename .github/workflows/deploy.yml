@@ -1,0 +1,182 @@
+# Deploy (seção 15.5): push em develop → homologação; push em main → produção.
+# 1. Roda os workflows de build e testes (backend.yml e frontend.yml).
+# 2. Publica as imagens da API e do front no GitHub Container Registry, com a tag do commit,
+#    e gera o migration bundle do EF Core.
+# 3. Na VPS, por SSH: grava o .env a partir dos secrets do GitHub Environment, aplica as
+#    migrations e sobe a versão nova (deploy/scripts/deploy.sh).
+#
+# Secrets de cada Environment ("staging" e "production"): ver a seção Deploy do README.
+name: deploy
+
+on:
+  push:
+    branches: [ develop, main ]
+  workflow_dispatch:
+
+# Um deploy por ambiente de cada vez; o seguinte espera o anterior terminar.
+concurrency:
+  group: deploy-${{ github.ref_name }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  backend:
+    if: github.ref_name == 'develop' || github.ref_name == 'main'
+    uses: ./.github/workflows/backend.yml
+
+  frontend:
+    if: github.ref_name == 'develop' || github.ref_name == 'main'
+    uses: ./.github/workflows/frontend.yml
+
+  build:
+    needs: [ backend, frontend ]
+    runs-on: ubuntu-latest
+    outputs:
+      api_image: ${{ steps.names.outputs.api }}
+      front_image: ${{ steps.names.outputs.front }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Nomes das imagens
+        id: names
+        run: |
+          owner="${GITHUB_REPOSITORY_OWNER,,}"
+          echo "api=ghcr.io/${owner}/devmania-api:${GITHUB_SHA}" >> "$GITHUB_OUTPUT"
+          echo "front=ghcr.io/${owner}/devmania-front:${GITHUB_SHA}" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Imagem da API
+        uses: docker/build-push-action@v6
+        with:
+          context: backend
+          file: backend/src/DevMania.Api/Dockerfile
+          push: true
+          tags: ${{ steps.names.outputs.api }}
+          cache-from: type=gha,scope=api
+          cache-to: type=gha,mode=max,scope=api
+
+      - name: Imagem do front
+        uses: docker/build-push-action@v6
+        with:
+          context: frontend
+          push: true
+          tags: ${{ steps.names.outputs.front }}
+          cache-from: type=gha,scope=front
+          cache-to: type=gha,mode=max,scope=front
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      # Migrations aplicadas pelo pipeline, não na inicialização da API (seção 15.4).
+      - name: Migration bundle
+        working-directory: backend
+        env:
+          # Só para o caso de o EF montar o host da API ao gerar o bundle (a validação do Program
+          # exige uma chave). Não é segredo: o bundle não guarda configuração, e na VPS ele roda
+          # com o .env do ambiente.
+          Jwt__Key: bundle-build-placeholder-not-a-real-key-0123456789
+          ConnectionStrings__DefaultConnection: "server=localhost;database=devmania;user=bundle;password=bundle"
+        run: |
+          dotnet tool install --global dotnet-ef --version 10.0.16
+          dotnet ef migrations bundle \
+            --project src/DevMania.Infrastructure \
+            --startup-project src/DevMania.Api \
+            --configuration Release \
+            --self-contained --target-runtime linux-x64 \
+            --output efbundle --force
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: efbundle
+          path: backend/efbundle
+          retention-days: 7
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: ${{ github.ref_name == 'main' && 'production' || 'staging' }}
+    env:
+      STACK: ${{ github.ref_name == 'main' && 'production' || 'staging' }}
+      ASPNETCORE_ENVIRONMENT: ${{ github.ref_name == 'main' && 'Production' || 'Staging' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: efbundle
+          path: bundle
+
+      - name: Chave SSH
+        env:
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/id_deploy
+          printf '%s\n' "$VPS_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/id_deploy ~/.ssh/known_hosts
+
+      # Os valores vão entre aspas simples: o Compose não interpola nada dentro delas.
+      - name: Gravar o .env do ambiente
+        env:
+          API_IMAGE: ${{ needs.build.outputs.api_image }}
+          FRONT_IMAGE: ${{ needs.build.outputs.front_image }}
+          MYSQL_ROOT_PASSWORD: ${{ secrets.MYSQL_ROOT_PASSWORD }}
+          MYSQL_PASSWORD: ${{ secrets.MYSQL_PASSWORD }}
+          JWT_KEY: ${{ secrets.JWT_KEY }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          SMTP_FROM: ${{ secrets.SMTP_FROM }}
+          ADMIN_EMAIL: ${{ secrets.ADMIN_EMAIL }}
+        run: |
+          umask 077
+          {
+            echo "STACK=${STACK}"
+            echo "ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENVIRONMENT}"
+            for name in API_IMAGE FRONT_IMAGE MYSQL_ROOT_PASSWORD MYSQL_PASSWORD JWT_KEY \
+                        SMTP_HOST SMTP_PORT SMTP_USER SMTP_PASSWORD SMTP_FROM ADMIN_EMAIL; do
+              printf "%s='%s'\n" "$name" "${!name}"
+            done
+          } > deploy.env
+
+      - name: Enviar arquivos para a VPS
+        env:
+          VPS: ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}
+        run: |
+          ssh_opts=(-i ~/.ssh/id_deploy -o IdentitiesOnly=yes)
+          ssh "${ssh_opts[@]}" "$VPS" "mkdir -p ~/devmania/${STACK} ~/devmania/scripts"
+          scp "${ssh_opts[@]}" deploy/app/docker-compose.yml deploy/scripts/deploy.sh bundle/efbundle "$VPS:devmania/${STACK}/"
+          scp "${ssh_opts[@]}" deploy.env "$VPS:devmania/${STACK}/.env"
+          scp "${ssh_opts[@]}" deploy/scripts/backup.sh "$VPS:devmania/scripts/"
+          ssh "${ssh_opts[@]}" "$VPS" "chmod 600 ~/devmania/${STACK}/.env && chmod +x ~/devmania/${STACK}/deploy.sh ~/devmania/${STACK}/efbundle ~/devmania/scripts/backup.sh"
+          rm -f deploy.env
+
+      # O token do GitHub vale só durante este job: a VPS faz login, baixa as imagens e sai.
+      - name: Implantar
+        env:
+          VPS: ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          ssh_opts=(-i ~/.ssh/id_deploy -o IdentitiesOnly=yes)
+          printf '%s' "$GHCR_TOKEN" | ssh "${ssh_opts[@]}" "$VPS" "docker login ghcr.io -u ${{ github.actor }} --password-stdin"
+          status=0
+          ssh "${ssh_opts[@]}" "$VPS" "~/devmania/${STACK}/deploy.sh" || status=$?
+          ssh "${ssh_opts[@]}" "$VPS" "docker logout ghcr.io" || true
+          exit $status
+
+      - name: Limpar a chave
+        if: always()
+        run: rm -f ~/.ssh/id_deploy deploy.env

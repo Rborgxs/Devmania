@@ -39,6 +39,12 @@ public class DuelCoordinatorTests
         Assert.Equal((DuelResult.Defeat, 10, 60), (rewardB.Result, rewardB.Gold, rewardB.GoldBalance));
         Assert.False(rewardA.RatingVisible); // Pedra: rating oculto na base
 
+        // Bits da semana: vitória por 2 a 0 no Fit = 125; derrota sem rodada = 0, mas a partida conta.
+        Assert.Equal((125m, true), (rewardA.Bits, rewardA.BitsCounted));
+        Assert.Equal((0m, true), (rewardB.Bits, rewardB.BitsCounted));
+        Assert.Equal(2, bed.Leagues.Members.Count);
+        Assert.All(bed.Leagues.Members, m => Assert.Equal(1, m.MatchesPlayed));
+
         // Primeira partida ranqueada do modo: K = 100, então ±50 com ratings iguais.
         Assert.Equal(550, bed.FitRating(a));
         Assert.Equal(450, bed.FitRating(b));
@@ -48,6 +54,7 @@ public class DuelCoordinatorTests
         Assert.Equal(a, saved.WinnerId);
         Assert.Equal(2, saved.Rounds.Count);
         Assert.Equal((50, 30), (saved.Players.Single(p => p.UserId == a).RatingDelta, saved.Players.Single(p => p.UserId == a).GoldEarned));
+        Assert.Equal(125m, saved.Players.Single(p => p.UserId == a).BitsEarned);
         Assert.Null(bed.Registry.Get(matchId));
 
         Assert.Equal(2, bed.Ledger.Entries.Count(e => e.Reason == LedgerReason.DuelReward));
@@ -193,10 +200,10 @@ public class DuelCoordinatorTests
     // ---------- Desistência em cada rodada ----------
 
     [Theory]
-    [InlineData(1, 500, 50, 0)]   // 1ª rodada: quem sai não perde rating nem ganha ouro
-    [InlineData(2, 450, 60, 10)]  // 2ª: derrota normal (−50 com K = 100, +10 de ouro)
-    [InlineData(3, 450, 60, 10)]  // 3ª: derrota normal
-    public async Task Forfeit_InEachRound(int round, int quitterRating, int quitterGold, int quitterEarned)
+    [InlineData(1, 500, 50, 0, 0, false)]   // 1ª rodada: quem sai não perde rating nem ganha ouro, e a partida não conta
+    [InlineData(2, 450, 60, 10, 0, true)]   // 2ª: derrota normal (−50 com K = 100, +10 de ouro)
+    [InlineData(3, 450, 60, 10, 10, true)]  // 3ª: derrota normal, com uma rodada vencida (+10 bits)
+    public async Task Forfeit_InEachRound(int round, int quitterRating, int quitterGold, int quitterEarned, int quitterBits, bool quitterCounted)
     {
         var (a, b, matchId) = await bed.StartRankedAsync();
         if (round >= 2) await bed.SubmitAsync(b, matchId, true);
@@ -213,6 +220,11 @@ public class DuelCoordinatorTests
         Assert.Equal(quitterGold, bed.Gold(a));
         Assert.Equal(550, bed.FitRating(b));
         Assert.Equal(80, bed.Gold(b));
+
+        // Vitória sem 2 a 0 vale 100 bits; quem desistiu na 1ª rodada nem entra na semana.
+        Assert.Equal((100m, true), (winner.Bits, winner.BitsCounted));
+        Assert.Equal(((decimal)quitterBits, quitterCounted), (quitter.Bits, quitter.BitsCounted));
+        Assert.Equal(quitterCounted, bed.Leagues.Members.Any(m => m.UserId == a));
 
         var saved = bed.Matches.Matches.Single();
         Assert.Equal(round, saved.CurrentRound);

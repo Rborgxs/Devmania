@@ -1,8 +1,10 @@
 ﻿using DevMania.Application.Common;
 using DevMania.Application.Features.Auth;
 using DevMania.Application.Features.Duels;
+using DevMania.Application.Features.Leagues;
 using DevMania.Application.Features.Players;
 using DevMania.Application.Features.Practice;
+using DevMania.Application.Features.Shop;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
@@ -31,6 +33,12 @@ public static class DependencyInjection
         services.AddScoped<PlacementService>();
         services.AddScoped<MatchQueryService>();
         services.AddScoped<DuelProblemAdminService>();
+
+        // Ligas e economia (fase 4).
+        services.AddScoped<LeagueService>();
+        services.AddScoped<WeeklyCloseService>();
+        services.AddScoped<ShopService>();
+        services.AddScoped<DevWalletService>();
 
         return services;
     }

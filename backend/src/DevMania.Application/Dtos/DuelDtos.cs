@@ -61,6 +61,11 @@ public enum DuelResult
 }
 
 /// <summary>Pop-up de recompensas (evento MatchEnded), por jogador.</summary>
+/// <param name="Bits">Bits que a partida somou na semana (seção 5.4).</param>
+/// <param name="BitsCounted">
+/// A partida contou para a semana. Falso quando as 20 partidas que somam bits já foram jogadas,
+/// na desistência da 1ª rodada, na partida anulada e na colocação.
+/// </param>
 public sealed record MatchRewardDto(
     Guid MatchId,
     DuelResult Result,
@@ -72,7 +77,9 @@ public sealed record MatchRewardDto(
     int? RatingBefore,
     int? RatingAfter,
     int? RatingDelta,
-    PlacementResultDto? Placement);
+    PlacementResultDto? Placement,
+    decimal Bits = 0m,
+    bool BitsCounted = false);
 
 public sealed record PlacementResultDto(int Points, League League, int Division, IReadOnlyList<Difficulty> Solved);
 

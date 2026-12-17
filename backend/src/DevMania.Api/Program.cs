@@ -1,5 +1,6 @@
 using System.Reflection;
 using System.Text.Json.Serialization;
+using DevMania.Api.Dev;
 using DevMania.Api.Errors;
 using DevMania.Api.Health;
 using DevMania.Api.Realtime;
@@ -96,6 +97,9 @@ builder.Services.AddHostedService<DuelClockWorker>();
 builder.Services
     .AddControllers()
     .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+
+// Os endpoints mínimos (atalhos do Development) usam as mesmas opções de JSON.
+builder.Services.ConfigureHttpJsonOptions(options => options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
 builder.Services.Configure<ApiBehaviorOptions>(options =>
 {
@@ -202,6 +206,12 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+
+// Virada de semana manual e crédito de teste: só no Development (seção A.8).
+if (DevEndpoints.IsEnabled(app.Environment))
+{
+    app.MapDevEndpoints();
+}
 app.MapHub<MatchmakingHub>("/hubs/matchmaking");
 app.MapHub<DuelHub>("/hubs/duel");
 app.MapHealthChecks("/health", new HealthCheckOptions

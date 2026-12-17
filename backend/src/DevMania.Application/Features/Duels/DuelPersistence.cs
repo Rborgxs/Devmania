@@ -2,6 +2,7 @@ using System.Text.Json;
 using DevMania.Application.Abstractions;
 using DevMania.Application.Common;
 using DevMania.Application.Dtos;
+using DevMania.Application.Features.Leagues;
 using DevMania.Domain.Duels;
 using DevMania.Domain.Entities;
 using DevMania.Domain.Enums;
@@ -22,6 +23,7 @@ public sealed class DuelPersistence(
     IPlayerReportRepository reports,
     ISubmissionRepository submissions,
     ILedgerRepository ledger,
+    LeagueService leagueService,
     IUnitOfWork unitOfWork)
 {
     public const string BotName = "Sombra de Treino";
@@ -134,12 +136,19 @@ public sealed class DuelPersistence(
 
     /// <summary>
     /// Fecha a partida numa transação: rating (Elo com o K de cada jogador), ouro no livro-razão,
-    /// placar, desafios recentes e, na colocação, a divisão inicial. Devolve o pop-up de cada jogador.
+    /// bits da semana, placar, desafios recentes e, na colocação, a divisão inicial. Devolve o pop-up
+    /// de cada jogador.
     /// </summary>
     public async Task<IReadOnlyDictionary<Guid, MatchRewardDto>> FinalizeAsync(LiveMatch live, DuelOutcome outcome, DateTime now,
         CancellationToken cancellationToken)
     {
         var duel = live.Match;
+        if (duel.Kind != MatchKind.Placement)
+        {
+            // A semana é criada fora da transação: duas partidas terminando juntas não brigam por ela.
+            await leagueService.EnsureCurrentWeekAsync(now, cancellationToken);
+        }
+
         return await unitOfWork.ExecuteInTransactionAsync(async ct =>
         {
             var match = await matches.GetAsync(duel.Id, ct)
@@ -202,16 +211,24 @@ public sealed class DuelPersistence(
                 ledger.Add(profile.Post(Currency.Gold, result.Gold, LedgerReason.DuelReward, "Match", match.Id.ToString(), now));
             }
 
+            // Quem desiste na 1ª rodada não tem a partida contada (Apêndice A.8): nem bits, nem o mínimo de 5.
+            var opponentId = match.Players.Single(p => p.UserId != player.UserId).UserId;
+            var weekly = result.AffectsRating
+                ? await leagueService.RecordRankedMatchAsync(player.UserId, match.Mode, result.Won, duel.RoundsWon(player.UserId),
+                    duel.RoundsWon(opponentId), now, cancellationToken)
+                : WeeklyMatchResult.None;
+
             var forfeited = !isWinner && outcome.Reason is MatchEndReason.Forfeit or MatchEndReason.Disconnected;
             player.UpdateProgress(duel.RoundsWon(player.UserId), duel.SkipsUsed(player.UserId));
-            player.Close(forfeited, delta, result.Gold);
+            player.Close(forfeited, delta, result.Gold, weekly.Bits);
 
             var league = await players.GetLeagueAsync(player.UserId, cancellationToken);
             var visible = league?.League is { } current && LeagueRules.IsRatingVisible(current);
 
             rewards[player.UserId] = new MatchRewardDto(match.Id, isWinner ? DuelResult.Victory : DuelResult.Defeat, outcome.Reason,
                 outcome.Score, result.Gold, profile.GoldBalance, visible,
-                visible ? player.RatingBefore : null, visible ? rating.Rating : null, visible ? delta : null, null);
+                visible ? player.RatingBefore : null, visible ? rating.Rating : null, visible ? delta : null, null,
+                weekly.Bits, weekly.Counted);
         }
 
         return rewards;

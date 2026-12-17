@@ -1,5 +1,6 @@
 using DevMania.Application.Common;
 using DevMania.Application.Features.Duels;
+using DevMania.Application.Features.Leagues;
 using DevMania.Application.Tests.Fakes;
 using DevMania.Domain.Entities;
 using DevMania.Domain.Enums;
@@ -25,6 +26,7 @@ public sealed class DuelTestBed
     public InMemoryReports Reports { get; } = new();
     public InMemorySubmissions Submissions { get; } = new();
     public InMemoryLedger Ledger { get; } = new();
+    public InMemoryLeagues Leagues { get; } = new();
     public FakeUnitOfWork UnitOfWork { get; } = new();
     public RecordingNotifier Notifier { get; } = new();
     public CodeMarkerSandbox Sandbox { get; } = new();
@@ -40,7 +42,8 @@ public sealed class DuelTestBed
     public DuelTestBed()
     {
         var calendar = new GameCalendar(Time);
-        var scopes = new FakeScopeFactory(() => new DuelPersistence(Players, Masters, Matches, Problems, Recent, Reports, Submissions, Ledger, UnitOfWork));
+        var scopes = new FakeScopeFactory(() => new DuelPersistence(Players, Masters, Matches, Problems, Recent, Reports, Submissions, Ledger,
+            new LeagueService(Leagues, Players, UnitOfWork), UnitOfWork));
         Coordinator = new DuelCoordinator(Registry, scopes, Notifier, Sandbox, Scheduler, Random, calendar, NullLogger<DuelCoordinator>.Instance);
         Matchmaking = new MatchmakingService(Queue, Registry, Coordinator, scopes, Notifier, calendar, NullLogger<MatchmakingService>.Instance);
         Placement = new PlacementService(Players, Problems, Registry, Coordinator);

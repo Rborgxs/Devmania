@@ -94,6 +94,9 @@ public sealed class MatchPlayerConfiguration : IEntityTypeConfiguration<MatchPla
 
         builder.HasKey(p => new { p.MatchId, p.UserId });
 
+        // Bits com uma casa: o Style gera meio bit (137,5).
+        builder.Property(p => p.BitsEarned).HasPrecision(7, 1);
+
         // Histórico do jogador.
         builder.HasIndex(p => p.UserId);
         builder.HasOne<ApplicationUser>().WithMany().HasForeignKey(p => p.UserId).OnDelete(DeleteBehavior.Cascade);

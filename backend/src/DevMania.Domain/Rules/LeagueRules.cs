@@ -43,6 +43,15 @@ public static class LeagueRules
         _ => throw Unknown(league)
     };
 
+    /// <summary>Liga em que o modo é liberado (seção 5.1): Fit desde Madeira, Fix em Safira, Style em Rubi.</summary>
+    public static League UnlocksAt(GameMode mode) => mode switch
+    {
+        GameMode.Fit => League.Madeira,
+        GameMode.Fix => League.Safira,
+        GameMode.Style => League.Rubi,
+        _ => throw new ArgumentOutOfRangeException(nameof(mode), mode, "Modo desconhecido.")
+    };
+
     /// <summary>Torneios são liberados a partir de Safira (seção 4.4).</summary>
     public static bool CanJoinTournaments(League league) => league >= League.Safira;
 
@@ -71,39 +80,53 @@ public static class LeagueRules
         _ => throw Unknown(league)
     };
 
+    /// <summary>Tamanho da zona de rebaixamento num grupo cheio: Pedra 3, Safira a Diamante 5, Madeira e Cristal 0.</summary>
+    public static int RelegationZoneSize(League league) =>
+        RelegationZoneStart(league) is { } start ? GroupSize - start + 1 : 0;
+
     /// <summary>
-    /// Destino no fim da semana para as ligas organizadas em grupos de 30 (todas menos Cristal).
-    /// A posição é contada só entre os jogadores que cumpriram o mínimo de duelos.
+    /// Zonas de um grupo com <paramref name="groupSize"/> membros (Apêndice A.8): proporcionais à
+    /// tabela da seção 5.4, arredondando 0,5 para cima. Com 30 membros, são as da tabela. Se as
+    /// zonas se sobrepõem num grupo pequeno, a promoção vence.
     /// </summary>
-    public static WeeklyOutcome EvaluateWeek(League league, int position, int matchesPlayed)
+    public static WeeklyZones Zones(League league, int groupSize)
     {
         if (league == League.Cristal)
         {
             throw new ArgumentException("O Cristal usa o ranking global; use EvaluateCristal.", nameof(league));
         }
 
+        ArgumentOutOfRangeException.ThrowIfLessThan(groupSize, 1);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(groupSize, GroupSize);
+
+        var promotion = Proportional(PromotionZoneSize(league), groupSize);
+        var relegation = Math.Min(Proportional(RelegationZoneSize(league), groupSize), groupSize - promotion);
+        return new WeeklyZones(promotion, relegation);
+    }
+
+    /// <summary>
+    /// Destino no fim da semana para as ligas organizadas em grupos (todas menos Cristal).
+    /// Todo membro de grupo já cumpriu o mínimo de 5 duelos, porque só entra no grupo na 5ª partida;
+    /// quem jogou menos fica fora do ranking (<see cref="WeeklyOutcome.NotRanked"/>) e não passa por aqui.
+    /// </summary>
+    /// <param name="position">Posição final no grupo, de 1 a <paramref name="groupSize"/>.</param>
+    /// <param name="groupSize">Quantidade de membros do grupo (até 30).</param>
+    public static WeeklyOutcome EvaluateWeek(League league, int position, int groupSize)
+    {
+        var zones = Zones(league, groupSize);
         ArgumentOutOfRangeException.ThrowIfLessThan(position, 1);
-        ArgumentOutOfRangeException.ThrowIfGreaterThan(position, GroupSize);
-        ArgumentOutOfRangeException.ThrowIfNegative(matchesPlayed);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(position, groupSize);
 
-        if (matchesPlayed < MinimumMatchesPerWeek)
-        {
-            return WeeklyOutcome.NotRanked;
-        }
-
-        if (position <= PromotionZoneSize(league))
+        if (position <= zones.Promotion)
         {
             return WeeklyOutcome.Promoted;
         }
 
-        var relegationStart = RelegationZoneStart(league);
-        if (relegationStart is not null && position >= relegationStart)
-        {
-            return WeeklyOutcome.Relegated;
-        }
-
-        return WeeklyOutcome.Stays;
+        return position > groupSize - zones.Relegation ? WeeklyOutcome.Relegated : WeeklyOutcome.Stays;
     }
+
+    private static int Proportional(int fullGroupZone, int groupSize) =>
+        (int)Math.Round(fullGroupZone * groupSize / (double)GroupSize, MidpointRounding.AwayFromZero);
 
     /// <summary>No Cristal, quem fica fora das 100 vagas do ranking global volta para Diamante 1.</summary>
     public static WeeklyOutcome EvaluateCristal(int globalPosition)
@@ -167,3 +190,6 @@ public static class LeagueRules
     private static ArgumentOutOfRangeException Unknown(League league) =>
         new(nameof(league), league, "Liga desconhecida.");
 }
+
+/// <summary>Tamanho das zonas de um grupo: os primeiros <see cref="Promotion"/> sobem, os últimos <see cref="Relegation"/> descem.</summary>
+public readonly record struct WeeklyZones(int Promotion, int Relegation);

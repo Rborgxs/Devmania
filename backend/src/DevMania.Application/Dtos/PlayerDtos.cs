@@ -1,6 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using DevMania.Domain.Entities;
 using DevMania.Domain.Enums;
+using DevMania.Domain.Rules;
 
 namespace DevMania.Application.Dtos;
 
@@ -13,8 +14,30 @@ public sealed record MasterDto(int Id, string Name, string Title, string Descrip
         master.Traits.Select(t => new MasterTraitDto(t.Icon, t.Label)).ToList());
 }
 
-/// <summary>Liga do jogador; <see cref="League"/> é nulo até terminar a colocação.</summary>
-public sealed record PlayerLeagueDto(League? League, int? Division, bool PlacementDone, bool RatingVisible);
+/// <summary>
+/// Liga do jogador; <see cref="League"/> é nulo até terminar a colocação. <see cref="UnlockedModes"/>
+/// diz quais modos a liga libera (Fix em Safira, Style em Rubi; seção 5.1).
+/// </summary>
+public sealed record PlayerLeagueDto(
+    League? League,
+    int? Division,
+    bool PlacementDone,
+    bool RatingVisible,
+    IReadOnlyList<GameMode> UnlockedModes,
+    bool CanJoinTournaments)
+{
+    public static PlayerLeagueDto From(PlayerLeague? league)
+    {
+        var current = league?.League;
+        return new PlayerLeagueDto(
+            current,
+            league?.Division,
+            league?.PlacementDone ?? false,
+            current is { } visible && LeagueRules.IsRatingVisible(visible),
+            current is { } unlocked ? LeagueRules.UnlockedModes(unlocked) : [],
+            current is { } tournaments && LeagueRules.CanJoinTournaments(tournaments));
+    }
+}
 
 /// <summary>
 /// Ratings por modo e o geral. Nas ligas da base o rating fica oculto (seção 5.1), então os

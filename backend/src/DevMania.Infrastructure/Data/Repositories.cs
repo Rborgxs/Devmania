@@ -1,5 +1,6 @@
 using DevMania.Application.Abstractions;
 using DevMania.Domain.Entities;
+using DevMania.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
 
 namespace DevMania.Infrastructure.Data;
@@ -18,6 +19,38 @@ public sealed class PlayerRepository(DevManiaDbContext db) : IPlayerRepository
     public void Add(PlayerProfile profile) => db.PlayerProfiles.Add(profile);
     public void AddRatings(IEnumerable<PlayerModeRating> ratings) => db.PlayerModeRatings.AddRange(ratings);
     public void Add(PlayerLeague league) => db.PlayerLeagues.Add(league);
+
+    public async Task<IReadOnlyDictionary<Guid, PlayerCard>> GetCardsAsync(IEnumerable<Guid> userIds, CancellationToken cancellationToken)
+    {
+        var ids = userIds.Distinct().ToList();
+        return await db.PlayerProfiles.AsNoTracking()
+            .Where(p => ids.Contains(p.UserId))
+            .Select(p => new PlayerCard(p.UserId, p.DisplayName, p.Master != null ? p.Master.ImageUrl : null))
+            .ToDictionaryAsync(c => c.UserId, cancellationToken);
+    }
+
+    public async Task<IReadOnlyDictionary<Guid, IReadOnlyDictionary<GameMode, int>>> GetRatingsAsync(IEnumerable<Guid> userIds,
+        CancellationToken cancellationToken)
+    {
+        var ids = userIds.Distinct().ToList();
+        var rows = await db.PlayerModeRatings.AsNoTracking()
+            .Where(r => ids.Contains(r.UserId))
+            .Select(r => new { r.UserId, r.Mode, r.Rating })
+            .ToListAsync(cancellationToken);
+
+        return rows
+            .GroupBy(r => r.UserId)
+            .ToDictionary(g => g.Key, g => (IReadOnlyDictionary<GameMode, int>)g.ToDictionary(r => r.Mode, r => r.Rating));
+    }
+
+    public async Task<IReadOnlyDictionary<Guid, PlayerLeague>> GetLeaguesAsync(IEnumerable<Guid> userIds, CancellationToken cancellationToken)
+    {
+        var ids = userIds.Distinct().ToList();
+        return await db.PlayerLeagues.Where(l => ids.Contains(l.UserId)).ToDictionaryAsync(l => l.UserId, cancellationToken);
+    }
+
+    public async Task<IReadOnlyList<Guid>> GetUserIdsInLeagueAsync(League league, CancellationToken cancellationToken) =>
+        await db.PlayerLeagues.AsNoTracking().Where(l => l.League == league).Select(l => l.UserId).ToListAsync(cancellationToken);
 }
 
 public sealed class LedgerRepository(DevManiaDbContext db) : ILedgerRepository
