@@ -1,7 +1,12 @@
-import { Component, signal, effect, OnDestroy, inject } from '@angular/core';
+import { Component, signal, effect, inject, computed, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { BattleStateService } from '../../../../../services/battle-state';
 
+/**
+ * Editor da Prática. Cada mudança vai direto para o estado (assim Rodar e Verificar sempre usam o
+ * texto atual). O editor só recarrega o texto quando muda a quest ou a linguagem: aí mostra o
+ * rascunho daquela linguagem ou o código inicial.
+ */
 @Component({
   selector: 'app-code-editor',
   standalone: true,
@@ -10,44 +15,30 @@ import { BattleStateService } from '../../../../../services/battle-state';
   templateUrl: './code-editor.html',
   styleUrl: './code-editor.css'
 })
-export class CodeEditor implements OnDestroy {
+export class CodeEditor {
   battleState = inject(BattleStateService);
 
   isMaximized = signal(false);
-
-  /**
-   * Buffer local que a textarea edita diretamente com two-way binding.
-   *
-   * A propagação para o BattleStateService acontece com debounce de 500ms
-   * (não a cada tecla), evitando re-renders desnecessários.
-   */
   localCode = '';
-  private lastChallengeId = '';
-  private syncTimer: ReturnType<typeof setTimeout> | null = null;
+
+  readonly functionLabel = computed(() => {
+    const starter = this.battleState.starter();
+    return starter ? `${starter.functionName}(…)` : '';
+  });
 
   constructor() {
-    // Carrega o código inicial só quando o desafio muda (troca de dificuldade),
-    // nunca a cada keystroke.
     effect(() => {
-      const challengeId = this.battleState.challenge().id;
-      if (challengeId !== this.lastChallengeId) {
-        this.localCode = this.battleState.challenge().functionSignature;
-        this.lastChallengeId = challengeId;
-        // Sincroniza imediatamente com o serviço quando o desafio muda
-        this.battleState.updateCode(this.localCode);
-      }
+      this.battleState.quest()?.id;
+      this.battleState.language();
+      untracked(() => {
+        this.localCode = this.battleState.currentCode();
+      });
     });
   }
 
   onCodeChange(newCode: string): void {
     this.localCode = newCode;
-    if (this.syncTimer !== null) {
-      clearTimeout(this.syncTimer);
-    }
-    this.syncTimer = setTimeout(() => {
-      this.battleState.updateCode(this.localCode);
-      this.syncTimer = null;
-    }, 500);
+    this.battleState.updateCode(newCode);
   }
 
   copyCode(): void {
@@ -63,7 +54,7 @@ export class CodeEditor implements OnDestroy {
     const textarea = event.target as HTMLTextAreaElement;
     const start = textarea.selectionStart;
     const end = textarea.selectionEnd;
-    this.localCode = this.localCode.slice(0, start) + '  ' + this.localCode.slice(end);
+    this.onCodeChange(this.localCode.slice(0, start) + '  ' + this.localCode.slice(end));
     queueMicrotask(() => {
       textarea.selectionStart = textarea.selectionEnd = start + 2;
     });
@@ -71,14 +62,6 @@ export class CodeEditor implements OnDestroy {
 
   restoreCode(): void {
     this.battleState.resetCode();
-    this.localCode = this.battleState.challenge().functionSignature;
-  }
-
-  ngOnDestroy(): void {
-    if (this.syncTimer !== null) {
-      clearTimeout(this.syncTimer);
-      // Envia a última versão antes de destruir
-      this.battleState.updateCode(this.localCode);
-    }
+    this.localCode = this.battleState.currentCode();
   }
 }

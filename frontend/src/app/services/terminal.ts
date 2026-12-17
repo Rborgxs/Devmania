@@ -1,23 +1,23 @@
-import { Injectable, signal, inject } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
 import { TerminalLine } from '../models/terminal';
-import { BattleStateService } from './battle-state';
+import { PracticeApi } from '../core/api/practice-api';
+import { toApiError } from '../core/api/api-error';
 
+const WELCOME: TerminalLine = {
+  id: 'boas-vindas',
+  type: 'output',
+  text: 'Terminal do DevMania. Digite "ajuda" para ver os comandos disponíveis.'
+};
+
+/**
+ * CMD da Prática (seção 10.6). Não é um terminal de verdade: o servidor só aceita os comandos da
+ * lista e devolve respostas prontas. "limpar" é tratado aqui mesmo, sem chamar a API.
+ */
 @Injectable({ providedIn: 'root' })
 export class TerminalService {
-  private readonly battleState = inject(BattleStateService);
+  private readonly api = inject(PracticeApi);
 
-  lines = signal<TerminalLine[]>([
-    { id: crypto.randomUUID(), type: 'output', text: 'Repositório inicializado. Branch: main' }
-  ]);
-
-  private readonly responses: Record<string, string> = {
-    'git status': 'On branch main\nnothing to commit, working tree clean',
-    'git log': 'commit a1b2c3d\nAuthor: aventureiro\nDate: hoje\n\n  feat: implementa formatName',
-    'git push': 'Enumerating objects: 3, done.\nTo origin/main\n  a1b2c3d..e4f5g6h  main -> main',
-    'git pull': 'Already up to date.',
-    'git add .': '',
-    'git commit -m': 'Validando alterações...'
-  };
+  lines = signal<TerminalLine[]>([WELCOME]);
 
   runCommand(input: string): void {
     const trimmed = input.trim();
@@ -25,21 +25,23 @@ export class TerminalService {
       return;
     }
 
-    this.lines.update(lines => [...lines, { id: crypto.randomUUID(), type: 'command', text: trimmed }]);
-
-    const matchedKey = Object.keys(this.responses).find(cmd => trimmed.startsWith(cmd));
-    const output = matchedKey ? this.responses[matchedKey] : `Comando não reconhecido: ${trimmed}`;
-
-    if (output) {
-      this.lines.update(lines => [...lines, { id: crypto.randomUUID(), type: 'output', text: output }]);
+    if (trimmed === 'limpar' || trimmed === 'clear') {
+      this.lines.set([WELCOME]);
+      return;
     }
 
-    if (matchedKey === 'git commit -m' && this.battleState.isWeeklyChallenge()) {
-      this.battleState.markNextBugResolved();
-      this.lines.update(lines => [
-        ...lines,
-        { id: crypto.randomUUID(), type: 'output', text: '✔ Validação automática concluída — 1 bug corrigido!' }
-      ]);
-    }
+    this.append('command', trimmed);
+    this.api.terminal(trimmed).subscribe({
+      next: response => {
+        if (response.output) {
+          this.append('output', response.output);
+        }
+      },
+      error: err => this.append('output', toApiError(err).message)
+    });
+  }
+
+  private append(type: TerminalLine['type'], text: string): void {
+    this.lines.update(lines => [...lines, { id: crypto.randomUUID(), type, text }]);
   }
 }

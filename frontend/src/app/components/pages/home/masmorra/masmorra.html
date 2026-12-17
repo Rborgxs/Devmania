@@ -4,13 +4,11 @@
     <p class="masmorra__subtitle">Enfrente desafios diários, evolua suas habilidades e conquiste recompensas.</p>
   </header>
 
-  @if (masterCardVisible()) {
+  @if (masterCardVisible() && today()) {
     <div class="master-card">
       <img class="master-card__avatar" src="/assets/icons/mentor_frame.png" alt="Mestre">
       <div class="master-card__body">
-        <p class="master-card__message">
-          Hoje há uma Quest Média disponível. Complete-a para manter sua sequência e ganhar moedas extras.
-        </p>
+        <p class="master-card__message">{{ masterMessage() }}</p>
         <button class="master-card__hide" type="button" (click)="hideMasterCard()" aria-label="Ocultar mestre" title="Ocultar">
           <span class="master-card__hide-icon">✕</span>
         </button>
@@ -18,127 +16,153 @@
     </div>
   }
 
-  <div class="challenges">
-    <section class="challenges__column">
-      <h2 class="challenges__title">Quests Diárias</h2>
+  @if (loading()) {
+    <p class="form-feedback" role="status">Abrindo os portões da masmorra...</p>
+  } @else if (error(); as message) {
+    <p class="form-feedback form-feedback--error" role="alert">
+      {{ message }}
+      <button type="button" class="masmorra__retry" (click)="load()">Tentar de novo</button>
+    </p>
+  } @else {
+    <div class="challenges">
+      <section class="challenges__column">
+        <h2 class="challenges__title">Quests Diárias</h2>
 
-      <div class="quest-card">
-        <img class="quest-card__bg" [src]="currentQuest().image" [alt]="currentQuest().title">
-        <div class="quest-card__scrim"></div>
+        @if (currentQuest(); as quest) {
+          <div class="quest-card">
+            <img class="quest-card__bg" [src]="questImage(quest)" [alt]="quest.title">
+            <div class="quest-card__scrim"></div>
 
-        <div class="quest-card__content">
-          <div class="quest-card__header">
-            <span class="quest-card__difficulty" [attr.data-level]="currentQuest().difficulty" title="Dificuldade">
-              {{ difficultyLabel(currentQuest().difficulty) }}
-            </span>
-            <span class="quest-card__reward">
-              <span class="quest-card__coin-icon" title="Moedas ao completar"></span> {{ currentQuest().coinReward }}
-            </span>
-          </div>
+            <div class="quest-card__content">
+              <div class="quest-card__header">
+                <span class="quest-card__difficulty" [attr.data-level]="difficultyLevel(quest.difficulty)" title="Dificuldade">
+                  {{ difficultyLabel(quest.difficulty) }}
+                </span>
+                <span class="quest-card__reward">
+                  @if (quest.completed) {
+                    ✔ Resolvida
+                  } @else {
+                    <span class="quest-card__coin-icon" title="Moedas ao completar"></span> {{ quest.goldReward }}
+                  }
+                </span>
+              </div>
 
-          <div class="quest-carousel">
-            <div class="quest-carousel__viewport">
-              <div class="quest-carousel__track" [style.transform]="'translateX(' + (-currentQuestIndex() * 100) + '%)'">
-                @for (quest of dailyQuests; track quest.id) {
-                  <div class="quest-carousel__slide">
-                    <div class="quest-card__body">
-                      <h3 class="quest-card__title">{{ quest.title }}</h3>
-                      <p class="quest-card__description">{{ quest.description }}</p>
+              <div class="quest-carousel">
+                <div class="quest-carousel__viewport">
+                  <div class="quest-carousel__track" [style.transform]="'translateX(' + (-currentQuestIndex() * 100) + '%)'">
+                    @for (daily of dailyQuests(); track daily.id) {
+                      <div class="quest-carousel__slide">
+                        <div class="quest-card__body">
+                          <h3 class="quest-card__title">{{ daily.title }}</h3>
+                          <p class="quest-card__description">{{ daily.description }}</p>
 
-                      <div class="quest-card__io">
-                        <span class="quest-card__io-label">Entrada → Saída Esperada</span>
-                        <code class="quest-card__io-line">{{ quest.input }} → {{ quest.output }}</code>
+                          @if (daily.example; as example) {
+                            <div class="quest-card__io">
+                              <span class="quest-card__io-label">Entrada → Saída Esperada</span>
+                              <code class="quest-card__io-line">{{ example.input }} → {{ example.output }}</code>
+                            </div>
+                          }
+                        </div>
                       </div>
-                    </div>
+                    }
                   </div>
-                }
+                </div>
+
+                <div class="quest-carousel__dots">
+                  @for (daily of dailyQuests(); track daily.id; let i = $index) {
+                    <button
+                      class="quest-carousel__dot"
+                      [class.quest-carousel__dot--active]="currentQuestIndex() === i"
+                      type="button"
+                      (click)="goToQuest(i)"
+                      [attr.aria-label]="'Ir para quest ' + (i + 1)"
+                    ></button>
+                  }
+                </div>
+              </div>
+
+              <div class="quest-card__footer">
+                <div class="quest-card__arrows">
+                  <button class="quest-card__nav" type="button" (click)="prevQuest()" aria-label="Quest anterior">
+                    <img class="quest-card__nav-icon" src="assets/icons/back_icon.png" alt="">
+                  </button>
+                  <button class="quest-card__nav" type="button" (click)="nextQuest()" aria-label="Próxima quest">
+                    <img class="quest-card__nav-icon" src="assets/icons/next_icon.png" alt="">
+                  </button>
+                </div>
+                <a class="quest-card__start" [routerLink]="['/batalha', quest.id]">
+                  <img class="quest-card__start-img" src="assets/icons/lutar_button.png" alt="Lutar">
+                </a>
               </div>
             </div>
+          </div>
+        } @else {
+          <p class="form-feedback">Nenhuma quest diária disponível hoje.</p>
+        }
+      </section>
 
-            <div class="quest-carousel__dots">
-              @for (quest of dailyQuests; track quest.id; let i = $index) {
-                <button
-                  class="quest-carousel__dot"
-                  [class.quest-carousel__dot--active]="currentQuestIndex() === i"
-                  type="button"
-                  (click)="goToQuest(i)"
-                  [attr.aria-label]="'Ir para quest ' + (i + 1)"
-                ></button>
-              }
+      <section class="challenges__column">
+        <h2 class="challenges__title">O Desafio</h2>
+
+        @if (weeklyChallenge(); as weekly) {
+          <div class="weekly-card">
+            <img class="weekly-card__image" [src]="weeklyImage" [alt]="weekly.title">
+            <div class="weekly-card__scrim"></div>
+
+            <div class="weekly-card__overlay">
+              <div class="weekly-card__header">
+                <span class="weekly-card__week-badge">Nível {{ weekly.dayLevel }} de 7</span>
+                <div class="weekly-card__chips">
+                  <span class="weekly-card__chip weekly-card__chip--reward">
+                    @if (weekly.completed) {
+                      ✔ Resolvido
+                    } @else {
+                      <span class="quest-card__coin-icon"></span> {{ weekly.goldReward }}
+                    }
+                  </span>
+                </div>
+              </div>
+
+              <div class="weekly-card__body">
+                <h3 class="weekly-card__title">{{ weekly.title }}</h3>
+                <p class="weekly-card__description">{{ weekly.description }}</p>
+              </div>
+
+              <div class="weekly-card__actions">
+                <a class="weekly-card__start" [routerLink]="['/desafio-semanal', weekly.id]">
+                  <img class="weekly-card__start-img" src="assets/icons/enfrentar_button.png" alt="Enfrentar Desafio">
+                </a>
+                <button class="weekly-card__history" type="button" (click)="openHistory()" title="Desafios da semana">↺</button>
+              </div>
             </div>
           </div>
-
-          <div class="quest-card__footer">
-            <div class="quest-card__arrows">
-              <button class="quest-card__nav" type="button" (click)="prevQuest()" aria-label="Quest anterior">
-                <img class="quest-card__nav-icon" src="assets/icons/back_icon.png" alt="">
-              </button>
-              <button class="quest-card__nav" type="button" (click)="nextQuest()" aria-label="Próxima quest">
-                <img class="quest-card__nav-icon" src="assets/icons/next_icon.png" alt="">
-              </button>
-            </div>
-            <a class="quest-card__start" [routerLink]="['/batalha', currentQuest().id]">
-              <img class="quest-card__start-img" src="assets/icons/lutar_button.png" alt="Lutar">
-            </a>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="challenges__column">
-      <h2 class="challenges__title">O Desafio</h2>
-
-      <div class="weekly-card">
-        <img class="weekly-card__image" [src]="weeklyChallenge.image" [alt]="weeklyChallenge.title">
-        <div class="weekly-card__scrim"></div>
-
-        <div class="weekly-card__overlay">
-          <div class="weekly-card__header">
-            <span class="weekly-card__week-badge">Semana #{{ weeklyChallenge.week }}</span>
-            <div class="weekly-card__chips">
-              <span class="weekly-card__chip weekly-card__chip--reward">
-                <span class="quest-card__coin-icon"></span> {{ weeklyChallenge.coinReward }}
-              </span>
-              <span class="weekly-card__chip weekly-card__chip--bugs">
-                <span class="weekly-card__bug-icon"></span> {{ weeklyChallenge.bugCount }} bugs
-              </span>
-            </div>
-          </div>
-
-          <div class="weekly-card__body">
-            <h3 class="weekly-card__title">{{ weeklyChallenge.title }}</h3>
-            <p class="weekly-card__description">{{ weeklyChallenge.description }}</p>
-          </div>
-
-          <div class="weekly-card__actions">
-            <a class="weekly-card__start" [routerLink]="['/desafio-semanal', weeklyChallenge.id]">
-              <img class="weekly-card__start-img" src="assets/icons/enfrentar_button.png" alt="Enfrentar Desafio">
-            </a>
-            <button class="weekly-card__history" type="button" (click)="openHistory()" title="Histórico da semana">↺</button>
-          </div>
-        </div>
-      </div>
-    </section>
-  </div>
+        } @else {
+          <p class="form-feedback">O desafio de hoje ainda não está disponível.</p>
+        }
+      </section>
+    </div>
+  }
 
   <app-stats-panel></app-stats-panel>
 
   @if (historyModalOpen()) {
     <div class="history-modal__overlay" (click)="closeHistory()">
       <div class="history-modal" (click)="$event.stopPropagation()">
-        <h2 class="history-modal__title">Histórico da Semana</h2>
+        <h2 class="history-modal__title">Desafios da Semana</h2>
 
         <ul class="history-modal__list">
-          @for (day of weekHistory; track day.day) {
+          @for (day of week(); track day.date) {
             <li class="history-modal__item">
               <span class="history-modal__day">
                 <span class="history-modal__time-icon"></span>
-                {{ day.day }}
+                {{ dayName(day) }} · nível {{ day.level }}
               </span>
-              <span class="history-modal__quest">{{ day.questTitle }}</span>
-              <span class="history-modal__coins">{{ day.coins }} moedas</span>
-              <span class="history-modal__status" [attr.data-status]="day.status">{{ day.status }}</span>
-              <button class="history-modal__start">Iniciar</button>
+              <span class="history-modal__quest">{{ day.title ?? '???' }}</span>
+              <span class="history-modal__coins">{{ day.goldReward }} moedas</span>
+              <span class="history-modal__status" [attr.data-status]="day.status">{{ statusLabel(day.status) }}</span>
+              @if (day.status === 'Available' && day.questId) {
+                <a class="history-modal__start" [routerLink]="['/desafio-semanal', day.questId]" (click)="closeHistory()">Iniciar</a>
+              }
             </li>
           }
         </ul>

@@ -1,25 +1,51 @@
 <div class="tests">
-  @for (test of battleState.challenge().publicTests; track test.id; let i = $index) {
+  @if (battleState.lastRun(); as run) {
+    @if (run.compileError) {
+      <p class="form-feedback form-feedback--error" role="alert">{{ run.message }}</p>
+    } @else {
+      <p class="form-feedback">{{ run.passedTests }} de {{ run.totalTests }} testes públicos passaram.</p>
+    }
+  } @else if (battleState.running()) {
+    <p class="form-feedback" role="status">Rodando os testes públicos...</p>
+  } @else {
+    <p class="form-feedback">Clique em Rodar para testar com os exemplos, ou em Debug para ver também os console.log.</p>
+  }
+
+  @for (test of battleState.publicTests(); track test.order) {
     <div class="test-card">
-      <span class="test-card__index">Teste {{ i + 1 }}</span>
+      <span class="test-card__index">Teste {{ test.order }}</span>
 
       <div class="test-card__row">
         <span class="test-card__label">Entrada</span>
-        <code class="test-card__value">{{ test.input }}</code>
+        <code class="test-card__value">{{ test.call }}</code>
       </div>
 
       <div class="test-card__row">
         <span class="test-card__label">Saída Esperada</span>
-        <code class="test-card__value">{{ test.expectedOutput }}</code>
+        <code class="test-card__value">{{ test.expected }}</code>
       </div>
 
-      @if (test.actualOutput !== undefined) {
+      @if (test.result; as result) {
         <div class="test-card__row">
           <span class="test-card__label">Resultado Obtido</span>
-          <code class="test-card__value" [class.test-card__value--pass]="test.passed" [class.test-card__value--fail]="test.passed === false">
-            {{ test.actualOutput }}
+          <code class="test-card__value" [class.test-card__value--pass]="result.passed" [class.test-card__value--fail]="!result.passed">
+            {{ result.actualJson ?? '—' }}
           </code>
         </div>
+
+        @if (result.message) {
+          <div class="test-card__row">
+            <span class="test-card__label">Erro</span>
+            <code class="test-card__value test-card__value--fail">{{ result.message }}</code>
+          </div>
+        }
+
+        @if ((battleState.showLogs() || !result.passed) && result.logs.length) {
+          <div class="test-card__row">
+            <span class="test-card__label">console.log</span>
+            <pre class="test-card__value">{{ result.logs.join('\n') }}</pre>
+          </div>
+        }
       }
     </div>
   }

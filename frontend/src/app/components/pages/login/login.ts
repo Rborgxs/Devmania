@@ -2,8 +2,8 @@ import { Component, signal, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../services/auth';
+import { toApiError } from '../../../core/api/api-error';
 import { PrivacyTermsModal } from '../../shared/privacy-terms-modal/privacy-terms-modal';
-
 
 @Component({
   selector: 'app-login',
@@ -22,6 +22,9 @@ export class Login {
   showPassword = signal(false);
   lgpdAccepted = signal(false);
   privacyModalOpen = signal(false);
+  submitting = signal(false);
+  error = signal<string | null>(null);
+  socialNotice = signal<string | null>(null);
 
   togglePassword(): void {
     this.showPassword.update(v => !v);
@@ -37,19 +40,36 @@ export class Login {
   }
 
   onSubmit(): void {
-    if (!this.lgpdAccepted()) {
+    if (!this.lgpdAccepted() || this.submitting()) {
       return;
     }
-    console.log(this.username(), this.password());
-    this.authService.login();
-    this.router.navigateByUrl('/masmorra');
+
+    const login = this.username().trim();
+    if (!login || !this.password()) {
+      this.error.set('Informe o usuário (ou e-mail) e a senha.');
+      return;
+    }
+
+    this.submitting.set(true);
+    this.error.set(null);
+
+    this.authService.login(login, this.password()).subscribe({
+      next: () => {
+        this.submitting.set(false);
+        this.router.navigateByUrl('/masmorra');
+      },
+      error: err => {
+        this.submitting.set(false);
+        this.error.set(toApiError(err).message);
+      }
+    });
   }
 
   loginWithGithub(): void {
-    console.log('github oauth pendente');
+    this.socialNotice.set('O login com GitHub chega em breve. Por enquanto, entre com usuário e senha.');
   }
 
   loginWithGoogle(): void {
-    console.log('google oauth pendente');
+    this.socialNotice.set('O login com Google chega em breve. Por enquanto, entre com usuário e senha.');
   }
 }

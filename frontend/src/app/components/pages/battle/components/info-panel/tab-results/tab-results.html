@@ -2,21 +2,30 @@
   @if (battleState.submitPhase() === 'processing') {
     <div class="results__loading">
       <span class="results__spinner"></span>
-      <span>Executando testes ocultos...</span>
+      <span>Rodando todos os testes, inclusive os ocultos...</span>
     </div>
-  } @else if (battleState.executionLog().length === 0) {
-    <p class="results__empty">Clique em Enviar para executar os testes ocultos.</p>
-  } @else {
+  } @else if (battleState.lastSubmit(); as submit) {
+    <p class="form-feedback" [class.form-feedback--error]="!submit.passed">
+      @if (submit.compileError) {
+        {{ submit.message }}
+      } @else if (submit.passed && submit.alreadyCompleted) {
+        Todos os testes passaram. Esta quest já tinha sido resolvida, então não há nova recompensa.
+      } @else if (submit.passed) {
+        Todos os {{ submit.totalTests }} testes passaram!
+      } @else {
+        {{ submit.passedTests }} de {{ submit.totalTests }} testes passaram. {{ submit.message }}
+      }
+    </p>
+
     <ul class="results__log">
-      @for (entry of battleState.executionLog(); track entry.id) {
+      @for (entry of submit.tests; track entry.order) {
         <li class="results__entry" [class.results__entry--fail]="!entry.passed">
           <div class="results__entry-header">
-            <span class="results__entry-label">{{ entry.label }}</span>
+            <span class="results__entry-label">{{ label(entry) }}</span>
             <span class="results__entry-status">{{ entry.passed ? 'Sucesso' : 'Falha' }}</span>
           </div>
           <div class="results__entry-meta">
-            <span>{{ entry.time }}</span>
-            <span>{{ entry.durationMs }}ms</span>
+            <span>{{ entry.timeMs }}ms</span>
           </div>
           @if (entry.message) {
             <p class="results__entry-message">{{ entry.message }}</p>
@@ -24,5 +33,7 @@
         </li>
       }
     </ul>
+  } @else {
+    <p class="results__empty">Clique em Verificar para rodar todos os testes, inclusive os ocultos, e entregar a quest.</p>
   }
 </div>

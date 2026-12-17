@@ -147,3 +147,18 @@ table {
   transform: translateX(20px);
   background: var(--color-yellow-primary);
 }
+/* Mensagem de retorno das chamadas à API (erros e avisos), usada nas telas de cadastro e da Prática. */
+.form-feedback {
+  margin: 8px 0 0;
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  line-height: 1.35;
+  background: rgba(255, 255, 255, 0.08);
+  color: #f3e6c8;
+}
+
+.form-feedback--error {
+  background: rgba(176, 42, 42, 0.25);
+  color: #ffd2c9;
+}

@@ -12,6 +12,8 @@ describe('OficinaTabs', () => {
     }).compileComponents();
 
     fixture = TestBed.createComponent(OficinaTabs);
+    // Inputs obrigatórios, com os dados de exemplo da tela.
+    fixture.componentRef.setInput('activeTab', 'avatar');
     component = fixture.componentInstance;
     await fixture.whenStable();
   });

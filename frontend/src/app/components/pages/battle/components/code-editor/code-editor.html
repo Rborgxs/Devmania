@@ -1,6 +1,6 @@
 <div class="code-editor" [class.code-editor--maximized]="isMaximized()">
   <div class="code-editor__toolbar">
-    <span class="code-editor__function-name">formatName(firstName, lastName)</span>
+    <span class="code-editor__function-name">{{ functionLabel() }}</span>
 
     <div class="code-editor__actions">
       <button class="code-editor__action" type="button" (click)="copyCode()" title="Copiar código">⧉</button>

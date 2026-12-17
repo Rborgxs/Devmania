@@ -9,18 +9,29 @@
   </div>
 
   <div class="mentor-chat__hints">
-    <span class="mentor-chat__hints-title">Dicas Disponíveis</span>
-    @for (hint of battleState.hints(); track hint.id) {
-      <div class="mentor-chat__hint">
-        @if (hint.unlocked) {
-          <span class="mentor-chat__hint-text">{{ hint.label }}</span>
-        } @else {
-          <span class="mentor-chat__hint-locked">Dica bloqueada</span>
-          <button class="mentor-chat__hint-buy" type="button" (click)="buyHint(hint.id)">
-            Comprar por {{ hint.cost }}
-          </button>
-        }
-      </div>
+    <span class="mentor-chat__hints-title">Dicas ({{ wallet.coins() }} moedas)</span>
+
+    @if (battleState.hintsClosed()) {
+      <p class="mentor-chat__hint-locked">As dicas ficam disponíveis só enquanto a quest de hoje não foi resolvida.</p>
+    } @else {
+      @for (hint of battleState.hints(); track hint.order) {
+        <div class="mentor-chat__hint">
+          @if (hint.unlocked) {
+            <span class="mentor-chat__hint-text"><strong>Dica {{ hint.order }}:</strong> {{ hint.text }}</span>
+          } @else {
+            <span class="mentor-chat__hint-locked">Dica {{ hint.order }} bloqueada</span>
+            @if (hint.order === nextHintOrder()) {
+              <button
+                class="mentor-chat__hint-buy"
+                type="button"
+                [disabled]="battleState.buyingHint() !== null || !wallet.hasEnough(hint.price)"
+                (click)="buyHint(hint.order)">
+                {{ battleState.buyingHint() === hint.order ? 'Comprando...' : 'Comprar por ' + hint.price }}
+              </button>
+            }
+          }
+        </div>
+      }
     }
   </div>
 
@@ -28,7 +39,7 @@
     <input
       class="mentor-chat__input"
       type="text"
-      placeholder="Pergunte sobre as ferramentas..."
+      placeholder="Fale com o mestre..."
       [ngModel]="draft()"
       (ngModelChange)="draft.set($event)"
       name="chatDraft"

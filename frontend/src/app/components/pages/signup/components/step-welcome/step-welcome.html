@@ -38,11 +38,19 @@
         <button
           class="step-welcome__email-continue"
           type="button"
-          [disabled]="!isEmailValid()"
+          [disabled]="!isEmailValid() || sending()"
           (click)="continueWithEmail()">
-          Continuar com e-mail
+          {{ sending() ? 'Enviando código...' : 'Continuar com e-mail' }}
         </button>
+
+        @if (error(); as message) {
+          <p class="form-feedback form-feedback--error" role="alert">{{ message }}</p>
+        }
       </div>
+
+      @if (notice(); as text) {
+        <p class="form-feedback" role="status">{{ text }}</p>
+      }
     </div>
   </app-king-dialogue-layout>
 </div>

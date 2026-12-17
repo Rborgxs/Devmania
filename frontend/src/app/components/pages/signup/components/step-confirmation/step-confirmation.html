@@ -41,19 +41,26 @@
       </div>
 
       @if (usernameStatus() === 'taken') {
-        <span class="step-confirmation__username-message step-confirmation__username-message--error">Esse nome de usuário já está em uso</span>
+        <span class="step-confirmation__username-message step-confirmation__username-message--error">{{ usernameMessage() ?? 'Esse nome de usuário já está em uso' }}</span>
       }
       @if (usernameStatus() === 'available') {
         <span class="step-confirmation__username-message step-confirmation__username-message--ok">Nome de usuário disponível</span>
       }
+      @if (usernameStatus() === 'idle' && usernameMessage(); as message) {
+        <span class="step-confirmation__username-message step-confirmation__username-message--error">{{ message }}</span>
+      }
     </div>
+
+    @if (error(); as message) {
+      <p class="form-feedback form-feedback--error" role="alert">{{ message }}</p>
+    }
 
     <button
       class="step-confirmation__finish"
       type="button"
       [disabled]="!canFinish()"
       (click)="finishSignup()">
-      Finalizar cadastro
+      {{ submitting() ? 'Criando sua conta...' : 'Finalizar cadastro' }}
     </button>
   </div>
 } @else {

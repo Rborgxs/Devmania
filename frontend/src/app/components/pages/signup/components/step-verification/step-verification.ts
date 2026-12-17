@@ -6,13 +6,18 @@ import {
   ElementRef,
   ViewChildren,
   QueryList,
-  AfterViewInit
+  AfterViewInit,
+  OnDestroy
 } from '@angular/core';
 import { SignupService } from '../../../../../services/signup';
+import { toApiError } from '../../../../../core/api/api-error';
 import { KingDialogueLayout } from '../../../../layout/king-dialogue/king-dialogue';
 
-const CODE_LENGTH = 4;
-const RESEND_COOLDOWN_SECONDS = 30;
+/** A API gera códigos de 6 dígitos, válidos por 15 minutos. */
+const CODE_LENGTH = 6;
+
+/** A API só aceita um novo pedido de código depois de 60 segundos. */
+const RESEND_COOLDOWN_SECONDS = 60;
 
 @Component({
   selector: 'app-step-verification',
@@ -21,23 +26,31 @@ const RESEND_COOLDOWN_SECONDS = 30;
   templateUrl: './step-verification.html',
   styleUrl: './step-verification.css'
 })
-export class StepVerification implements AfterViewInit {
+export class StepVerification implements AfterViewInit, OnDestroy {
   @ViewChildren('digitInput') digitInputs!: QueryList<ElementRef<HTMLInputElement>>;
 
   private readonly signupService = inject(SignupService);
 
   readonly digits = signal<string[]>(Array(CODE_LENGTH).fill(''));
   readonly resendCountdown = signal(RESEND_COOLDOWN_SECONDS);
+  readonly checking = signal(false);
+  readonly error = signal<string | null>(null);
+  readonly notice = signal<string | null>(null);
 
   readonly code = computed(() => this.digits().join(''));
   readonly isComplete = computed(() => this.code().length === CODE_LENGTH);
   readonly canResend = computed(() => this.resendCountdown() === 0);
+  readonly email = computed(() => this.signupService.data().email);
 
   private resendTimer?: ReturnType<typeof setInterval>;
 
   ngAfterViewInit(): void {
     this.startResendCountdown();
     this.digitInputs.first?.nativeElement.focus();
+  }
+
+  ngOnDestroy(): void {
+    clearInterval(this.resendTimer);
   }
 
   onInput(event: Event, index: number): void {
@@ -47,6 +60,7 @@ export class StepVerification implements AfterViewInit {
     const updated = [...this.digits()];
     updated[index] = value;
     this.digits.set(updated);
+    this.error.set(null);
 
     if (value && index < CODE_LENGTH - 1) {
       this.digitInputs.get(index + 1)?.nativeElement.focus();
@@ -77,18 +91,35 @@ export class StepVerification implements AfterViewInit {
   }
 
   continue(): void {
-    if (!this.isComplete()) {
+    if (!this.isComplete() || this.checking()) {
       return;
     }
-    this.signupService.updateData({ verificationCode: this.code() });
-    this.signupService.goToNextStep();
+
+    this.checking.set(true);
+    this.error.set(null);
+    this.signupService.verifyCode(this.code()).subscribe({
+      next: () => this.checking.set(false),
+      error: err => {
+        this.checking.set(false);
+        this.error.set(toApiError(err).message);
+      }
+    });
   }
 
   resendCode(): void {
     if (!this.canResend()) {
       return;
     }
-    this.startResendCountdown();
+
+    this.error.set(null);
+    this.signupService.resendCode().subscribe({
+      next: () => {
+        this.digits.set(Array(CODE_LENGTH).fill(''));
+        this.notice.set('Enviamos um novo código. O anterior deixou de valer.');
+        this.startResendCountdown();
+      },
+      error: err => this.error.set(toApiError(err).message)
+    });
   }
 
   private startResendCountdown(): void {

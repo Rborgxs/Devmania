@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { BattleNavbar } from './components/battle-navbar/battle-navbar';
 import { InfoPanel } from './components/info-panel/info-panel';
@@ -7,6 +7,7 @@ import { Terminal } from './components/terminal/terminal';
 import { SubmitFlow } from './components/submit-flow/submit-flow';
 import { BattleStateService } from '../../../services/battle-state';
 
+/** Tela da Prática para a quest diária (/batalha/:questId) e o desafio semanal (/desafio-semanal/:challengeId). */
 @Component({
   selector: 'app-battle',
   standalone: true,
@@ -15,12 +16,22 @@ import { BattleStateService } from '../../../services/battle-state';
   templateUrl: './battle.html',
   styleUrl: './battle.css'
 })
-export class Battle implements OnInit {
+export class Battle implements OnInit, OnDestroy {
   private readonly route = inject(ActivatedRoute);
-  private readonly battleState = inject(BattleStateService);
+  readonly battleState = inject(BattleStateService);
 
   ngOnInit(): void {
-    const isWeekly = this.route.snapshot.url.some(segment => segment.path === 'desafio-semanal');
-    this.battleState.isWeeklyChallenge.set(isWeekly);
+    this.route.paramMap.subscribe(params => {
+      const id = Number(params.get('questId') ?? params.get('challengeId'));
+      if (Number.isInteger(id) && id > 0) {
+        this.battleState.load(id);
+      } else {
+        this.battleState.loadError.set('Quest não encontrada.');
+      }
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.battleState.stopClock();
   }
 }

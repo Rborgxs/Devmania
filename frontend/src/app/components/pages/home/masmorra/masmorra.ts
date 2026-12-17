@@ -1,8 +1,40 @@
-import { Component, signal, computed } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { Quest, DayHistory } from '../../../../models/quest';
 import { StatsPanel } from './stats-panel/stats-panel';
+import { PracticeApi } from '../../../../core/api/practice-api';
+import { Difficulty, QuestSummary, TodayResponse, WeekDay, WeekDayStatus } from '../../../../core/api/api.models';
+import { toApiError } from '../../../../core/api/api-error';
 
+/** Nível de dificuldade no formato que o CSS da Masmorra usa (data-level). */
+type DifficultyLevel = 'facil' | 'medio' | 'dificil';
+
+const LEVEL: Record<Difficulty, DifficultyLevel> = { Easy: 'facil', Medium: 'medio', Hard: 'dificil' };
+const LABEL: Record<Difficulty, string> = { Easy: 'Fácil', Medium: 'Médio', Hard: 'Difícil' };
+const IMAGE: Record<Difficulty, string> = {
+  Easy: '/assets/backgrounds/bg_quest_3.jpeg',
+  Medium: '/assets/backgrounds/bg_quest_2.jpeg',
+  Hard: '/assets/backgrounds/bg_quest_1.jpeg'
+};
+const DAY_NAMES: Record<WeekDay['dayOfWeek'], string> = {
+  Sunday: 'Domingo',
+  Monday: 'Segunda',
+  Tuesday: 'Terça',
+  Wednesday: 'Quarta',
+  Thursday: 'Quinta',
+  Friday: 'Sexta',
+  Saturday: 'Sábado'
+};
+const STATUS_LABEL: Record<WeekDayStatus, string> = {
+  Completed: 'concluído',
+  Available: 'disponível',
+  Missed: 'perdido',
+  Upcoming: 'em breve'
+};
+
+/**
+ * Home da Prática: as 3 quests diárias e o desafio semanal do dia, vindos de GET /quests/today.
+ * O desafio semanal tem um nível por dia (domingo 1 até sábado 7) e só vale no próprio dia.
+ */
 @Component({
   selector: 'app-masmorra',
   standalone: true,
@@ -11,77 +43,62 @@ import { StatsPanel } from './stats-panel/stats-panel';
   templateUrl: './masmorra.html',
   styleUrl: './masmorra.css'
 })
-export class Masmorra {
+export class Masmorra implements OnInit {
+  private readonly practice = inject(PracticeApi);
+
+  readonly weeklyImage = '/assets/backgrounds/bg_desafio.jpeg';
+
   masterCardVisible = signal(true);
   historyModalOpen = signal(false);
+  loading = signal(true);
+  error = signal<string | null>(null);
 
-  dailyQuests: Quest[] = [
-    {
-      id: 'q1',
-      title: 'O Mensageiro do Rei',
-      description: 'O Rei precisa enviar mensagens urgentes ao reino. Crie uma função que formate nomes de forma correta para os pergaminhos reais.',
-      difficulty: 'facil',
-      image: '/assets/backgrounds/bg_quest_3.jpeg',
-      coinReward: 50,
-      xpReward: 100,
-      input: 'formatName("arthur", "pendragon")',
-      output: '"Arthur Pendragon"'
-    },
-    {
-      id: 'q2',
-      title: 'O Enigma da Torre',
-      description: 'Um enigma antigo bloqueia a passagem. Resolva o desafio de lógica para prosseguir.',
-      difficulty: 'medio',
-      image: '/assets/backgrounds/bg_quest_2.jpeg',
-      coinReward: 80,
-      xpReward: 150,
-      input: 'solveRiddle([3, 1, 4, 1, 5])',
-      output: '14'
-    },
-    {
-      id: 'q3',
-      title: 'A Forja do Ferreiro',
-      description: 'O ferreiro precisa de uma função que calcule a resistência das armaduras forjadas.',
-      difficulty: 'dificil',
-      image: '/assets/backgrounds/bg_quest_1.jpeg',
-      coinReward: 120,
-      xpReward: 220,
-      input: 'forgeStrength(80, 1.5)',
-      output: '120'
-    }
-  ];
-
-  weeklyChallenge: Quest = {
-    id: 'w22',
-    title: 'A Fortaleza Maldita',
-    description: 'Um feitiço corrompeu o código de controle da fortaleza. Encontre e corrija todos os bugs!',
-    difficulty: 'dificil',
-    image: '/assets/backgrounds/bg_desafio.jpeg',
-    coinReward: 300,
-    week: 22,
-    bugCount: 5
-  };
-
-  weekHistory: DayHistory[] = [
-    { day: 'Segunda', questTitle: 'O Mensageiro do Rei', coins: 100, status: 'concluido' },
-    { day: 'Terça', questTitle: 'O Enigma da Torre', coins: 150, status: 'concluido' },
-    { day: 'Quarta', questTitle: 'A Forja do Ferreiro', coins: 200, status: 'concluido' },
-    { day: 'Quinta', questTitle: 'O Caminho das Runas', coins: 250, status: 'concluido' },
-    { day: 'Sexta', questTitle: 'A Guarda Noturna', coins: 300, status: 'pendente' },
-    { day: 'Sábado', questTitle: 'O Tesouro Perdido', coins: 350, status: 'pendente' }, 
-    { day: 'Domingo', questTitle: 'A Última Prova', coins: 400, status: 'pendente' }
-  ];
+  readonly today = signal<TodayResponse | null>(null);
+  readonly dailyQuests = computed<QuestSummary[]>(() => this.today()?.daily ?? []);
+  readonly weeklyChallenge = computed<QuestSummary | null>(() => this.today()?.weekly ?? null);
+  readonly week = computed<WeekDay[]>(() => this.today()?.week ?? []);
 
   currentQuestIndex = signal(0);
+  readonly currentQuest = computed<QuestSummary | null>(() => this.dailyQuests()[this.currentQuestIndex()] ?? null);
 
-  currentQuest = computed(() => this.dailyQuests[this.currentQuestIndex()]);
+  /** Mensagem do mestre: aponta a primeira quest diária ainda não resolvida. */
+  readonly masterMessage = computed(() => {
+    const pending = this.dailyQuests().find(q => !q.completed);
+    if (!pending) {
+      return 'Você venceu todas as quests de hoje! Volte amanhã para novos desafios.';
+    }
+    return `Hoje há uma Quest ${this.difficultyLabel(pending.difficulty)} esperando por você. Complete-a para ganhar ${pending.goldReward} moedas.`;
+  });
+
+  ngOnInit(): void {
+    this.load();
+  }
+
+  load(): void {
+    this.loading.set(true);
+    this.error.set(null);
+    this.practice.today().subscribe({
+      next: today => {
+        this.today.set(today);
+        this.loading.set(false);
+      },
+      error: err => {
+        this.error.set(toApiError(err).message);
+        this.loading.set(false);
+      }
+    });
+  }
 
   prevQuest(): void {
-    this.currentQuestIndex.update(i => (i === 0 ? this.dailyQuests.length - 1 : i - 1));
+    const count = this.dailyQuests().length;
+    if (count === 0) return;
+    this.currentQuestIndex.update(i => (i === 0 ? count - 1 : i - 1));
   }
 
   nextQuest(): void {
-    this.currentQuestIndex.update(i => (i === this.dailyQuests.length - 1 ? 0 : i + 1));
+    const count = this.dailyQuests().length;
+    if (count === 0) return;
+    this.currentQuestIndex.update(i => (i === count - 1 ? 0 : i + 1));
   }
 
   goToQuest(index: number): void {
@@ -100,7 +117,23 @@ export class Masmorra {
     this.historyModalOpen.set(false);
   }
 
-  difficultyLabel(difficulty: string): string {
-    return { facil: 'Fácil', medio: 'Médio', dificil: 'Difícil' }[difficulty] ?? difficulty;
+  difficultyLabel(difficulty: Difficulty | null): string {
+    return difficulty ? LABEL[difficulty] : '';
+  }
+
+  difficultyLevel(difficulty: Difficulty | null): DifficultyLevel | null {
+    return difficulty ? LEVEL[difficulty] : null;
+  }
+
+  questImage(quest: QuestSummary): string {
+    return quest.difficulty ? IMAGE[quest.difficulty] : this.weeklyImage;
+  }
+
+  dayName(day: WeekDay): string {
+    return DAY_NAMES[day.dayOfWeek];
+  }
+
+  statusLabel(status: WeekDayStatus): string {
+    return STATUS_LABEL[status];
   }
 }

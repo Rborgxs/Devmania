@@ -31,7 +31,8 @@
           class="login__input"
           type="text"
           name="username"
-          placeholder="Usuário"
+          placeholder="Usuário ou e-mail"
+          autocomplete="username"
           [value]="username()"
           (input)="username.set($any($event.target).value)"
         >
@@ -72,7 +73,14 @@
         </span>
       </label>
 
-      <button class="login__submit login__anim" style="--delay: 7" type="submit" [disabled]="!lgpdAccepted()">
+      @if (error(); as message) {
+        <p class="login__feedback login__feedback--error" role="alert">{{ message }}</p>
+      }
+      @if (socialNotice(); as notice) {
+        <p class="login__feedback" role="status">{{ notice }}</p>
+      }
+
+      <button class="login__submit login__anim" style="--delay: 7" type="submit" [disabled]="!lgpdAccepted() || submitting()">
         <img class="login__submit-img" src="/assets/icons/entrar_button.png" alt="Entrar">
       </button>
     </form>

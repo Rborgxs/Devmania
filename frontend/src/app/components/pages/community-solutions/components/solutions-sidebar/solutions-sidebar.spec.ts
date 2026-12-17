@@ -12,6 +12,8 @@ describe('SolutionsSidebar', () => {
     }).compileComponents();
 
     fixture = TestBed.createComponent(SolutionsSidebar);
+    // Inputs obrigatórios, com os dados de exemplo da tela.
+    fixture.componentRef.setInput('activeFilter', 'curtidas');
     component = fixture.componentInstance;
     await fixture.whenStable();
   });

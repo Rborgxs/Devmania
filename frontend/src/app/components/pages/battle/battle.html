@@ -1,14 +1,20 @@
 <div class="battle">
   <app-battle-navbar></app-battle-navbar>
 
-  <div class="battle__body">
-    <app-info-panel></app-info-panel>
+  @if (battleState.loading()) {
+    <p class="form-feedback battle__status" role="status">Preparando a quest...</p>
+  } @else if (battleState.loadError(); as message) {
+    <p class="form-feedback form-feedback--error battle__status" role="alert">{{ message }}</p>
+  } @else if (battleState.quest()) {
+    <div class="battle__body">
+      <app-info-panel></app-info-panel>
 
-    <div class="battle__code-area">
-      <app-code-editor></app-code-editor>
-      <app-terminal></app-terminal>
+      <div class="battle__code-area">
+        <app-code-editor></app-code-editor>
+        <app-terminal></app-terminal>
+      </div>
     </div>
-  </div>
+  }
 
   <app-submit-flow></app-submit-flow>
 </div>

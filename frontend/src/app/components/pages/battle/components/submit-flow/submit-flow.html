@@ -3,10 +3,17 @@
     <div class="submit-flow__victory">
       <span class="submit-flow__victory-icon">⚔️</span>
       <h2 class="submit-flow__victory-title">Vitória!</h2>
-      <p class="submit-flow__victory-subtitle">Todos os testes ocultos foram aprovados.</p>
-      <button class="submit-flow__continue-btn" type="button" (click)="viewRewards()">
-        Ver Recompensas
-      </button>
+      @if (battleState.lastRewardSummary()) {
+        <p class="submit-flow__victory-subtitle">Todos os testes, inclusive os ocultos, foram aprovados.</p>
+        <button class="submit-flow__continue-btn" type="button" (click)="viewRewards()">
+          Ver Recompensas
+        </button>
+      } @else {
+        <p class="submit-flow__victory-subtitle">Todos os testes passaram. Esta quest já tinha sido resolvida, então não há nova recompensa.</p>
+        <button class="submit-flow__continue-btn" type="button" (click)="close()">
+          Continuar
+        </button>
+      }
     </div>
   </div>
 }
@@ -19,15 +26,15 @@
       <div class="submit-flow__reward-grid">
         <div class="submit-flow__reward-item">
           <span class="submit-flow__reward-label">Moedas</span>
-          <span class="submit-flow__reward-value">{{ reward.coins }}</span>
+          <span class="submit-flow__reward-value">+{{ reward.gold }}</span>
         </div>
         <div class="submit-flow__reward-item">
-          <span class="submit-flow__reward-label">Experiência</span>
-          <span class="submit-flow__reward-value">{{ reward.xp }} XP</span>
+          <span class="submit-flow__reward-label">Saldo</span>
+          <span class="submit-flow__reward-value">{{ reward.goldBalance }}</span>
         </div>
         <div class="submit-flow__reward-item">
           <span class="submit-flow__reward-label">Tempo Total</span>
-          <span class="submit-flow__reward-value">{{ formatTime(reward.totalTimeSeconds) }}</span>
+          <span class="submit-flow__reward-value">{{ formatTime(reward.durationSeconds) }}</span>
         </div>
         <div class="submit-flow__reward-item">
           <span class="submit-flow__reward-label">Dicas Usadas</span>
@@ -35,12 +42,21 @@
         </div>
         <div class="submit-flow__reward-item">
           <span class="submit-flow__reward-label">Moedas em Dicas</span>
-          <span class="submit-flow__reward-value">-{{ reward.coinsSpentOnHints }}</span>
+          <span class="submit-flow__reward-value">-{{ reward.goldSpentOnHints }}</span>
         </div>
       </div>
 
+      @if (reward.freeTrainingGranted) {
+        <p class="form-feedback">
+          Você foi rápido! O mestre separou uma sessão de treino gratuita, por conta dele, para quando a Academia abrir.
+        </p>
+      }
+
       <button class="submit-flow__continue-btn" type="button" (click)="goToCommunitySolutions()">
         Ver Soluções da Comunidade
+      </button>
+      <button class="submit-flow__continue-btn" type="button" (click)="backToDungeon()">
+        Voltar à Masmorra
       </button>
     </div>
   </div>

@@ -1,6 +1,7 @@
 import { Component, signal, computed, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { SignupService } from '../../../../../services/signup';
+import { toApiError } from '../../../../../core/api/api-error';
 import { KingDialogueLayout } from '../../../../layout/king-dialogue/king-dialogue';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -17,13 +18,16 @@ export class StepWelcome {
 
   readonly email = signal('');
   readonly touched = signal(false);
+  readonly sending = signal(false);
+  readonly error = signal<string | null>(null);
+  readonly notice = signal<string | null>(null);
 
   readonly isEmailValid = computed(() => EMAIL_REGEX.test(this.email().trim()));
   readonly showEmailError = computed(() => this.touched() && !this.isEmailValid() && this.email().length > 0);
 
   continueWith(provider: 'google' | 'github'): void {
-    this.signupService.updateData({ authProvider: provider });
-    this.signupService.goToNextStep();
+    const name = provider === 'google' ? 'Google' : 'GitHub';
+    this.notice.set(`O cadastro com ${name} chega em breve. Por enquanto, continue com o seu e-mail.`);
   }
 
   onEmailBlur(): void {
@@ -35,6 +39,15 @@ export class StepWelcome {
       this.touched.set(true);
       return;
     }
-    this.signupService.submitEmailFromWelcome(this.email().trim());
+
+    this.sending.set(true);
+    this.error.set(null);
+    this.signupService.requestCode(this.email().trim()).subscribe({
+      next: () => this.sending.set(false),
+      error: err => {
+        this.sending.set(false);
+        this.error.set(toApiError(err).message);
+      }
+    });
   }
 }

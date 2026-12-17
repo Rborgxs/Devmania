@@ -10,7 +10,8 @@ export interface SignupData {
   email: string;
   verificationCode: string;
   password: string;
-  masterId: string | null;
+  /** Id numérico do mestre na API (GET /api/v1/masters). */
+  masterId: number | null;
   name: string;
   username: string;
 }

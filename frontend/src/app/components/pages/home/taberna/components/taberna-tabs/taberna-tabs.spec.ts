@@ -12,6 +12,8 @@ describe('TabernaTabs', () => {
     }).compileComponents();
 
     fixture = TestBed.createComponent(TabernaTabs);
+    // Inputs obrigatórios, com os dados de exemplo da tela.
+    fixture.componentRef.setInput('activeTab', 'chat-global');
     component = fixture.componentInstance;
     await fixture.whenStable();
   });

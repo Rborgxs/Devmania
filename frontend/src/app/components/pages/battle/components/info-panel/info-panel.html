@@ -1,6 +1,6 @@
 <div class="info-panel">
   <nav class="info-panel__tabs">
-    @for (tab of tabs(); track tab.id) {
+    @for (tab of tabs; track tab.id) {
       <button
         class="info-panel__tab"
         [class.info-panel__tab--active]="battleState.activeTab() === tab.id"
@@ -12,15 +12,13 @@
     }
   </nav>
 
+  @if (battleState.actionError(); as message) {
+    <p class="form-feedback form-feedback--error" role="alert">{{ message }}</p>
+  }
+
   <div class="info-panel__content">
     @switch (battleState.activeTab()) {
-      @case ('objetivo') {
-        @if (battleState.isWeeklyChallenge()) {
-          <app-tab-files />
-        } @else {
-          <app-tab-objective />
-        }
-      }
+      @case ('objetivo') { <app-tab-objective /> }
       @case ('testes') { <app-tab-tests /> }
       @case ('resultados') { <app-tab-results /> }
       @case ('mentor') { <app-tab-mentor-chat /> }

@@ -198,3 +198,38 @@
     min-width: 4.5rem;
   }
 }
+/* Cronômetro (o início vem do servidor) e troca de linguagem da Prática. */
+.battle-navbar__timer {
+  font-variant-numeric: tabular-nums;
+  font-size: 0.9rem;
+  color: #f3e6c8;
+  opacity: 0.85;
+}
+
+.battle-navbar__language {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  color: #f3e6c8;
+}
+
+.battle-navbar__language-label {
+  opacity: 0.75;
+}
+
+.battle-navbar__language-select {
+  padding: 4px 8px;
+  border-radius: 6px;
+  border: 1px solid rgba(243, 230, 200, 0.35);
+  background: rgba(0, 0, 0, 0.35);
+  color: #f3e6c8;
+  font: inherit;
+  cursor: pointer;
+}
+
+.battle-navbar__test-btn:disabled,
+.battle-navbar__submit-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}

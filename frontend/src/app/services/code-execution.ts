@@ -1,45 +1,57 @@
 import { Injectable, inject } from '@angular/core';
 import { BattleStateService } from './battle-state';
-import { ExecutionLogEntry } from '../models/battle';
+import { PracticeApi } from '../core/api/practice-api';
+import { toApiError } from '../core/api/api-error';
 
+/**
+ * Rodar/Debug e Verificar da Prática (seção 3.2). O código roda no sandbox do servidor, nunca
+ * no navegador; esta classe só chama a API e atualiza o estado da tela.
+ */
 @Injectable({ providedIn: 'root' })
 export class CodeExecutionService {
   private readonly battleState = inject(BattleStateService);
+  private readonly api = inject(PracticeApi);
 
-  runPublicTests(): void {
-    const tests = this.battleState.challenge().publicTests;
-    const updatedTests = tests.map(test => ({
-      ...test,
-      actualOutput: test.expectedOutput,
-      passed: true
-    }));
+  /** Rodar (ou Debug, com {@link debug}): só os testes públicos, com valor retornado e logs. */
+  runPublicTests(debug = false): void {
+    const quest = this.battleState.quest();
+    if (!quest || this.battleState.running()) return;
 
-    this.battleState.challenge.update(c => ({ ...c, publicTests: updatedTests }));
+    this.battleState.running.set(true);
+    this.battleState.actionError.set(null);
+    this.battleState.showLogs.set(debug);
+    this.battleState.setActiveTab('testes');
+
+    this.api.run(quest.id, this.battleState.currentCode(), this.battleState.language()).subscribe({
+      next: result => {
+        this.battleState.setRunResult(result);
+        this.battleState.running.set(false);
+      },
+      error: err => {
+        this.battleState.actionError.set(toApiError(err).message);
+        this.battleState.running.set(false);
+      }
+    });
   }
 
+  /** Verificar: roda todos os testes, inclusive os ocultos, e entrega a quest se passar. */
   submitHiddenTests(): void {
+    const quest = this.battleState.quest();
+    if (!quest || this.battleState.submitPhase() === 'processing') return;
+
     this.battleState.setSubmitPhase('processing');
+    this.battleState.actionError.set(null);
+    this.battleState.setActiveTab('resultados');
 
-    setTimeout(() => {
-      const now = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-
-      const log: ExecutionLogEntry[] = [
-        { id: crypto.randomUUID(), time: now, label: 'Teste oculto 1', passed: true, durationMs: 42 },
-        { id: crypto.randomUUID(), time: now, label: 'Teste oculto 2', passed: true, durationMs: 38 },
-        { id: crypto.randomUUID(), time: now, label: 'Teste oculto 3', passed: true, durationMs: 51 },
-        { id: crypto.randomUUID(), time: now, label: 'Teste oculto 4', passed: true, durationMs: 29 }
-      ];
-
-      this.battleState.executionLog.set(log);
-
-      const allPassed = log.every(entry => entry.passed);
-
-      if (allPassed) {
-        this.battleState.setSubmitPhase('victory');
-        this.battleState.finalizeReward();
-      } else {
+    this.api.submit(quest.id, this.battleState.currentCode(), this.battleState.language()).subscribe({
+      next: result => {
+        this.battleState.setSubmitResult(result);
+        this.battleState.setSubmitPhase(result.passed ? 'victory' : 'idle');
+      },
+      error: err => {
+        this.battleState.actionError.set(toApiError(err).message);
         this.battleState.setSubmitPhase('idle');
       }
-    }, 1800);
+    });
   }
 }

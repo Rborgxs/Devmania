@@ -1,5 +1,5 @@
 <app-king-dialogue-layout
-  speech="Enviei um código para sua caixa de entrada. Digite-o abaixo para confirmar sua identidade."
+  [speech]="'Enviei um código de 6 dígitos para ' + email() + '. Digite-o abaixo para confirmar sua identidade.'"
   image="assets/characters/rei_email.png">
 
   <div class="step-verification">
@@ -13,18 +13,26 @@
           type="text"
           inputmode="numeric"
           maxlength="1"
+          [attr.aria-label]="'Dígito ' + ($index + 1)"
           [value]="digit"
           (input)="onInput($event, $index)"
           (keydown)="onKeydown($event, $index)">
       }
     </div>
 
+    @if (error(); as message) {
+      <p class="form-feedback form-feedback--error" role="alert">{{ message }}</p>
+    }
+    @if (notice(); as text) {
+      <p class="form-feedback" role="status">{{ text }}</p>
+    }
+
     <button
       class="step-verification__continue"
       type="button"
-      [disabled]="!isComplete()"
+      [disabled]="!isComplete() || checking()"
       (click)="continue()">
-      Continuar
+      {{ checking() ? 'Conferindo...' : 'Continuar' }}
     </button>
 
     <button

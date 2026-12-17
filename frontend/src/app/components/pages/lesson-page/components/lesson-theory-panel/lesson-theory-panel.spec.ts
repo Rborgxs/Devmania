@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { LessonTheoryPanel } from './lesson-theory-panel';
+import { LessonService } from '../../../../../services/lesson';
 
 describe('LessonTheoryPanel', () => {
   let component: LessonTheoryPanel;
@@ -12,6 +13,8 @@ describe('LessonTheoryPanel', () => {
     }).compileComponents();
 
     fixture = TestBed.createComponent(LessonTheoryPanel);
+    // Inputs obrigatórios, com os dados de exemplo da tela.
+    fixture.componentRef.setInput('lesson', Object.values(TestBed.inject(LessonService).lessons())[0]);
     component = fixture.componentInstance;
     await fixture.whenStable();
   });
