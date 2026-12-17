@@ -1,100 +1,142 @@
-import { Injectable, signal, computed, inject } from '@angular/core';
-import { ShopItem, ShopCategory, ItemRarity, OwnershipFilter } from '../models/shop-item';
+import { Injectable, computed, inject, signal } from '@angular/core';
+import { ShopApi } from '../core/api/shop-api';
+import { toApiError } from '../core/api/api-error';
+import { InventoryDto, ItemRarity, ItemSlot, ShopItemDto } from '../core/api/shop.models';
+import { OwnershipFilter, RARITIES, RARITY_INFO, SLOTS, SLOT_INFO } from '../models/shop-item';
 import { WalletService } from './wallet';
 
+/**
+ * Loja e inventário da Oficina sobre a API. O servidor decide preço, saldo e posse; aqui ficam
+ * o catálogo carregado, os filtros e a última mensagem para o jogador.
+ */
 @Injectable({ providedIn: 'root' })
 export class ShopService {
+  private readonly api = inject(ShopApi);
   private readonly wallet = inject(WalletService);
 
-  activeCategory = signal<ShopCategory>('armas');
-  activeRarity = signal<ItemRarity | 'todas'>('todas');
-  ownershipFilter = signal<OwnershipFilter>('todos');
-  maxPrice = signal(1000);
+  readonly items = signal<ShopItemDto[]>([]);
+  readonly inventory = signal<InventoryDto | null>(null);
+  readonly loading = signal(false);
+  /** Item com uma ação (compra, equipar) em andamento. */
+  readonly busyItemId = signal<number | null>(null);
+  readonly message = signal<{ kind: 'success' | 'error'; text: string } | null>(null);
 
-  equippedItemIds = signal<Set<string>>(new Set());
-  ownedItemIds = signal<Set<string>>(new Set(['i1', 'i5']));
+  readonly activeCategory = signal<ItemSlot>('Weapon');
+  readonly activeRarity = signal<ItemRarity | 'todas'>('todas');
+  readonly ownershipFilter = signal<OwnershipFilter>('todos');
 
-  items = signal<ShopItem[]>([
-    { id: 'i1', name: 'Espada Flamejante', category: 'armas', subcategory: 'Espadas', rarity: 'epica', price: 450, description: 'Uma lâmina forjada nas chamas do compilador.', image: '/assets/shop/sword-fire.png' },
-    { id: 'i2', name: 'Martelo do Refactor', category: 'armas', subcategory: 'Martelos', rarity: 'rara', price: 280, description: 'Esmaga código legado com um golpe.', image: '/assets/shop/hammer.png' },
-    { id: 'i3', name: 'Cajado do Debugger', category: 'armas', subcategory: 'Cajados', rarity: 'lendaria', price: 900, description: 'Revela bugs ocultos no reino.', image: '/assets/shop/staff.png' },
-    { id: 'i4', name: 'Arco da Precisão', category: 'armas', subcategory: 'Arcos', rarity: 'comum', price: 90, description: 'Acerta o alvo com exatidão de tipo.', image: '/assets/shop/bow.png' },
-    { id: 'i5', name: 'Elmo do Arquiteto', category: 'armaduras', subcategory: 'Capacetes', rarity: 'incomum', price: 150, description: 'Protege contra más decisões de design.', image: '/assets/shop/helmet.png' },
-    { id: 'i6', name: 'Armadura de Testes', category: 'armaduras', subcategory: 'Armaduras', rarity: 'rara', price: 320, description: 'Blinda contra regressões inesperadas.', image: '/assets/shop/armor.png' },
-    { id: 'i7', name: 'Capa do Deploy Noturno', category: 'armaduras', subcategory: 'Capas', rarity: 'epica', price: 500, description: 'Invisível durante deploys arriscados.', image: '/assets/shop/cape.png' },
-    { id: 'i8', name: 'Botas do Hot Reload', category: 'armaduras', subcategory: 'Botas', rarity: 'comum', price: 70, description: 'Move-se rápido entre arquivos.', image: '/assets/shop/boots.png' },
-    { id: 'i9', name: 'Dragão Bebê', category: 'pets', subcategory: 'Dragão Bebê', rarity: 'mitica', price: 2000, description: 'Um companheiro lendário que cospe stack traces.', image: '/assets/shop/pet-dragon.png' },
-    { id: 'i10', name: 'Lobo Sentinela', category: 'pets', subcategory: 'Lobo', rarity: 'rara', price: 350, description: 'Vigia seu código enquanto você dorme.', image: '/assets/shop/pet-wolf.png' },
-    { id: 'i11', name: 'Raposa Ágil', category: 'pets', subcategory: 'Raposa', rarity: 'incomum', price: 200, description: 'Rápida como um algoritmo otimizado.', image: '/assets/shop/pet-fox.png' },
-    { id: 'i12', name: 'Coruja Arcana', category: 'pets', subcategory: 'Coruja Arcana', rarity: 'epica', price: 600, description: 'Sábia em todas as linguagens.', image: '/assets/shop/pet-owl.png' },
-    { id: 'i13', name: 'Golem de Pedra', category: 'pets', subcategory: 'Golem', rarity: 'lendaria', price: 850, description: 'Construído com blocos de código robusto.', image: '/assets/shop/pet-golem.png' },
-    { id: 'i14', name: 'Manto do Mago Sênior', category: 'roupas', subcategory: 'Mantos', rarity: 'rara', price: 180, description: 'Aumenta sua sabedoria aparente em code review.', image: '/assets/shop/hat.png' },
-    { id: 'i15', name: 'Túnica do Merge Tranquilo', category: 'roupas', subcategory: 'Túnicas', rarity: 'epica', price: 400, description: 'Veste-se para produção sem conflitos.', image: '/assets/shop/wings.png' },
-    { id: 'i16', name: 'Colete do Deploy de Sexta', category: 'roupas', subcategory: 'Coletes', rarity: 'comum', price: 50, description: 'Para quem tem coragem questionável.', image: '/assets/shop/emote.png' },
-    { id: 'i17', name: 'Vestes do Código Limpo', category: 'roupas', subcategory: 'Vestes', rarity: 'mitica', price: 1500, description: 'Um brilho que só aparece em código bem formatado.', image: '/assets/shop/aura.png' }
-  ]);
-
-  categories: { id: ShopCategory; label: string; icon: string }[] = [
-    { id: 'armas', label: 'Armas', icon: '⚔️' },
-    { id: 'armaduras', label: 'Armaduras', icon: '🛡️' },
-    { id: 'pets', label: 'Pets', icon: '🐉' },
-    { id: 'roupas', label: 'Roupas', icon: '👕' }
-  ];
-
-  rarityOptions: { id: ItemRarity | 'todas'; label: string }[] = [
+  readonly categories = SLOTS.map(id => ({ id, ...SLOT_INFO[id] }));
+  readonly rarityOptions: { id: ItemRarity | 'todas'; label: string }[] = [
     { id: 'todas', label: 'Todas' },
-    { id: 'comum', label: 'Comum' },
-    { id: 'incomum', label: 'Incomum' },
-    { id: 'rara', label: 'Rara' },
-    { id: 'epica', label: 'Épica' },
-    { id: 'lendaria', label: 'Lendária' },
-    { id: 'mitica', label: 'Mítica' }
+    ...RARITIES.map(id => ({ id, label: RARITY_INFO[id].label }))
   ];
 
-  filteredItems = computed(() => {
-    const category = this.activeCategory();
+  readonly filteredItems = computed(() => {
+    const slot = this.activeCategory();
     const rarity = this.activeRarity();
     const ownership = this.ownershipFilter();
-    const price = this.maxPrice();
-    const owned = this.ownedItemIds();
 
-    return this.items().filter(item => {
-      const matchesCategory = item.category === category;
-      const matchesRarity = rarity === 'todas' || item.rarity === rarity;
-      const matchesPrice = item.price <= price;
-      const isOwned = owned.has(item.id);
-      const matchesOwnership =
-        ownership === 'todos' ||
-        (ownership === 'possuidos' && isOwned) ||
-        (ownership === 'nao-possuidos' && !isOwned);
-
-      return matchesCategory && matchesRarity && matchesPrice && matchesOwnership;
-    });
+    return this.items().filter(item =>
+      item.slot === slot &&
+      (rarity === 'todas' || item.rarity === rarity) &&
+      (ownership === 'todos' || (ownership === 'possuidos') === item.owned));
   });
 
-  isOwned(itemId: string): boolean {
-    return this.ownedItemIds().has(itemId);
+  /** Itens do inventário agrupados por slot, na ordem dos slots. */
+  readonly inventoryBySlot = computed(() => {
+    const owned = this.inventory()?.items ?? [];
+    return SLOTS.map(slot => ({
+      slot,
+      ...SLOT_INFO[slot],
+      equipped: owned.find(i => i.item.slot === slot && i.item.equipped)?.item ?? null,
+      items: owned.filter(i => i.item.slot === slot).map(i => i.item)
+    }));
+  });
+
+  load(): void {
+    this.loading.set(true);
+    this.api.items().subscribe({
+      next: items => {
+        this.items.set(items);
+        this.loading.set(false);
+      },
+      error: error => {
+        this.loading.set(false);
+        this.message.set({ kind: 'error', text: toApiError(error).message });
+      }
+    });
   }
 
-  isEquipped(itemId: string): boolean {
-    return this.equippedItemIds().has(itemId);
+  loadInventory(): void {
+    this.api.inventory().subscribe({
+      next: inventory => this.inventory.set(inventory),
+      error: error => this.message.set({ kind: 'error', text: toApiError(error).message })
+    });
   }
 
-  purchaseItem(item: ShopItem): void {
-    if (this.isOwned(item.id) || !this.wallet.hasEnough(item.price)) {
+  isOwned(itemId: number): boolean {
+    return this.items().some(i => i.id === itemId && i.owned);
+  }
+
+  isEquipped(itemId: number): boolean {
+    return this.items().some(i => i.id === itemId && i.equipped);
+  }
+
+  canAfford(item: ShopItemDto): boolean {
+    return this.wallet.hasEnough(item.price, item.currency);
+  }
+
+  purchase(item: ShopItemDto): void {
+    if (item.owned || this.busyItemId() !== null) {
       return;
     }
-    this.wallet.spend(item.price);
-    this.ownedItemIds.update(owned => new Set(owned).add(item.id));
+
+    this.busyItemId.set(item.id);
+    this.message.set(null);
+    this.api.purchase(item.id).subscribe({
+      next: result => {
+        this.busyItemId.set(null);
+        this.wallet.setBalance(result.wallet.gold, result.wallet.jewels);
+        this.items.update(items => items.map(i => (i.id === item.id ? { ...i, owned: true } : i)));
+        this.message.set({ kind: 'success', text: `${item.name} agora é seu. Equipe no Inventário.` });
+        if (this.inventory()) {
+          this.loadInventory();
+        }
+      },
+      error: error => {
+        this.busyItemId.set(null);
+        this.message.set({ kind: 'error', text: toApiError(error).message });
+      }
+    });
   }
 
-  equipItem(item: ShopItem): void {
-    this.equippedItemIds.update(equipped => {
-      const updated = new Set(equipped);
-      const sameSubcategoryOwned = this.items().filter(i => i.category === item.category);
-      sameSubcategoryOwned.forEach(i => updated.delete(i.id));
-      updated.add(item.id);
-      return updated;
+  equip(item: ShopItemDto): void {
+    this.runEquipment(item.id, this.api.equip(item.slot, item.id));
+  }
+
+  unequip(slot: ItemSlot): void {
+    this.runEquipment(null, this.api.unequip(slot));
+  }
+
+  private runEquipment(itemId: number | null, request: ReturnType<ShopApi['inventory']>): void {
+    this.busyItemId.set(itemId ?? -1);
+    this.message.set(null);
+    request.subscribe({
+      next: inventory => {
+        this.busyItemId.set(null);
+        this.applyInventory(inventory);
+      },
+      error: error => {
+        this.busyItemId.set(null);
+        this.message.set({ kind: 'error', text: toApiError(error).message });
+      }
     });
+  }
+
+  /** O inventário devolvido manda nos indicadores "equipado" do catálogo. */
+  private applyInventory(inventory: InventoryDto): void {
+    this.inventory.set(inventory);
+    const equipped = new Set(inventory.equipped.map(e => e.itemId));
+    this.items.update(items => items.map(i => ({ ...i, equipped: equipped.has(i.id) })));
   }
 }

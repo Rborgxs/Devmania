@@ -1,21 +1,182 @@
 .duel {
+  position: relative;
   display: flex;
   flex-direction: column;
   height: 100vh;
   overflow: hidden;
-  background: var(--color-black);
+  background: linear-gradient(rgba(32, 30, 26, 0.92), rgba(32, 30, 26, 0.92)), var(--duel-bg) center / cover, var(--color-black);
 }
 
 .duel__body {
   display: grid;
   grid-template-columns: 1fr 1.4fr;
   flex: 1;
+  min-height: 0;
   overflow: hidden;
 }
 
-/* ===========================
-   RESPONSIVO TABLET/MOBILE
-=========================== */
+.duel__banner {
+  padding: var(--space-xs) var(--space-md);
+  font-family: var(--fonte-std);
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+.duel__banner--warning {
+  background: var(--color-warning);
+  color: var(--color-black);
+}
+
+/* ---------- Palco das animações ---------- */
+.duel__stage {
+  position: fixed;
+  inset: 0;
+  z-index: 280;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 12vw;
+  background: rgba(0, 0, 0, 0.7);
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.duel__fighter {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.duel__fighter img {
+  width: min(22vw, 180px);
+  height: min(22vw, 180px);
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.duel__fighter--right img {
+  transform: scaleX(-1);
+}
+
+.duel__hp {
+  width: min(22vw, 180px);
+  height: 10px;
+  border: 2px solid var(--color-yellow-secundary);
+  border-radius: var(--radius-sm);
+  background: var(--color-black);
+  overflow: hidden;
+}
+
+.duel__hp-fill {
+  height: 100%;
+  background: var(--color-success);
+}
+
+.duel__hp-fill--opponent {
+  background: var(--color-danger);
+}
+
+.duel__stage-banner {
+  font-family: var(--fonte-title);
+  color: var(--color-yellow-primary);
+  font-size: clamp(1.4rem, 4vw, 2.6rem);
+  text-shadow: 0 4px 0 var(--color-brown-primary);
+  text-align: center;
+}
+
+.duel__flash {
+  position: absolute;
+  inset: 0;
+  background: var(--color-white);
+  opacity: 0;
+  visibility: hidden;
+}
+
+.duel__swap {
+  position: fixed;
+  top: 6rem;
+  left: 50%;
+  translate: -50% 0;
+  z-index: 260;
+  padding: var(--space-xs) var(--space-lg);
+  border-radius: var(--radius-full);
+  background: var(--color-yellow-primary);
+  color: var(--color-black);
+  font-family: var(--fonte-std);
+  visibility: hidden;
+  opacity: 0;
+}
+
+/* ---------- Conexão e erros ---------- */
+.duel__overlay,
+.duel__fatal {
+  position: fixed;
+  inset: 0;
+  z-index: 290;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  background: rgba(0, 0, 0, 0.85);
+  color: var(--color-yellow-secundary);
+  font-family: var(--fonte-std);
+  text-align: center;
+  padding: var(--space-lg);
+}
+
+.duel__overlay-title {
+  font-family: var(--fonte-title);
+  color: var(--color-yellow-primary);
+  font-size: 1.4rem;
+}
+
+.duel__fatal-actions {
+  display: flex;
+  gap: var(--space-sm);
+}
+
+.duel__btn {
+  padding: var(--space-xs) var(--space-lg);
+  border: 2px solid var(--color-yellow-primary);
+  border-radius: var(--radius-sm);
+  background: var(--color-brown-primary);
+  color: var(--color-yellow-secundary);
+  font-family: var(--fonte-std);
+  cursor: pointer;
+}
+
+.duel__notices {
+  position: fixed;
+  right: var(--space-md);
+  bottom: var(--space-md);
+  z-index: 300;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  max-width: min(24rem, 90vw);
+}
+
+.duel__notice {
+  padding: var(--space-sm);
+  border: none;
+  border-left: 4px solid var(--color-info);
+  border-radius: var(--radius-sm);
+  background: var(--color-brown-primary);
+  color: var(--color-yellow-secundary);
+  font-family: var(--fonte-std);
+  font-size: 0.85rem;
+  text-align: left;
+  box-shadow: var(--shadow-md);
+  cursor: pointer;
+}
+
+.duel__notice[data-tone='success'] { border-left-color: var(--color-success); }
+.duel__notice[data-tone='warning'] { border-left-color: var(--color-warning); }
+.duel__notice[data-tone='error'] { border-left-color: var(--color-danger); }
+
 @media (max-width: 900px) {
   .duel {
     height: auto;
@@ -26,13 +187,5 @@
   .duel__body {
     grid-template-columns: 1fr;
     overflow: visible;
-  }
-
-  .duel__body > app-duel-problem-panel {
-    min-height: 35vh;
-  }
-
-  .duel__body > app-duel-editor {
-    min-height: 65vh;
   }
 }

@@ -1,0 +1,254 @@
+// Tipos que espelham os DTOs de duelo da API (backend/src/DevMania.Application/Dtos/DuelDtos.cs).
+// Valem para o REST e para os hubs do SignalR: os dois usam camelCase e enums como texto.
+
+import { Difficulty, ExampleDto, League, TestResult } from './api.models';
+
+export type GameMode = 'Fit' | 'Fix' | 'Style';
+export type MatchKind = 'Ranked' | 'Placement' | 'Tournament';
+export type MatchStatus = 'InProgress' | 'Finished' | 'Annulled';
+export type MatchEndReason = 'RoundsWon' | 'Forfeit' | 'Disconnected' | 'Annulled' | 'PlacementCompleted';
+export type ReportReason = 'Offensive' | 'Cheating' | 'Abandonment' | 'Other';
+export type DuelResultKind = 'Victory' | 'Defeat' | 'Annulled' | 'PlacementCompleted';
+
+/** Por que a rodada (re)começou: rodada nova, tempo esgotado ou pulo aceito. */
+export type ProblemChangeReason = 'NewRound' | 'TimeUp' | 'Skipped';
+
+/** Placar por jogador: a chave é o UserId. */
+export type Score = Record<string, number>;
+
+// ---------- Matchmaking ----------
+
+/** Evento QueueStatus (a cada 5 s): espera, faixa atual de rating (±window) e jogadores na fila. */
+export interface QueueStatusDto {
+  mode: GameMode;
+  rating: number;
+  waitedSeconds: number;
+  window: number;
+  playersInQueue: number;
+}
+
+/** Evento MatchFound e resposta de POST /placement/start. */
+export interface MatchFoundDto {
+  matchId: string;
+  kind: MatchKind;
+}
+
+// ---------- Estado do duelo ----------
+
+export interface DuelPlayerDto {
+  userId: string;
+  displayName: string;
+  avatarUrl: string | null;
+  isBot: boolean;
+  connected: boolean;
+  roundsWon: number;
+  skipsLeft: number;
+  queuePosition: number | null;
+}
+
+/** Problema da rodada. Só os exemplos aparecem; os testes nunca saem do servidor. */
+export interface DuelProblemView {
+  id: number;
+  title: string;
+  description: string;
+  functionName: string;
+  starterCode: string;
+  examples: ExampleDto[];
+  difficulty: Difficulty;
+  testCount: number;
+}
+
+export interface SkipRequestDto {
+  requestedBy: string;
+  expiresAt: string;
+}
+
+export interface ChatMessageDto {
+  fromUserId: string;
+  displayName: string;
+  text: string;
+  at: string;
+}
+
+/** Resposta de JoinMatch: estado completo, também usado ao reconectar. */
+export interface MatchStateDto {
+  matchId: string;
+  kind: MatchKind;
+  league: League;
+  backgroundId: string;
+  you: string;
+  round: number;
+  maxRounds: number;
+  players: DuelPlayerDto[];
+  problem: DuelProblemView | null;
+  roundStartedAt: string | null;
+  roundDeadline: string | null;
+  serverTime: string;
+  skipRequest: SkipRequestDto | null;
+  draft: string;
+  chat: ChatMessageDto[];
+  finished: boolean;
+}
+
+export interface RoundStartedDto {
+  round: number;
+  problem: DuelProblemView;
+  startedAt: string;
+  deadline: string;
+  serverTime: string;
+  reason: ProblemChangeReason;
+  score: Score;
+}
+
+/** Evento ValidationResult, só para quem enviou. Os testes ocultos vêm mascarados. */
+export interface DuelValidationResultDto {
+  passed: boolean;
+  compileError: boolean;
+  message: string | null;
+  passedTests: number;
+  totalTests: number;
+  tests: TestResult[];
+}
+
+export interface PlacementResultDto {
+  points: number;
+  league: League;
+  division: number;
+  solved: Difficulty[];
+}
+
+/** Evento MatchEnded: pop-up de recompensas, por jogador. */
+export interface MatchRewardDto {
+  matchId: string;
+  result: DuelResultKind;
+  reason: MatchEndReason;
+  score: Score;
+  gold: number;
+  goldBalance: number;
+  ratingVisible: boolean;
+  ratingBefore: number | null;
+  ratingAfter: number | null;
+  ratingDelta: number | null;
+  placement: PlacementResultDto | null;
+  /** Bits que a partida somou na semana (seção 5.4). */
+  bits: number;
+  /** Falso depois das 20 partidas da semana, na desistência da 1ª rodada, na anulada e na colocação. */
+  bitsCounted: boolean;
+}
+
+// ---------- Eventos com payload anônimo no servidor ----------
+
+export interface PlayerRefEvent {
+  playerId: string;
+}
+
+export interface ValidationQueuedEvent {
+  playerId: string;
+  position: number;
+}
+
+export interface ValidationFinishedEvent {
+  playerId: string;
+  passed: boolean;
+}
+
+export interface ValidationDiscardedEvent {
+  message: string;
+}
+
+export interface RoundWonEvent {
+  round: number;
+  winnerId: string;
+  score: Score;
+}
+
+export interface RoundEvent {
+  round: number;
+}
+
+export interface SkipAnsweredEvent {
+  requestedBy: string;
+  accepted: boolean;
+}
+
+export interface SkipExpiredEvent {
+  requestedBy: string;
+}
+
+export interface OpponentDisconnectedEvent {
+  playerId: string;
+  graceUntil: string;
+}
+
+export interface MentorMessageEvent {
+  text: string;
+  at: string;
+}
+
+// ---------- REST ----------
+
+export interface MatchPlayerSummaryDto {
+  userId: string;
+  displayName: string;
+  roundsWon: number;
+  forfeited: boolean;
+  ratingDelta: number | null;
+  goldEarned: number;
+}
+
+export interface MatchSummaryDto {
+  id: string;
+  mode: GameMode;
+  kind: MatchKind;
+  status: MatchStatus;
+  league: League;
+  startedAt: string;
+  endedAt: string | null;
+  winnerId: string | null;
+  endReason: MatchEndReason | null;
+  players: MatchPlayerSummaryDto[];
+}
+
+export interface PlacementStatusDto {
+  done: boolean;
+  league: League | null;
+  division: number | null;
+  activeMatchId: string | null;
+}
+
+/** Nomes dos eventos do DuelHub (DuelEvents no DuelCoordinator.cs). */
+export const DuelEvent = {
+  RoundStarted: 'RoundStarted',
+  ValidationQueued: 'ValidationQueued',
+  ValidationStarted: 'ValidationStarted',
+  ValidationResult: 'ValidationResult',
+  ValidationFinished: 'ValidationFinished',
+  ValidationDiscarded: 'ValidationDiscarded',
+  RoundWon: 'RoundWon',
+  RoundUnsolved: 'RoundUnsolved',
+  BotFinished: 'BotFinished',
+  SkipRequested: 'SkipRequested',
+  SkipAnswered: 'SkipAnswered',
+  SkipExpired: 'SkipExpired',
+  OpponentDisconnected: 'OpponentDisconnected',
+  OpponentReconnected: 'OpponentReconnected',
+  ChatMessage: 'ChatMessage',
+  MentorMessage: 'MentorMessage',
+  MatchEnded: 'MatchEnded'
+} as const;
+
+export type DuelEventName = (typeof DuelEvent)[keyof typeof DuelEvent];
+
+/** Nomes dos eventos do MatchmakingHub (MatchmakingService.cs). */
+export const MatchmakingEvent = {
+  QueueStatus: 'QueueStatus',
+  MatchFound: 'MatchFound'
+} as const;
+
+/** Rótulos dos motivos de denúncia, na ordem do enum ReportReason. */
+export const REPORT_REASONS: { value: ReportReason; label: string }[] = [
+  { value: 'Offensive', label: 'Linguagem ofensiva' },
+  { value: 'Cheating', label: 'Trapaça' },
+  { value: 'Abandonment', label: 'Abandono' },
+  { value: 'Other', label: 'Outro motivo' }
+];

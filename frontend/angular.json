@@ -32,10 +32,13 @@
             "styles": [
               "src/styles.css"
             ],
+            "loader": {
+              ".ttf": "file"
+            },
             "server": "src/main.server.ts",
             "outputMode": "server",
             "security": {
-              "allowedHosts": []
+              "allowedHosts": ["devmania.dev", "homologacao.devmania.dev", "localhost"]
             },
             "ssr": {
               "entry": "src/server.ts"

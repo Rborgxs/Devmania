@@ -30,7 +30,14 @@ export interface PlayerLeagueDto {
   division: number | null;
   placementDone: boolean;
   ratingVisible: boolean;
+  /** Modos que a liga libera: Fix em Safira, Style em Rubi (seção 5.1). */
+  unlockedModes: GameModeName[];
+  /** Torneios a partir de Safira. */
+  canJoinTournaments: boolean;
 }
+
+/** Mesmo tipo que GameMode em duel.models (repetido para este arquivo não depender dele). */
+export type GameModeName = 'Fit' | 'Fix' | 'Style';
 
 export interface PlayerRatingsDto {
   fit: number | null;

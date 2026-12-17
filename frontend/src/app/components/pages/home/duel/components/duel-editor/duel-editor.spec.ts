@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { DuelEditor } from './duel-editor';
+import { DuelSession } from '../../../../../../services/duel-session';
 
 describe('DuelEditor', () => {
   let component: DuelEditor;
@@ -9,6 +10,7 @@ describe('DuelEditor', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [DuelEditor],
+      providers: [DuelSession],
     }).compileComponents();
 
     fixture = TestBed.createComponent(DuelEditor);

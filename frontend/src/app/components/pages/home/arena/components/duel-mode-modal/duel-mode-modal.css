@@ -55,3 +55,17 @@
   background: var(--color-purple);
   border-color: var(--color-yellow-primary);
 }
+.duel-mode-modal__option--disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.duel-mode-modal__soon {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}

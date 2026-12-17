@@ -1,0 +1,36 @@
+<div class="duel-chat">
+  <div class="duel-chat__messages" #list aria-live="polite">
+    @for (message of session.chat(); track $index) {
+      <p class="duel-chat__message" [class.duel-chat__message--mine]="isMine(message.fromUserId)">
+        <span class="duel-chat__author">{{ isMine(message.fromUserId) ? 'Você' : message.displayName }}</span>
+        <span class="duel-chat__text">{{ message.text }}</span>
+        <time class="duel-chat__time">{{ time(message.at) }}</time>
+      </p>
+    } @empty {
+      <p class="duel-chat__empty">Nenhuma mensagem ainda. Um "bom duelo" sempre cai bem.</p>
+    }
+  </div>
+
+  @if (showEmojis()) {
+    <div class="duel-chat__emojis" role="group" aria-label="Enviar emoji">
+      @for (emoji of emojis; track emoji) {
+        <button type="button" class="duel-chat__emoji" (click)="sendEmoji(emoji)" [attr.aria-label]="'Enviar ' + emoji">{{ emoji }}</button>
+      }
+    </div>
+  }
+
+  <form class="duel-chat__form" (ngSubmit)="send()">
+    <button type="button" class="duel-chat__icon-btn" (click)="showEmojis.set(!showEmojis())"
+      [attr.aria-expanded]="showEmojis()" aria-label="Emojis">😀</button>
+    <input class="duel-chat__input" name="chat" [ngModel]="text()" (ngModelChange)="text.set($event)"
+      [maxlength]="maxLength" placeholder="Mensagem" autocomplete="off" aria-label="Mensagem para o adversário">
+    <button type="submit" class="duel-chat__send" [disabled]="!text().trim() || sending()">Enviar</button>
+  </form>
+
+  <div class="duel-chat__footer">
+    <span>{{ text().length }}/{{ maxLength }}</span>
+    @if (canReport()) {
+      <button type="button" class="duel-chat__report" (click)="reportRequested.emit()">🚩 Denunciar adversário</button>
+    }
+  </div>
+</div>

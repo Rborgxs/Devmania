@@ -115,3 +115,29 @@
     grid-template-columns: 1fr;
   }
 }
+.mode-card {
+  position: relative;
+}
+
+.mode-card--locked {
+  opacity: 0.55;
+  cursor: not-allowed;
+  filter: grayscale(0.6);
+}
+
+.mode-card__lock {
+  position: absolute;
+  top: var(--space-xs);
+  right: var(--space-xs);
+  padding: 2px var(--space-xs);
+  border-radius: var(--radius-sm);
+  background: var(--color-brown-primary);
+  color: var(--color-yellow-secundary);
+  font-family: var(--fonte-std);
+  font-size: 0.7rem;
+}
+
+.mode-selector__duel-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

@@ -1,29 +1,70 @@
 <div class="duel-problem-panel">
-  <span class="duel-problem-panel__label">Problema</span>
+  <div class="duel-problem-panel__tabs" role="tablist">
+    <button type="button" role="tab" class="duel-problem-panel__tab" [class.duel-problem-panel__tab--active]="tab() === 'problem'"
+      [attr.aria-selected]="tab() === 'problem'" (click)="open('problem')">Problema</button>
+    @if (session.isPlacement()) {
+      <button type="button" role="tab" class="duel-problem-panel__tab" [class.duel-problem-panel__tab--active]="tab() === 'mentor'"
+        [attr.aria-selected]="tab() === 'mentor'" (click)="open('mentor')">
+        Mestre
+        @if (unreadMentor() > 0) { <span class="duel-problem-panel__badge">{{ unreadMentor() }}</span> }
+      </button>
+    }
+    <button type="button" role="tab" class="duel-problem-panel__tab" [class.duel-problem-panel__tab--active]="tab() === 'chat'"
+      [attr.aria-selected]="tab() === 'chat'" (click)="open('chat')">
+      Chat
+      @if (unreadChat() > 0) { <span class="duel-problem-panel__badge">{{ unreadChat() }}</span> }
+    </button>
+  </div>
 
-  @if (currentProblem(); as problem) {
-    <h2 class="duel-problem-panel__title">{{ problem.title }}</h2>
-    <p class="duel-problem-panel__description">{{ problem.description }}</p>
+  @switch (tab()) {
+    @case ('problem') {
+      @if (session.problem(); as problem) {
+        <span class="duel-problem-panel__label">{{ difficulty() }} · {{ problem.testCount }} testes</span>
+        <h2 class="duel-problem-panel__title">{{ problem.title }}</h2>
+        <p class="duel-problem-panel__description">{{ problem.description }}</p>
 
-    <section class="duel-problem-panel__section">
-      <h3 class="duel-problem-panel__heading">Exemplos</h3>
-      @for (example of problem.examples; track example.input) {
-        <div class="duel-problem-panel__example">
-          <code>{{ example.input }}</code>
-          <code>{{ example.output }}</code>
-        </div>
-      }
-    </section>
+        <section class="duel-problem-panel__section">
+          <h3 class="duel-problem-panel__heading">Função</h3>
+          <code class="duel-problem-panel__code">{{ problem.functionName }}(…)</code>
+        </section>
 
-    <section class="duel-problem-panel__section">
-      <h3 class="duel-problem-panel__heading">Restrições</h3>
-      <ul class="duel-problem-panel__list">
-        @for (restriction of problem.restrictions; track restriction) {
-          <li><code>{{ restriction }}</code></li>
+        @if (problem.examples.length) {
+          <section class="duel-problem-panel__section">
+            <h3 class="duel-problem-panel__heading">Exemplos</h3>
+            @for (example of problem.examples; track $index) {
+              <div class="duel-problem-panel__example">
+                <code>{{ example.input }}</code>
+                <code>→ {{ example.output }}</code>
+                @if (example.explanation) {
+                  <small>{{ example.explanation }}</small>
+                }
+              </div>
+            }
+          </section>
         }
-      </ul>
-    </section>
-  } @else {
-    <p class="duel-problem-panel__done">Você concluiu todos os problemas!</p>
+
+        <p class="duel-problem-panel__note">Os testes ficam no servidor: só os exemplos aparecem aqui.</p>
+      } @else {
+        <p class="duel-problem-panel__description">Aguardando o problema da rodada…</p>
+      }
+    }
+    @case ('mentor') {
+      <div class="duel-problem-panel__mentor">
+        @if (master(); as master) {
+          <div class="duel-problem-panel__master">
+            <img [src]="masterAvatar()" [alt]="master.name">
+            <span>{{ master.name }}, {{ master.title }}</span>
+          </div>
+        }
+        @for (message of session.mentor(); track $index) {
+          <p class="duel-problem-panel__mentor-line">{{ message.text }}</p>
+        } @empty {
+          <p class="duel-problem-panel__description">Seu mestre vai guiar você a cada desafio.</p>
+        }
+      </div>
+    }
+    @case ('chat') {
+      <app-duel-chat (reportRequested)="reportRequested.emit()"></app-duel-chat>
+    }
   }
 </div>

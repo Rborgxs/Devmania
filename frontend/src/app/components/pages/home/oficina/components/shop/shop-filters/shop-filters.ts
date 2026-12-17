@@ -1,6 +1,8 @@
 import { Component, inject } from '@angular/core';
 import { ShopService } from '../../../../../../../services/shop';
-import { OwnershipFilter, ItemRarity } from '../../../../../../../models/shop-item';
+import { OwnershipFilter } from '../../../../../../../models/shop-item';
+import { ItemRarity } from '../../../../../../../core/api/shop.models';
+import { WalletService } from '../../../../../../../services/wallet';
 
 @Component({
   selector: 'app-shop-filters',
@@ -12,6 +14,7 @@ import { OwnershipFilter, ItemRarity } from '../../../../../../../models/shop-it
 })
 export class ShopFilters {
   shopService = inject(ShopService);
+  readonly wallet = inject(WalletService);
 
   ownershipOptions: { id: OwnershipFilter; label: string }[] = [
     { id: 'todos', label: 'Todos' },
@@ -22,10 +25,5 @@ export class ShopFilters {
   onRarityChange(event: Event): void {
     const value = (event.target as HTMLSelectElement).value as ItemRarity | 'todas';
     this.shopService.activeRarity.set(value);
-  }
-
-  onPriceInput(event: Event): void {
-    const value = Number((event.target as HTMLInputElement).value);
-    this.shopService.maxPrice.set(value);
   }
 }

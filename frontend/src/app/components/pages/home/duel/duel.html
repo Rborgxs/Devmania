@@ -1,12 +1,74 @@
-<div class="duel">
-  <app-duel-header></app-duel-header>
+<div class="duel" [style.--duel-bg]="'url(' + background() + ')'">
+  @if (session.fatalError(); as error) {
+    <div class="duel__fatal" role="alert">
+      <p>{{ error }}</p>
+      <div class="duel__fatal-actions">
+        <button type="button" class="duel__btn" (click)="session.retryConnection()">Tentar de novo</button>
+        <button type="button" class="duel__btn" (click)="backToArena()">Voltar à Arena</button>
+      </div>
+    </div>
+  } @else {
+    <app-duel-header></app-duel-header>
 
-  <div class="duel__body">
-    <app-duel-problem-panel></app-duel-problem-panel>
-    <app-duel-editor></app-duel-editor>
+    @if (session.opponentGraceLeftMs() !== null && !session.finished()) {
+      <div class="duel__banner duel__banner--warning" role="status">
+        {{ session.opponent()?.displayName }} caiu. Ele tem {{ graceSeconds() }} s para voltar; continue jogando.
+      </div>
+    }
+
+    <div class="duel__body">
+      <app-duel-problem-panel (reportRequested)="reportOpen.set(true)"></app-duel-problem-panel>
+      <app-duel-editor (forfeitRequested)="forfeitOpen.set(true)"></app-duel-editor>
+    </div>
+  }
+
+  <!-- Palco das animações de embate e de fim de rodada (GSAP). -->
+  <div class="duel__stage" #stage aria-hidden="true">
+    <div class="duel__fighter duel__fighter--left">
+      <div class="duel__hp"><div class="duel__hp-fill" #stageLeftHp></div></div>
+      <img #stageLeft [src]="myAvatar()" alt="">
+    </div>
+    <span class="duel__stage-banner" #stageBanner></span>
+    <div class="duel__fighter duel__fighter--right">
+      <div class="duel__hp"><div class="duel__hp-fill duel__hp-fill--opponent" #stageRightHp></div></div>
+      <img #stageRight [src]="opponentAvatar()" alt="">
+    </div>
+    <div class="duel__flash" #stageFlash></div>
   </div>
 
-  @if (duelState.matchEnded()) {
-    <app-duel-result></app-duel-result>
+  <div class="duel__swap" #swapBanner role="status">Problema trocado: cronômetro cheio</div>
+
+  @if (session.connection() === 'reconnecting') {
+    <div class="duel__overlay" role="alert">
+      <p class="duel__overlay-title">Reconectando…</p>
+      <p>Você tem 30 segundos para voltar. Não feche esta aba.</p>
+    </div>
+  } @else if (session.connection() === 'lost' && !session.fatalError() && !session.finished()) {
+    <div class="duel__overlay" role="alert">
+      <p class="duel__overlay-title">Conexão perdida</p>
+      <p>Se você voltar em até 30 segundos, a partida continua de onde parou.</p>
+      <button type="button" class="duel__btn" (click)="session.retryConnection()">Reconectar</button>
+    </div>
+  } @else if (session.connection() === 'connecting') {
+    <div class="duel__overlay" role="status">
+      <p class="duel__overlay-title">Entrando na partida…</p>
+    </div>
   }
+
+  <div class="duel__notices" aria-live="polite">
+    @for (notice of session.notices(); track notice.id) {
+      <button type="button" class="duel__notice" [attr.data-tone]="notice.tone" (click)="session.dismissNotice(notice.id)">
+        {{ notice.text }}
+      </button>
+    }
+  </div>
+
+  <app-duel-dialogs
+    [forfeitOpen]="forfeitOpen()"
+    [reportOpen]="reportOpen()"
+    (forfeitClosed)="forfeitOpen.set(false)"
+    (reportClosed)="reportOpen.set(false)"
+  ></app-duel-dialogs>
+
+  <app-duel-result></app-duel-result>
 </div>

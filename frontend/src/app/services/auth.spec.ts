@@ -18,7 +18,7 @@ const player: PlayerMe = {
   master: null,
   gold: 50,
   jewels: 0,
-  league: { league: null, division: null, placementDone: false, ratingVisible: false },
+  league: { league: null, division: null, placementDone: false, ratingVisible: false, unlockedModes: [], canJoinTournaments: false },
   ratings: { fit: null, fix: null, style: null, overall: null }
 };
 

@@ -21,6 +21,7 @@ export class OficinaTabs {
   tabs: TabOption[] = [
     { id: 'avatar', label: 'Avatar', icon: '🧙' },
     { id: 'loja', label: 'Loja', icon: '🛒' },
+    { id: 'inventario', label: 'Inventário', icon: '🎒' },
     { id: 'perfil', label: 'Perfil', icon: '👤' }
   ];
 }

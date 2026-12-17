@@ -1,30 +1,37 @@
-<div class="shop-item-card" [attr.data-rarity]="item().rarity">
-  <img class="shop-item-card__image" [src]="item().image" [alt]="item().name">
+<div class="shop-item-card" [attr.data-rarity]="rarity().slug">
+  @if (item().assetUrl; as asset) {
+    <img class="shop-item-card__image" [src]="asset" [alt]="item().name">
+  } @else {
+    <span class="shop-item-card__image shop-item-card__icon" aria-hidden="true">{{ slotIcon() }}</span>
+  }
 
   <div class="shop-item-card__body">
     <h3 class="shop-item-card__name">{{ item().name }}</h3>
+    <span class="shop-item-card__rarity">{{ rarity().label }}</span>
+    <p class="shop-item-card__description">{{ item().description }}</p>
 
-    @if (!shopService.isOwned(item().id)) {
-      <span class="shop-item-card__price">{{ item().price }} moedas</span>
+    @if (!item().owned) {
+      <span class="shop-item-card__price">{{ item().currency === 'Gold' ? '🪙' : '💎' }} {{ price() }}</span>
     }
 
-    @if (shopService.isOwned(item().id)) {
+    @if (item().owned) {
       <button
         class="shop-item-card__action-btn shop-item-card__action-btn--equip"
-        [class.shop-item-card__action-btn--equipped]="shopService.isEquipped(item().id)"
+        [class.shop-item-card__action-btn--equipped]="item().equipped"
         type="button"
+        [disabled]="busy()"
         (click)="onActionClick()"
       >
-        {{ shopService.isEquipped(item().id) ? 'Equipado' : 'Equipar' }}
+        {{ item().equipped ? 'Equipado · remover' : 'Equipar' }}
       </button>
     } @else {
       <button
         class="shop-item-card__action-btn"
         type="button"
-        [disabled]="!canAfford()"
+        [disabled]="!canAfford() || busy()"
         (click)="onActionClick()"
       >
-        {{ canAfford() ? 'Comprar' : 'Moedas Insuficientes' }}
+        {{ busy() ? 'Comprando...' : canAfford() ? 'Comprar' : (item().currency === 'Gold' ? 'Ouro insuficiente' : 'Joias insuficientes') }}
       </button>
     }
   </div>

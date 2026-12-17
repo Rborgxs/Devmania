@@ -1,0 +1,55 @@
+@if (session.mustAnswerSkip() && !session.finished()) {
+  <div class="duel-dialog__overlay">
+    <div class="duel-dialog" role="alertdialog" aria-modal="true" aria-labelledby="skip-title">
+      <h2 id="skip-title" class="duel-dialog__title">{{ session.opponent()?.displayName }} pediu para pular</h2>
+      <p class="duel-dialog__text">
+        Se você aceitar, o problema é trocado por outro da mesma dificuldade e o cronômetro recomeça cheio.
+      </p>
+      <p class="duel-dialog__countdown" aria-live="polite">Responda em {{ skipSeconds() }} s</p>
+      <div class="duel-dialog__actions">
+        <button type="button" class="duel-dialog__btn" (click)="answerSkip(false)">Recusar</button>
+        <button type="button" class="duel-dialog__btn duel-dialog__btn--primary" (click)="answerSkip(true)">Aceitar</button>
+      </div>
+    </div>
+  </div>
+}
+
+@if (forfeitOpen()) {
+  <div class="duel-dialog__overlay" (click)="forfeitClosed.emit()">
+    <div class="duel-dialog" role="alertdialog" aria-modal="true" aria-labelledby="forfeit-title" (click)="$event.stopPropagation()">
+      <h2 id="forfeit-title" class="duel-dialog__title">{{ session.isPlacement() ? 'Encerrar a colocação?' : 'Desistir da partida?' }}</h2>
+      <p class="duel-dialog__text">{{ forfeitText() }}</p>
+      <div class="duel-dialog__actions">
+        <button type="button" class="duel-dialog__btn" (click)="forfeitClosed.emit()">Continuar jogando</button>
+        <button type="button" class="duel-dialog__btn duel-dialog__btn--danger" (click)="confirmForfeit()">
+          {{ session.isPlacement() ? 'Encerrar' : 'Desistir' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+@if (reportOpen()) {
+  <div class="duel-dialog__overlay" (click)="reportClosed.emit()">
+    <form class="duel-dialog" role="dialog" aria-modal="true" aria-labelledby="report-title"
+      (click)="$event.stopPropagation()" (ngSubmit)="sendReport()">
+      <h2 id="report-title" class="duel-dialog__title">Denunciar {{ session.opponent()?.displayName }}</h2>
+      <p class="duel-dialog__text">As últimas mensagens do chat vão junto para a moderação.</p>
+      <fieldset class="duel-dialog__reasons">
+        <legend class="duel-dialog__text">Motivo</legend>
+        @for (option of reasons; track option.value) {
+          <label class="duel-dialog__reason">
+            <input type="radio" name="reason" [value]="option.value" [ngModel]="reason()" (ngModelChange)="reason.set($event)">
+            {{ option.label }}
+          </label>
+        }
+      </fieldset>
+      <textarea class="duel-dialog__comment" name="comment" rows="3" maxlength="500" placeholder="Comentário (opcional)"
+        [ngModel]="comment()" (ngModelChange)="comment.set($event)" aria-label="Comentário"></textarea>
+      <div class="duel-dialog__actions">
+        <button type="button" class="duel-dialog__btn" (click)="reportClosed.emit()">Cancelar</button>
+        <button type="submit" class="duel-dialog__btn duel-dialog__btn--danger" [disabled]="!reason() || sending()">Enviar denúncia</button>
+      </div>
+    </form>
+  </div>
+}

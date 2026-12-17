@@ -2,43 +2,60 @@
   <div class="duel-editor__code-area">
     <div class="duel-editor__toolbar">
       <span class="duel-editor__function-name">
-        @if (currentProblem()) {
-          {{ currentProblem().functionSignature.split('(')[0] }}
-        }
+        @if (session.problem(); as problem) { JavaScript · {{ problem.functionName }}(…) }
       </span>
-      <button
-        class="duel-editor__submit-btn"
-        type="button"
-        [disabled]="duelState.matchEnded() || !currentProblem()"
-        (click)="submitSolution()"
-      >
-        Enviar Solução
-      </button>
+      <div class="duel-editor__actions">
+        @if (session.kind() === 'Ranked') {
+          <button class="duel-editor__ghost-btn" type="button" [disabled]="!session.canRequestSkip()" (click)="session.requestSkip()"
+            title="Depois de 30 s de rodada, até 2 vezes por partida, com o aceite do adversário">
+            {{ skipLabel() }}
+          </button>
+        }
+        <button class="duel-editor__ghost-btn duel-editor__ghost-btn--danger" type="button"
+          [disabled]="session.finished()" (click)="forfeitRequested.emit()">
+          {{ session.isPlacement() ? 'Encerrar' : 'Desistir' }}
+        </button>
+        <button class="duel-editor__submit-btn" type="button" [disabled]="!session.canSubmit()" (click)="session.submit()">
+          Testar
+        </button>
+      </div>
     </div>
 
     <div class="duel-editor__textarea-wrapper">
-      <textarea
-        class="duel-editor__textarea"
-        spellcheck="false"
-        autocomplete="off"
-        autocorrect="off"
-        autocapitalize="off"
-        [(ngModel)]="localCode"
-        (ngModelChange)="onCodeChange($event)"
-        (keydown.Tab)="onTab($event)"
-      ></textarea>
+      <app-monaco-editor
+        [value]="session.code()"
+        [version]="session.codeVersion()"
+        [readOnly]="session.finished()"
+        ariaLabel="Editor de código do duelo (JavaScript)"
+        (valueChange)="session.updateCode($event)"
+        (blocked)="onBlocked()"
+      ></app-monaco-editor>
     </div>
   </div>
 
-  <div class="duel-editor__console">
-    <span class="duel-editor__console-header">Saída</span>
-    <div class="duel-editor__console-lines">
-      @for (entry of consoleEntries(); track entry.id) {
-        <p class="duel-editor__console-line" [class.duel-editor__console-line--fail]="!entry.success">
-          {{ entry.message }}
+  <div class="duel-editor__console" #terminal>
+    <span class="duel-editor__console-header">Terminal</span>
+    <div class="duel-editor__console-lines" aria-live="polite">
+      @if (queueLine(); as line) {
+        <p class="duel-editor__console-line duel-editor__console-line--info">{{ line }}</p>
+      }
+      @if (result(); as result) {
+        <p class="duel-editor__console-line" [class.duel-editor__console-line--fail]="!result.passed">
+          {{ result.message }} ({{ result.passedTests }}/{{ result.totalTests }})
         </p>
-      } @empty {
-        <p class="duel-editor__console-empty">Envie sua solução para ver o resultado aqui.</p>
+        @for (test of result.tests; track test.order) {
+          <p class="duel-editor__console-line" [class.duel-editor__console-line--fail]="!test.passed">{{ testLine(test) }}</p>
+          @if (!test.hidden && !test.passed && test.inputJson) {
+            <p class="duel-editor__console-detail">entrada {{ test.inputJson }} · esperado {{ test.expectedJson }} · recebido {{ test.actualJson ?? '—' }}</p>
+          }
+          @for (log of test.logs; track $index) {
+            <p class="duel-editor__console-detail">› {{ log }}</p>
+          }
+        }
+      } @else if (discardedMessage()) {
+        <p class="duel-editor__console-line duel-editor__console-line--info">{{ discardedMessage() }}</p>
+      } @else if (!queueLine()) {
+        <p class="duel-editor__console-empty">Clique em Testar: seu código entra na fila única da partida e é testado no servidor.</p>
       }
     </div>
   </div>

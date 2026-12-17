@@ -1,16 +1,63 @@
-import { Component, inject, computed } from '@angular/core';
-import { DuelStateService } from '../../../../../../services/duel-state';
+import { Component, computed, effect, inject, output, signal, untracked } from '@angular/core';
+import { DuelSession } from '../../../../../../services/duel-session';
+import { AuthService } from '../../../../../../services/auth';
+import { DuelChat } from '../duel-chat/duel-chat';
+import { avatarSrc, difficultyLabel } from '../../duel-format';
 
+type PanelTab = 'problem' | 'chat' | 'mentor';
+
+/** Painel da esquerda: o problema da rodada, o chat e, na colocação, as falas do mestre. */
 @Component({
   selector: 'app-duel-problem-panel',
   standalone: true,
-  imports: [],
+  imports: [DuelChat],
   host: { id: 'duel-problem-panel' },
   templateUrl: './duel-problem-panel.html',
   styleUrl: './duel-problem-panel.css'
 })
 export class DuelProblemPanel {
-  duelState = inject(DuelStateService);
+  readonly session = inject(DuelSession);
+  private readonly auth = inject(AuthService);
 
-  currentProblem = computed(() => this.duelState.problems()[this.duelState.player().problemsSolved]);
+  readonly reportRequested = output<void>();
+
+  readonly tab = signal<PanelTab>('problem');
+  readonly unreadChat = signal(0);
+  readonly unreadMentor = signal(0);
+
+  readonly difficulty = computed(() => difficultyLabel(this.session.problem()?.difficulty));
+  readonly master = computed(() => this.auth.player()?.master ?? null);
+  readonly masterAvatar = computed(() => avatarSrc(this.master()?.imageUrl));
+
+  constructor() {
+    // Contadores de não lidas nas abas que não estão abertas.
+    let chatSeen = 0;
+    let mentorSeen = 0;
+    effect(() => {
+      const count = this.session.chat().length;
+      untracked(() => {
+        if (this.tab() !== 'chat') this.unreadChat.update(n => n + Math.max(0, count - chatSeen));
+        chatSeen = count;
+      });
+    });
+    effect(() => {
+      const count = this.session.mentor().length;
+      untracked(() => {
+        if (this.tab() !== 'mentor') this.unreadMentor.update(n => n + Math.max(0, count - mentorSeen));
+        mentorSeen = count;
+      });
+    });
+    // Na colocação, o painel abre no mestre quando ele fala pela primeira vez.
+    effect(() => {
+      if (this.session.isPlacement() && this.session.mentor().length === 1) {
+        untracked(() => this.open('mentor'));
+      }
+    });
+  }
+
+  open(tab: PanelTab): void {
+    this.tab.set(tab);
+    if (tab === 'chat') this.unreadChat.set(0);
+    if (tab === 'mentor') this.unreadMentor.set(0);
+  }
 }

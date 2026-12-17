@@ -3,13 +3,14 @@ import { OficinaTabs } from './components/oficina-tabs/oficina-tabs';
 import { AvatarEditor } from './components/avatar-editor/avatar-editor';
 import { Shop } from './components/shop/shop';
 import { Profile } from './components/profile/profile';
+import { Inventory } from './components/inventory/inventory';
 import { OficinaTab } from '../../../../models/oficina';
 import { OficinaStateService } from '../../../../services/oficina-state';
 
 @Component({
   selector: 'app-oficina',
   standalone: true,
-  imports: [OficinaTabs, AvatarEditor, Shop, Profile],
+  imports: [OficinaTabs, AvatarEditor, Shop, Inventory, Profile],
   host: { id: 'oficina' },
   templateUrl: './oficina.html',
   styleUrl: './oficina.css'

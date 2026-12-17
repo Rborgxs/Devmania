@@ -9,6 +9,7 @@
   <div class="arena__body">
     <div class="arena__main">
       <app-mode-selector
+        [placementDone]="placementDone()"
         (duelRequested)="onDuelRequested($event)"
       ></app-mode-selector>
 
@@ -29,6 +30,7 @@
 
   @if (isSearching()) {
     <app-duel-search-modal
+      [mode]="apiMode()"
       (cancel)="cancelSearch()"
     ></app-duel-search-modal>
   }

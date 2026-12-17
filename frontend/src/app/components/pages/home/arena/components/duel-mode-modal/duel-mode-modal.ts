@@ -1,5 +1,7 @@
 import { Component, output } from '@angular/core';
-import { DuelQueueType } from '../../../../../../models/duel';
+
+/** Filas de duelo. Por enquanto só existe a ranqueada no servidor; a casual chega depois. */
+export type DuelQueueType = 'casual' | 'ranqueado';
 
 @Component({
   selector: 'app-duel-mode-modal',

@@ -1,0 +1,149 @@
+.ligas {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding: 1.5rem;
+  color: var(--color-yellow-secundary);
+}
+
+.ligas__title {
+  font-family: var(--fonte-title);
+  color: var(--color-yellow-primary);
+  font-size: 1.8rem;
+}
+
+.ligas__subtitle,
+.ligas__hint,
+.ligas__legend {
+  font-family: var(--fonte-std);
+  color: var(--color-gray);
+  font-size: 0.9rem;
+}
+
+.ligas__tabs {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.ligas__tab {
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--color-brown-second);
+  background: var(--color-brown-primary);
+  color: var(--color-gray);
+  font-family: var(--fonte-title);
+  font-size: 0.8rem;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.ligas__tab--active {
+  color: var(--color-brown-primary);
+  background: var(--color-yellow-primary);
+  border-color: var(--color-yellow-primary);
+}
+
+.ligas__error {
+  font-family: var(--fonte-std);
+  color: var(--color-danger);
+}
+
+.ligas__card {
+  background: var(--color-brown-primary);
+  border: 2px solid var(--color-brown-second);
+  border-radius: 8px;
+  padding: 1rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.ligas__summary {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 2rem;
+}
+
+.ligas__summary > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.ligas__label {
+  font-family: var(--fonte-std);
+  color: var(--color-gray);
+  font-size: 0.8rem;
+}
+
+.ligas__big {
+  font-family: var(--fonte-title);
+  color: var(--color-yellow-primary);
+  font-size: 1.15rem;
+}
+
+.ligas__bar {
+  height: 10px;
+  background: var(--color-black);
+  border-radius: 5px;
+  overflow: hidden;
+}
+
+.ligas__bar-fill {
+  height: 100%;
+  background: var(--color-yellow-primary);
+  transition: width 0.4s ease-out;
+}
+
+.ligas__btn {
+  align-self: flex-start;
+  padding: 0.5rem 1rem;
+  background: var(--color-yellow-primary);
+  color: var(--color-brown-primary);
+  font-family: var(--fonte-title);
+  font-size: 0.8rem;
+  border-radius: 6px;
+  text-decoration: none;
+}
+
+.ligas__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--fonte-std);
+  font-size: 0.85rem;
+}
+
+.ligas__table th,
+.ligas__table td {
+  text-align: left;
+  padding: 0.45rem 0.6rem;
+  border-bottom: 1px solid var(--color-brown-second);
+}
+
+.ligas__table th {
+  color: var(--color-gray);
+  font-weight: normal;
+}
+
+.ligas__row--Promotion td:first-child { border-left: 4px solid var(--color-success); }
+.ligas__row--Relegation td:first-child { border-left: 4px solid var(--color-danger); }
+.ligas__row--Stay td:first-child { border-left: 4px solid transparent; }
+
+.ligas__row--you {
+  background: var(--color-black);
+  color: var(--color-yellow-primary);
+}
+
+.ligas__dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.ligas__dot--Promotion { background: var(--color-success); }
+.ligas__dot--Relegation { background: var(--color-danger); }
+
+@media (max-width: 600px) {
+  .ligas { padding: 1rem; }
+  .ligas__summary { gap: 1rem; }
+}

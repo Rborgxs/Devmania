@@ -38,6 +38,12 @@ export const routes: Routes = [
       import('./components/pages/home/duel/duel').then(m => m.Duel)
   },
   {
+    path: 'colocacao',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./components/pages/placement/placement').then(m => m.Placement)
+  },
+  {
     path: 'solucoes-comunidade',
     canActivate: [authGuard],
     loadComponent: () =>
@@ -72,6 +78,11 @@ export const routes: Routes = [
         path: 'arena',
         loadComponent: () =>
           import('./components/pages/home/arena/arena').then(m => m.Arena)
+      },
+      {
+        path: 'ligas',
+        loadComponent: () =>
+          import('./components/pages/home/ligas/ligas').then(m => m.Ligas)
       },
       {
         path: 'taberna',

@@ -75,3 +75,77 @@
   color: var(--color-success);
   font-size: 0.95rem;
 }
+.duel-problem-panel__tabs {
+  display: flex;
+  gap: var(--space-xs);
+  border-bottom: 1px solid var(--color-brown-second);
+}
+
+.duel-problem-panel__tab {
+  position: relative;
+  padding: var(--space-xs) var(--space-sm);
+  border: none;
+  background: none;
+  color: var(--color-gray);
+  font-family: var(--fonte-std);
+  font-size: 0.85rem;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+}
+
+.duel-problem-panel__tab--active {
+  color: var(--color-yellow-primary);
+  border-bottom-color: var(--color-yellow-primary);
+}
+
+.duel-problem-panel__badge {
+  margin-left: 4px;
+  padding: 0 6px;
+  border-radius: var(--radius-full);
+  background: var(--color-danger);
+  color: var(--color-white);
+  font-size: 0.7rem;
+}
+
+.duel-problem-panel__code {
+  font-family: var(--fonte-code);
+  color: var(--color-yellow-secundary);
+}
+
+.duel-problem-panel__note {
+  font-family: var(--fonte-std);
+  color: var(--color-gray);
+  font-size: 0.75rem;
+  font-style: italic;
+}
+
+.duel-problem-panel__mentor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.duel-problem-panel__master {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  font-family: var(--fonte-title);
+  color: var(--color-yellow-primary);
+}
+
+.duel-problem-panel__master img {
+  width: 56px;
+  height: 56px;
+  image-rendering: pixelated;
+  object-fit: contain;
+}
+
+.duel-problem-panel__mentor-line {
+  padding: var(--space-sm);
+  border-left: 3px solid var(--color-yellow-primary);
+  background: var(--color-black);
+  color: var(--color-yellow-secundary);
+  font-family: var(--fonte-std);
+  font-size: 0.88rem;
+  line-height: 1.5;
+}

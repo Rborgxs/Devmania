@@ -1,0 +1,143 @@
+<div class="ligas">
+  <header class="ligas__header">
+    <h1 class="ligas__title">Ligas</h1>
+    <p class="ligas__subtitle">
+      Cada semana, de domingo a sábado, você disputa com até 30 jogadores da sua divisão. Os primeiros sobem, os últimos descem.
+    </p>
+  </header>
+
+  <nav class="ligas__tabs">
+    <button class="ligas__tab" [class.ligas__tab--active]="tab() === 'grupo'" type="button" (click)="selectTab('grupo')">Meu grupo</button>
+    <button class="ligas__tab" [class.ligas__tab--active]="tab() === 'cristal'" type="button" (click)="selectTab('cristal')">Cristal (top global)</button>
+  </nav>
+
+  @if (error(); as error) {
+    <p class="ligas__error" role="alert">{{ error }}</p>
+  }
+
+  @if (tab() === 'grupo') {
+    @if (mine(); as mine) {
+      @if (!mine.league) {
+        <section class="ligas__card">
+          <p>Você ainda não tem liga. Faça a colocação para entrar na disputa semanal.</p>
+          <a class="ligas__btn" routerLink="/colocacao">Fazer colocação</a>
+        </section>
+      } @else {
+        <section class="ligas__card ligas__summary">
+          <div>
+            <span class="ligas__label">Sua liga</span>
+            <strong class="ligas__big">{{ leagueTitle() }}</strong>
+          </div>
+          <div>
+            <span class="ligas__label">A semana termina em</span>
+            <strong class="ligas__big">{{ timeLeft() }}</strong>
+          </div>
+          @if (usesBits()) {
+            <div>
+              <span class="ligas__label">Bits da semana</span>
+              <strong class="ligas__big">{{ formatBits(mine.bits) }}</strong>
+            </div>
+          } @else {
+            <div>
+              <span class="ligas__label">Ranking por</span>
+              <strong class="ligas__big">rating geral</strong>
+            </div>
+          }
+          @if (mine.position) {
+            <div>
+              <span class="ligas__label">Posição</span>
+              <strong class="ligas__big">{{ mine.position }}º · {{ zoneLabel[mine.zone!] }}</strong>
+            </div>
+          }
+        </section>
+
+        <section class="ligas__card">
+          <span class="ligas__label">
+            Partidas que somam bits: {{ mine.matchesCounted }} de {{ mine.matchesCountedLimit }}
+            · partidas na semana: {{ mine.matchesPlayed }}
+          </span>
+          <div class="ligas__bar"><div class="ligas__bar-fill" [style.width.%]="countedPercent()"></div></div>
+
+          @if (!mine.inGroup) {
+            @if (mine.waitingForWeekClose) {
+              <p class="ligas__hint">Você já fez as {{ mine.minimumMatches }} partidas. Entra num grupo assim que a semana anterior terminar de fechar.</p>
+            } @else {
+              <p class="ligas__hint">
+                Faltam {{ matchesToJoin() }} {{ matchesToJoin() === 1 ? 'partida' : 'partidas' }} ranqueadas para entrar num grupo.
+                Com menos de {{ mine.minimumMatches }}, você fica fora do ranking e permanece na divisão.
+              </p>
+              <a class="ligas__btn" routerLink="/arena">Ir para a Arena</a>
+            }
+          }
+        </section>
+
+        @if (mine.inGroup) {
+          <section class="ligas__card">
+            <p class="ligas__legend">
+              <span class="ligas__dot ligas__dot--Promotion"></span> Sobem os {{ mine.promotionCount }} primeiros
+              @if (mine.relegationCount > 0) {
+                · <span class="ligas__dot ligas__dot--Relegation"></span> descem os {{ mine.relegationCount }} últimos
+              }
+              · grupo com {{ mine.standings.length }} {{ mine.standings.length === 1 ? 'jogador' : 'jogadores' }}
+            </p>
+
+            <table class="ligas__table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Jogador</th>
+                  @if (usesBits()) { <th>Bits</th> <th>Partidas</th> }
+                  @if (mine.standings[0]?.overallRating !== null) { <th>Rating geral</th> }
+                  <th>Zona</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of mine.standings; track row.userId) {
+                  <tr [class]="'ligas__row ligas__row--' + row.zone" [class.ligas__row--you]="row.isYou">
+                    <td>{{ row.position }}</td>
+                    <td>{{ row.displayName }}{{ row.isYou ? ' (você)' : '' }}</td>
+                    @if (usesBits()) { <td>{{ formatBits(row.bits) }}</td> <td>{{ row.matchesCounted }}</td> }
+                    @if (row.overallRating !== null) { <td>{{ row.overallRating }}</td> }
+                    <td>{{ zoneLabel[row.zone] }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </section>
+        }
+      }
+    } @else if (!error()) {
+      <p class="ligas__hint">Carregando sua semana...</p>
+    }
+  } @else {
+    @if (global(); as global) {
+      <section class="ligas__card">
+        <p class="ligas__legend">
+          O Cristal tem {{ global.capacity }} vagas, pelo rating geral. Quem fez {{ global.minimumMatches }} partidas na semana entra
+          no corte; quem passa da {{ global.capacity }}ª posição volta para Diamante 1.
+        </p>
+        @if (global.players.length === 0) {
+          <p class="ligas__hint">Ninguém chegou ao Cristal ainda.</p>
+        } @else {
+          <table class="ligas__table">
+            <thead>
+              <tr><th>#</th><th>Jogador</th><th>Rating geral</th><th>Partidas</th></tr>
+            </thead>
+            <tbody>
+              @for (row of global.players; track row.userId) {
+                <tr class="ligas__row" [class.ligas__row--Relegation]="(row.position ?? 0) > global.capacity" [class.ligas__row--you]="row.isYou">
+                  <td>{{ row.position ?? '—' }}</td>
+                  <td>{{ row.displayName }}{{ row.isYou ? ' (você)' : '' }}</td>
+                  <td>{{ row.overallRating }}</td>
+                  <td>{{ row.matchesThisWeek }}{{ row.ranked ? '' : ' (abaixo do mínimo)' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
+      </section>
+    } @else if (!error()) {
+      <p class="ligas__hint">Carregando o ranking global...</p>
+    }
+  }
+</div>

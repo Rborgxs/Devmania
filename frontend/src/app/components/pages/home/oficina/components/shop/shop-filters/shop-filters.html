@@ -9,16 +9,8 @@
   </div>
 
   <div class="shop-filters__group">
-    <span class="shop-filters__label">Preço máximo: {{ shopService.maxPrice() }}</span>
-    <input
-      class="shop-filters__range"
-      type="range"
-      min="50"
-      max="2000"
-      step="50"
-      [value]="shopService.maxPrice()"
-      (input)="onPriceInput($event)"
-    >
+    <span class="shop-filters__label">Seus saldos</span>
+    <span class="shop-filters__label">🪙 {{ wallet.coins() }} de ouro · 💎 {{ wallet.jewels() }} joias</span>
   </div>
 
   <div class="shop-filters__group">

@@ -1,0 +1,64 @@
+<main class="placement">
+  <section class="placement__card">
+    <div class="placement__master">
+      <img class="placement__master-img" [src]="masterAvatar()" [alt]="masterName()">
+      <div class="placement__speech">
+        <h1 class="placement__title">Colocação</h1>
+        @if (status()?.done) {
+          <p>Você já fez a colocação e começou em <strong>{{ status()?.league }} {{ status()?.division }}</strong>. Agora é com a Arena!</p>
+        } @else {
+          <p>
+            {{ masterName() }} aqui. Antes de entrar nos duelos ranqueados, vamos ver do que você é capaz.
+            São <strong>3 desafios</strong>: um fácil, um médio e um difícil, 10 minutos cada, sempre em JavaScript.
+          </p>
+          <p>
+            Você joga contra a <strong>Sombra de Treino</strong>, que só marca o ritmo: ela não tira seus pontos.
+            Eu vou te guiando pelo painel do mestre durante a partida.
+          </p>
+        }
+      </div>
+    </div>
+
+    @if (!status()?.done) {
+      <div class="placement__rules">
+        <h2 class="placement__subtitle">Como funciona um duelo</h2>
+        <ul>
+          <li>Escreva a função pedida e clique em <strong>Testar</strong>: seu código entra numa fila e é testado no servidor.</li>
+          <li>Os exemplos aparecem na tela; os testes ficam escondidos no servidor.</li>
+          <li>Copiar e colar ficam bloqueados no editor e no terminal.</li>
+          <li>A colocação define só a sua divisão inicial. O rating continua em 500.</li>
+        </ul>
+
+        <h2 class="placement__subtitle">Pontos e divisão inicial</h2>
+        <p class="placement__points">Fácil 25 · Médio 50 · Difícil 100</p>
+        <table class="placement__table">
+          <thead>
+            <tr><th>Desafios resolvidos</th><th>Pontos</th><th>Divisão</th></tr>
+          </thead>
+          <tbody>
+            @for (row of table; track row.points + row.solved) {
+              <tr><td>{{ row.solved }}</td><td>{{ row.points }}</td><td>{{ row.division }}</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+
+    @if (error(); as error) {
+      <p class="placement__error" role="alert">{{ error }}</p>
+    }
+
+    <div class="placement__actions">
+      @if (loading()) {
+        <span class="placement__muted">Carregando…</span>
+      } @else if (status()?.done) {
+        <a class="placement__btn" routerLink="/arena">Ir para a Arena</a>
+      } @else {
+        <a class="placement__btn placement__btn--ghost" routerLink="/arena">Agora não</a>
+        <button class="placement__btn" type="button" [disabled]="starting()" (click)="start()">
+          {{ status()?.activeMatchId ? 'Continuar colocação' : 'Começar os 3 desafios' }}
+        </button>
+      }
+    </div>
+  </section>
+</main>

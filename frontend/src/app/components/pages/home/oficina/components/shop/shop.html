@@ -2,11 +2,19 @@
   <app-shop-category-nav></app-shop-category-nav>
   <app-shop-filters></app-shop-filters>
 
+  @if (shopService.message(); as message) {
+    <p class="shop__message" [class.shop__message--error]="message.kind === 'error'" role="status">{{ message.text }}</p>
+  }
+
   <div class="shop__grid">
-    @for (item of shopService.filteredItems(); track item.id) {
-      <app-shop-item-card [item]="item"></app-shop-item-card>
-    } @empty {
-      <p class="shop__empty">Nenhum item encontrado com esses filtros.</p>
+    @if (shopService.loading()) {
+      <p class="shop__empty">Carregando a loja...</p>
+    } @else {
+      @for (item of shopService.filteredItems(); track item.id) {
+        <app-shop-item-card [item]="item"></app-shop-item-card>
+      } @empty {
+        <p class="shop__empty">Nenhum item encontrado com esses filtros.</p>
+      }
     }
   </div>
 </div>

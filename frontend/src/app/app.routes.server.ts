@@ -10,11 +10,13 @@ const clientOnly = [
   'batalha/**',
   'desafio-semanal/**',
   'duelo/**',
+  'colocacao',
   'solucoes-comunidade',
   'masmorra',
   'academia',
   'academia/**',
   'arena',
+  'ligas',
   'taberna',
   'oficina',
   'configuracoes'

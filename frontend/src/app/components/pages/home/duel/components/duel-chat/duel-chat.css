@@ -1,0 +1,122 @@
+.duel-chat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  min-height: 18rem;
+  height: 100%;
+}
+
+.duel-chat__messages {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  overflow-y: auto;
+  padding: var(--space-xs);
+  background: var(--color-black);
+  border-radius: var(--radius-md);
+}
+
+.duel-chat__message {
+  display: flex;
+  flex-direction: column;
+  max-width: 85%;
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--radius-md);
+  background: var(--color-purple);
+  color: var(--color-yellow-secundary);
+  font-family: var(--fonte-std);
+  font-size: 0.85rem;
+  word-break: break-word;
+}
+
+.duel-chat__message--mine {
+  align-self: flex-end;
+  background: var(--color-brown-second);
+}
+
+.duel-chat__author {
+  font-size: 0.7rem;
+  color: var(--color-yellow-primary);
+}
+
+.duel-chat__time {
+  align-self: flex-end;
+  font-size: 0.65rem;
+  color: var(--color-gray);
+}
+
+.duel-chat__empty {
+  margin: auto;
+  color: var(--color-gray);
+  font-family: var(--fonte-std);
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+.duel-chat__emojis {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 4px;
+}
+
+.duel-chat__emoji,
+.duel-chat__icon-btn {
+  padding: 4px;
+  border: 1px solid var(--color-brown-second);
+  border-radius: var(--radius-sm);
+  background: var(--color-black);
+  color: var(--color-yellow-secundary);
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+
+.duel-chat__form {
+  display: flex;
+  gap: 4px;
+}
+
+.duel-chat__input {
+  flex: 1;
+  min-width: 0;
+  padding: var(--space-xs);
+  border: 1px solid var(--color-brown-second);
+  border-radius: var(--radius-sm);
+  background: var(--color-black);
+  color: var(--color-yellow-secundary);
+  font-family: var(--fonte-std);
+}
+
+.duel-chat__send {
+  padding: var(--space-xs) var(--space-sm);
+  border: none;
+  border-radius: var(--radius-sm);
+  background: var(--color-yellow-primary);
+  color: var(--color-black);
+  font-family: var(--fonte-std);
+  cursor: pointer;
+}
+
+.duel-chat__send:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.duel-chat__footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: var(--color-gray);
+  font-family: var(--fonte-std);
+  font-size: 0.7rem;
+}
+
+.duel-chat__report {
+  border: none;
+  background: none;
+  color: var(--color-danger-light);
+  font-family: var(--fonte-std);
+  font-size: 0.75rem;
+  cursor: pointer;
+  text-decoration: underline;
+}

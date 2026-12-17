@@ -1,82 +1,89 @@
-import { Component, inject, signal, computed, effect } from '@angular/core';
-import { FormsModule } from '@angular/forms';
-import { DuelStateService } from '../../../../../../services/duel-state';
+import { Component, DestroyRef, ElementRef, PLATFORM_ID, afterNextRender, computed, inject, output, viewChild } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import { DuelSession } from '../../../../../../services/duel-session';
+import { MonacoEditor } from '../../../../../../shared/monaco-editor/monaco-editor';
+import { BLOCKED_MESSAGE, guardClipboard } from '../../../../../../shared/clipboard-guard';
+import { TestResult } from '../../../../../../core/api/api.models';
+import { formatClock } from '../../duel-format';
 
-interface ConsoleEntry {
-  id: string;
-  success: boolean;
-  message: string;
-}
-
+/**
+ * Editor do duelo (Monaco, JavaScript), as ações da rodada e o terminal com o resultado dos testes.
+ * Copiar e colar ficam bloqueados no editor e no terminal (seção 4.5).
+ */
 @Component({
   selector: 'app-duel-editor',
   standalone: true,
-  imports: [FormsModule],
+  imports: [MonacoEditor],
   host: { id: 'duel-editor' },
   templateUrl: './duel-editor.html',
   styleUrl: './duel-editor.css'
 })
 export class DuelEditor {
-  duelState = inject(DuelStateService);
+  readonly session = inject(DuelSession);
 
-  currentProblem = computed(() => this.duelState.problems()[this.duelState.player().problemsSolved]);
+  readonly forfeitRequested = output<void>();
 
-  /**
-   * Buffer local editado pela textarea.
-   * Reset SÓ quando o problema muda de ID (troca de desafio),
-   * nunca a cada keystroke — evita perda de caret.
-   */
-  localCode = '';
-  private lastProblemId: string | null = null;
+  private readonly terminal = viewChild<ElementRef<HTMLElement>>('terminal');
+  private readonly destroyRef = inject(DestroyRef);
+  private lastBlockedNotice = 0;
 
-  consoleEntries = signal<ConsoleEntry[]>([]);
+  readonly opponentName = computed(() => this.session.opponent()?.displayName ?? 'Adversário');
+
+  /** Linha de estado da fila de validação única da partida. */
+  readonly queueLine = computed(() => {
+    const validating = this.session.validating();
+    const mine = this.session.mySubmission();
+    if (mine.kind === 'validating') return 'Seu código está sendo testado…';
+    if (mine.kind === 'queued') {
+      return validating && validating !== this.session.you()
+        ? `Na fila (posição ${mine.position}). ${this.opponentName()} está sendo testado agora.`
+        : `Na fila de validação (posição ${mine.position}).`;
+    }
+    if (validating && validating !== this.session.you()) return `${this.opponentName()} está sendo testado agora.`;
+    return null;
+  });
+
+  readonly result = computed(() => {
+    const mine = this.session.mySubmission();
+    return mine.kind === 'result' ? mine.result : null;
+  });
+
+  readonly discardedMessage = computed(() => {
+    const mine = this.session.mySubmission();
+    return mine.kind === 'discarded' ? mine.message : null;
+  });
+
+  readonly skipLabel = computed(() => {
+    const me = this.session.me();
+    const unlocks = this.session.skipUnlocksInMs();
+    if (this.session.skipRequest()) return 'Pedido de pulo pendente';
+    if (unlocks !== null && unlocks > 0) return `Pular (em ${formatClock(unlocks)})`;
+    return `Pular (${me?.skipsLeft ?? 0})`;
+  });
 
   constructor() {
-    effect(() => {
-      const problem = this.currentProblem();
-      const newId = problem?.id ?? null;
-      if (newId !== this.lastProblemId) {
-        this.localCode = problem ? problem.functionSignature : '';
-        this.lastProblemId = newId;
-      }
-    });
-  }
-
-  onCodeChange(newCode: string): void {
-    this.localCode = newCode;
-  }
-
-  onTab(event: Event): void {
-    event.preventDefault();
-    const textarea = event.target as HTMLTextAreaElement;
-    const start = textarea.selectionStart;
-    const end = textarea.selectionEnd;
-    this.localCode = this.localCode.slice(0, start) + '  ' + this.localCode.slice(end);
-    queueMicrotask(() => {
-      textarea.selectionStart = textarea.selectionEnd = start + 2;
-    });
-  }
-
-  submitSolution(): void {
-    if (this.duelState.matchEnded() || !this.currentProblem()) {
-      return;
+    if (isPlatformBrowser(inject(PLATFORM_ID))) {
+      afterNextRender(() => {
+        const element = this.terminal()?.nativeElement;
+        if (element) {
+          this.destroyRef.onDestroy(guardClipboard(element, () => this.onBlocked()));
+        }
+      });
     }
+  }
 
-    const success = this.localCode.trim().length > 10;
-
-    this.consoleEntries.update(entries => [
-      ...entries,
-      {
-        id: crypto.randomUUID(),
-        success,
-        message: success ? 'Solução aceita! Problema resolvido.' : 'Solução incorreta. Revise sua lógica.'
-      }
-    ]);
-
-    if (success) {
-      this.duelState.playerSolveProblem();
-    } else {
-      this.duelState.playerFailedAttempt();
+  onBlocked(): void {
+    // Um aviso a cada 4 s, para não encher a tela a cada tecla.
+    const now = Date.now();
+    if (now - this.lastBlockedNotice > 4000) {
+      this.lastBlockedNotice = now;
+      this.session.notify('warning', BLOCKED_MESSAGE);
     }
+  }
+
+  testLine(test: TestResult): string {
+    const label = test.hidden ? `Teste oculto ${test.order}` : `Teste ${test.order}`;
+    if (test.passed) return `✔ ${label}`;
+    return `✘ ${label}${test.message ? `: ${test.message}` : ''}`;
   }
 }

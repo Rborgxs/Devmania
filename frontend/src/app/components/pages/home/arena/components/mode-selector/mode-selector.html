@@ -5,9 +5,14 @@
       <button
         class="mode-card"
         [class.mode-card--active]="selectedMode() === mode.id"
+        [class.mode-card--locked]="!mode.available"
+        [attr.aria-disabled]="!mode.available"
         type="button"
         (click)="selectMode(mode.id)"
       >
+        @if (!mode.available) {
+          <span class="mode-card__lock">Em breve</span>
+        }
         <img class="mode-card__image" [src]="mode.icon" [alt]="mode.label">
         <div class="mode-card__header">
           <span class="mode-card__name">{{ mode.label }}</span>
@@ -27,7 +32,7 @@
     }
   </div>
 
-  <button class="mode-selector__duel-btn" type="button" (click)="requestDuel()">
-    Duelar
+  <button class="mode-selector__duel-btn" type="button" [disabled]="!selectedAvailable()" (click)="requestDuel()">
+    {{ placementDone() ? 'Duelar' : 'Fazer colocação' }}
   </button>
 </section>

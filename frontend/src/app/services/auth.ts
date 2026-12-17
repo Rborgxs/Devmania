@@ -46,13 +46,13 @@ export class AuthService {
 
   setPlayer(player: PlayerMe): void {
     this.player.set(player);
-    this.wallet.setBalance(player.gold);
+    this.wallet.setBalance(player.gold, player.jewels);
   }
 
   logout(): void {
     this.session.set(null);
     this.player.set(null);
-    this.wallet.setBalance(0);
+    this.wallet.setBalance(0, 0);
     if (this.isBrowser) {
       localStorage.removeItem(STORAGE_KEY);
     }

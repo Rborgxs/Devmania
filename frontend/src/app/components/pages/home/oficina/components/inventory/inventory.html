@@ -1,0 +1,50 @@
+<div class="inventory">
+  @if (shopService.message(); as message) {
+    <p class="inventory__message" [class.inventory__message--error]="message.kind === 'error'" role="status">{{ message.text }}</p>
+  }
+
+  @if (!shopService.inventory()) {
+    <p class="inventory__empty">Carregando seu inventário...</p>
+  } @else if (shopService.inventory()!.items.length === 0) {
+    <p class="inventory__empty">Você ainda não tem itens. Passe na Loja: os de raridade Comum a Rara custam ouro.</p>
+  } @else {
+    @for (group of shopService.inventoryBySlot(); track group.slot) {
+      <section class="inventory__slot">
+        <header class="inventory__slot-header">
+          <span class="inventory__slot-icon" aria-hidden="true">{{ group.icon }}</span>
+          <h3 class="inventory__slot-name">{{ group.label }}</h3>
+          <span class="inventory__slot-equipped">
+            {{ group.equipped ? 'Equipado: ' + group.equipped.name : 'Nada equipado' }}
+          </span>
+          @if (group.equipped) {
+            <button class="inventory__btn inventory__btn--ghost" type="button"
+                    [disabled]="shopService.busyItemId() !== null" (click)="shopService.unequip(group.slot)">
+              Remover
+            </button>
+          }
+        </header>
+
+        @if (group.items.length === 0) {
+          <p class="inventory__slot-empty">Nenhum item deste slot.</p>
+        } @else {
+          <ul class="inventory__list">
+            @for (item of group.items; track item.id) {
+              <li class="inventory__item" [attr.data-rarity]="rarity(item.rarity).slug" [class.inventory__item--equipped]="item.equipped">
+                <span class="inventory__item-name">{{ item.name }}</span>
+                <span class="inventory__item-rarity">{{ rarity(item.rarity).label }}</span>
+                @if (item.equipped) {
+                  <span class="inventory__item-tag">Equipado</span>
+                } @else {
+                  <button class="inventory__btn" type="button"
+                          [disabled]="shopService.busyItemId() !== null" (click)="shopService.equip(item)">
+                    Equipar
+                  </button>
+                }
+              </li>
+            }
+          </ul>
+        }
+      </section>
+    }
+  }
+</div>

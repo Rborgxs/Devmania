@@ -1,6 +1,7 @@
 import { Component, inject, computed } from '@angular/core';
 import { EloService } from '../../../../../../services/elo';
 import { ArenaStateService } from '../../../../../../services/arena-state';
+import { AuthService } from '../../../../../../services/auth';
 import { EloProgressBar } from '../elo-progress-bar/elo-progress-bar';
 
 @Component({
@@ -14,6 +15,24 @@ import { EloProgressBar } from '../elo-progress-bar/elo-progress-bar';
 export class ArenaProfileBlock {
   private readonly eloService = inject(EloService);
   private readonly arenaState = inject(ArenaStateService);
+  private readonly auth = inject(AuthService);
+
+  readonly displayName = computed(() => this.auth.player()?.displayName ?? 'Aventureiro');
+
+  /** Liga e divisão reais. Antes da colocação o jogador ainda não tem liga (seção 5.2). */
+  readonly leagueLabel = computed(() => {
+    const league = this.auth.player()?.league;
+    if (!league?.placementDone || !league.league) {
+      return 'Sem liga: faça a colocação';
+    }
+    return league.league === 'Cristal' ? 'Cristal' : `${league.league} ${league.division}`;
+  });
+
+  /** Rating do Fit, só nas ligas em que ele é visível (Safira em diante). */
+  readonly fitRating = computed(() => {
+    const player = this.auth.player();
+    return player?.league.ratingVisible ? player.ratings.fit : null;
+  });
 
   selectedMode = this.arenaState.selectedMode;
 

@@ -1,0 +1,537 @@
+import { Injectable, OnDestroy, computed, inject, signal } from '@angular/core';
+import { Subject, firstValueFrom } from 'rxjs';
+import { DuelApi } from '../core/api/duel-api';
+import {
+  ChatMessageDto,
+  DuelEvent,
+  DuelPlayerDto,
+  DuelProblemView,
+  DuelValidationResultDto,
+  MatchKind,
+  MatchRewardDto,
+  MatchStateDto,
+  MatchSummaryDto,
+  MentorMessageEvent,
+  ValidationDiscardedEvent,
+  OpponentDisconnectedEvent,
+  PlayerRefEvent,
+  ProblemChangeReason,
+  ReportReason,
+  RoundEvent,
+  RoundStartedDto,
+  RoundWonEvent,
+  Score,
+  SkipAnsweredEvent,
+  SkipExpiredEvent,
+  SkipRequestDto,
+  ValidationFinishedEvent,
+  ValidationQueuedEvent
+} from '../core/api/duel.models';
+import { League } from '../core/api/api.models';
+import { DuelClient } from '../core/realtime/duel-client';
+import { HUBS, REALTIME_CHANNEL_FACTORY, hubErrorMessage } from '../core/realtime/realtime-channel';
+import { AuthService } from './auth';
+import { WalletService } from './wallet';
+
+/** Regras exibidas na tela. O servidor confere todas de novo (DuelRules). */
+export const SKIP_AVAILABLE_AFTER_MS = 30_000;
+export const MAX_CHAT_LENGTH = 200;
+export const DRAFT_INTERVAL_MS = 3_000;
+
+export type ConnectionState = 'connecting' | 'connected' | 'reconnecting' | 'lost';
+
+/** Situação do envio do próprio jogador. */
+export type MySubmission =
+  | { kind: 'idle' }
+  | { kind: 'queued'; position: number }
+  | { kind: 'validating' }
+  | { kind: 'result'; result: DuelValidationResultDto }
+  | { kind: 'discarded'; message: string };
+
+export interface Notice {
+  id: number;
+  tone: 'info' | 'success' | 'warning' | 'error';
+  text: string;
+}
+
+/** Momentos que a tela anima (GSAP), na ordem em que acontecem. */
+export type DuelVisualEvent =
+  | { type: 'clash'; round: number }
+  | { type: 'problemSwap'; reason: ProblemChangeReason }
+  | { type: 'roundResult'; round: number; youWon: boolean }
+  | { type: 'matchEnd' };
+
+/**
+ * Estado de uma partida ao vivo (DuelHub). O servidor é a autoridade: este service só aplica o
+ * estado do JoinMatch e os eventos, e pede ações. O cronômetro é o prazo do servidor corrigido pela
+ * diferença entre o relógio do servidor e o do navegador (seção 9.4).
+ *
+ * Fornecido pela tela do duelo (um por partida aberta).
+ */
+@Injectable()
+export class DuelSession implements OnDestroy {
+  private readonly createChannel = inject(REALTIME_CHANNEL_FACTORY);
+  private readonly api = inject(DuelApi);
+  private readonly auth = inject(AuthService);
+  private readonly wallet = inject(WalletService);
+
+  // ---------- Estado da partida ----------
+  readonly matchId = signal<string | null>(null);
+  readonly kind = signal<MatchKind>('Ranked');
+  readonly league = signal<League>('Madeira');
+  readonly backgroundId = signal('madeira');
+  readonly you = signal<string | null>(null);
+  readonly round = signal(1);
+  readonly maxRounds = signal(3);
+  readonly players = signal<DuelPlayerDto[]>([]);
+  readonly problem = signal<DuelProblemView | null>(null);
+  readonly roundStartedAt = signal<number | null>(null);
+  readonly roundDeadline = signal<number | null>(null);
+  readonly skipRequest = signal<SkipRequestDto | null>(null);
+  readonly chat = signal<ChatMessageDto[]>([]);
+  readonly mentor = signal<MentorMessageEvent[]>([]);
+  readonly finished = signal(false);
+  readonly reward = signal<MatchRewardDto | null>(null);
+  /** Resumo REST quando a partida já tinha acabado ao abrir a tela. */
+  readonly summary = signal<MatchSummaryDto | null>(null);
+
+  // ---------- Fila de validação ----------
+  /** Quem espera na fila, na ordem (o primeiro é o próximo a ser testado). */
+  readonly waiting = signal<string[]>([]);
+  /** Quem está sendo testado agora. */
+  readonly validating = signal<string | null>(null);
+  readonly mySubmission = signal<MySubmission>({ kind: 'idle' });
+
+  // ---------- Conexão ----------
+  readonly connection = signal<ConnectionState>('connecting');
+  readonly opponentGraceUntil = signal<number | null>(null);
+  readonly fatalError = signal<string | null>(null);
+  readonly notices = signal<Notice[]>([]);
+
+  // ---------- Editor ----------
+  readonly code = signal('');
+  /** Muda quando o servidor troca o código (problema novo ou volta da queda): o editor recarrega. */
+  readonly codeVersion = signal(0);
+
+  // ---------- Relógio ----------
+  /** Date.now() do navegador, atualizado a cada 250 ms só para exibir. */
+  readonly nowMs = signal(Date.now());
+  /** serverTime − relógio local, medido a cada estado ou rodada recebida. */
+  private offsetMs = 0;
+
+  readonly visualEvents = new Subject<DuelVisualEvent>();
+
+  readonly me = computed(() => this.players().find(p => p.userId === this.you()) ?? null);
+  readonly opponent = computed(() => this.players().find(p => p.userId !== this.you()) ?? null);
+  readonly isPlacement = computed(() => this.kind() === 'Placement');
+  readonly serverNowMs = computed(() => this.nowMs() + this.offsetMs);
+
+  readonly remainingMs = computed(() => {
+    const deadline = this.roundDeadline();
+    return deadline === null ? null : Math.max(0, deadline - this.serverNowMs());
+  });
+
+  readonly opponentGraceLeftMs = computed(() => {
+    const until = this.opponentGraceUntil();
+    return until === null ? null : Math.max(0, until - this.serverNowMs());
+  });
+
+  readonly skipLeftMs = computed(() => {
+    const request = this.skipRequest();
+    return request ? Math.max(0, Date.parse(request.expiresAt) - this.serverNowMs()) : null;
+  });
+
+  /** Ms que faltam para poder pedir o pulo (30 s de rodada). */
+  readonly skipUnlocksInMs = computed(() => {
+    const started = this.roundStartedAt();
+    return started === null ? null : Math.max(0, started + SKIP_AVAILABLE_AFTER_MS - this.serverNowMs());
+  });
+
+  readonly canSubmit = computed(() => {
+    const state = this.mySubmission().kind;
+    return this.isLive() && state !== 'queued' && state !== 'validating' && (this.remainingMs() ?? 0) > 0;
+  });
+
+  readonly canRequestSkip = computed(
+    () =>
+      this.isLive() &&
+      this.kind() === 'Ranked' &&
+      (this.me()?.skipsLeft ?? 0) > 0 &&
+      this.skipRequest() === null &&
+      this.skipUnlocksInMs() === 0
+  );
+
+  /** O pedido de pulo pendente é do adversário: cabe a este jogador responder. */
+  readonly mustAnswerSkip = computed(() => {
+    const request = this.skipRequest();
+    return request !== null && request.requestedBy !== this.you();
+  });
+
+  readonly isLive = computed(() => this.connection() === 'connected' && !this.finished() && this.problem() !== null);
+
+  private client: DuelClient | null = null;
+  private clockTimer: ReturnType<typeof setInterval> | null = null;
+  private draftTimer: ReturnType<typeof setInterval> | null = null;
+  private lastSavedDraft = '';
+  private noticeId = 0;
+  private destroyed = false;
+
+  /** Abre a conexão com o hub e entra na partida. */
+  async connect(matchId: string): Promise<void> {
+    this.matchId.set(matchId);
+    this.connection.set('connecting');
+
+    const client = new DuelClient(this.createChannel(HUBS.duel));
+    this.client = client;
+    this.registerHandlers(client);
+
+    this.clockTimer = setInterval(() => this.nowMs.set(Date.now()), 250);
+    this.draftTimer = setInterval(() => void this.flushDraft(), DRAFT_INTERVAL_MS);
+
+    try {
+      await client.start();
+      await this.join();
+    } catch (error) {
+      await this.handleJoinFailure(error);
+    }
+  }
+
+  /** Tenta de novo depois de a reconexão automática desistir. */
+  async retryConnection(): Promise<void> {
+    const matchId = this.matchId();
+    if (!matchId) return;
+    await this.teardown();
+    this.destroyed = false;
+    await this.connect(matchId);
+  }
+
+  updateCode(code: string): void {
+    this.code.set(code);
+  }
+
+  async submit(): Promise<void> {
+    if (!this.canSubmit()) return;
+    // O envio já fica como "na fila" até o evento confirmar a posição.
+    this.mySubmission.set({ kind: 'queued', position: this.waiting().length + 1 });
+    await this.act(c => c.submit(this.matchId()!, this.code()), () => this.mySubmission.set({ kind: 'idle' }));
+  }
+
+  requestSkip(): Promise<void> {
+    return this.act(c => c.requestSkip(this.matchId()!));
+  }
+
+  answerSkip(accept: boolean): Promise<void> {
+    return this.act(c => c.answerSkip(this.matchId()!, accept));
+  }
+
+  forfeit(): Promise<void> {
+    return this.act(c => c.forfeit(this.matchId()!));
+  }
+
+  async sendChat(text: string): Promise<boolean> {
+    const trimmed = text.trim();
+    if (!trimmed || trimmed.length > MAX_CHAT_LENGTH) return false;
+    let ok = true;
+    await this.act(c => c.sendChat(this.matchId()!, trimmed), () => (ok = false));
+    return ok;
+  }
+
+  /** Denúncia: pelo hub durante a partida; pelo REST depois que ela acabou. */
+  async report(reason: ReportReason, comment: string | null): Promise<boolean> {
+    const matchId = this.matchId()!;
+    try {
+      if (this.finished() || this.connection() !== 'connected') {
+        await firstValueFrom(this.api.report(matchId, reason, comment));
+      } else {
+        await this.client!.report(matchId, reason, comment);
+      }
+      this.notify('success', 'Denúncia enviada. A moderação vai analisar a partida.');
+      return true;
+    } catch (error) {
+      this.notify('error', hubErrorMessage(error));
+      return false;
+    }
+  }
+
+  dismissNotice(id: number): void {
+    this.notices.update(list => list.filter(n => n.id !== id));
+  }
+
+  ngOnDestroy(): void {
+    void this.teardown();
+  }
+
+  // ---------- Estado ----------
+
+  /** Aplica o estado completo (entrada e volta de uma queda). */
+  applyState(state: MatchStateDto): void {
+    this.measureOffset(state.serverTime);
+    this.matchId.set(state.matchId);
+    this.kind.set(state.kind);
+    this.league.set(state.league);
+    this.backgroundId.set(state.backgroundId);
+    this.you.set(state.you);
+    this.round.set(state.round);
+    this.maxRounds.set(state.maxRounds);
+    this.players.set(state.players);
+    this.problem.set(state.problem);
+    this.roundStartedAt.set(state.roundStartedAt ? Date.parse(state.roundStartedAt) : null);
+    this.roundDeadline.set(state.roundDeadline ? Date.parse(state.roundDeadline) : null);
+    this.skipRequest.set(state.skipRequest);
+    this.chat.set(state.chat);
+    this.finished.set(state.finished);
+
+    const opponent = state.players.find(p => p.userId !== state.you);
+    this.opponentGraceUntil.set(opponent && !opponent.connected && !opponent.isBot ? this.opponentGraceUntil() : null);
+
+    this.waiting.set(
+      state.players
+        .filter(p => p.queuePosition !== null)
+        .sort((a, b) => a.queuePosition! - b.queuePosition!)
+        .map(p => p.userId)
+    );
+    const mine = state.players.find(p => p.userId === state.you);
+    this.mySubmission.set(mine?.queuePosition ? { kind: 'queued', position: mine.queuePosition } : { kind: 'idle' });
+
+    const code = state.draft || state.problem?.starterCode || '';
+    this.replaceCode(code);
+    this.lastSavedDraft = code;
+  }
+
+  private registerHandlers(client: DuelClient): void {
+    client.on<RoundStartedDto>(DuelEvent.RoundStarted, e => this.onRoundStarted(e));
+    client.on<ValidationQueuedEvent>(DuelEvent.ValidationQueued, e => this.onValidationQueued(e));
+    client.on<PlayerRefEvent>(DuelEvent.ValidationStarted, e => this.onValidationStarted(e));
+    client.on<ValidationFinishedEvent>(DuelEvent.ValidationFinished, e => this.onValidationFinished(e));
+    client.on<DuelValidationResultDto>(DuelEvent.ValidationResult, e => this.onValidationResult(e));
+    client.on<ValidationDiscardedEvent>(DuelEvent.ValidationDiscarded, e => this.onValidationDiscarded(e));
+    client.on<RoundWonEvent>(DuelEvent.RoundWon, e => this.onRoundWon(e));
+    client.on<RoundEvent>(DuelEvent.RoundUnsolved, () => this.notify('warning', 'O tempo acabou e o desafio não foi resolvido.'));
+    client.on<RoundEvent>(DuelEvent.BotFinished, () => this.notify('info', 'A Sombra de Treino terminou o desafio. Continue: seus pontos não mudam por isso.'));
+    client.on<SkipRequestDto>(DuelEvent.SkipRequested, e => this.onSkipRequested(e));
+    client.on<SkipAnsweredEvent>(DuelEvent.SkipAnswered, e => this.onSkipAnswered(e));
+    client.on<SkipExpiredEvent>(DuelEvent.SkipExpired, e => this.onSkipExpired(e));
+    client.on<OpponentDisconnectedEvent>(DuelEvent.OpponentDisconnected, e => this.onPlayerDisconnected(e));
+    client.on<PlayerRefEvent>(DuelEvent.OpponentReconnected, e => this.onPlayerReconnected(e));
+    client.on<ChatMessageDto>(DuelEvent.ChatMessage, e => this.chat.update(list => [...list, e].slice(-100)));
+    client.on<MentorMessageEvent>(DuelEvent.MentorMessage, e => this.mentor.update(list => [...list, e]));
+    client.on<MatchRewardDto>(DuelEvent.MatchEnded, e => this.onMatchEnded(e));
+
+    client.onReconnecting(() => {
+      if (!this.finished()) this.connection.set('reconnecting');
+    });
+    client.onReconnected(() => void this.join().catch(error => this.handleJoinFailure(error)));
+    client.onClose(() => {
+      if (!this.destroyed && !this.finished()) this.connection.set('lost');
+    });
+  }
+
+  onRoundStarted(e: RoundStartedDto): void {
+    this.measureOffset(e.serverTime);
+    this.round.set(e.round);
+    this.problem.set(e.problem);
+    this.roundStartedAt.set(Date.parse(e.startedAt));
+    this.roundDeadline.set(Date.parse(e.deadline));
+    this.skipRequest.set(null);
+    this.waiting.set([]);
+    this.validating.set(null);
+    this.mySubmission.set({ kind: 'idle' });
+    this.applyScore(e.score);
+    this.replaceCode(e.problem.starterCode);
+
+    if (e.reason === 'NewRound') {
+      this.visualEvents.next({ type: 'clash', round: e.round });
+    } else {
+      this.visualEvents.next({ type: 'problemSwap', reason: e.reason });
+      this.notify(
+        'info',
+        e.reason === 'TimeUp'
+          ? 'Ninguém resolveu a tempo: novo problema da mesma dificuldade, com o cronômetro cheio.'
+          : 'Pulo aceito: novo problema da mesma dificuldade, com o cronômetro cheio.'
+      );
+    }
+  }
+
+  onValidationQueued(e: ValidationQueuedEvent): void {
+    this.waiting.update(list => (list.includes(e.playerId) ? list : [...list, e.playerId]));
+    if (e.playerId === this.you()) {
+      this.mySubmission.set({ kind: 'queued', position: e.position });
+    }
+  }
+
+  onValidationStarted(e: PlayerRefEvent): void {
+    this.waiting.update(list => list.filter(id => id !== e.playerId));
+    this.validating.set(e.playerId);
+    if (e.playerId === this.you()) {
+      this.mySubmission.set({ kind: 'validating' });
+    } else {
+      const position = this.waiting().indexOf(this.you() ?? '');
+      if (position >= 0) this.mySubmission.set({ kind: 'queued', position: position + 1 });
+    }
+  }
+
+  onValidationFinished(e: ValidationFinishedEvent): void {
+    if (this.validating() === e.playerId) this.validating.set(null);
+    if (e.playerId !== this.you() && !e.passed) {
+      this.notify('info', 'O código do adversário falhou. A vez passa para a fila.');
+    }
+  }
+
+  onValidationResult(e: DuelValidationResultDto): void {
+    if (this.validating() === this.you()) this.validating.set(null);
+    this.mySubmission.set({ kind: 'result', result: e });
+  }
+
+  onValidationDiscarded(e: ValidationDiscardedEvent): void {
+    this.waiting.update(list => list.filter(id => id !== this.you()));
+    this.mySubmission.set({ kind: 'discarded', message: e.message });
+  }
+
+  onRoundWon(e: RoundWonEvent): void {
+    this.applyScore(e.score);
+    this.waiting.set([]);
+    this.validating.set(null);
+    this.skipRequest.set(null);
+    this.roundDeadline.set(null);
+    this.visualEvents.next({ type: 'roundResult', round: e.round, youWon: e.winnerId === this.you() });
+  }
+
+  onSkipRequested(e: SkipRequestDto): void {
+    this.skipRequest.set(e);
+    if (e.requestedBy === this.you()) {
+      this.notify('info', 'Pedido para pular enviado. Aguardando o adversário.');
+    }
+  }
+
+  onSkipAnswered(e: SkipAnsweredEvent): void {
+    this.skipRequest.set(null);
+    if (e.accepted) {
+      this.players.update(list => list.map(p => (p.userId === e.requestedBy ? { ...p, skipsLeft: Math.max(0, p.skipsLeft - 1) } : p)));
+    } else if (e.requestedBy === this.you()) {
+      this.notify('warning', 'O adversário recusou o pulo. O problema continua.');
+    }
+  }
+
+  onSkipExpired(e: SkipExpiredEvent): void {
+    this.skipRequest.set(null);
+    if (e.requestedBy === this.you()) {
+      this.notify('warning', 'O adversário não respondeu a tempo. O problema continua.');
+    }
+  }
+
+  onPlayerDisconnected(e: OpponentDisconnectedEvent): void {
+    this.setConnected(e.playerId, false);
+    if (e.playerId !== this.you()) {
+      this.opponentGraceUntil.set(Date.parse(e.graceUntil));
+    }
+  }
+
+  onPlayerReconnected(e: PlayerRefEvent): void {
+    this.setConnected(e.playerId, true);
+    if (e.playerId !== this.you()) {
+      this.opponentGraceUntil.set(null);
+      this.notify('info', 'O adversário voltou.');
+    }
+  }
+
+  onMatchEnded(e: MatchRewardDto): void {
+    this.finished.set(true);
+    this.reward.set(e);
+    this.applyScore(e.score);
+    this.roundDeadline.set(null);
+    this.skipRequest.set(null);
+    this.opponentGraceUntil.set(null);
+    this.waiting.set([]);
+    this.validating.set(null);
+    this.wallet.setBalance(e.goldBalance);
+    this.visualEvents.next({ type: 'matchEnd' });
+    // Liga, divisão e saldo novos (a colocação libera o ranqueado).
+    this.auth.refreshPlayer().subscribe({ error: () => undefined });
+  }
+
+  // ---------- Internos ----------
+
+  private async join(): Promise<void> {
+    const state = await this.client!.joinMatch(this.matchId()!);
+    this.applyState(state);
+    this.connection.set('connected');
+  }
+
+  /** A partida não está mais ao vivo (encerrada ou de outro jogador): mostra o resumo, se houver. */
+  private async handleJoinFailure(error: unknown): Promise<void> {
+    const message = hubErrorMessage(error);
+    try {
+      const summary = await firstValueFrom(this.api.match(this.matchId()!));
+      if (summary.status !== 'InProgress') {
+        this.summary.set(summary);
+        this.finished.set(true);
+        this.connection.set('connected');
+        await this.client?.stop();
+        return;
+      }
+    } catch {
+      // Sem resumo: mostra o erro do hub.
+    }
+    this.fatalError.set(message);
+    this.connection.set('lost');
+  }
+
+  private async act(action: (client: DuelClient) => Promise<void>, onError?: () => void): Promise<void> {
+    if (!this.client || !this.matchId()) return;
+    try {
+      await action(this.client);
+    } catch (error) {
+      onError?.();
+      this.notify('error', hubErrorMessage(error));
+    }
+  }
+
+  private async flushDraft(): Promise<void> {
+    const code = this.code();
+    if (!this.client || this.connection() !== 'connected' || this.finished() || code === this.lastSavedDraft) {
+      return;
+    }
+    this.lastSavedDraft = code;
+    try {
+      await this.client.saveDraft(this.matchId()!, code);
+    } catch {
+      this.lastSavedDraft = '';
+    }
+  }
+
+  private replaceCode(code: string): void {
+    this.code.set(code);
+    this.codeVersion.update(v => v + 1);
+  }
+
+  private applyScore(score: Score): void {
+    this.players.update(list => list.map(p => (p.userId in score ? { ...p, roundsWon: score[p.userId] } : p)));
+  }
+
+  private setConnected(userId: string, connected: boolean): void {
+    this.players.update(list => list.map(p => (p.userId === userId ? { ...p, connected } : p)));
+  }
+
+  private measureOffset(serverTime: string): void {
+    this.offsetMs = Date.parse(serverTime) - Date.now();
+    this.nowMs.set(Date.now());
+  }
+
+  notify(tone: Notice['tone'], text: string): void {
+    const id = ++this.noticeId;
+    this.notices.update(list => [...list.slice(-3), { id, tone, text }]);
+    setTimeout(() => this.dismissNotice(id), 6000);
+  }
+
+  private async teardown(): Promise<void> {
+    this.destroyed = true;
+    if (this.clockTimer) clearInterval(this.clockTimer);
+    if (this.draftTimer) clearInterval(this.draftTimer);
+    this.clockTimer = null;
+    this.draftTimer = null;
+    await this.flushDraft();
+    const client = this.client;
+    this.client = null;
+    await client?.stop();
+  }
+}

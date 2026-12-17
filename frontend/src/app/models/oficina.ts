@@ -1,1 +1,1 @@
-export type OficinaTab = 'avatar' | 'loja' | 'perfil';
+export type OficinaTab = 'avatar' | 'loja' | 'inventario' | 'perfil';

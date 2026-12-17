@@ -1,7 +1,12 @@
-import { Component, inject, signal, OnInit, OnDestroy, PLATFORM_ID, output } from '@angular/core';
+import { Component, OnDestroy, OnInit, PLATFORM_ID, computed, inject, input, output } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
-import { Router } from '@angular/router';
+import { GameMode } from '../../../../../../core/api/duel.models';
+import { MatchmakingService } from '../../../../../../services/matchmaking';
 
+/**
+ * Busca de oponente (seção 5.5): entra na fila ao abrir e mostra a faixa de rating abrindo a cada
+ * minuto (±50, ±100, ±200, ±250…). Quando o servidor acha o par, o service abre a tela do duelo.
+ */
 @Component({
   selector: 'app-duel-search-modal',
   standalone: true,
@@ -11,47 +16,40 @@ import { Router } from '@angular/router';
   styleUrl: './duel-search-modal.css'
 })
 export class DuelSearchModal implements OnInit, OnDestroy {
+  mode = input<GameMode>('Fit');
   cancel = output<void>();
 
-  private readonly router = inject(Router);
-  private readonly platformId = inject(PLATFORM_ID);
+  readonly matchmaking = inject(MatchmakingService);
+  private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
 
-  elapsedSeconds = signal(0);
-  private tickInterval?: ReturnType<typeof setInterval>;
-  private matchTimeout?: ReturnType<typeof setTimeout>;
-
-  formattedTime(): string {
-    const total = this.elapsedSeconds();
+  readonly formattedTime = computed(() => {
+    const total = this.matchmaking.waitedSeconds();
     const minutes = Math.floor(total / 60);
     const seconds = total % 60;
     return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
-  }
+  });
+
+  readonly progressPercent = computed(() => Math.round(this.matchmaking.stepProgress() * 100));
 
   ngOnInit(): void {
-    if (!isPlatformBrowser(this.platformId)) {
-      return;
+    if (this.isBrowser) {
+      void this.matchmaking.enter(this.mode());
     }
-
-    this.tickInterval = setInterval(() => {
-      this.elapsedSeconds.update(v => v + 1);
-    }, 1000);
-
-    const randomDelay = 4000 + Math.random() * 6000;
-    this.matchTimeout = setTimeout(() => {
-      this.router.navigateByUrl('/duelo/match-001');
-    }, randomDelay);
   }
 
-  cancelSearch(): void {
+  async cancelSearch(): Promise<void> {
+    await this.matchmaking.leave();
     this.cancel.emit();
   }
 
+  retry(): void {
+    void this.matchmaking.enter(this.mode());
+  }
+
   ngOnDestroy(): void {
-    if (this.tickInterval) {
-      clearInterval(this.tickInterval);
-    }
-    if (this.matchTimeout) {
-      clearTimeout(this.matchTimeout);
+    // Saiu da tela sem achar partida (cancelou ou navegou): deixa a fila.
+    if (this.matchmaking.searching()) {
+      void this.matchmaking.leave();
     }
   }
 }

@@ -25,12 +25,6 @@
   padding: 2rem;
   width: min(32rem, 92vw);
   box-sizing: border-box;
-  animation: victory-pop 0.4s ease-out;
-}
-
-@keyframes victory-pop {
-  from { transform: scale(0.8); opacity: 0; }
-  to { transform: scale(1); opacity: 1; }
 }
 
 .duel-result__title {
@@ -62,35 +56,6 @@
   color: var(--color-yellow-secundary);
   padding: 0.5rem;
   border-bottom: 1px solid var(--color-brown-second);
-}
-
-.duel-result__chest {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.duel-result__chest-icon {
-  width: 64px;
-  height: 64px;
-  background: url('/assets/icons/chest_icon_2.png') no-repeat center / contain;
-  image-rendering: pixelated;
-  animation: chest-pop 0.5s ease-out;
-}
-
-@keyframes chest-pop {
-  from { transform: scale(0.5); opacity: 0; }
-  to { transform: scale(1); opacity: 1; }
-}
-
-.duel-result__chest-icon[data-rarity='lendario'] { filter: drop-shadow(0 0 10px var(--color-yellow-primary)); }
-.duel-result__chest-icon[data-rarity='raro'] { filter: drop-shadow(0 0 8px var(--color-info)); }
-
-.duel-result__chest-label {
-  font-family: var(--fonte-std);
-  color: var(--color-yellow-secundary);
-  font-size: 0.85rem;
 }
 
 .duel-result__actions {
@@ -139,5 +104,41 @@
 
   .duel-result__actions {
     flex-direction: column;
+  }
+}
+.duel-result__reason,
+.duel-result__hint {
+  font-family: var(--fonte-std);
+  color: var(--color-gray);
+  text-align: center;
+}
+
+.duel-result__big {
+  font-family: var(--fonte-title);
+  color: var(--color-yellow-secundary);
+  font-size: 1.6rem;
+}
+
+.duel-result__placement {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-xs);
+  font-family: var(--fonte-std);
+  color: var(--color-yellow-secundary);
+  text-align: center;
+}
+
+.duel-result__up {
+  color: var(--color-success);
+}
+
+.duel-result__down {
+  color: var(--color-danger-light);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .duel-result__overlay {
+    animation: none;
   }
 }

@@ -1,7 +1,9 @@
-import { Component, inject, signal, OnInit, OnDestroy, PLATFORM_ID } from '@angular/core';
-import { isPlatformBrowser } from '@angular/common';
-import { DuelStateService } from '../../../../../../services/duel-state';
+import { Component, computed, inject } from '@angular/core';
+import { DuelPlayerDto } from '../../../../../../core/api/duel.models';
+import { DuelSession } from '../../../../../../services/duel-session';
+import { avatarSrc, difficultyLabel, formatClock } from '../../duel-format';
 
+/** Topo do duelo: os dois jogadores, o placar da melhor de 3, a rodada e o cronômetro do servidor. */
 @Component({
   selector: 'app-duel-header',
   standalone: true,
@@ -10,35 +12,21 @@ import { DuelStateService } from '../../../../../../services/duel-state';
   templateUrl: './duel-header.html',
   styleUrl: './duel-header.css'
 })
-export class DuelHeader implements OnInit, OnDestroy {
-  duelState = inject(DuelStateService);
-  private readonly platformId = inject(PLATFORM_ID);
+export class DuelHeader {
+  readonly session = inject(DuelSession);
 
-  elapsedSeconds = signal(0);
-  private intervalId?: ReturnType<typeof setInterval>;
+  readonly clock = computed(() => formatClock(this.session.remainingMs()));
+  /** Últimos 60 s: o cronômetro fica vermelho. */
+  readonly urgent = computed(() => (this.session.remainingMs() ?? Infinity) <= 60_000);
+  readonly difficulty = computed(() => difficultyLabel(this.session.problem()?.difficulty));
+  /** Na colocação as 3 rodadas são jogadas; no ranqueado vence quem fizer 2. */
+  readonly pips = computed(() => Array.from({ length: this.session.isPlacement() ? 3 : 2 }, (_, i) => i));
 
-  formattedTime(): string {
-    const total = this.elapsedSeconds();
-    const minutes = Math.floor(total / 60);
-    const seconds = total % 60;
-    return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
-  }
+  readonly avatarSrc = avatarSrc;
 
-  ngOnInit(): void {
-    if (!isPlatformBrowser(this.platformId)) {
-      return;
-    }
-
-    this.intervalId = setInterval(() => {
-      if (!this.duelState.matchEnded()) {
-        this.elapsedSeconds.update(v => v + 1);
-      }
-    }, 1000);
-  }
-
-  ngOnDestroy(): void {
-    if (this.intervalId) {
-      clearInterval(this.intervalId);
-    }
+  subtitle(player: DuelPlayerDto): string {
+    if (player.isBot) return 'Bot de treino';
+    if (!player.connected) return 'Desconectado';
+    return this.session.kind() === 'Ranked' ? `${player.skipsLeft} ${player.skipsLeft === 1 ? 'pulo' : 'pulos'}` : '';
   }
 }
