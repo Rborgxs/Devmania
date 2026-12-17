@@ -2,8 +2,10 @@ using System.Reflection;
 using System.Text.Json.Serialization;
 using DevMania.Api.Errors;
 using DevMania.Api.Health;
+using DevMania.Api.Realtime;
 using DevMania.Api.Security;
 using DevMania.Application;
+using DevMania.Application.Abstractions;
 using DevMania.Infrastructure;
 using DevMania.Infrastructure.Data;
 using DevMania.Infrastructure.Identity;
@@ -11,6 +13,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.SignalR;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.JsonWebTokens;
@@ -57,9 +60,37 @@ builder.Services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationSc
             ClockSkew = TimeSpan.FromMinutes(1),
             NameClaimType = JwtRegisteredClaimNames.UniqueName
         };
+
+        // O WebSocket do SignalR não manda cabeçalhos: o token vem na query (access_token), só nos hubs.
+        bearer.Events = new JwtBearerEvents
+        {
+            OnMessageReceived = context =>
+            {
+                var token = context.Request.Query["access_token"];
+                if (!string.IsNullOrEmpty(token) && context.HttpContext.Request.Path.StartsWithSegments("/hubs"))
+                {
+                    context.Token = token;
+                }
+
+                return Task.CompletedTask;
+            }
+        };
     });
 
-builder.Services.AddAuthorization();
+builder.Services.AddGameAuthorization();
+
+// ---------- Tempo real: duelo e matchmaking (seção 9) ----------
+builder.Services
+    .AddSignalR(options => options.AddFilter<GameHubFilter>())
+    .AddJsonProtocol(options => options.PayloadSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+builder.Services.AddSingleton<GameHubFilter>();
+builder.Services.AddSingleton<IUserIdProvider, SubUserIdProvider>();
+builder.Services.AddSingleton<DuelConnectionTracker>();
+builder.Services.AddSingleton<IDuelNotifier, DuelHubNotifier>();
+builder.Services.AddSingleton<IMatchmakingNotifier, MatchmakingHubNotifier>();
+builder.Services.AddSingleton<IValidationScheduler, BackgroundValidationScheduler>();
+builder.Services.AddHostedService<MatchmakingWorker>();
+builder.Services.AddHostedService<DuelClockWorker>();
 
 // ---------- MVC, erros e validação ----------
 builder.Services
@@ -77,7 +108,8 @@ builder.Services.Configure<ApiBehaviorOptions>(options =>
             Detail = "Confira os campos destacados."
         };
         problem.Extensions["code"] = "validation_error";
-        return new BadRequestObjectResult(problem) { ContentTypes = { "application/problem+json" } };
+        // Não é ObjectResult: o [Produces("application/json")] dos controllers trocaria o tipo de conteúdo.
+        return new ValidationProblemResult(problem);
     };
 });
 
@@ -119,7 +151,8 @@ builder.Services.AddSwaggerGen(options =>
     {
         Title = "DevMania API",
         Version = "v1",
-        Description = "API do DevMania: autenticação, perfil e Prática. Os textos para o jogador estão em português."
+        Description = "API do DevMania: autenticação, perfil, Prática, colocação e partidas. O duelo ao vivo e a fila usam os hubs " +
+            "SignalR /hubs/duel e /hubs/matchmaking (token na query access_token). Os textos para o jogador estão em português."
     });
 
     var xml = Path.Combine(AppContext.BaseDirectory, $"{Assembly.GetExecutingAssembly().GetName().Name}.xml");
@@ -169,6 +202,8 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+app.MapHub<MatchmakingHub>("/hubs/matchmaking");
+app.MapHub<DuelHub>("/hubs/duel");
 app.MapHealthChecks("/health", new HealthCheckOptions
 {
     ResponseWriter = HealthResponseWriter.WriteAsync,

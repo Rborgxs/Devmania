@@ -1,5 +1,6 @@
-using DevMania.Application.Common;
+﻿using DevMania.Application.Common;
 using DevMania.Application.Features.Auth;
+using DevMania.Application.Features.Duels;
 using DevMania.Application.Features.Players;
 using DevMania.Application.Features.Practice;
 using Microsoft.Extensions.DependencyInjection;
@@ -20,6 +21,16 @@ public static class DependencyInjection
         services.AddScoped<QuestScheduler>();
         services.AddScoped<PracticeService>();
         services.AddScoped<TerminalService>();
+
+        // Duelos (fase 3): estado ao vivo em memória (singletons) e gravações por escopo.
+        services.AddSingleton<MatchRegistry>();
+        services.AddSingleton<MatchmakingQueue>();
+        services.AddSingleton<DuelCoordinator>();
+        services.AddSingleton<MatchmakingService>();
+        services.AddScoped<DuelPersistence>();
+        services.AddScoped<PlacementService>();
+        services.AddScoped<MatchQueryService>();
+        services.AddScoped<DuelProblemAdminService>();
 
         return services;
     }

@@ -1,0 +1,166 @@
+using DevMania.Application.Abstractions;
+using DevMania.Domain.Entities;
+using DevMania.Domain.Enums;
+
+namespace DevMania.Application.Tests.Fakes;
+
+public sealed class InMemoryDuelProblems : IDuelProblemRepository
+{
+    public List<DuelProblem> Problems { get; } = [];
+    public List<PlacementChallenge> Placement { get; } = [];
+
+    public Task<IReadOnlyList<DuelProblemCandidate>> GetRankedCandidatesAsync(Difficulty difficulty, CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<DuelProblemCandidate>>(Problems
+            .Where(p => p.Difficulty == difficulty && !p.IsPlacement && p.ReviewStatus == ReviewStatus.Approved)
+            .Select(p => new DuelProblemCandidate(p.Id, p.League)).ToList());
+
+    public Task<DuelProblem?> GetWithTestsAsync(int id, CancellationToken cancellationToken) =>
+        Task.FromResult(Problems.SingleOrDefault(p => p.Id == id));
+
+    public Task<IReadOnlyList<DuelProblem>> ListAsync(ReviewStatus? status, League? league, Difficulty? difficulty, CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<DuelProblem>>(Problems.Where(p => (status == null || p.ReviewStatus == status) &&
+            (league == null || p.League == league) && (difficulty == null || p.Difficulty == difficulty)).ToList());
+
+    public Task<int> NextIdAsync(CancellationToken cancellationToken) => Task.FromResult(Math.Max(10000, Problems.Max(p => p.Id) + 1));
+
+    public void Add(DuelProblem problem) => Problems.Add(problem);
+
+    public Task<IReadOnlyList<PlacementChallenge>> GetPlacementChallengesAsync(CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<PlacementChallenge>>(Placement.OrderBy(c => c.Order).ToList());
+
+    /// <summary>Problema com 1 teste público e 1 oculto.</summary>
+    public DuelProblem AddProblem(int id, League league, Difficulty difficulty, bool placement = false)
+    {
+        var problem = new DuelProblem(id, $"Duelo {id}", "Descrição", "f", "function f(x) {}", [new QuestExample("f(1)", "1")],
+            league, difficulty, placement, null, ReviewStatus.Approved);
+        problem.Tests.Add(new DuelProblemTest(id * 100 + 1, id, 1, "[1]", "1", false));
+        problem.Tests.Add(new DuelProblemTest(id * 100 + 2, id, 2, "[2]", "2", true));
+        Problems.Add(problem);
+        return problem;
+    }
+}
+
+public sealed class InMemoryMatches : IMatchRepository
+{
+    public List<Match> Matches { get; } = [];
+
+    public void Add(Match match) => Matches.Add(match);
+
+    public Task<Match?> GetAsync(Guid id, CancellationToken cancellationToken) => Task.FromResult(Matches.SingleOrDefault(m => m.Id == id));
+
+    public Task<IReadOnlyList<Match>> GetInProgressAsync(CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<Match>>(Matches.Where(m => m.Status == MatchStatus.InProgress).ToList());
+
+    public Task<IReadOnlyList<Match>> GetHistoryAsync(Guid userId, int take, CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<Match>>(Matches.Where(m => m.Players.Any(p => p.UserId == userId)).OrderByDescending(m => m.StartedAt).Take(take).ToList());
+}
+
+public sealed class InMemoryRecentChallenges : IRecentChallengeRepository
+{
+    public List<RecentChallenge> All { get; } = [];
+
+    public Task<IReadOnlyList<int>> GetRecentProblemIdsAsync(IEnumerable<Guid> userIds, int perUser, CancellationToken cancellationToken)
+    {
+        var ids = userIds.ToHashSet();
+        return Task.FromResult<IReadOnlyList<int>>(All.Where(r => ids.Contains(r.UserId))
+            .GroupBy(r => r.UserId)
+            .SelectMany(g => g.OrderByDescending(r => r.SeenAt).Take(perUser))
+            .Select(r => r.DuelProblemId).Distinct().ToList());
+    }
+
+    public Task RecordAsync(Guid userId, IReadOnlyList<int> problemIds, DateTime seenAt, int keep, CancellationToken cancellationToken)
+    {
+        var offset = 0;
+        foreach (var id in problemIds)
+        {
+            All.Add(new RecentChallenge(userId, id, seenAt.AddTicks(offset++)));
+        }
+
+        var stale = All.Where(r => r.UserId == userId).OrderByDescending(r => r.SeenAt).Skip(keep).ToList();
+        All.RemoveAll(stale.Contains);
+        return Task.CompletedTask;
+    }
+}
+
+public sealed class InMemoryReports : IPlayerReportRepository
+{
+    public List<PlayerReport> All { get; } = [];
+    public void Add(PlayerReport report) => All.Add(report);
+}
+
+/// <summary>Guarda tudo que seria enviado pelo hub.</summary>
+public sealed class RecordingNotifier : IDuelNotifier, IMatchmakingNotifier
+{
+    public sealed record Sent(string Target, Guid Id, string Event, object Payload);
+
+    public List<Sent> All { get; } = [];
+
+    public Task ToMatchAsync(Guid matchId, string eventName, object payload)
+    {
+        All.Add(new Sent("match", matchId, eventName, payload));
+        return Task.CompletedTask;
+    }
+
+    public Task ToPlayerAsync(Guid userId, string eventName, object payload)
+    {
+        All.Add(new Sent("player", userId, eventName, payload));
+        return Task.CompletedTask;
+    }
+
+    public IEnumerable<T> Payloads<T>(string eventName) => All.Where(s => s.Event == eventName).Select(s => s.Payload).OfType<T>();
+    public IEnumerable<T> ToPlayer<T>(Guid userId, string eventName) =>
+        All.Where(s => s.Target == "player" && s.Id == userId && s.Event == eventName).Select(s => s.Payload).OfType<T>();
+    public int Count(string eventName) => All.Count(s => s.Event == eventName);
+}
+
+/// <summary>Validação manual: os envios ficam na fila até o teste mandar validar.</summary>
+public sealed class ManualValidationScheduler : IValidationScheduler
+{
+    private readonly List<Func<Task>> pending = [];
+    public bool Inline { get; set; } = true;
+
+    public void Schedule(Guid matchId, Func<Task> drain)
+    {
+        if (Inline)
+        {
+            drain().GetAwaiter().GetResult();
+        }
+        else
+        {
+            pending.Add(drain);
+        }
+    }
+
+    public async Task RunPendingAsync()
+    {
+        var work = pending.ToList();
+        pending.Clear();
+        foreach (var drain in work)
+        {
+            await drain();
+        }
+    }
+}
+
+/// <summary>Sandbox falso do duelo: passa se o código contém "PASS"; "SYNTAX" vira erro de sintaxe.</summary>
+public sealed class CodeMarkerSandbox : ISandboxClient
+{
+    public List<SandboxRequest> Requests { get; } = [];
+
+    public IReadOnlyCollection<ProgrammingLanguage> SupportedLanguages { get; } = [ProgrammingLanguage.JavaScript];
+
+    public Task<SandboxResult> RunAsync(SandboxRequest request, CancellationToken cancellationToken)
+    {
+        Requests.Add(request);
+        if (request.Code.Contains("SYNTAX"))
+        {
+            return Task.FromResult(new SandboxResult(SandboxStatus.CompileError, [], "SyntaxError (linha 1)"));
+        }
+
+        var pass = request.Code.Contains("PASS");
+        return Task.FromResult(new SandboxResult(SandboxStatus.Completed,
+            request.Tests.Select(t => new SandboxTestResult(t.Id, pass, 1, pass ? ErrorType.None : ErrorType.WrongAnswer, null, null, [])).ToList(), null));
+    }
+
+    public Task<bool> IsHealthyAsync(CancellationToken cancellationToken) => Task.FromResult(true);
+}

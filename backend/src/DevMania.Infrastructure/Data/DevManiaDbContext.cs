@@ -30,6 +30,14 @@ public class DevManiaDbContext(DbContextOptions<DevManiaDbContext> options)
     public DbSet<Submission> Submissions => Set<Submission>();
     public DbSet<TerminalCommand> TerminalCommands => Set<TerminalCommand>();
     public DbSet<EmailVerificationCode> EmailVerificationCodes => Set<EmailVerificationCode>();
+    public DbSet<DuelProblem> DuelProblems => Set<DuelProblem>();
+    public DbSet<DuelProblemTest> DuelProblemTests => Set<DuelProblemTest>();
+    public DbSet<PlacementChallenge> PlacementChallenges => Set<PlacementChallenge>();
+    public DbSet<Match> Matches => Set<Match>();
+    public DbSet<MatchPlayer> MatchPlayers => Set<MatchPlayer>();
+    public DbSet<MatchRound> MatchRounds => Set<MatchRound>();
+    public DbSet<RecentChallenge> RecentChallenges => Set<RecentChallenge>();
+    public DbSet<PlayerReport> PlayerReports => Set<PlayerReport>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

@@ -1,0 +1,63 @@
+using DevMania.Domain.Enums;
+
+namespace DevMania.Domain.Duels;
+
+/// <summary>Algo que aconteceu na partida; o serviço repassa aos jogadores pelo hub.</summary>
+public abstract record DuelEvent;
+
+/// <summary>
+/// A partida precisa de um problema: rodada nova, tempo esgotado ou pulo aceito. O serviço escolhe
+/// um problema da dificuldade pedida e chama <see cref="DuelMatch.StartRound"/>.
+/// </summary>
+public sealed record ProblemNeeded(int Round, Difficulty Difficulty, ProblemChangeReason Reason) : DuelEvent;
+
+public enum ProblemChangeReason
+{
+    NewRound,
+    TimeUp,
+    Skipped
+}
+
+/// <summary>Rodada (ou troca de problema) começou, com o cronômetro cheio.</summary>
+public sealed record RoundStarted(int Round, int ProblemId, Difficulty Difficulty, DateTime StartedAt, DateTime Deadline, ProblemChangeReason Reason) : DuelEvent;
+
+/// <summary>O envio entrou na fila de validação da partida.</summary>
+public sealed record ValidationQueued(Guid PlayerId, int Position) : DuelEvent;
+
+/// <summary>O envio do jogador começou a ser testado.</summary>
+public sealed record ValidationStarted(Guid PlayerId) : DuelEvent;
+
+/// <summary>O envio falhou; a vez passa para o próximo da fila.</summary>
+public sealed record ValidationFailed(Guid PlayerId) : DuelEvent;
+
+/// <summary>Envio descartado: a rodada acabou ou o problema mudou enquanto ele esperava.</summary>
+public sealed record ValidationDiscarded(Guid PlayerId) : DuelEvent;
+
+public sealed record RoundWon(int Round, Guid WinnerId, IReadOnlyDictionary<Guid, int> Score) : DuelEvent;
+
+/// <summary>Colocação: a rodada terminou sem o jogador resolver (tempo esgotado).</summary>
+public sealed record RoundUnsolved(int Round) : DuelEvent;
+
+/// <summary>Colocação: o PlacementBot "resolveu" no tempo roteirizado (só ritmo, não tira pontos).</summary>
+public sealed record BotFinished(int Round) : DuelEvent;
+
+public sealed record SkipRequested(Guid RequestedBy, DateTime ExpiresAt) : DuelEvent;
+
+public sealed record SkipAnswered(Guid RequestedBy, bool Accepted) : DuelEvent;
+
+public sealed record SkipExpired(Guid RequestedBy) : DuelEvent;
+
+public sealed record PlayerDisconnected(Guid PlayerId, DateTime GraceUntil) : DuelEvent;
+
+public sealed record PlayerReconnected(Guid PlayerId) : DuelEvent;
+
+public sealed record MatchFinished(DuelOutcome Outcome) : DuelEvent;
+
+/// <summary>Desfecho da partida. Na colocação, <see cref="SolvedDifficulties"/> dá os pontos.</summary>
+public sealed record DuelOutcome(
+    MatchEndReason Reason,
+    Guid? WinnerId,
+    Guid? LoserId,
+    int EndedInRound,
+    IReadOnlyDictionary<Guid, int> Score,
+    IReadOnlyList<Difficulty> SolvedDifficulties);

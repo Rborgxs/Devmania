@@ -5,5 +5,6 @@ public enum LedgerReason
 {
     SignupBonus = 1,
     QuestReward = 2,
-    HintPurchase = 3
+    HintPurchase = 3,
+    DuelReward = 4
 }

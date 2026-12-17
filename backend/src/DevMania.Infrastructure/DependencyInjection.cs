@@ -37,6 +37,11 @@ public static class DependencyInjection
         services.AddScoped<IQuestProgressRepository, QuestProgressRepository>();
         services.AddScoped<ISubmissionRepository, SubmissionRepository>();
         services.AddScoped<ITerminalCommandRepository, TerminalCommandRepository>();
+        services.AddScoped<IDuelProblemRepository, DuelProblemRepository>();
+        services.AddScoped<IMatchRepository, MatchRepository>();
+        services.AddScoped<IRecentChallengeRepository, RecentChallengeRepository>();
+        services.AddScoped<IPlayerReportRepository, PlayerReportRepository>();
+        services.AddSingleton<IAdminPolicy, AdminPolicy>();
 
         services
             .AddIdentityCore<ApplicationUser>(options =>

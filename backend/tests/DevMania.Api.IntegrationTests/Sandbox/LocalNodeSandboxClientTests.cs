@@ -10,6 +10,16 @@ using Microsoft.Extensions.Options;
 
 namespace DevMania.Api.IntegrationTests.Sandbox;
 
+/// <summary>
+/// Testes que sobem processos node ficam numa coleção só, sem rodar em paralelo entre si: os limites
+/// de tempo do executor local ficariam instáveis com a máquina carregada.
+/// </summary>
+[CollectionDefinition(Name)]
+public sealed class LocalNodeCollection
+{
+    public const string Name = "local-node";
+}
+
 /// <summary>[Fact] que é pulado quando a máquina não tem Node.js no PATH.</summary>
 public sealed class NodeFactAttribute : FactAttribute
 {
@@ -44,6 +54,7 @@ public sealed class NodeFactAttribute : FactAttribute
 /// Testes do próprio executor local: rodam o harness de verdade num processo node. Os testes da
 /// Prática e da API continuam usando um ISandboxClient falso.
 /// </summary>
+[Collection(LocalNodeCollection.Name)]
 public class LocalNodeSandboxClientTests
 {
     private static LocalNodeSandboxClient Client(Action<SandboxOptions>? configure = null)

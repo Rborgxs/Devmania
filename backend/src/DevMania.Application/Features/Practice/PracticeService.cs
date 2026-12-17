@@ -336,61 +336,22 @@ public sealed class PracticeService(
     }
 
     /// <summary>Converte o resultado do sandbox, escondendo entrada, esperado e saída dos testes ocultos.</summary>
-    private static List<TestResultDto> MapResults(IReadOnlyList<QuestProblemTest> tests, SandboxResult result)
-    {
-        var byId = result.Tests.ToDictionary(t => t.Id);
-
-        return tests.Select(test =>
-        {
-            if (result.Status == SandboxStatus.CompileError)
-            {
-                return new TestResultDto(test.Order, test.Hidden, false, ErrorType.Syntax, "Não rodou: o código tem erro de sintaxe.",
-                    0, test.Hidden ? null : test.InputJson, test.Hidden ? null : test.ExpectedJson, null, []);
-            }
-
-            var outcome = byId.TryGetValue(test.Id, out var found)
-                ? found
-                : new SandboxTestResult(test.Id, false, 0, ErrorType.Runtime, "O teste não terminou.", null, []);
-
-            if (test.Hidden)
-            {
-                var hiddenMessage = outcome.Passed ? null : $"Falhou no teste {test.Order}: {ErrorLabel(outcome.Error)}";
-                return new TestResultDto(test.Order, true, outcome.Passed, outcome.Error, hiddenMessage, outcome.TimeMs, null, null, null, []);
-            }
-
-            var message = outcome.Passed ? null : $"{ErrorLabel(outcome.Error)}{(outcome.Message is null ? string.Empty : $" {outcome.Message}")}";
-            return new TestResultDto(test.Order, false, outcome.Passed, outcome.Error, message, outcome.TimeMs,
-                test.InputJson, test.ExpectedJson, outcome.ActualJson, outcome.Logs);
-        }).ToList();
-    }
+    private static List<TestResultDto> MapResults(IReadOnlyList<QuestProblemTest> tests, SandboxResult result) =>
+        TestResultMapper.Map(tests.Select(t => new TestCaseInfo(t.Id, t.Order, t.Hidden, t.InputJson, t.ExpectedJson)).ToList(), result);
 
     private Submission BuildSubmission(Guid userId, int questId, SubmissionKind kind, string code, ProgrammingLanguage language,
         SandboxResult result, IReadOnlyList<TestResultDto> tests, QuestSession session)
     {
-        var error = result.Status == SandboxStatus.CompileError
-            ? ErrorType.Syntax
-            : tests.FirstOrDefault(t => !t.Passed)?.Error ?? ErrorType.None;
-
         var now = calendar.UtcNow;
         return new Submission(Guid.NewGuid(), userId, questId, kind, code, language,
-            tests.Count(t => t.Passed), tests.Count, error, (long)session.Elapsed(now).TotalMilliseconds, now);
+            tests.Count(t => t.Passed), tests.Count, TestResultMapper.FirstError(result, tests), (long)session.Elapsed(now).TotalMilliseconds, now);
     }
 
-    private static string? CompileMessage(SandboxResult result) =>
-        result.Status == SandboxStatus.CompileError ? $"Erro de sintaxe: {result.Message}" : null;
+    private static string? CompileMessage(SandboxResult result) => TestResultMapper.CompileMessage(result);
 
     private static string FailureMessage(IReadOnlyList<TestResultDto> tests)
     {
         var failed = tests.Count(t => !t.Passed);
         return failed == 1 ? "1 teste falhou." : $"{failed} testes falharam.";
     }
-
-    private static string ErrorLabel(ErrorType error) => error switch
-    {
-        ErrorType.WrongAnswer => "resposta errada.",
-        ErrorType.Runtime => "erro durante a execução.",
-        ErrorType.Timeout => "tempo esgotado.",
-        ErrorType.Syntax => "erro de sintaxe.",
-        _ => "falhou."
-    };
 }

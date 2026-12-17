@@ -4,7 +4,10 @@ using DevMania.Domain.Rules;
 
 namespace DevMania.Infrastructure.Data.Seed;
 
-/// <summary>Os 8 mestres que o front mostra no cadastro (etapa "mestre").</summary>
+/// <summary>
+/// Os 7 mestres que o front mostra no cadastro (etapa "mestre"). O Tchan (id 8) saiu na fase 3: os
+/// perfis que o tinham ficam sem mestre (FK com SET NULL) e escolhem outro pelo PUT /players/me.
+/// </summary>
 public static class MasterSeed
 {
     public static readonly Master[] All =
@@ -22,9 +25,7 @@ public static class MasterSeed
         new(6, "Marcelo", "Elfo Mágico", "Um grande mestre que já guiou vários grandes aventureiros em suas jornadas. Pode ser a sua vez!",
             "assets/characters/marcelo_default.png", Traits("Sério", "Prestativo", "Investigativo")),
         new(7, "Ronald", "Cavaleiro Real", "\"A seu serviço!\", com certeza será um companheiro leal em sua jornada.",
-            "assets/characters/ronald_default.png", Traits("Divertido", "Simpático", "Otimista")),
-        new(8, "Tchan", "Bárbaro", "Durante muitos anos viajou por vastas terras, possuiu muitos reinos, travou muitas batalhas e adquiriu o nome \"Tchan\" como nome de guerra.",
-            "assets/characters/tchan_default.png", Traits("Divertido", "Apoiador", "Empolgado"))
+            "assets/characters/ronald_default.png", Traits("Divertido", "Simpático", "Otimista"))
     ];
 
     private static MasterTrait[] Traits(params string[] labels) => labels.Select(l => new MasterTrait(string.Empty, l)).ToArray();

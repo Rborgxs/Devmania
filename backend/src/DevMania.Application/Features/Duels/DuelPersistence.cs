@@ -1,0 +1,243 @@
+using System.Text.Json;
+using DevMania.Application.Abstractions;
+using DevMania.Application.Common;
+using DevMania.Application.Dtos;
+using DevMania.Domain.Duels;
+using DevMania.Domain.Entities;
+using DevMania.Domain.Enums;
+using DevMania.Domain.Rules;
+
+namespace DevMania.Application.Features.Duels;
+
+/// <summary>
+/// Gravações de uma partida (seção 9.4): a partida, cada rodada, cada envio e o fechamento. O estado
+/// ao vivo fica em memória; aqui ficam os eventos importantes, para recuperar o placar se a API reiniciar.
+/// </summary>
+public sealed class DuelPersistence(
+    IPlayerRepository players,
+    IMasterRepository masters,
+    IMatchRepository matches,
+    IDuelProblemRepository problems,
+    IRecentChallengeRepository recent,
+    IPlayerReportRepository reports,
+    ISubmissionRepository submissions,
+    ILedgerRepository ledger,
+    IUnitOfWork unitOfWork)
+{
+    public const string BotName = "Sombra de Treino";
+    public const string BotAvatar = "assets/characters/rei_hello.png";
+
+    /// <summary>Participante com o rating do modo, mais nome e avatar (a imagem do mestre) para a tela.</summary>
+    public async Task<(DuelParticipant Participant, DuelPlayerInfo Info)> LoadParticipantAsync(Guid userId, GameMode mode, CancellationToken cancellationToken)
+    {
+        var profile = await players.GetProfileAsync(userId, cancellationToken)
+            ?? throw AppException.NotFound("player_not_found", "Jogador não encontrado.");
+        var ratings = await players.GetRatingsAsync(userId, cancellationToken);
+        var rating = ratings.FirstOrDefault(r => r.Mode == mode)?.Rating ?? EloCalculator.InitialRating;
+        var master = profile.MasterId is { } masterId ? await masters.GetAsync(masterId, cancellationToken) : null;
+
+        return (new DuelParticipant(userId, profile.DisplayName, rating), new DuelPlayerInfo(profile.DisplayName, master?.ImageUrl));
+    }
+
+    public static (DuelParticipant Participant, DuelPlayerInfo Info) Bot() =>
+        (new DuelParticipant(Guid.Empty, BotName, EloCalculator.InitialRating, IsBot: true), new DuelPlayerInfo(BotName, BotAvatar));
+
+    public Task<PlayerLeague?> GetLeagueAsync(Guid userId, CancellationToken cancellationToken) =>
+        players.GetLeagueAsync(userId, cancellationToken);
+
+    public Task<IReadOnlyList<int>> GetRecentAsync(IEnumerable<Guid> userIds, CancellationToken cancellationToken) =>
+        recent.GetRecentProblemIdsAsync(userIds, DuelRules.RecentChallengesKept, cancellationToken);
+
+    public Task<IReadOnlyList<DuelProblemCandidate>> GetCandidatesAsync(Difficulty difficulty, CancellationToken cancellationToken) =>
+        problems.GetRankedCandidatesAsync(difficulty, cancellationToken);
+
+    public Task<DuelProblem?> GetProblemAsync(int id, CancellationToken cancellationToken) =>
+        problems.GetWithTestsAsync(id, cancellationToken);
+
+    public Task<IReadOnlyList<PlacementChallenge>> GetPlacementChallengesAsync(CancellationToken cancellationToken) =>
+        problems.GetPlacementChallengesAsync(cancellationToken);
+
+    public Task<Match?> GetMatchAsync(Guid matchId, CancellationToken cancellationToken) =>
+        matches.GetAsync(matchId, cancellationToken);
+
+    public Task<IReadOnlyList<Match>> GetInProgressAsync(CancellationToken cancellationToken) =>
+        matches.GetInProgressAsync(cancellationToken);
+
+    public async Task CreateMatchAsync(DuelMatch match, GameMode mode, string backgroundId, IReadOnlyList<DuelParticipant> participants,
+        DateTime now, CancellationToken cancellationToken)
+    {
+        var entity = new Match(match.Id, mode, match.Kind, match.League, backgroundId, now);
+        var seat = 1;
+        foreach (var participant in participants.Where(p => !p.IsBot))
+        {
+            entity.Players.Add(new MatchPlayer(match.Id, participant.UserId, seat++, participant.Rating));
+        }
+
+        matches.Add(entity);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
+    }
+
+    /// <summary>Rodada nova cria a linha; troca de problema (tempo, pulo, reinício) atualiza a mesma linha.</summary>
+    public async Task RecordRoundStartedAsync(Guid matchId, RoundStarted started, CancellationToken cancellationToken)
+    {
+        var match = await matches.GetAsync(matchId, cancellationToken);
+        if (match is null) return;
+
+        var round = match.Rounds.FirstOrDefault(r => r.Number == started.Round);
+        if (round is null)
+        {
+            match.Rounds.Add(new MatchRound(matchId, started.Round, started.ProblemId, started.Difficulty, started.StartedAt));
+        }
+        else
+        {
+            round.ChangeProblem(started.ProblemId, started.StartedAt);
+        }
+
+        match.AdvanceTo(started.Round);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
+    }
+
+    public async Task RecordRoundEndedAsync(DuelMatch live, int round, Guid? winnerId, DateTime now, CancellationToken cancellationToken)
+    {
+        var match = await matches.GetAsync(live.Id, cancellationToken);
+        if (match is null) return;
+
+        match.Rounds.FirstOrDefault(r => r.Number == round)?.Close(winnerId, now);
+        foreach (var player in match.Players)
+        {
+            player.UpdateProgress(live.RoundsWon(player.UserId), live.SkipsUsed(player.UserId));
+        }
+
+        await unitOfWork.SaveChangesAsync(cancellationToken);
+    }
+
+    public async Task RecordSubmissionAsync(Guid userId, Guid matchId, string code, int passed, int total, ErrorType error, long durationMs,
+        DateTime now, CancellationToken cancellationToken)
+    {
+        submissions.Add(new Submission(Guid.NewGuid(), userId, null, SubmissionKind.Duel, code, ProgrammingLanguage.JavaScript,
+            passed, total, error, durationMs, now, matchId));
+        await unitOfWork.SaveChangesAsync(cancellationToken);
+    }
+
+    public async Task AddReportAsync(PlayerReport report, CancellationToken cancellationToken)
+    {
+        reports.Add(report);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
+    }
+
+    public static string ChatLogJson(IEnumerable<ChatMessageDto> chat) =>
+        JsonSerializer.Serialize(chat, ChatJson);
+
+    // Acentos legíveis na evidência guardada no banco (o texto nunca é inserido em HTML pelo servidor).
+    private static readonly JsonSerializerOptions ChatJson =
+        new(JsonSerializerDefaults.Web) { Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
+
+    /// <summary>
+    /// Fecha a partida numa transação: rating (Elo com o K de cada jogador), ouro no livro-razão,
+    /// placar, desafios recentes e, na colocação, a divisão inicial. Devolve o pop-up de cada jogador.
+    /// </summary>
+    public async Task<IReadOnlyDictionary<Guid, MatchRewardDto>> FinalizeAsync(LiveMatch live, DuelOutcome outcome, DateTime now,
+        CancellationToken cancellationToken)
+    {
+        var duel = live.Match;
+        return await unitOfWork.ExecuteInTransactionAsync(async ct =>
+        {
+            var match = await matches.GetAsync(duel.Id, ct)
+                ?? throw new InvalidOperationException($"Partida {duel.Id} não encontrada para fechar.");
+
+            var rewards = duel.Kind == MatchKind.Placement
+                ? await FinalizePlacementAsync(match, outcome, ct)
+                : await FinalizeRankedAsync(match, duel, outcome, now, ct);
+
+            foreach (var player in match.Players)
+            {
+                await recent.RecordAsync(player.UserId, live.UsedProblemIds, now, DuelRules.RecentChallengesKept, ct);
+            }
+
+            match.Finish(outcome.Reason, outcome.WinnerId, now);
+            await unitOfWork.SaveChangesAsync(ct);
+            return rewards;
+        }, cancellationToken);
+    }
+
+    private async Task<IReadOnlyDictionary<Guid, MatchRewardDto>> FinalizeRankedAsync(Match match, DuelMatch duel, DuelOutcome outcome,
+        DateTime now, CancellationToken cancellationToken)
+    {
+        var rewards = new Dictionary<Guid, MatchRewardDto>();
+
+        if (outcome.Reason == MatchEndReason.Annulled || outcome.WinnerId is null || outcome.LoserId is null)
+        {
+            foreach (var player in match.Players)
+            {
+                player.UpdateProgress(duel.RoundsWon(player.UserId), duel.SkipsUsed(player.UserId));
+                player.Close(false, null, 0);
+                var profile = await players.GetProfileAsync(player.UserId, cancellationToken);
+                rewards[player.UserId] = new MatchRewardDto(match.Id, DuelResult.Annulled, outcome.Reason, outcome.Score, 0,
+                    profile?.GoldBalance ?? 0, false, null, null, null, null);
+            }
+
+            return rewards;
+        }
+
+        var (winnerOutcome, loserOutcome) = outcome.Reason == MatchEndReason.RoundsWon
+            ? DuelRules.RegularOutcome()
+            : DuelRules.ForfeitOutcome(outcome.EndedInRound);
+
+        var ratingsBefore = match.Players.ToDictionary(p => p.UserId, p => p.RatingBefore);
+
+        foreach (var player in match.Players)
+        {
+            var isWinner = player.UserId == outcome.WinnerId;
+            var result = isWinner ? winnerOutcome : loserOutcome;
+            var opponentRating = ratingsBefore.Single(r => r.Key != player.UserId).Value;
+
+            var profile = await players.GetProfileAsync(player.UserId, cancellationToken)
+                ?? throw new InvalidOperationException($"Perfil {player.UserId} não encontrado.");
+            var ratings = await players.GetRatingsAsync(player.UserId, cancellationToken);
+            var rating = ratings.Single(r => r.Mode == match.Mode);
+
+            int? delta = result.AffectsRating ? rating.ApplyRankedResult(opponentRating, result.Won, now) : null;
+            if (result.Gold > 0)
+            {
+                ledger.Add(profile.Post(Currency.Gold, result.Gold, LedgerReason.DuelReward, "Match", match.Id.ToString(), now));
+            }
+
+            var forfeited = !isWinner && outcome.Reason is MatchEndReason.Forfeit or MatchEndReason.Disconnected;
+            player.UpdateProgress(duel.RoundsWon(player.UserId), duel.SkipsUsed(player.UserId));
+            player.Close(forfeited, delta, result.Gold);
+
+            var league = await players.GetLeagueAsync(player.UserId, cancellationToken);
+            var visible = league?.League is { } current && LeagueRules.IsRatingVisible(current);
+
+            rewards[player.UserId] = new MatchRewardDto(match.Id, isWinner ? DuelResult.Victory : DuelResult.Defeat, outcome.Reason,
+                outcome.Score, result.Gold, profile.GoldBalance, visible,
+                visible ? player.RatingBefore : null, visible ? rating.Rating : null, visible ? delta : null, null);
+        }
+
+        return rewards;
+    }
+
+    private async Task<IReadOnlyDictionary<Guid, MatchRewardDto>> FinalizePlacementAsync(Match match, DuelOutcome outcome, CancellationToken cancellationToken)
+    {
+        var player = match.Players.Single();
+        var points = PlacementMapper.TotalPoints(outcome.SolvedDifficulties);
+        var league = await players.GetLeagueAsync(player.UserId, cancellationToken)
+            ?? throw new InvalidOperationException($"Liga do jogador {player.UserId} não encontrada.");
+
+        if (!league.PlacementDone)
+        {
+            league.CompletePlacement(points);
+        }
+
+        player.UpdateProgress(outcome.SolvedDifficulties.Count, 0);
+        player.Close(false, null, 0);
+        var profile = await players.GetProfileAsync(player.UserId, cancellationToken);
+
+        var placement = new PlacementResultDto(points, league.League!.Value, league.Division!.Value, outcome.SolvedDifficulties);
+        return new Dictionary<Guid, MatchRewardDto>
+        {
+            [player.UserId] = new(match.Id, DuelResult.PlacementCompleted, outcome.Reason, outcome.Score, 0, profile?.GoldBalance ?? 0,
+                false, null, null, null, placement)
+        };
+    }
+}

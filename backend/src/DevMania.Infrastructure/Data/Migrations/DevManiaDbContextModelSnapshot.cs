@@ -19,6 +19,8735 @@ namespace DevMania.Infrastructure.Data.Migrations
                 .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 64);
 
+            modelBuilder.Entity("DevMania.Domain.Entities.DuelProblem", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("int");
+
+                    b.Property<Guid?>("AuthorId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("Difficulty")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Examples")
+                        .IsRequired()
+                        .HasColumnType("longtext")
+                        .HasColumnName("ExamplesJson");
+
+                    b.Property<string>("FunctionName")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("varchar(80)");
+
+                    b.Property<bool>("IsPlacement")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<int>("League")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ReviewStatus")
+                        .HasColumnType("int");
+
+                    b.Property<string>("StarterCode")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("varchar(120)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AuthorId");
+
+                    b.HasIndex("ReviewStatus", "IsPlacement", "Difficulty", "League");
+
+                    b.ToTable("DuelProblems", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 111,
+                            Description = "O alquimista sempre prepara o dobro de poções pedidas. Retorne o dobro de n.",
+                            Difficulty = 1,
+                            Examples = "[{\"input\":\"dobro(2)\",\"output\":\"4\",\"explanation\":null},{\"input\":\"dobro(0)\",\"output\":\"0\",\"explanation\":null},{\"input\":\"dobro(-3)\",\"output\":\"-6\",\"explanation\":null}]",
+                            FunctionName = "dobro",
+                            IsPlacement = false,
+                            League = 1,
+                            ReviewStatus = 1,
+                            StarterCode = "function dobro(n) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Dobro de Poções"
+                        },
+                        new
+                        {
+                            Id = 112,
+                            Description = "Some as moedas de duas bolsas e retorne o total.",
+                            Difficulty = 1,
+                            Examples = "[{\"input\":\"somar(2, 3)\",\"output\":\"5\",\"explanation\":null},{\"input\":\"somar(0, 0)\",\"output\":\"0\",\"explanation\":null},{\"input\":\"somar(-1, 1)\",\"output\":\"0\",\"explanation\":null}]",
+                            FunctionName = "somar",
+                            IsPlacement = false,
+                            League = 1,
+                            ReviewStatus = 1,
+                            StarterCode = "function somar(a, b) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Bolsa de Moedas"
+                        },
+                        new
+                        {
+                            Id = 113,
+                            Description = "Retorne o último aventureiro da fila, ou null se a fila estiver vazia.",
+                            Difficulty = 1,
+                            Examples = "[{\"input\":\"ultimo([\\u0022ana\\u0022,\\u0022bia\\u0022])\",\"output\":\"\\u0022bia\\u0022\",\"explanation\":null},{\"input\":\"ultimo([])\",\"output\":\"null\",\"explanation\":null},{\"input\":\"ultimo([\\u0022rei\\u0022])\",\"output\":\"\\u0022rei\\u0022\",\"explanation\":null}]",
+                            FunctionName = "ultimo",
+                            IsPlacement = false,
+                            League = 1,
+                            ReviewStatus = 1,
+                            StarterCode = "function ultimo(fila) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Último da Fila"
+                        },
+                        new
+                        {
+                            Id = 114,
+                            Description = "Os guardas só abrem o portão para números pares. Retorne true se n for par.",
+                            Difficulty = 1,
+                            Examples = "[{\"input\":\"ehPar(4)\",\"output\":\"true\",\"explanation\":null},{\"input\":\"ehPar(7)\",\"output\":\"false\",\"explanation\":null},{\"input\":\"ehPar(0)\",\"output\":\"true\",\"explanation\":null}]",
+                            FunctionName = "ehPar",
+                            IsPlacement = false,
+                            League = 1,
+                            ReviewStatus = 1,
+                            StarterCode = "function ehPar(n) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Número Par"
+                        },
+                        new
+                        {
+                            Id = 115,
+                            Description = "Retorne o maior entre dois valores de força.",
+                            Difficulty = 1,
+                            Examples = "[{\"input\":\"maior(3, 9)\",\"output\":\"9\",\"explanation\":null},{\"input\":\"maior(10, 2)\",\"output\":\"10\",\"explanation\":null},{\"input\":\"maior(5, 5)\",\"output\":\"5\",\"explanation\":null}]",
+                            FunctionName = "maior",
+                            IsPlacement = false,
+                            League = 1,
+                            ReviewStatus = 1,
+                            StarterCode = "function maior(a, b) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "O Mais Forte"
+                        },
+                        new
+                        {
+                            Id = 116,
+                            Description = "Retorne quantos soldados há na tropa (o tamanho da lista).",
+                            Difficulty = 1,
+                            Examples = "[{\"input\":\"contar([\\u0022a\\u0022,\\u0022b\\u0022,\\u0022c\\u0022])\",\"output\":\"3\",\"explanation\":null},{\"input\":\"contar([])\",\"output\":\"0\",\"explanation\":null},{\"input\":\"contar([1])\",\"output\":\"1\",\"explanation\":null}]",
+                            FunctionName = "contar",
+                            IsPlacement = false,
+                            League = 1,
+                            ReviewStatus = 1,
+                            StarterCode = "function contar(tropa) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Contando Soldados"
+                        },
+                        new
+                        {
+                            Id = 121,
+                            Description = "Some todas as moedas da lista. Lista vazia vale 0.",
+                            Difficulty = 2,
+                            Examples = "[{\"input\":\"somaLista([1,2,3])\",\"output\":\"6\",\"explanation\":null},{\"input\":\"somaLista([])\",\"output\":\"0\",\"explanation\":null},{\"input\":\"somaLista([10])\",\"output\":\"10\",\"explanation\":null}]",
+                            FunctionName = "somaLista",
+                            IsPlacement = false,
+                            League = 1,
+                            ReviewStatus = 1,
+                            StarterCode = "function somaLista(moedas) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Tesouro Total"
+                        },
+                        new
+                        {
+                            Id = 122,
+                            Description = "Retorne o maior valor da lista (ela tem pelo menos um item).",
+                            Difficulty = 2,
+                            Examples = "[{\"input\":\"maiorDaLista([1,9,3])\",\"output\":\"9\",\"explanation\":null},{\"input\":\"maiorDaLista([5])\",\"output\":\"5\",\"explanation\":null},{\"input\":\"maiorDaLista([-3,-1,-2])\",\"output\":\"-1\",\"explanation\":null}]",
+                            FunctionName = "maiorDaLista",
+                            IsPlacement = false,
+                            League = 1,
+                            ReviewStatus = 1,
+                            StarterCode = "function maiorDaLista(valores) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Maior Tesouro"
+                        },
+                        new
+                        {
+                            Id = 123,
+                            Description = "Conte quantos números pares há na lista.",
+                            Difficulty = 2,
+                            Examples = "[{\"input\":\"contarPares([1,2,3,4])\",\"output\":\"2\",\"explanation\":null},{\"input\":\"contarPares([])\",\"output\":\"0\",\"explanation\":null},{\"input\":\"contarPares([1,3,5])\",\"output\":\"0\",\"explanation\":null}]",
+                            FunctionName = "contarPares",
+                            IsPlacement = false,
+                            League = 1,
+                            ReviewStatus = 1,
+                            StarterCode = "function contarPares(numeros) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Pares no Pergaminho"
+                        },
+                        new
+                        {
+                            Id = 124,
+                            Description = "Retorne o texto ao contrário.",
+                            Difficulty = 2,
+                            Examples = "[{\"input\":\"inverter(\\u0022magia\\u0022)\",\"output\":\"\\u0022aigam\\u0022\",\"explanation\":null},{\"input\":\"inverter(\\u0022\\u0022)\",\"output\":\"\\u0022\\u0022\",\"explanation\":null},{\"input\":\"inverter(\\u0022a\\u0022)\",\"output\":\"\\u0022a\\u0022\",\"explanation\":null}]",
+                            FunctionName = "inverter",
+                            IsPlacement = false,
+                            League = 1,
+                            ReviewStatus = 1,
+                            StarterCode = "function inverter(texto) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Espelho Mágico"
+                        },
+                        new
+                        {
+                            Id = 125,
+                            Description = "Retorne a palavra com a primeira letra maiúscula e o resto minúsculo.",
+                            Difficulty = 2,
+                            Examples = "[{\"input\":\"primeiraMaiuscula(\\u0022arthur\\u0022)\",\"output\":\"\\u0022Arthur\\u0022\",\"explanation\":null},{\"input\":\"primeiraMaiuscula(\\u0022MERLIN\\u0022)\",\"output\":\"\\u0022Merlin\\u0022\",\"explanation\":null},{\"input\":\"primeiraMaiuscula(\\u0022\\u0022)\",\"output\":\"\\u0022\\u0022\",\"explanation\":null}]",
+                            FunctionName = "primeiraMaiuscula",
+                            IsPlacement = false,
+                            League = 1,
+                            ReviewStatus = 1,
+                            StarterCode = "function primeiraMaiuscula(palavra) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Nome Real"
+                        },
+                        new
+                        {
+                            Id = 126,
+                            Description = "Retorne a média das notas, arredondada para 2 casas decimais. A lista tem pelo menos uma nota.",
+                            Difficulty = 2,
+                            Examples = "[{\"input\":\"media([7,8,9])\",\"output\":\"8\",\"explanation\":null},{\"input\":\"media([10])\",\"output\":\"10\",\"explanation\":null},{\"input\":\"media([1,2])\",\"output\":\"1.5\",\"explanation\":null}]",
+                            FunctionName = "media",
+                            IsPlacement = false,
+                            League = 1,
+                            ReviewStatus = 1,
+                            StarterCode = "function media(notas) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Média das Notas"
+                        },
+                        new
+                        {
+                            Id = 131,
+                            Description = "Retorne n! (fatorial). 0! vale 1.",
+                            Difficulty = 3,
+                            Examples = "[{\"input\":\"fatorial(5)\",\"output\":\"120\",\"explanation\":null},{\"input\":\"fatorial(0)\",\"output\":\"1\",\"explanation\":null},{\"input\":\"fatorial(1)\",\"output\":\"1\",\"explanation\":null}]",
+                            FunctionName = "fatorial",
+                            IsPlacement = false,
+                            League = 1,
+                            ReviewStatus = 1,
+                            StarterCode = "function fatorial(n) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Fatorial do Mago"
+                        },
+                        new
+                        {
+                            Id = 132,
+                            Description = "Retorne true se a palavra (só letras minúsculas) se lê igual de trás para a frente.",
+                            Difficulty = 3,
+                            Examples = "[{\"input\":\"ehPalindromo(\\u0022arara\\u0022)\",\"output\":\"true\",\"explanation\":null},{\"input\":\"ehPalindromo(\\u0022espada\\u0022)\",\"output\":\"false\",\"explanation\":null},{\"input\":\"ehPalindromo(\\u0022\\u0022)\",\"output\":\"true\",\"explanation\":null}]",
+                            FunctionName = "ehPalindromo",
+                            IsPlacement = false,
+                            League = 1,
+                            ReviewStatus = 1,
+                            StarterCode = "function ehPalindromo(palavra) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Palavra Espelhada"
+                        },
+                        new
+                        {
+                            Id = 133,
+                            Description = "Conte as vogais (a, e, i, o, u) do texto, sem diferenciar maiúsculas.",
+                            Difficulty = 3,
+                            Examples = "[{\"input\":\"contarVogais(\\u0022Excalibur\\u0022)\",\"output\":\"4\",\"explanation\":null},{\"input\":\"contarVogais(\\u0022\\u0022)\",\"output\":\"0\",\"explanation\":null},{\"input\":\"contarVogais(\\u0022bcd\\u0022)\",\"output\":\"0\",\"explanation\":null}]",
+                            FunctionName = "contarVogais",
+                            IsPlacement = false,
+                            League = 1,
+                            ReviewStatus = 1,
+                            StarterCode = "function contarVogais(texto) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Vogais do Feitiço"
+                        },
+                        new
+                        {
+                            Id = 134,
+                            Description = "Remova os itens repetidos, mantendo a ordem da primeira aparição.",
+                            Difficulty = 3,
+                            Examples = "[{\"input\":\"semRepetidos([1,2,2,3,1])\",\"output\":\"[1,2,3]\",\"explanation\":null},{\"input\":\"semRepetidos([])\",\"output\":\"[]\",\"explanation\":null},{\"input\":\"semRepetidos([\\u0022a\\u0022,\\u0022a\\u0022,\\u0022a\\u0022])\",\"output\":\"[\\u0022a\\u0022]\",\"explanation\":null}]",
+                            FunctionName = "semRepetidos",
+                            IsPlacement = false,
+                            League = 1,
+                            ReviewStatus = 1,
+                            StarterCode = "function semRepetidos(itens) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Sem Repetidos"
+                        },
+                        new
+                        {
+                            Id = 135,
+                            Description = "Retorne uma lista de 1 até n como textos, trocando múltiplos de 3 por \"Fizz\", de 5 por \"Buzz\" e de ambos por \"FizzBuzz\".",
+                            Difficulty = 3,
+                            Examples = "[{\"input\":\"fizzBuzz(5)\",\"output\":\"[\\u00221\\u0022,\\u00222\\u0022,\\u0022Fizz\\u0022,\\u00224\\u0022,\\u0022Buzz\\u0022]\",\"explanation\":null},{\"input\":\"fizzBuzz(1)\",\"output\":\"[\\u00221\\u0022]\",\"explanation\":null},{\"input\":\"fizzBuzz(0)\",\"output\":\"[]\",\"explanation\":null}]",
+                            FunctionName = "fizzBuzz",
+                            IsPlacement = false,
+                            League = 1,
+                            ReviewStatus = 1,
+                            StarterCode = "function fizzBuzz(n) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Grito de Guerra"
+                        },
+                        new
+                        {
+                            Id = 136,
+                            Description = "Some os dígitos de um número inteiro não negativo.",
+                            Difficulty = 3,
+                            Examples = "[{\"input\":\"somaDigitos(123)\",\"output\":\"6\",\"explanation\":null},{\"input\":\"somaDigitos(0)\",\"output\":\"0\",\"explanation\":null},{\"input\":\"somaDigitos(9)\",\"output\":\"9\",\"explanation\":null}]",
+                            FunctionName = "somaDigitos",
+                            IsPlacement = false,
+                            League = 1,
+                            ReviewStatus = 1,
+                            StarterCode = "function somaDigitos(n) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Soma dos Dígitos"
+                        },
+                        new
+                        {
+                            Id = 211,
+                            Description = "Converta a temperatura de Celsius para Fahrenheit (F = C × 9/5 + 32).",
+                            Difficulty = 1,
+                            Examples = "[{\"input\":\"paraFahrenheit(0)\",\"output\":\"32\",\"explanation\":null},{\"input\":\"paraFahrenheit(100)\",\"output\":\"212\",\"explanation\":null},{\"input\":\"paraFahrenheit(-40)\",\"output\":\"-40\",\"explanation\":null}]",
+                            FunctionName = "paraFahrenheit",
+                            IsPlacement = false,
+                            League = 2,
+                            ReviewStatus = 1,
+                            StarterCode = "function paraFahrenheit(celsius) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Termômetro do Dragão"
+                        },
+                        new
+                        {
+                            Id = 212,
+                            Description = "Retorne a área do retângulo.",
+                            Difficulty = 1,
+                            Examples = "[{\"input\":\"areaRetangulo(3, 4)\",\"output\":\"12\",\"explanation\":null},{\"input\":\"areaRetangulo(0, 5)\",\"output\":\"0\",\"explanation\":null},{\"input\":\"areaRetangulo(1, 1)\",\"output\":\"1\",\"explanation\":null}]",
+                            FunctionName = "areaRetangulo",
+                            IsPlacement = false,
+                            League = 2,
+                            ReviewStatus = 1,
+                            StarterCode = "function areaRetangulo(largura, altura) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Muralha Retangular"
+                        },
+                        new
+                        {
+                            Id = 213,
+                            Description = "Converta minutos em segundos.",
+                            Difficulty = 1,
+                            Examples = "[{\"input\":\"minutosParaSegundos(1)\",\"output\":\"60\",\"explanation\":null},{\"input\":\"minutosParaSegundos(0)\",\"output\":\"0\",\"explanation\":null},{\"input\":\"minutosParaSegundos(10)\",\"output\":\"600\",\"explanation\":null}]",
+                            FunctionName = "minutosParaSegundos",
+                            IsPlacement = false,
+                            League = 2,
+                            ReviewStatus = 1,
+                            StarterCode = "function minutosParaSegundos(minutos) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Ampulheta"
+                        },
+                        new
+                        {
+                            Id = 214,
+                            Description = "Retorne o menor valor da lista (ela tem pelo menos um item).",
+                            Difficulty = 1,
+                            Examples = "[{\"input\":\"menorDaLista([3,1,2])\",\"output\":\"1\",\"explanation\":null},{\"input\":\"menorDaLista([5])\",\"output\":\"5\",\"explanation\":null},{\"input\":\"menorDaLista([-1,-5,0])\",\"output\":\"-5\",\"explanation\":null}]",
+                            FunctionName = "menorDaLista",
+                            IsPlacement = false,
+                            League = 2,
+                            ReviewStatus = 1,
+                            StarterCode = "function menorDaLista(valores) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "O Mais Fraco"
+                        },
+                        new
+                        {
+                            Id = 215,
+                            Description = "Junte nome e sobrenome com um espaço.",
+                            Difficulty = 1,
+                            Examples = "[{\"input\":\"nomeCompleto(\\u0022Arthur\\u0022, \\u0022Pendragon\\u0022)\",\"output\":\"\\u0022Arthur Pendragon\\u0022\",\"explanation\":null},{\"input\":\"nomeCompleto(\\u0022Ana\\u0022, \\u0022Lima\\u0022)\",\"output\":\"\\u0022Ana Lima\\u0022\",\"explanation\":null},{\"input\":\"nomeCompleto(\\u0022A\\u0022, \\u0022B\\u0022)\",\"output\":\"\\u0022A B\\u0022\",\"explanation\":null}]",
+                            FunctionName = "nomeCompleto",
+                            IsPlacement = false,
+                            League = 2,
+                            ReviewStatus = 1,
+                            StarterCode = "function nomeCompleto(nome, sobrenome) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Nome Completo"
+                        },
+                        new
+                        {
+                            Id = 216,
+                            Description = "Retorne true se a pessoa tem 18 anos ou mais.",
+                            Difficulty = 1,
+                            Examples = "[{\"input\":\"podeAlistar(18)\",\"output\":\"true\",\"explanation\":null},{\"input\":\"podeAlistar(17)\",\"output\":\"false\",\"explanation\":null},{\"input\":\"podeAlistar(30)\",\"output\":\"true\",\"explanation\":null}]",
+                            FunctionName = "podeAlistar",
+                            IsPlacement = false,
+                            League = 2,
+                            ReviewStatus = 1,
+                            StarterCode = "function podeAlistar(idade) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Idade para a Guarda"
+                        },
+                        new
+                        {
+                            Id = 221,
+                            Description = "Conte as palavras da frase. Palavras são separadas por um ou mais espaços.",
+                            Difficulty = 2,
+                            Examples = "[{\"input\":\"contarPalavras(\\u0022o rei chegou\\u0022)\",\"output\":\"3\",\"explanation\":null},{\"input\":\"contarPalavras(\\u0022\\u0022)\",\"output\":\"0\",\"explanation\":null},{\"input\":\"contarPalavras(\\u0022   \\u0022)\",\"output\":\"0\",\"explanation\":null}]",
+                            FunctionName = "contarPalavras",
+                            IsPlacement = false,
+                            League = 2,
+                            ReviewStatus = 1,
+                            StarterCode = "function contarPalavras(frase) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Palavras do Bardo"
+                        },
+                        new
+                        {
+                            Id = 222,
+                            Description = "Retorne os valores maiores que o limite, na ordem original.",
+                            Difficulty = 2,
+                            Examples = "[{\"input\":\"maioresQue([1,5,10], 4)\",\"output\":\"[5,10]\",\"explanation\":null},{\"input\":\"maioresQue([], 3)\",\"output\":\"[]\",\"explanation\":null},{\"input\":\"maioresQue([1,2], 5)\",\"output\":\"[]\",\"explanation\":null}]",
+                            FunctionName = "maioresQue",
+                            IsPlacement = false,
+                            League = 2,
+                            ReviewStatus = 1,
+                            StarterCode = "function maioresQue(valores, limite) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Guerreiros Fortes"
+                        },
+                        new
+                        {
+                            Id = 223,
+                            Description = "Retorne uma nova lista com cada valor dobrado.",
+                            Difficulty = 2,
+                            Examples = "[{\"input\":\"dobrarTodos([1,2,3])\",\"output\":\"[2,4,6]\",\"explanation\":null},{\"input\":\"dobrarTodos([])\",\"output\":\"[]\",\"explanation\":null},{\"input\":\"dobrarTodos([0])\",\"output\":\"[0]\",\"explanation\":null}]",
+                            FunctionName = "dobrarTodos",
+                            IsPlacement = false,
+                            League = 2,
+                            ReviewStatus = 1,
+                            StarterCode = "function dobrarTodos(valores) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Exército em Dobro"
+                        },
+                        new
+                        {
+                            Id = 224,
+                            Description = "Some só os números ímpares da lista.",
+                            Difficulty = 2,
+                            Examples = "[{\"input\":\"somaImpares([1,2,3,4,5])\",\"output\":\"9\",\"explanation\":null},{\"input\":\"somaImpares([])\",\"output\":\"0\",\"explanation\":null},{\"input\":\"somaImpares([2,4])\",\"output\":\"0\",\"explanation\":null}]",
+                            FunctionName = "somaImpares",
+                            IsPlacement = false,
+                            League = 2,
+                            ReviewStatus = 1,
+                            StarterCode = "function somaImpares(valores) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Soma dos Ímpares"
+                        },
+                        new
+                        {
+                            Id = 225,
+                            Description = "Retorne o texto repetido o número de vezes pedido.",
+                            Difficulty = 2,
+                            Examples = "[{\"input\":\"repetir(\\u0022ha\\u0022, 3)\",\"output\":\"\\u0022hahaha\\u0022\",\"explanation\":null},{\"input\":\"repetir(\\u0022eco\\u0022, 1)\",\"output\":\"\\u0022eco\\u0022\",\"explanation\":null},{\"input\":\"repetir(\\u0022x\\u0022, 0)\",\"output\":\"\\u0022\\u0022\",\"explanation\":null}]",
+                            FunctionName = "repetir",
+                            IsPlacement = false,
+                            League = 2,
+                            ReviewStatus = 1,
+                            StarterCode = "function repetir(texto, vezes) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Eco da Caverna"
+                        },
+                        new
+                        {
+                            Id = 226,
+                            Description = "Retorne o índice da primeira ocorrência do alvo, ou -1 se não existir.",
+                            Difficulty = 2,
+                            Examples = "[{\"input\":\"posicao([\\u0022a\\u0022,\\u0022b\\u0022,\\u0022c\\u0022], \\u0022b\\u0022)\",\"output\":\"1\",\"explanation\":null},{\"input\":\"posicao([], \\u0022a\\u0022)\",\"output\":\"-1\",\"explanation\":null},{\"input\":\"posicao([1,2,1], 1)\",\"output\":\"0\",\"explanation\":null}]",
+                            FunctionName = "posicao",
+                            IsPlacement = false,
+                            League = 2,
+                            ReviewStatus = 1,
+                            StarterCode = "function posicao(itens, alvo) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Onde Está a Espada?"
+                        },
+                        new
+                        {
+                            Id = 231,
+                            Description = "Retorne o n-ésimo número de Fibonacci, com fibonacci(0) = 0 e fibonacci(1) = 1.",
+                            Difficulty = 3,
+                            Examples = "[{\"input\":\"fibonacci(10)\",\"output\":\"55\",\"explanation\":null},{\"input\":\"fibonacci(0)\",\"output\":\"0\",\"explanation\":null},{\"input\":\"fibonacci(1)\",\"output\":\"1\",\"explanation\":null}]",
+                            FunctionName = "fibonacci",
+                            IsPlacement = false,
+                            League = 2,
+                            ReviewStatus = 1,
+                            StarterCode = "function fibonacci(n) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Sequência Dourada"
+                        },
+                        new
+                        {
+                            Id = 232,
+                            Description = "Retorne true se n é primo.",
+                            Difficulty = 3,
+                            Examples = "[{\"input\":\"ehPrimo(7)\",\"output\":\"true\",\"explanation\":null},{\"input\":\"ehPrimo(1)\",\"output\":\"false\",\"explanation\":null},{\"input\":\"ehPrimo(2)\",\"output\":\"true\",\"explanation\":null}]",
+                            FunctionName = "ehPrimo",
+                            IsPlacement = false,
+                            League = 2,
+                            ReviewStatus = 1,
+                            StarterCode = "function ehPrimo(n) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Número Indivisível"
+                        },
+                        new
+                        {
+                            Id = 233,
+                            Description = "Retorne o maior divisor comum de dois inteiros positivos.",
+                            Difficulty = 3,
+                            Examples = "[{\"input\":\"mdc(12, 8)\",\"output\":\"4\",\"explanation\":null},{\"input\":\"mdc(7, 3)\",\"output\":\"1\",\"explanation\":null},{\"input\":\"mdc(10, 10)\",\"output\":\"10\",\"explanation\":null}]",
+                            FunctionName = "mdc",
+                            IsPlacement = false,
+                            League = 2,
+                            ReviewStatus = 1,
+                            StarterCode = "function mdc(a, b) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Divisão do Saque"
+                        },
+                        new
+                        {
+                            Id = 234,
+                            Description = "Conte quantas vezes a letra aparece no texto (diferencia maiúsculas).",
+                            Difficulty = 3,
+                            Examples = "[{\"input\":\"contarLetra(\\u0022banana\\u0022, \\u0022a\\u0022)\",\"output\":\"3\",\"explanation\":null},{\"input\":\"contarLetra(\\u0022\\u0022, \\u0022a\\u0022)\",\"output\":\"0\",\"explanation\":null},{\"input\":\"contarLetra(\\u0022abc\\u0022, \\u0022z\\u0022)\",\"output\":\"0\",\"explanation\":null}]",
+                            FunctionName = "contarLetra",
+                            IsPlacement = false,
+                            League = 2,
+                            ReviewStatus = 1,
+                            StarterCode = "function contarLetra(texto, letra) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Runas Contadas"
+                        },
+                        new
+                        {
+                            Id = 235,
+                            Description = "Inverta as letras de cada palavra, mantendo a ordem das palavras e um espaço entre elas.",
+                            Difficulty = 3,
+                            Examples = "[{\"input\":\"inverterCadaPalavra(\\u0022ola mundo\\u0022)\",\"output\":\"\\u0022alo odnum\\u0022\",\"explanation\":null},{\"input\":\"inverterCadaPalavra(\\u0022\\u0022)\",\"output\":\"\\u0022\\u0022\",\"explanation\":null},{\"input\":\"inverterCadaPalavra(\\u0022a\\u0022)\",\"output\":\"\\u0022a\\u0022\",\"explanation\":null}]",
+                            FunctionName = "inverterCadaPalavra",
+                            IsPlacement = false,
+                            League = 2,
+                            ReviewStatus = 1,
+                            StarterCode = "function inverterCadaPalavra(frase) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Palavras ao Contrário"
+                        },
+                        new
+                        {
+                            Id = 236,
+                            Description = "Retorne o segundo maior valor distinto, ou null se não houver.",
+                            Difficulty = 3,
+                            Examples = "[{\"input\":\"segundoMaior([1,3,2])\",\"output\":\"2\",\"explanation\":null},{\"input\":\"segundoMaior([5])\",\"output\":\"null\",\"explanation\":null},{\"input\":\"segundoMaior([4,4,4])\",\"output\":\"null\",\"explanation\":null}]",
+                            FunctionName = "segundoMaior",
+                            IsPlacement = false,
+                            League = 2,
+                            ReviewStatus = 1,
+                            StarterCode = "function segundoMaior(valores) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Vice-Campeão"
+                        },
+                        new
+                        {
+                            Id = 311,
+                            Description = "Retorne o valor absoluto de n.",
+                            Difficulty = 1,
+                            Examples = "[{\"input\":\"absoluto(-5)\",\"output\":\"5\",\"explanation\":null},{\"input\":\"absoluto(3)\",\"output\":\"3\",\"explanation\":null},{\"input\":\"absoluto(0)\",\"output\":\"0\",\"explanation\":null}]",
+                            FunctionName = "absoluto",
+                            IsPlacement = false,
+                            League = 3,
+                            ReviewStatus = 1,
+                            StarterCode = "function absoluto(n) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Distância do Abismo"
+                        },
+                        new
+                        {
+                            Id = 312,
+                            Description = "Retorne true se o item está no baú.",
+                            Difficulty = 1,
+                            Examples = "[{\"input\":\"temItem([\\u0022ouro\\u0022,\\u0022prata\\u0022], \\u0022ouro\\u0022)\",\"output\":\"true\",\"explanation\":null},{\"input\":\"temItem([], \\u0022x\\u0022)\",\"output\":\"false\",\"explanation\":null},{\"input\":\"temItem([1,2], 3)\",\"output\":\"false\",\"explanation\":null}]",
+                            FunctionName = "temItem",
+                            IsPlacement = false,
+                            League = 3,
+                            ReviewStatus = 1,
+                            StarterCode = "function temItem(bau, item) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Item no Baú"
+                        },
+                        new
+                        {
+                            Id = 313,
+                            Description = "Junte as duas listas, a primeira antes da segunda.",
+                            Difficulty = 1,
+                            Examples = "[{\"input\":\"juntar([1], [2])\",\"output\":\"[1,2]\",\"explanation\":null},{\"input\":\"juntar([], [])\",\"output\":\"[]\",\"explanation\":null},{\"input\":\"juntar([1,2], [])\",\"output\":\"[1,2]\",\"explanation\":null}]",
+                            FunctionName = "juntar",
+                            IsPlacement = false,
+                            League = 3,
+                            ReviewStatus = 1,
+                            StarterCode = "function juntar(a, b) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Unindo Exércitos"
+                        },
+                        new
+                        {
+                            Id = 314,
+                            Description = "Retorne quantos caracteres tem o texto.",
+                            Difficulty = 1,
+                            Examples = "[{\"input\":\"tamanho(\\u0022magia\\u0022)\",\"output\":\"5\",\"explanation\":null},{\"input\":\"tamanho(\\u0022\\u0022)\",\"output\":\"0\",\"explanation\":null},{\"input\":\"tamanho(\\u0022 \\u0022)\",\"output\":\"1\",\"explanation\":null}]",
+                            FunctionName = "tamanho",
+                            IsPlacement = false,
+                            League = 3,
+                            ReviewStatus = 1,
+                            StarterCode = "function tamanho(texto) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Tamanho do Pergaminho"
+                        },
+                        new
+                        {
+                            Id = 315,
+                            Description = "Arredonde n para o próximo inteiro (para cima).",
+                            Difficulty = 1,
+                            Examples = "[{\"input\":\"arredondarCima(1.2)\",\"output\":\"2\",\"explanation\":null},{\"input\":\"arredondarCima(2)\",\"output\":\"2\",\"explanation\":null},{\"input\":\"arredondarCima(-1.5)\",\"output\":\"-1\",\"explanation\":null}]",
+                            FunctionName = "arredondarCima",
+                            IsPlacement = false,
+                            League = 3,
+                            ReviewStatus = 1,
+                            StarterCode = "function arredondarCima(n) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Arredondar para Cima"
+                        },
+                        new
+                        {
+                            Id = 316,
+                            Description = "Retorne n ao quadrado.",
+                            Difficulty = 1,
+                            Examples = "[{\"input\":\"quadrado(3)\",\"output\":\"9\",\"explanation\":null},{\"input\":\"quadrado(0)\",\"output\":\"0\",\"explanation\":null},{\"input\":\"quadrado(-4)\",\"output\":\"16\",\"explanation\":null}]",
+                            FunctionName = "quadrado",
+                            IsPlacement = false,
+                            League = 3,
+                            ReviewStatus = 1,
+                            StarterCode = "function quadrado(n) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Campo Quadrado"
+                        },
+                        new
+                        {
+                            Id = 321,
+                            Description = "Deixe a primeira letra de cada palavra maiúscula e o resto minúsculo. Palavras separadas por um espaço.",
+                            Difficulty = 2,
+                            Examples = "[{\"input\":\"capitalizarPalavras(\\u0022o rei arthur\\u0022)\",\"output\":\"\\u0022O Rei Arthur\\u0022\",\"explanation\":null},{\"input\":\"capitalizarPalavras(\\u0022\\u0022)\",\"output\":\"\\u0022\\u0022\",\"explanation\":null},{\"input\":\"capitalizarPalavras(\\u0022a\\u0022)\",\"output\":\"\\u0022A\\u0022\",\"explanation\":null}]",
+                            FunctionName = "capitalizarPalavras",
+                            IsPlacement = false,
+                            League = 3,
+                            ReviewStatus = 1,
+                            StarterCode = "function capitalizarPalavras(frase) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Títulos Nobres"
+                        },
+                        new
+                        {
+                            Id = 322,
+                            Description = "Retorne um objeto { pares: [...], impares: [...] } mantendo a ordem original.",
+                            Difficulty = 2,
+                            Examples = "[{\"input\":\"separarParidade([1,2,3,4])\",\"output\":\"{\\u0022pares\\u0022:[2,4],\\u0022impares\\u0022:[1,3]}\",\"explanation\":null},{\"input\":\"separarParidade([])\",\"output\":\"{\\u0022pares\\u0022:[],\\u0022impares\\u0022:[]}\",\"explanation\":null},{\"input\":\"separarParidade([2,4])\",\"output\":\"{\\u0022pares\\u0022:[2,4],\\u0022impares\\u0022:[]}\",\"explanation\":null}]",
+                            FunctionName = "separarParidade",
+                            IsPlacement = false,
+                            League = 3,
+                            ReviewStatus = 1,
+                            StarterCode = "function separarParidade(valores) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Pares e Ímpares"
+                        },
+                        new
+                        {
+                            Id = 323,
+                            Description = "Some todos os números de uma matriz (lista de listas).",
+                            Difficulty = 2,
+                            Examples = "[{\"input\":\"somaMatriz([[1,2],[3,4]])\",\"output\":\"10\",\"explanation\":null},{\"input\":\"somaMatriz([])\",\"output\":\"0\",\"explanation\":null},{\"input\":\"somaMatriz([[]])\",\"output\":\"0\",\"explanation\":null}]",
+                            FunctionName = "somaMatriz",
+                            IsPlacement = false,
+                            League = 3,
+                            ReviewStatus = 1,
+                            StarterCode = "function somaMatriz(matriz) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Mapa do Tesouro"
+                        },
+                        new
+                        {
+                            Id = 324,
+                            Description = "Retorne um objeto com quantas vezes cada letra (a-z) aparece. O texto vem em minúsculas; ignore outros caracteres.",
+                            Difficulty = 2,
+                            Examples = "[{\"input\":\"contarLetras(\\u0022banana\\u0022)\",\"output\":\"{\\u0022b\\u0022:1,\\u0022a\\u0022:3,\\u0022n\\u0022:2}\",\"explanation\":null},{\"input\":\"contarLetras(\\u0022\\u0022)\",\"output\":\"{}\",\"explanation\":null},{\"input\":\"contarLetras(\\u0022a b a\\u0022)\",\"output\":\"{\\u0022a\\u0022:2,\\u0022b\\u0022:1}\",\"explanation\":null}]",
+                            FunctionName = "contarLetras",
+                            IsPlacement = false,
+                            League = 3,
+                            ReviewStatus = 1,
+                            StarterCode = "function contarLetras(texto) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Contagem de Runas"
+                        },
+                        new
+                        {
+                            Id = 325,
+                            Description = "Retorne uma nova lista com os números em ordem crescente.",
+                            Difficulty = 2,
+                            Examples = "[{\"input\":\"ordenar([3,1,2])\",\"output\":\"[1,2,3]\",\"explanation\":null},{\"input\":\"ordenar([])\",\"output\":\"[]\",\"explanation\":null},{\"input\":\"ordenar([1])\",\"output\":\"[1]\",\"explanation\":null}]",
+                            FunctionName = "ordenar",
+                            IsPlacement = false,
+                            League = 3,
+                            ReviewStatus = 1,
+                            StarterCode = "function ordenar(valores) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Fila Ordenada"
+                        },
+                        new
+                        {
+                            Id = 326,
+                            Description = "Troque maiúsculas por minúsculas e vice-versa.",
+                            Difficulty = 2,
+                            Examples = "[{\"input\":\"trocarCaixa(\\u0022Magia\\u0022)\",\"output\":\"\\u0022mAGIA\\u0022\",\"explanation\":null},{\"input\":\"trocarCaixa(\\u0022\\u0022)\",\"output\":\"\\u0022\\u0022\",\"explanation\":null},{\"input\":\"trocarCaixa(\\u0022ABC\\u0022)\",\"output\":\"\\u0022abc\\u0022\",\"explanation\":null}]",
+                            FunctionName = "trocarCaixa",
+                            IsPlacement = false,
+                            League = 3,
+                            ReviewStatus = 1,
+                            StarterCode = "function trocarCaixa(texto) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Feitiço Invertido"
+                        },
+                        new
+                        {
+                            Id = 331,
+                            Description = "Retorne true se os dois textos são anagramas, ignorando espaços e maiúsculas.",
+                            Difficulty = 3,
+                            Examples = "[{\"input\":\"saoAnagramas(\\u0022amor\\u0022, \\u0022roma\\u0022)\",\"output\":\"true\",\"explanation\":null},{\"input\":\"saoAnagramas(\\u0022abc\\u0022, \\u0022abd\\u0022)\",\"output\":\"false\",\"explanation\":null},{\"input\":\"saoAnagramas(\\u0022\\u0022, \\u0022\\u0022)\",\"output\":\"true\",\"explanation\":null}]",
+                            FunctionName = "saoAnagramas",
+                            IsPlacement = false,
+                            League = 3,
+                            ReviewStatus = 1,
+                            StarterCode = "function saoAnagramas(a, b) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Anagrama Secreto"
+                        },
+                        new
+                        {
+                            Id = 332,
+                            Description = "Junte as listas internas numa lista só (um nível de profundidade).",
+                            Difficulty = 3,
+                            Examples = "[{\"input\":\"achatar([[1,2],[3]])\",\"output\":\"[1,2,3]\",\"explanation\":null},{\"input\":\"achatar([])\",\"output\":\"[]\",\"explanation\":null},{\"input\":\"achatar([[],[]])\",\"output\":\"[]\",\"explanation\":null}]",
+                            FunctionName = "achatar",
+                            IsPlacement = false,
+                            League = 3,
+                            ReviewStatus = 1,
+                            StarterCode = "function achatar(bolsas) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Achatar as Bolsas"
+                        },
+                        new
+                        {
+                            Id = 333,
+                            Description = "Gire a lista k posições para a direita.",
+                            Difficulty = 3,
+                            Examples = "[{\"input\":\"rotacionar([1,2,3,4], 1)\",\"output\":\"[4,1,2,3]\",\"explanation\":null},{\"input\":\"rotacionar([], 3)\",\"output\":\"[]\",\"explanation\":null},{\"input\":\"rotacionar([1,2,3], 0)\",\"output\":\"[1,2,3]\",\"explanation\":null}]",
+                            FunctionName = "rotacionar",
+                            IsPlacement = false,
+                            League = 3,
+                            ReviewStatus = 1,
+                            StarterCode = "function rotacionar(valores, k) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Roda da Fortuna"
+                        },
+                        new
+                        {
+                            Id = 334,
+                            Description = "Retorne o primeiro caractere que aparece só uma vez, ou null.",
+                            Difficulty = 3,
+                            Examples = "[{\"input\":\"primeiroUnico(\\u0022aabbcd\\u0022)\",\"output\":\"\\u0022c\\u0022\",\"explanation\":null},{\"input\":\"primeiroUnico(\\u0022aabb\\u0022)\",\"output\":\"null\",\"explanation\":null},{\"input\":\"primeiroUnico(\\u0022\\u0022)\",\"output\":\"null\",\"explanation\":null}]",
+                            FunctionName = "primeiroUnico",
+                            IsPlacement = false,
+                            League = 3,
+                            ReviewStatus = 1,
+                            StarterCode = "function primeiroUnico(texto) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Runa Solitária"
+                        },
+                        new
+                        {
+                            Id = 335,
+                            Description = "Retorne os índices [i, j] (i < j) do primeiro par cuja soma é o alvo, varrendo i e depois j; ou null.",
+                            Difficulty = 3,
+                            Examples = "[{\"input\":\"parComSoma([2,7,11,15], 9)\",\"output\":\"[0,1]\",\"explanation\":null},{\"input\":\"parComSoma([], 1)\",\"output\":\"null\",\"explanation\":null},{\"input\":\"parComSoma([1,2], 5)\",\"output\":\"null\",\"explanation\":null}]",
+                            FunctionName = "parComSoma",
+                            IsPlacement = false,
+                            League = 3,
+                            ReviewStatus = 1,
+                            StarterCode = "function parComSoma(valores, alvo) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Dupla Perfeita"
+                        },
+                        new
+                        {
+                            Id = 336,
+                            Description = "Converta um inteiro não negativo para texto em binário.",
+                            Difficulty = 3,
+                            Examples = "[{\"input\":\"paraBinario(5)\",\"output\":\"\\u0022101\\u0022\",\"explanation\":null},{\"input\":\"paraBinario(0)\",\"output\":\"\\u00220\\u0022\",\"explanation\":null},{\"input\":\"paraBinario(1)\",\"output\":\"\\u00221\\u0022\",\"explanation\":null}]",
+                            FunctionName = "paraBinario",
+                            IsPlacement = false,
+                            League = 3,
+                            ReviewStatus = 1,
+                            StarterCode = "function paraBinario(n) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Código dos Anões"
+                        },
+                        new
+                        {
+                            Id = 411,
+                            Description = "Retorne o último caractere, ou texto vazio se não houver.",
+                            Difficulty = 1,
+                            Examples = "[{\"input\":\"ultimoCaractere(\\u0022magia\\u0022)\",\"output\":\"\\u0022a\\u0022\",\"explanation\":null},{\"input\":\"ultimoCaractere(\\u0022\\u0022)\",\"output\":\"\\u0022\\u0022\",\"explanation\":null},{\"input\":\"ultimoCaractere(\\u0022a\\u0022)\",\"output\":\"\\u0022a\\u0022\",\"explanation\":null}]",
+                            FunctionName = "ultimoCaractere",
+                            IsPlacement = false,
+                            League = 4,
+                            ReviewStatus = 1,
+                            StarterCode = "function ultimoCaractere(texto) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Última Runa"
+                        },
+                        new
+                        {
+                            Id = 412,
+                            Description = "Retorne quantas semanas completas cabem nos dias.",
+                            Difficulty = 1,
+                            Examples = "[{\"input\":\"semanasCompletas(14)\",\"output\":\"2\",\"explanation\":null},{\"input\":\"semanasCompletas(6)\",\"output\":\"0\",\"explanation\":null},{\"input\":\"semanasCompletas(0)\",\"output\":\"0\",\"explanation\":null}]",
+                            FunctionName = "semanasCompletas",
+                            IsPlacement = false,
+                            League = 4,
+                            ReviewStatus = 1,
+                            StarterCode = "function semanasCompletas(dias) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Semanas de Viagem"
+                        },
+                        new
+                        {
+                            Id = 413,
+                            Description = "Troque o primeiro e o último itens de lugar e retorne a nova lista.",
+                            Difficulty = 1,
+                            Examples = "[{\"input\":\"trocarPontas([1,2,3])\",\"output\":\"[3,2,1]\",\"explanation\":null},{\"input\":\"trocarPontas([])\",\"output\":\"[]\",\"explanation\":null},{\"input\":\"trocarPontas([\\u0022a\\u0022])\",\"output\":\"[\\u0022a\\u0022]\",\"explanation\":null}]",
+                            FunctionName = "trocarPontas",
+                            IsPlacement = false,
+                            League = 4,
+                            ReviewStatus = 1,
+                            StarterCode = "function trocarPontas(fila) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Troca de Guarda"
+                        },
+                        new
+                        {
+                            Id = 414,
+                            Description = "Conte quantos valores são maiores que zero.",
+                            Difficulty = 1,
+                            Examples = "[{\"input\":\"contarPositivos([1,-1,2])\",\"output\":\"2\",\"explanation\":null},{\"input\":\"contarPositivos([])\",\"output\":\"0\",\"explanation\":null},{\"input\":\"contarPositivos([0,0])\",\"output\":\"0\",\"explanation\":null}]",
+                            FunctionName = "contarPositivos",
+                            IsPlacement = false,
+                            League = 4,
+                            ReviewStatus = 1,
+                            StarterCode = "function contarPositivos(valores) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Aliados"
+                        },
+                        new
+                        {
+                            Id = 415,
+                            Description = "Some todos os inteiros de 1 até n (0 se n < 1).",
+                            Difficulty = 1,
+                            Examples = "[{\"input\":\"somaAte(4)\",\"output\":\"10\",\"explanation\":null},{\"input\":\"somaAte(0)\",\"output\":\"0\",\"explanation\":null},{\"input\":\"somaAte(1)\",\"output\":\"1\",\"explanation\":null}]",
+                            FunctionName = "somaAte",
+                            IsPlacement = false,
+                            League = 4,
+                            ReviewStatus = 1,
+                            StarterCode = "function somaAte(n) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Escadaria"
+                        },
+                        new
+                        {
+                            Id = 416,
+                            Description = "Retorne as iniciais maiúsculas das palavras do nome.",
+                            Difficulty = 1,
+                            Examples = "[{\"input\":\"iniciais(\\u0022Arthur Pendragon\\u0022)\",\"output\":\"\\u0022AP\\u0022\",\"explanation\":null},{\"input\":\"iniciais(\\u0022\\u0022)\",\"output\":\"\\u0022\\u0022\",\"explanation\":null},{\"input\":\"iniciais(\\u0022merlin\\u0022)\",\"output\":\"\\u0022M\\u0022\",\"explanation\":null}]",
+                            FunctionName = "iniciais",
+                            IsPlacement = false,
+                            League = 4,
+                            ReviewStatus = 1,
+                            StarterCode = "function iniciais(nome) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Brasão"
+                        },
+                        new
+                        {
+                            Id = 421,
+                            Description = "Retorne o valor mais frequente; no empate, o menor. A lista tem pelo menos um item.",
+                            Difficulty = 2,
+                            Examples = "[{\"input\":\"maisFrequente([1,2,2,3])\",\"output\":\"2\",\"explanation\":null},{\"input\":\"maisFrequente([5])\",\"output\":\"5\",\"explanation\":null},{\"input\":\"maisFrequente([3,3,1,1])\",\"output\":\"1\",\"explanation\":null}]",
+                            FunctionName = "maisFrequente",
+                            IsPlacement = false,
+                            League = 4,
+                            ReviewStatus = 1,
+                            StarterCode = "function maisFrequente(valores) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Moeda Mais Comum"
+                        },
+                        new
+                        {
+                            Id = 422,
+                            Description = "Divida a lista em grupos do tamanho pedido; o último pode ficar menor.",
+                            Difficulty = 2,
+                            Examples = "[{\"input\":\"dividirEmGrupos([1,2,3,4,5], 2)\",\"output\":\"[[1,2],[3,4],[5]]\",\"explanation\":null},{\"input\":\"dividirEmGrupos([], 3)\",\"output\":\"[]\",\"explanation\":null},{\"input\":\"dividirEmGrupos([1,2], 5)\",\"output\":\"[[1,2]]\",\"explanation\":null}]",
+                            FunctionName = "dividirEmGrupos",
+                            IsPlacement = false,
+                            League = 4,
+                            ReviewStatus = 1,
+                            StarterCode = "function dividirEmGrupos(valores, tamanho) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Tropas em Grupos"
+                        },
+                        new
+                        {
+                            Id = 423,
+                            Description = "Remova as vogais (a, e, i, o, u, maiúsculas ou minúsculas) do texto.",
+                            Difficulty = 2,
+                            Examples = "[{\"input\":\"semVogais(\\u0022Excalibur\\u0022)\",\"output\":\"\\u0022xclbr\\u0022\",\"explanation\":null},{\"input\":\"semVogais(\\u0022\\u0022)\",\"output\":\"\\u0022\\u0022\",\"explanation\":null},{\"input\":\"semVogais(\\u0022aeiou\\u0022)\",\"output\":\"\\u0022\\u0022\",\"explanation\":null}]",
+                            FunctionName = "semVogais",
+                            IsPlacement = false,
+                            League = 4,
+                            ReviewStatus = 1,
+                            StarterCode = "function semVogais(texto) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Mensagem Cifrada"
+                        },
+                        new
+                        {
+                            Id = 424,
+                            Description = "Retorne os valores de a que também estão em b, sem repetição e na ordem de a.",
+                            Difficulty = 2,
+                            Examples = "[{\"input\":\"intersecao([1,2,3], [2,3,4])\",\"output\":\"[2,3]\",\"explanation\":null},{\"input\":\"intersecao([], [1])\",\"output\":\"[]\",\"explanation\":null},{\"input\":\"intersecao([1,1,2], [1])\",\"output\":\"[1]\",\"explanation\":null}]",
+                            FunctionName = "intersecao",
+                            IsPlacement = false,
+                            League = 4,
+                            ReviewStatus = 1,
+                            StarterCode = "function intersecao(a, b) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Aliança"
+                        },
+                        new
+                        {
+                            Id = 425,
+                            Description = "Conte as letras maiúsculas de A a Z.",
+                            Difficulty = 2,
+                            Examples = "[{\"input\":\"contarMaiusculas(\\u0022Rei Arthur\\u0022)\",\"output\":\"2\",\"explanation\":null},{\"input\":\"contarMaiusculas(\\u0022\\u0022)\",\"output\":\"0\",\"explanation\":null},{\"input\":\"contarMaiusculas(\\u0022abc\\u0022)\",\"output\":\"0\",\"explanation\":null}]",
+                            FunctionName = "contarMaiusculas",
+                            IsPlacement = false,
+                            League = 4,
+                            ReviewStatus = 1,
+                            StarterCode = "function contarMaiusculas(texto) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Gritos no Pergaminho"
+                        },
+                        new
+                        {
+                            Id = 426,
+                            Description = "Converta a frase (palavras minúsculas separadas por espaço) para camelCase.",
+                            Difficulty = 2,
+                            Examples = "[{\"input\":\"camelCase(\\u0022ola mundo\\u0022)\",\"output\":\"\\u0022olaMundo\\u0022\",\"explanation\":null},{\"input\":\"camelCase(\\u0022\\u0022)\",\"output\":\"\\u0022\\u0022\",\"explanation\":null},{\"input\":\"camelCase(\\u0022espada\\u0022)\",\"output\":\"\\u0022espada\\u0022\",\"explanation\":null}]",
+                            FunctionName = "camelCase",
+                            IsPlacement = false,
+                            League = 4,
+                            ReviewStatus = 1,
+                            StarterCode = "function camelCase(frase) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Nome de Variável"
+                        },
+                        new
+                        {
+                            Id = 431,
+                            Description = "Retorne true se (), [] e {} estão equilibrados e bem aninhados. Outros caracteres são ignorados.",
+                            Difficulty = 3,
+                            Examples = "[{\"input\":\"selosValidos(\\u0022([]{})\\u0022)\",\"output\":\"true\",\"explanation\":null},{\"input\":\"selosValidos(\\u0022(]\\u0022)\",\"output\":\"false\",\"explanation\":null},{\"input\":\"selosValidos(\\u0022\\u0022)\",\"output\":\"true\",\"explanation\":null}]",
+                            FunctionName = "selosValidos",
+                            IsPlacement = false,
+                            League = 4,
+                            ReviewStatus = 1,
+                            StarterCode = "function selosValidos(texto) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Selos Equilibrados"
+                        },
+                        new
+                        {
+                            Id = 432,
+                            Description = "Converta um inteiro de 1 a 3999 para algarismos romanos.",
+                            Difficulty = 3,
+                            Examples = "[{\"input\":\"paraRomano(4)\",\"output\":\"\\u0022IV\\u0022\",\"explanation\":null},{\"input\":\"paraRomano(9)\",\"output\":\"\\u0022IX\\u0022\",\"explanation\":null},{\"input\":\"paraRomano(58)\",\"output\":\"\\u0022LVIII\\u0022\",\"explanation\":null}]",
+                            FunctionName = "paraRomano",
+                            IsPlacement = false,
+                            League = 4,
+                            ReviewStatus = 1,
+                            StarterCode = "function paraRomano(n) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Numeral Antigo"
+                        },
+                        new
+                        {
+                            Id = 433,
+                            Description = "Converta algarismos romanos válidos para inteiro.",
+                            Difficulty = 3,
+                            Examples = "[{\"input\":\"deRomano(\\u0022III\\u0022)\",\"output\":\"3\",\"explanation\":null},{\"input\":\"deRomano(\\u0022IV\\u0022)\",\"output\":\"4\",\"explanation\":null},{\"input\":\"deRomano(\\u0022LVIII\\u0022)\",\"output\":\"58\",\"explanation\":null}]",
+                            FunctionName = "deRomano",
+                            IsPlacement = false,
+                            League = 4,
+                            ReviewStatus = 1,
+                            StarterCode = "function deRomano(romano) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Lendo Romanos"
+                        },
+                        new
+                        {
+                            Id = 434,
+                            Description = "Comprima sequências de letras iguais como letra + quantidade (ex.: \"aaab\" vira \"a3b1\").",
+                            Difficulty = 3,
+                            Examples = "[{\"input\":\"comprimir(\\u0022aaabbc\\u0022)\",\"output\":\"\\u0022a3b2c1\\u0022\",\"explanation\":null},{\"input\":\"comprimir(\\u0022\\u0022)\",\"output\":\"\\u0022\\u0022\",\"explanation\":null},{\"input\":\"comprimir(\\u0022a\\u0022)\",\"output\":\"\\u0022a1\\u0022\",\"explanation\":null}]",
+                            FunctionName = "comprimir",
+                            IsPlacement = false,
+                            League = 4,
+                            ReviewStatus = 1,
+                            StarterCode = "function comprimir(texto) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Compressão Rúnica"
+                        },
+                        new
+                        {
+                            Id = 435,
+                            Description = "Retorne o tamanho da maior sequência contígua estritamente crescente.",
+                            Difficulty = 3,
+                            Examples = "[{\"input\":\"maiorSubida([1,2,3,1,2])\",\"output\":\"3\",\"explanation\":null},{\"input\":\"maiorSubida([])\",\"output\":\"0\",\"explanation\":null},{\"input\":\"maiorSubida([5])\",\"output\":\"1\",\"explanation\":null}]",
+                            FunctionName = "maiorSubida",
+                            IsPlacement = false,
+                            League = 4,
+                            ReviewStatus = 1,
+                            StarterCode = "function maiorSubida(valores) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Escalada"
+                        },
+                        new
+                        {
+                            Id = 436,
+                            Description = "Retorne a maior soma de um trecho contíguo não vazio da lista.",
+                            Difficulty = 3,
+                            Examples = "[{\"input\":\"maiorSomaContigua([-2,1,-3,4,-1,2,1,-5,4])\",\"output\":\"6\",\"explanation\":null},{\"input\":\"maiorSomaContigua([1])\",\"output\":\"1\",\"explanation\":null},{\"input\":\"maiorSomaContigua([-3,-1,-2])\",\"output\":\"-1\",\"explanation\":null}]",
+                            FunctionName = "maiorSomaContigua",
+                            IsPlacement = false,
+                            League = 4,
+                            ReviewStatus = 1,
+                            StarterCode = "function maiorSomaContigua(valores) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Melhor Campanha"
+                        },
+                        new
+                        {
+                            Id = 511,
+                            Description = "Retorne a lista de n até 1. Para n menor que 1, retorne lista vazia.",
+                            Difficulty = 1,
+                            Examples = "[{\"input\":\"contagemRegressiva(5)\",\"output\":\"[5,4,3,2,1]\",\"explanation\":null},{\"input\":\"contagemRegressiva(0)\",\"output\":\"[]\",\"explanation\":null},{\"input\":\"contagemRegressiva(1)\",\"output\":\"[1]\",\"explanation\":null}]",
+                            FunctionName = "contagemRegressiva",
+                            IsPlacement = false,
+                            League = 5,
+                            ReviewStatus = 1,
+                            StarterCode = "function contagemRegressiva(n) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Contagem Regressiva"
+                        },
+                        new
+                        {
+                            Id = 512,
+                            Description = "Retorne o valor preso entre mínimo e máximo.",
+                            Difficulty = 1,
+                            Examples = "[{\"input\":\"limitar(5, 0, 10)\",\"output\":\"5\",\"explanation\":null},{\"input\":\"limitar(-3, 0, 10)\",\"output\":\"0\",\"explanation\":null},{\"input\":\"limitar(15, 0, 10)\",\"output\":\"10\",\"explanation\":null}]",
+                            FunctionName = "limitar",
+                            IsPlacement = false,
+                            League = 5,
+                            ReviewStatus = 1,
+                            StarterCode = "function limitar(valor, minimo, maximo) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Ouro Limitado"
+                        },
+                        new
+                        {
+                            Id = 513,
+                            Description = "Troque todos os caracteres por \"*\", menos os 2 últimos.",
+                            Difficulty = 1,
+                            Examples = "[{\"input\":\"mascarar(\\u0022senha123\\u0022)\",\"output\":\"\\u0022******23\\u0022\",\"explanation\":null},{\"input\":\"mascarar(\\u0022\\u0022)\",\"output\":\"\\u0022\\u0022\",\"explanation\":null},{\"input\":\"mascarar(\\u0022a\\u0022)\",\"output\":\"\\u0022a\\u0022\",\"explanation\":null}]",
+                            FunctionName = "mascarar",
+                            IsPlacement = false,
+                            League = 5,
+                            ReviewStatus = 1,
+                            StarterCode = "function mascarar(texto) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Nome Secreto"
+                        },
+                        new
+                        {
+                            Id = 514,
+                            Description = "Junte as palavras com \" - \" entre elas.",
+                            Difficulty = 1,
+                            Examples = "[{\"input\":\"juntarComTraco([\\u0022a\\u0022,\\u0022b\\u0022,\\u0022c\\u0022])\",\"output\":\"\\u0022a - b - c\\u0022\",\"explanation\":null},{\"input\":\"juntarComTraco([])\",\"output\":\"\\u0022\\u0022\",\"explanation\":null},{\"input\":\"juntarComTraco([\\u0022rei\\u0022])\",\"output\":\"\\u0022rei\\u0022\",\"explanation\":null}]",
+                            FunctionName = "juntarComTraco",
+                            IsPlacement = false,
+                            League = 5,
+                            ReviewStatus = 1,
+                            StarterCode = "function juntarComTraco(palavras) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Juntando Runas"
+                        },
+                        new
+                        {
+                            Id = 515,
+                            Description = "Retorne true se n é divisível por d (d nunca é zero).",
+                            Difficulty = 1,
+                            Examples = "[{\"input\":\"ehDivisivel(10, 5)\",\"output\":\"true\",\"explanation\":null},{\"input\":\"ehDivisivel(10, 3)\",\"output\":\"false\",\"explanation\":null},{\"input\":\"ehDivisivel(0, 7)\",\"output\":\"true\",\"explanation\":null}]",
+                            FunctionName = "ehDivisivel",
+                            IsPlacement = false,
+                            League = 5,
+                            ReviewStatus = 1,
+                            StarterCode = "function ehDivisivel(n, d) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Divisível"
+                        },
+                        new
+                        {
+                            Id = 516,
+                            Description = "Retorne só os valores pares, na ordem original.",
+                            Difficulty = 1,
+                            Examples = "[{\"input\":\"apenasPares([1,2,3,4])\",\"output\":\"[2,4]\",\"explanation\":null},{\"input\":\"apenasPares([])\",\"output\":\"[]\",\"explanation\":null},{\"input\":\"apenasPares([1,3])\",\"output\":\"[]\",\"explanation\":null}]",
+                            FunctionName = "apenasPares",
+                            IsPlacement = false,
+                            League = 5,
+                            ReviewStatus = 1,
+                            StarterCode = "function apenasPares(valores) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Moedas Pares"
+                        },
+                        new
+                        {
+                            Id = 521,
+                            Description = "Agrupe as palavras pelo tamanho: retorne um objeto cujas chaves são os tamanhos e os valores, as palavras na ordem original.",
+                            Difficulty = 2,
+                            Examples = "[{\"input\":\"agruparPorTamanho([\\u0022rei\\u0022,\\u0022sol\\u0022,\\u0022mago\\u0022])\",\"output\":\"{\\u00223\\u0022:[\\u0022rei\\u0022,\\u0022sol\\u0022],\\u00224\\u0022:[\\u0022mago\\u0022]}\",\"explanation\":null},{\"input\":\"agruparPorTamanho([])\",\"output\":\"{}\",\"explanation\":null},{\"input\":\"agruparPorTamanho([\\u0022a\\u0022])\",\"output\":\"{\\u00221\\u0022:[\\u0022a\\u0022]}\",\"explanation\":null}]",
+                            FunctionName = "agruparPorTamanho",
+                            IsPlacement = false,
+                            League = 5,
+                            ReviewStatus = 1,
+                            StarterCode = "function agruparPorTamanho(palavras) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Escudos Agrupados"
+                        },
+                        new
+                        {
+                            Id = 522,
+                            Description = "Retorne os valores de a que não estão em b, na ordem de a (repetidos permanecem).",
+                            Difficulty = 2,
+                            Examples = "[{\"input\":\"diferenca([1,2,3], [2])\",\"output\":\"[1,3]\",\"explanation\":null},{\"input\":\"diferenca([], [1])\",\"output\":\"[]\",\"explanation\":null},{\"input\":\"diferenca([1,1,2], [2])\",\"output\":\"[1,1]\",\"explanation\":null}]",
+                            FunctionName = "diferenca",
+                            IsPlacement = false,
+                            League = 5,
+                            ReviewStatus = 1,
+                            StarterCode = "function diferenca(a, b) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Diferença dos Reinos"
+                        },
+                        new
+                        {
+                            Id = 523,
+                            Description = "Remova os espaços do início e do fim e troque sequências de espaços por um só.",
+                            Difficulty = 2,
+                            Examples = "[{\"input\":\"removerEspacosExtras(\\u0022  o   rei  \\u0022)\",\"output\":\"\\u0022o rei\\u0022\",\"explanation\":null},{\"input\":\"removerEspacosExtras(\\u0022\\u0022)\",\"output\":\"\\u0022\\u0022\",\"explanation\":null},{\"input\":\"removerEspacosExtras(\\u0022   \\u0022)\",\"output\":\"\\u0022\\u0022\",\"explanation\":null}]",
+                            FunctionName = "removerEspacosExtras",
+                            IsPlacement = false,
+                            League = 5,
+                            ReviewStatus = 1,
+                            StarterCode = "function removerEspacosExtras(texto) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Pergaminho Compacto"
+                        },
+                        new
+                        {
+                            Id = 524,
+                            Description = "Alterne as letras entre maiúscula e minúscula, começando por maiúscula no índice 0 (conte todos os caracteres).",
+                            Difficulty = 2,
+                            Examples = "[{\"input\":\"alternarMaiusculas(\\u0022magia\\u0022)\",\"output\":\"\\u0022MaGiA\\u0022\",\"explanation\":null},{\"input\":\"alternarMaiusculas(\\u0022\\u0022)\",\"output\":\"\\u0022\\u0022\",\"explanation\":null},{\"input\":\"alternarMaiusculas(\\u0022a\\u0022)\",\"output\":\"\\u0022A\\u0022\",\"explanation\":null}]",
+                            FunctionName = "alternarMaiusculas",
+                            IsPlacement = false,
+                            League = 5,
+                            ReviewStatus = 1,
+                            StarterCode = "function alternarMaiusculas(texto) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Trilha Alternada"
+                        },
+                        new
+                        {
+                            Id = 525,
+                            Description = "Retorne os 3 maiores valores em ordem decrescente (ou todos, se houver menos de 3).",
+                            Difficulty = 2,
+                            Examples = "[{\"input\":\"tresMaiores([5,1,9,3,7])\",\"output\":\"[9,7,5]\",\"explanation\":null},{\"input\":\"tresMaiores([])\",\"output\":\"[]\",\"explanation\":null},{\"input\":\"tresMaiores([2])\",\"output\":\"[2]\",\"explanation\":null}]",
+                            FunctionName = "tresMaiores",
+                            IsPlacement = false,
+                            League = 5,
+                            ReviewStatus = 1,
+                            StarterCode = "function tresMaiores(valores) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Pódio"
+                        },
+                        new
+                        {
+                            Id = 526,
+                            Description = "Retorne um objeto com quantas vezes cada item aparece.",
+                            Difficulty = 2,
+                            Examples = "[{\"input\":\"contarItens([\\u0022espada\\u0022,\\u0022escudo\\u0022,\\u0022espada\\u0022])\",\"output\":\"{\\u0022espada\\u0022:2,\\u0022escudo\\u0022:1}\",\"explanation\":null},{\"input\":\"contarItens([])\",\"output\":\"{}\",\"explanation\":null},{\"input\":\"contarItens([\\u0022x\\u0022])\",\"output\":\"{\\u0022x\\u0022:1}\",\"explanation\":null}]",
+                            FunctionName = "contarItens",
+                            IsPlacement = false,
+                            League = 5,
+                            ReviewStatus = 1,
+                            StarterCode = "function contarItens(itens) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Inventário"
+                        },
+                        new
+                        {
+                            Id = 531,
+                            Description = "Retorne a transposta da matriz (linhas viram colunas). A matriz tem pelo menos uma linha e todas têm o mesmo tamanho.",
+                            Difficulty = 3,
+                            Examples = "[{\"input\":\"transpor([[1,2],[3,4]])\",\"output\":\"[[1,3],[2,4]]\",\"explanation\":null},{\"input\":\"transpor([[1]])\",\"output\":\"[[1]]\",\"explanation\":null},{\"input\":\"transpor([[1,2,3]])\",\"output\":\"[[1],[2],[3]]\",\"explanation\":null}]",
+                            FunctionName = "transpor",
+                            IsPlacement = false,
+                            League = 5,
+                            ReviewStatus = 1,
+                            StarterCode = "function transpor(matriz) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Matriz Girada"
+                        },
+                        new
+                        {
+                            Id = 532,
+                            Description = "Retorne as n primeiras linhas do triângulo de Pascal.",
+                            Difficulty = 3,
+                            Examples = "[{\"input\":\"triangulo(3)\",\"output\":\"[[1],[1,1],[1,2,1]]\",\"explanation\":null},{\"input\":\"triangulo(0)\",\"output\":\"[]\",\"explanation\":null},{\"input\":\"triangulo(1)\",\"output\":\"[[1]]\",\"explanation\":null}]",
+                            FunctionName = "triangulo",
+                            IsPlacement = false,
+                            League = 5,
+                            ReviewStatus = 1,
+                            StarterCode = "function triangulo(n) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Linhagem"
+                        },
+                        new
+                        {
+                            Id = 533,
+                            Description = "Retorne os fatores primos de n (n ≥ 2) em ordem crescente, com repetição.",
+                            Difficulty = 3,
+                            Examples = "[{\"input\":\"fatoresPrimos(12)\",\"output\":\"[2,2,3]\",\"explanation\":null},{\"input\":\"fatoresPrimos(2)\",\"output\":\"[2]\",\"explanation\":null},{\"input\":\"fatoresPrimos(97)\",\"output\":\"[97]\",\"explanation\":null}]",
+                            FunctionName = "fatoresPrimos",
+                            IsPlacement = false,
+                            League = 5,
+                            ReviewStatus = 1,
+                            StarterCode = "function fatoresPrimos(n) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Fatores do Dragão"
+                        },
+                        new
+                        {
+                            Id = 534,
+                            Description = "Retorne a maior palavra da frase; no empate, a primeira. Frase vazia retorna \"\".",
+                            Difficulty = 3,
+                            Examples = "[{\"input\":\"maiorPalavra(\\u0022o rei arthur\\u0022)\",\"output\":\"\\u0022arthur\\u0022\",\"explanation\":null},{\"input\":\"maiorPalavra(\\u0022\\u0022)\",\"output\":\"\\u0022\\u0022\",\"explanation\":null},{\"input\":\"maiorPalavra(\\u0022a bb cc\\u0022)\",\"output\":\"\\u0022bb\\u0022\",\"explanation\":null}]",
+                            FunctionName = "maiorPalavra",
+                            IsPlacement = false,
+                            League = 5,
+                            ReviewStatus = 1,
+                            StarterCode = "function maiorPalavra(frase) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Rota Mais Longa"
+                        },
+                        new
+                        {
+                            Id = 535,
+                            Description = "Ordene as pessoas ({ nome, idade }) pela idade crescente; no empate, pelo nome em ordem alfabética.",
+                            Difficulty = 3,
+                            Examples = "[{\"input\":\"ordenarPorIdade([{\\u0022nome\\u0022:\\u0022bia\\u0022,\\u0022idade\\u0022:30},{\\u0022nome\\u0022:\\u0022ana\\u0022,\\u0022idade\\u0022:20}])\",\"output\":\"[{\\u0022nome\\u0022:\\u0022ana\\u0022,\\u0022idade\\u0022:20},{\\u0022nome\\u0022:\\u0022bia\\u0022,\\u0022idade\\u0022:30}]\",\"explanation\":null},{\"input\":\"ordenarPorIdade([])\",\"output\":\"[]\",\"explanation\":null},{\"input\":\"ordenarPorIdade([{\\u0022nome\\u0022:\\u0022z\\u0022,\\u0022idade\\u0022:1}])\",\"output\":\"[{\\u0022nome\\u0022:\\u0022z\\u0022,\\u0022idade\\u0022:1}]\",\"explanation\":null}]",
+                            FunctionName = "ordenarPorIdade",
+                            IsPlacement = false,
+                            League = 5,
+                            ReviewStatus = 1,
+                            StarterCode = "function ordenarPorIdade(pessoas) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Ordem do Conselho"
+                        },
+                        new
+                        {
+                            Id = 536,
+                            Description = "A lista tem os números de 0 a n com exatamente um faltando, fora de ordem. Retorne o que falta.",
+                            Difficulty = 3,
+                            Examples = "[{\"input\":\"numeroFaltante([3,0,1])\",\"output\":\"2\",\"explanation\":null},{\"input\":\"numeroFaltante([1])\",\"output\":\"0\",\"explanation\":null},{\"input\":\"numeroFaltante([0])\",\"output\":\"1\",\"explanation\":null}]",
+                            FunctionName = "numeroFaltante",
+                            IsPlacement = false,
+                            League = 5,
+                            ReviewStatus = 1,
+                            StarterCode = "function numeroFaltante(valores) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Chave Perdida"
+                        },
+                        new
+                        {
+                            Id = 611,
+                            Description = "Retorne a hipotenusa do triângulo retângulo com catetos a e b, arredondada para 2 casas.",
+                            Difficulty = 1,
+                            Examples = "[{\"input\":\"hipotenusa(3, 4)\",\"output\":\"5\",\"explanation\":null},{\"input\":\"hipotenusa(1, 1)\",\"output\":\"1.41\",\"explanation\":null},{\"input\":\"hipotenusa(0, 5)\",\"output\":\"5\",\"explanation\":null}]",
+                            FunctionName = "hipotenusa",
+                            IsPlacement = false,
+                            League = 6,
+                            ReviewStatus = 1,
+                            StarterCode = "function hipotenusa(a, b) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Hipotenusa"
+                        },
+                        new
+                        {
+                            Id = 612,
+                            Description = "Retorne true se o ano é bissexto (divisível por 4, exceto os divisíveis por 100 que não são por 400).",
+                            Difficulty = 1,
+                            Examples = "[{\"input\":\"ehBissexto(2024)\",\"output\":\"true\",\"explanation\":null},{\"input\":\"ehBissexto(2023)\",\"output\":\"false\",\"explanation\":null},{\"input\":\"ehBissexto(1900)\",\"output\":\"false\",\"explanation\":null}]",
+                            FunctionName = "ehBissexto",
+                            IsPlacement = false,
+                            League = 6,
+                            ReviewStatus = 1,
+                            StarterCode = "function ehBissexto(ano) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Ano Bissexto"
+                        },
+                        new
+                        {
+                            Id = 613,
+                            Description = "Retorne quantos dígitos tem o inteiro n (o sinal não conta).",
+                            Difficulty = 1,
+                            Examples = "[{\"input\":\"contarDigitos(123)\",\"output\":\"3\",\"explanation\":null},{\"input\":\"contarDigitos(0)\",\"output\":\"1\",\"explanation\":null},{\"input\":\"contarDigitos(-45)\",\"output\":\"2\",\"explanation\":null}]",
+                            FunctionName = "contarDigitos",
+                            IsPlacement = false,
+                            League = 6,
+                            ReviewStatus = 1,
+                            StarterCode = "function contarDigitos(n) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Dígitos do Selo"
+                        },
+                        new
+                        {
+                            Id = 614,
+                            Description = "Retorne os n últimos itens da lista (todos, se houver menos de n). n ≥ 0.",
+                            Difficulty = 1,
+                            Examples = "[{\"input\":\"ultimosN([1,2,3,4], 2)\",\"output\":\"[3,4]\",\"explanation\":null},{\"input\":\"ultimosN([], 3)\",\"output\":\"[]\",\"explanation\":null},{\"input\":\"ultimosN([1,2], 5)\",\"output\":\"[1,2]\",\"explanation\":null}]",
+                            FunctionName = "ultimosN",
+                            IsPlacement = false,
+                            League = 6,
+                            ReviewStatus = 1,
+                            StarterCode = "function ultimosN(valores, n) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Último Item"
+                        },
+                        new
+                        {
+                            Id = 615,
+                            Description = "Retorne a soma dos quadrados dos valores.",
+                            Difficulty = 1,
+                            Examples = "[{\"input\":\"somaQuadrados([1,2,3])\",\"output\":\"14\",\"explanation\":null},{\"input\":\"somaQuadrados([])\",\"output\":\"0\",\"explanation\":null},{\"input\":\"somaQuadrados([-2])\",\"output\":\"4\",\"explanation\":null}]",
+                            FunctionName = "somaQuadrados",
+                            IsPlacement = false,
+                            League = 6,
+                            ReviewStatus = 1,
+                            StarterCode = "function somaQuadrados(valores) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Soma Quadrada"
+                        },
+                        new
+                        {
+                            Id = 616,
+                            Description = "Retorne true se o texto termina com o trecho fim.",
+                            Difficulty = 1,
+                            Examples = "[{\"input\":\"terminaCom(\\u0022espada\\u0022, \\u0022da\\u0022)\",\"output\":\"true\",\"explanation\":null},{\"input\":\"terminaCom(\\u0022espada\\u0022, \\u0022es\\u0022)\",\"output\":\"false\",\"explanation\":null},{\"input\":\"terminaCom(\\u0022\\u0022, \\u0022\\u0022)\",\"output\":\"true\",\"explanation\":null}]",
+                            FunctionName = "terminaCom",
+                            IsPlacement = false,
+                            League = 6,
+                            ReviewStatus = 1,
+                            StarterCode = "function terminaCom(texto, fim) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Termina com"
+                        },
+                        new
+                        {
+                            Id = 621,
+                            Description = "Transforme a lista de objetos { id, nome } num objeto em que a chave é o id e o valor é o nome.",
+                            Difficulty = 2,
+                            Examples = "[{\"input\":\"indexarPorId([{\\u0022id\\u0022:1,\\u0022nome\\u0022:\\u0022espada\\u0022},{\\u0022id\\u0022:2,\\u0022nome\\u0022:\\u0022escudo\\u0022}])\",\"output\":\"{\\u00221\\u0022:\\u0022espada\\u0022,\\u00222\\u0022:\\u0022escudo\\u0022}\",\"explanation\":null},{\"input\":\"indexarPorId([])\",\"output\":\"{}\",\"explanation\":null},{\"input\":\"indexarPorId([{\\u0022id\\u0022:7,\\u0022nome\\u0022:\\u0022x\\u0022}])\",\"output\":\"{\\u00227\\u0022:\\u0022x\\u0022}\",\"explanation\":null}]",
+                            FunctionName = "indexarPorId",
+                            IsPlacement = false,
+                            League = 6,
+                            ReviewStatus = 1,
+                            StarterCode = "function indexarPorId(itens) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Mapa por Chave"
+                        },
+                        new
+                        {
+                            Id = 622,
+                            Description = "Quebre o texto em linhas com no máximo largura caracteres, sem cortar palavras (cada palavra cabe na largura). Retorne a lista de linhas.",
+                            Difficulty = 2,
+                            Examples = "[{\"input\":\"quebrarLinhas(\\u0022o rei chegou ao castelo\\u0022, 10)\",\"output\":\"[\\u0022o rei\\u0022,\\u0022chegou ao\\u0022,\\u0022castelo\\u0022]\",\"explanation\":null},{\"input\":\"quebrarLinhas(\\u0022\\u0022, 5)\",\"output\":\"[]\",\"explanation\":null},{\"input\":\"quebrarLinhas(\\u0022abc\\u0022, 3)\",\"output\":\"[\\u0022abc\\u0022]\",\"explanation\":null}]",
+                            FunctionName = "quebrarLinhas",
+                            IsPlacement = false,
+                            League = 6,
+                            ReviewStatus = 1,
+                            StarterCode = "function quebrarLinhas(texto, largura) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Pergaminho em Linhas"
+                        },
+                        new
+                        {
+                            Id = 623,
+                            Description = "Retorne quantos grupos distintos de anagramas existem na lista.",
+                            Difficulty = 2,
+                            Examples = "[{\"input\":\"contarAnagramas([\\u0022amor\\u0022,\\u0022roma\\u0022,\\u0022mora\\u0022,\\u0022sol\\u0022])\",\"output\":\"2\",\"explanation\":null},{\"input\":\"contarAnagramas([])\",\"output\":\"0\",\"explanation\":null},{\"input\":\"contarAnagramas([\\u0022a\\u0022])\",\"output\":\"1\",\"explanation\":null}]",
+                            FunctionName = "contarAnagramas",
+                            IsPlacement = false,
+                            League = 6,
+                            ReviewStatus = 1,
+                            StarterCode = "function contarAnagramas(palavras) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Grupos de Anagramas"
+                        },
+                        new
+                        {
+                            Id = 624,
+                            Description = "Some os dígitos de n repetidamente até sobrar um único dígito.",
+                            Difficulty = 2,
+                            Examples = "[{\"input\":\"raizDigital(38)\",\"output\":\"2\",\"explanation\":null},{\"input\":\"raizDigital(0)\",\"output\":\"0\",\"explanation\":null},{\"input\":\"raizDigital(9)\",\"output\":\"9\",\"explanation\":null}]",
+                            FunctionName = "raizDigital",
+                            IsPlacement = false,
+                            League = 6,
+                            ReviewStatus = 1,
+                            StarterCode = "function raizDigital(n) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Dígitos Persistentes"
+                        },
+                        new
+                        {
+                            Id = 625,
+                            Description = "Retorne a lista de inicio até fim (exclusivo) andando de passo em passo (passo > 0).",
+                            Difficulty = 2,
+                            Examples = "[{\"input\":\"faixa(0, 5, 1)\",\"output\":\"[0,1,2,3,4]\",\"explanation\":null},{\"input\":\"faixa(0, 0, 1)\",\"output\":\"[]\",\"explanation\":null},{\"input\":\"faixa(1, 10, 3)\",\"output\":\"[1,4,7]\",\"explanation\":null}]",
+                            FunctionName = "faixa",
+                            IsPlacement = false,
+                            League = 6,
+                            ReviewStatus = 1,
+                            StarterCode = "function faixa(inicio, fim, passo) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Intervalos"
+                        },
+                        new
+                        {
+                            Id = 626,
+                            Description = "Retorne true se a frase é palíndromo considerando só letras e dígitos e ignorando maiúsculas.",
+                            Difficulty = 2,
+                            Examples = "[{\"input\":\"frasePalindromo(\\u0022A man, a plan, a canal: Panama\\u0022)\",\"output\":\"true\",\"explanation\":null},{\"input\":\"frasePalindromo(\\u0022race a car\\u0022)\",\"output\":\"false\",\"explanation\":null},{\"input\":\"frasePalindromo(\\u0022\\u0022)\",\"output\":\"true\",\"explanation\":null}]",
+                            FunctionName = "frasePalindromo",
+                            IsPlacement = false,
+                            League = 6,
+                            ReviewStatus = 1,
+                            StarterCode = "function frasePalindromo(frase) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Palíndromo Nobre"
+                        },
+                        new
+                        {
+                            Id = 631,
+                            Description = "Você sobe 1 ou 2 degraus por vez. Retorne de quantas formas dá para subir n degraus (n ≥ 0; subir 0 degraus tem 1 forma).",
+                            Difficulty = 3,
+                            Examples = "[{\"input\":\"formasDeSubir(2)\",\"output\":\"2\",\"explanation\":null},{\"input\":\"formasDeSubir(0)\",\"output\":\"1\",\"explanation\":null},{\"input\":\"formasDeSubir(1)\",\"output\":\"1\",\"explanation\":null}]",
+                            FunctionName = "formasDeSubir",
+                            IsPlacement = false,
+                            League = 6,
+                            ReviewStatus = 1,
+                            StarterCode = "function formasDeSubir(n) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Escada do Castelo"
+                        },
+                        new
+                        {
+                            Id = 632,
+                            Description = "Mescle duas listas já ordenadas numa lista ordenada.",
+                            Difficulty = 3,
+                            Examples = "[{\"input\":\"mesclarOrdenadas([1,3,5], [2,4])\",\"output\":\"[1,2,3,4,5]\",\"explanation\":null},{\"input\":\"mesclarOrdenadas([], [])\",\"output\":\"[]\",\"explanation\":null},{\"input\":\"mesclarOrdenadas([1], [])\",\"output\":\"[1]\",\"explanation\":null}]",
+                            FunctionName = "mesclarOrdenadas",
+                            IsPlacement = false,
+                            League = 6,
+                            ReviewStatus = 1,
+                            StarterCode = "function mesclarOrdenadas(a, b) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Fusão de Exércitos"
+                        },
+                        new
+                        {
+                            Id = 633,
+                            Description = "Retorne o tamanho do maior trecho contíguo sem caracteres repetidos.",
+                            Difficulty = 3,
+                            Examples = "[{\"input\":\"maiorTrechoSemRepetir(\\u0022abcabcbb\\u0022)\",\"output\":\"3\",\"explanation\":null},{\"input\":\"maiorTrechoSemRepetir(\\u0022\\u0022)\",\"output\":\"0\",\"explanation\":null},{\"input\":\"maiorTrechoSemRepetir(\\u0022bbbbb\\u0022)\",\"output\":\"1\",\"explanation\":null}]",
+                            FunctionName = "maiorTrechoSemRepetir",
+                            IsPlacement = false,
+                            League = 6,
+                            ReviewStatus = 1,
+                            StarterCode = "function maiorTrechoSemRepetir(texto) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Trecho Único"
+                        },
+                        new
+                        {
+                            Id = 634,
+                            Description = "Retorne os elementos da matriz em espiral, no sentido horário, começando do canto superior esquerdo.",
+                            Difficulty = 3,
+                            Examples = "[{\"input\":\"espiral([[1,2,3],[4,5,6],[7,8,9]])\",\"output\":\"[1,2,3,6,9,8,7,4,5]\",\"explanation\":null},{\"input\":\"espiral([])\",\"output\":\"[]\",\"explanation\":null},{\"input\":\"espiral([[1]])\",\"output\":\"[1]\",\"explanation\":null}]",
+                            FunctionName = "espiral",
+                            IsPlacement = false,
+                            League = 6,
+                            ReviewStatus = 1,
+                            StarterCode = "function espiral(matriz) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Sinal de Fogo"
+                        },
+                        new
+                        {
+                            Id = 635,
+                            Description = "Retorne todos os primos menores ou iguais a n, em ordem.",
+                            Difficulty = 3,
+                            Examples = "[{\"input\":\"primosAte(10)\",\"output\":\"[2,3,5,7]\",\"explanation\":null},{\"input\":\"primosAte(1)\",\"output\":\"[]\",\"explanation\":null},{\"input\":\"primosAte(2)\",\"output\":\"[2]\",\"explanation\":null}]",
+                            FunctionName = "primosAte",
+                            IsPlacement = false,
+                            League = 6,
+                            ReviewStatus = 1,
+                            StarterCode = "function primosAte(n) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Primos do Reino"
+                        },
+                        new
+                        {
+                            Id = 636,
+                            Description = "Mescle os intervalos [inicio, fim] que se sobrepõem ou se tocam e retorne a lista mesclada, ordenada pelo início.",
+                            Difficulty = 3,
+                            Examples = "[{\"input\":\"somaIntervalos([[1,3],[2,6],[8,10]])\",\"output\":\"[[1,6],[8,10]]\",\"explanation\":null},{\"input\":\"somaIntervalos([])\",\"output\":\"[]\",\"explanation\":null},{\"input\":\"somaIntervalos([[1,4],[4,5]])\",\"output\":\"[[1,5]]\",\"explanation\":null}]",
+                            FunctionName = "somaIntervalos",
+                            IsPlacement = false,
+                            League = 6,
+                            ReviewStatus = 1,
+                            StarterCode = "function somaIntervalos(intervalos) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Ilhas Somadas"
+                        },
+                        new
+                        {
+                            Id = 711,
+                            Description = "Inverta os dígitos do inteiro n, mantendo o sinal (zeros à esquerda somem).",
+                            Difficulty = 1,
+                            Examples = "[{\"input\":\"inverterNumero(123)\",\"output\":\"321\",\"explanation\":null},{\"input\":\"inverterNumero(0)\",\"output\":\"0\",\"explanation\":null},{\"input\":\"inverterNumero(-45)\",\"output\":\"-54\",\"explanation\":null}]",
+                            FunctionName = "inverterNumero",
+                            IsPlacement = false,
+                            League = 7,
+                            ReviewStatus = 1,
+                            StarterCode = "function inverterNumero(n) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Cristal Invertido"
+                        },
+                        new
+                        {
+                            Id = 712,
+                            Description = "Retorne true se n é uma potência de 2 (1, 2, 4, 8...).",
+                            Difficulty = 1,
+                            Examples = "[{\"input\":\"ehPotenciaDeDois(8)\",\"output\":\"true\",\"explanation\":null},{\"input\":\"ehPotenciaDeDois(0)\",\"output\":\"false\",\"explanation\":null},{\"input\":\"ehPotenciaDeDois(1)\",\"output\":\"true\",\"explanation\":null}]",
+                            FunctionName = "ehPotenciaDeDois",
+                            IsPlacement = false,
+                            League = 7,
+                            ReviewStatus = 1,
+                            StarterCode = "function ehPotenciaDeDois(n) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Potência do Cristal"
+                        },
+                        new
+                        {
+                            Id = 713,
+                            Description = "Retorne true se algum valor aparece mais de uma vez.",
+                            Difficulty = 1,
+                            Examples = "[{\"input\":\"temDuplicado([1,2,3,1])\",\"output\":\"true\",\"explanation\":null},{\"input\":\"temDuplicado([])\",\"output\":\"false\",\"explanation\":null},{\"input\":\"temDuplicado([1])\",\"output\":\"false\",\"explanation\":null}]",
+                            FunctionName = "temDuplicado",
+                            IsPlacement = false,
+                            League = 7,
+                            ReviewStatus = 1,
+                            StarterCode = "function temDuplicado(valores) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Escudo Duplo"
+                        },
+                        new
+                        {
+                            Id = 714,
+                            Description = "Some os valores alternando o sinal: o 1º soma, o 2º subtrai, o 3º soma e assim por diante.",
+                            Difficulty = 1,
+                            Examples = "[{\"input\":\"somaAlternada([1,2,3])\",\"output\":\"2\",\"explanation\":null},{\"input\":\"somaAlternada([])\",\"output\":\"0\",\"explanation\":null},{\"input\":\"somaAlternada([5])\",\"output\":\"5\",\"explanation\":null}]",
+                            FunctionName = "somaAlternada",
+                            IsPlacement = false,
+                            League = 7,
+                            ReviewStatus = 1,
+                            StarterCode = "function somaAlternada(valores) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Soma Alternada"
+                        },
+                        new
+                        {
+                            Id = 715,
+                            Description = "Retorne as letras do texto em ordem alfabética.",
+                            Difficulty = 1,
+                            Examples = "[{\"input\":\"ordenarLetras(\\u0022cristal\\u0022)\",\"output\":\"\\u0022acilrst\\u0022\",\"explanation\":null},{\"input\":\"ordenarLetras(\\u0022\\u0022)\",\"output\":\"\\u0022\\u0022\",\"explanation\":null},{\"input\":\"ordenarLetras(\\u0022a\\u0022)\",\"output\":\"\\u0022a\\u0022\",\"explanation\":null}]",
+                            FunctionName = "ordenarLetras",
+                            IsPlacement = false,
+                            League = 7,
+                            ReviewStatus = 1,
+                            StarterCode = "function ordenarLetras(texto) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Chave Alfabética"
+                        },
+                        new
+                        {
+                            Id = 716,
+                            Description = "Retorne a média sem o menor e o maior valor (remova só uma ocorrência de cada). A lista tem pelo menos 3 itens.",
+                            Difficulty = 1,
+                            Examples = "[{\"input\":\"mediaSemExtremos([1,2,3])\",\"output\":\"2\",\"explanation\":null},{\"input\":\"mediaSemExtremos([5,5,5])\",\"output\":\"5\",\"explanation\":null},{\"input\":\"mediaSemExtremos([1,2,3,4])\",\"output\":\"2.5\",\"explanation\":null}]",
+                            FunctionName = "mediaSemExtremos",
+                            IsPlacement = false,
+                            League = 7,
+                            ReviewStatus = 1,
+                            StarterCode = "function mediaSemExtremos(valores) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Média Aparada"
+                        },
+                        new
+                        {
+                            Id = 721,
+                            Description = "Desloque cada letra minúscula (a-z) pelo deslocamento, dando a volta no alfabeto. Outros caracteres ficam iguais.",
+                            Difficulty = 2,
+                            Examples = "[{\"input\":\"cifraCesar(\\u0022abc\\u0022, 1)\",\"output\":\"\\u0022bcd\\u0022\",\"explanation\":null},{\"input\":\"cifraCesar(\\u0022xyz\\u0022, 3)\",\"output\":\"\\u0022abc\\u0022\",\"explanation\":null},{\"input\":\"cifraCesar(\\u0022\\u0022, 5)\",\"output\":\"\\u0022\\u0022\",\"explanation\":null}]",
+                            FunctionName = "cifraCesar",
+                            IsPlacement = false,
+                            League = 7,
+                            ReviewStatus = 1,
+                            StarterCode = "function cifraCesar(texto, deslocamento) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Código César"
+                        },
+                        new
+                        {
+                            Id = 722,
+                            Description = "Achate a lista em qualquer profundidade de aninhamento.",
+                            Difficulty = 2,
+                            Examples = "[{\"input\":\"achatarTudo([1,[2,[3,[4]]]])\",\"output\":\"[1,2,3,4]\",\"explanation\":null},{\"input\":\"achatarTudo([])\",\"output\":\"[]\",\"explanation\":null},{\"input\":\"achatarTudo([[[]]])\",\"output\":\"[]\",\"explanation\":null}]",
+                            FunctionName = "achatarTudo",
+                            IsPlacement = false,
+                            League = 7,
+                            ReviewStatus = 1,
+                            StarterCode = "function achatarTudo(valores) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Profundidade"
+                        },
+                        new
+                        {
+                            Id = 723,
+                            Description = "Conte quantas palavras distintas há no texto, sem diferenciar maiúsculas. Palavras são separadas por espaços.",
+                            Difficulty = 2,
+                            Examples = "[{\"input\":\"contarDistintos(\\u0022O rei e o REI\\u0022)\",\"output\":\"3\",\"explanation\":null},{\"input\":\"contarDistintos(\\u0022\\u0022)\",\"output\":\"0\",\"explanation\":null},{\"input\":\"contarDistintos(\\u0022a\\u0022)\",\"output\":\"1\",\"explanation\":null}]",
+                            FunctionName = "contarDistintos",
+                            IsPlacement = false,
+                            League = 7,
+                            ReviewStatus = 1,
+                            StarterCode = "function contarDistintos(texto) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Contagem Única"
+                        },
+                        new
+                        {
+                            Id = 724,
+                            Description = "Retorne true se todo valor de a aparece em b.",
+                            Difficulty = 2,
+                            Examples = "[{\"input\":\"ehSubconjunto([1,2], [1,2,3])\",\"output\":\"true\",\"explanation\":null},{\"input\":\"ehSubconjunto([], [1])\",\"output\":\"true\",\"explanation\":null},{\"input\":\"ehSubconjunto([1], [])\",\"output\":\"false\",\"explanation\":null}]",
+                            FunctionName = "ehSubconjunto",
+                            IsPlacement = false,
+                            League = 7,
+                            ReviewStatus = 1,
+                            StarterCode = "function ehSubconjunto(a, b) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Subconjunto"
+                        },
+                        new
+                        {
+                            Id = 725,
+                            Description = "Um número é feliz se, trocando-o repetidamente pela soma dos quadrados dos dígitos, chega a 1. Retorne true se n é feliz.",
+                            Difficulty = 2,
+                            Examples = "[{\"input\":\"ehFeliz(19)\",\"output\":\"true\",\"explanation\":null},{\"input\":\"ehFeliz(2)\",\"output\":\"false\",\"explanation\":null},{\"input\":\"ehFeliz(1)\",\"output\":\"true\",\"explanation\":null}]",
+                            FunctionName = "ehFeliz",
+                            IsPlacement = false,
+                            League = 7,
+                            ReviewStatus = 1,
+                            StarterCode = "function ehFeliz(n) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Números Felizes"
+                        },
+                        new
+                        {
+                            Id = 726,
+                            Description = "Retorne uma lista com a soma de cada linha da matriz.",
+                            Difficulty = 2,
+                            Examples = "[{\"input\":\"somaPorLinha([[1,2],[3,4]])\",\"output\":\"[3,7]\",\"explanation\":null},{\"input\":\"somaPorLinha([])\",\"output\":\"[]\",\"explanation\":null},{\"input\":\"somaPorLinha([[]])\",\"output\":\"[0]\",\"explanation\":null}]",
+                            FunctionName = "somaPorLinha",
+                            IsPlacement = false,
+                            League = 7,
+                            ReviewStatus = 1,
+                            StarterCode = "function somaPorLinha(matriz) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Mapa de Calor"
+                        },
+                        new
+                        {
+                            Id = 731,
+                            Description = "Retorne a menor quantidade de moedas para formar o valor (moedas ilimitadas de cada tipo), ou -1 se for impossível.",
+                            Difficulty = 3,
+                            Examples = "[{\"input\":\"menorTroco([1,2,5], 11)\",\"output\":\"3\",\"explanation\":null},{\"input\":\"menorTroco([2], 3)\",\"output\":\"-1\",\"explanation\":null},{\"input\":\"menorTroco([1], 0)\",\"output\":\"0\",\"explanation\":null}]",
+                            FunctionName = "menorTroco",
+                            IsPlacement = false,
+                            League = 7,
+                            ReviewStatus = 1,
+                            StarterCode = "function menorTroco(moedas, valor) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Troco do Mercador"
+                        },
+                        new
+                        {
+                            Id = 732,
+                            Description = "Retorne o menor número de inserções, remoções ou trocas de caractere para transformar a em b.",
+                            Difficulty = 3,
+                            Examples = "[{\"input\":\"distanciaEdicao(\\u0022gato\\u0022, \\u0022rato\\u0022)\",\"output\":\"1\",\"explanation\":null},{\"input\":\"distanciaEdicao(\\u0022\\u0022, \\u0022abc\\u0022)\",\"output\":\"3\",\"explanation\":null},{\"input\":\"distanciaEdicao(\\u0022abc\\u0022, \\u0022abc\\u0022)\",\"output\":\"0\",\"explanation\":null}]",
+                            FunctionName = "distanciaEdicao",
+                            IsPlacement = false,
+                            League = 7,
+                            ReviewStatus = 1,
+                            StarterCode = "function distanciaEdicao(a, b) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Distância das Runas"
+                        },
+                        new
+                        {
+                            Id = 733,
+                            Description = "Retorne o tamanho da maior subsequência comum (não precisa ser contígua) entre os dois textos.",
+                            Difficulty = 3,
+                            Examples = "[{\"input\":\"maiorSubsequenciaComum(\\u0022abcde\\u0022, \\u0022ace\\u0022)\",\"output\":\"3\",\"explanation\":null},{\"input\":\"maiorSubsequenciaComum(\\u0022\\u0022, \\u0022abc\\u0022)\",\"output\":\"0\",\"explanation\":null},{\"input\":\"maiorSubsequenciaComum(\\u0022abc\\u0022, \\u0022abc\\u0022)\",\"output\":\"3\",\"explanation\":null}]",
+                            FunctionName = "maiorSubsequenciaComum",
+                            IsPlacement = false,
+                            League = 7,
+                            ReviewStatus = 1,
+                            StarterCode = "function maiorSubsequenciaComum(a, b) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Maior Sequência Comum"
+                        },
+                        new
+                        {
+                            Id = 734,
+                            Description = "O mapa é uma lista de textos com \"#\" (terra) e \".\" (água). Conte as ilhas: grupos de terra ligados na horizontal ou na vertical.",
+                            Difficulty = 3,
+                            Examples = "[{\"input\":\"contarIlhas([\\u0022##..\\u0022,\\u0022##..\\u0022,\\u0022..#.\\u0022,\\u0022...#\\u0022])\",\"output\":\"3\",\"explanation\":null},{\"input\":\"contarIlhas([])\",\"output\":\"0\",\"explanation\":null},{\"input\":\"contarIlhas([\\u0022....\\u0022])\",\"output\":\"0\",\"explanation\":null}]",
+                            FunctionName = "contarIlhas",
+                            IsPlacement = false,
+                            League = 7,
+                            ReviewStatus = 1,
+                            StarterCode = "function contarIlhas(mapa) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Ilhas do Arquipélago"
+                        },
+                        new
+                        {
+                            Id = 735,
+                            Description = "Retorne todas as permutações distintas das letras do texto, em ordem alfabética.",
+                            Difficulty = 3,
+                            Examples = "[{\"input\":\"permutacoes(\\u0022abc\\u0022)\",\"output\":\"[\\u0022abc\\u0022,\\u0022acb\\u0022,\\u0022bac\\u0022,\\u0022bca\\u0022,\\u0022cab\\u0022,\\u0022cba\\u0022]\",\"explanation\":null},{\"input\":\"permutacoes(\\u0022\\u0022)\",\"output\":\"[\\u0022\\u0022]\",\"explanation\":null},{\"input\":\"permutacoes(\\u0022a\\u0022)\",\"output\":\"[\\u0022a\\u0022]\",\"explanation\":null}]",
+                            FunctionName = "permutacoes",
+                            IsPlacement = false,
+                            League = 7,
+                            ReviewStatus = 1,
+                            StarterCode = "function permutacoes(texto) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Permutações do Feitiço"
+                        },
+                        new
+                        {
+                            Id = 736,
+                            Description = "Andando só para a direita ou para baixo, retorne quantos caminhos levam do canto superior esquerdo ao inferior direito de uma grade linhas × colunas (ambos ≥ 1).",
+                            Difficulty = 3,
+                            Examples = "[{\"input\":\"caminhosNaGrade(3, 7)\",\"output\":\"28\",\"explanation\":null},{\"input\":\"caminhosNaGrade(1, 1)\",\"output\":\"1\",\"explanation\":null},{\"input\":\"caminhosNaGrade(2, 2)\",\"output\":\"2\",\"explanation\":null}]",
+                            FunctionName = "caminhosNaGrade",
+                            IsPlacement = false,
+                            League = 7,
+                            ReviewStatus = 1,
+                            StarterCode = "function caminhosNaGrade(linhas, colunas) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "Caminho do Herói"
+                        },
+                        new
+                        {
+                            Id = 901,
+                            Description = "O mestre quer ver seu primeiro golpe. Some os valores de ataque da lista e retorne o total. Lista vazia vale 0.",
+                            Difficulty = 1,
+                            Examples = "[{\"input\":\"somarArmas([3,4,5])\",\"output\":\"12\",\"explanation\":null},{\"input\":\"somarArmas([])\",\"output\":\"0\",\"explanation\":null},{\"input\":\"somarArmas([10])\",\"output\":\"10\",\"explanation\":null}]",
+                            FunctionName = "somarArmas",
+                            IsPlacement = true,
+                            League = 1,
+                            ReviewStatus = 1,
+                            StarterCode = "function somarArmas(ataques) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "O Primeiro Golpe"
+                        },
+                        new
+                        {
+                            Id = 902,
+                            Description = "Transforme a lista de palavras num grito: palavras em maiúsculas, unidas por espaço, com \"!\" no final. Lista vazia retorna \"!\".",
+                            Difficulty = 2,
+                            Examples = "[{\"input\":\"gritoDeBatalha([\\u0022avante\\u0022,\\u0022herois\\u0022])\",\"output\":\"\\u0022AVANTE HEROIS!\\u0022\",\"explanation\":null},{\"input\":\"gritoDeBatalha([])\",\"output\":\"\\u0022!\\u0022\",\"explanation\":null},{\"input\":\"gritoDeBatalha([\\u0022vai\\u0022])\",\"output\":\"\\u0022VAI!\\u0022\",\"explanation\":null}]",
+                            FunctionName = "gritoDeBatalha",
+                            IsPlacement = true,
+                            League = 1,
+                            ReviewStatus = 1,
+                            StarterCode = "function gritoDeBatalha(palavras) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "O Grito de Batalha"
+                        },
+                        new
+                        {
+                            Id = 903,
+                            Description = "Conte quantos pares de posições diferentes (i < j) têm soma igual ao alvo.",
+                            Difficulty = 3,
+                            Examples = "[{\"input\":\"mestreDosPares([1,2,3,4], 5)\",\"output\":\"2\",\"explanation\":null},{\"input\":\"mestreDosPares([], 1)\",\"output\":\"0\",\"explanation\":null},{\"input\":\"mestreDosPares([1,1,1], 2)\",\"output\":\"3\",\"explanation\":null}]",
+                            FunctionName = "mestreDosPares",
+                            IsPlacement = true,
+                            League = 1,
+                            ReviewStatus = 1,
+                            StarterCode = "function mestreDosPares(valores, alvo) {\n  // Escreva sua solução aqui.\n  return null;\n}\n",
+                            Title = "O Teste do Mestre"
+                        });
+                });
+
+            modelBuilder.Entity("DevMania.Domain.Entities.DuelProblemTest", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("int");
+
+                    b.Property<int>("DuelProblemId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ExpectedJson")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<bool>("Hidden")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<string>("InputJson")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("Order")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DuelProblemId", "Order")
+                        .IsUnique();
+
+                    b.ToTable("DuelProblemTests", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 11101,
+                            DuelProblemId = 111,
+                            ExpectedJson = "4",
+                            Hidden = false,
+                            InputJson = "[\n            2\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 11102,
+                            DuelProblemId = 111,
+                            ExpectedJson = "0",
+                            Hidden = false,
+                            InputJson = "[\n            0\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 11103,
+                            DuelProblemId = 111,
+                            ExpectedJson = "-6",
+                            Hidden = false,
+                            InputJson = "[\n            -3\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 11104,
+                            DuelProblemId = 111,
+                            ExpectedJson = "42",
+                            Hidden = true,
+                            InputJson = "[\n            21\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 11105,
+                            DuelProblemId = 111,
+                            ExpectedJson = "2000",
+                            Hidden = true,
+                            InputJson = "[\n            1000\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 11106,
+                            DuelProblemId = 111,
+                            ExpectedJson = "14",
+                            Hidden = true,
+                            InputJson = "[\n            7\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 11201,
+                            DuelProblemId = 112,
+                            ExpectedJson = "5",
+                            Hidden = false,
+                            InputJson = "[\n            2,\n            3\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 11202,
+                            DuelProblemId = 112,
+                            ExpectedJson = "0",
+                            Hidden = false,
+                            InputJson = "[\n            0,\n            0\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 11203,
+                            DuelProblemId = 112,
+                            ExpectedJson = "0",
+                            Hidden = false,
+                            InputJson = "[\n            -1,\n            1\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 11204,
+                            DuelProblemId = 112,
+                            ExpectedJson = "350",
+                            Hidden = true,
+                            InputJson = "[\n            100,\n            250\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 11205,
+                            DuelProblemId = 112,
+                            ExpectedJson = "15",
+                            Hidden = true,
+                            InputJson = "[\n            7,\n            8\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 11206,
+                            DuelProblemId = 112,
+                            ExpectedJson = "-11",
+                            Hidden = true,
+                            InputJson = "[\n            -5,\n            -6\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 11301,
+                            DuelProblemId = 113,
+                            ExpectedJson = "\"bia\"",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              \"ana\",\n              \"bia\"\n            ]\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 11302,
+                            DuelProblemId = 113,
+                            ExpectedJson = "null",
+                            Hidden = false,
+                            InputJson = "[\n            []\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 11303,
+                            DuelProblemId = 113,
+                            ExpectedJson = "\"rei\"",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              \"rei\"\n            ]\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 11304,
+                            DuelProblemId = 113,
+                            ExpectedJson = "3",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              1,\n              2,\n              3\n            ]\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 11305,
+                            DuelProblemId = 113,
+                            ExpectedJson = "\"w\"",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              \"x\",\n              \"y\",\n              \"z\",\n              \"w\"\n            ]\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 11306,
+                            DuelProblemId = 113,
+                            ExpectedJson = "0",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              0\n            ]\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 11401,
+                            DuelProblemId = 114,
+                            ExpectedJson = "true",
+                            Hidden = false,
+                            InputJson = "[\n            4\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 11402,
+                            DuelProblemId = 114,
+                            ExpectedJson = "false",
+                            Hidden = false,
+                            InputJson = "[\n            7\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 11403,
+                            DuelProblemId = 114,
+                            ExpectedJson = "true",
+                            Hidden = false,
+                            InputJson = "[\n            0\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 11404,
+                            DuelProblemId = 114,
+                            ExpectedJson = "true",
+                            Hidden = true,
+                            InputJson = "[\n            -2\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 11405,
+                            DuelProblemId = 114,
+                            ExpectedJson = "false",
+                            Hidden = true,
+                            InputJson = "[\n            101\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 11406,
+                            DuelProblemId = 114,
+                            ExpectedJson = "true",
+                            Hidden = true,
+                            InputJson = "[\n            1000000\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 11501,
+                            DuelProblemId = 115,
+                            ExpectedJson = "9",
+                            Hidden = false,
+                            InputJson = "[\n            3,\n            9\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 11502,
+                            DuelProblemId = 115,
+                            ExpectedJson = "10",
+                            Hidden = false,
+                            InputJson = "[\n            10,\n            2\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 11503,
+                            DuelProblemId = 115,
+                            ExpectedJson = "5",
+                            Hidden = false,
+                            InputJson = "[\n            5,\n            5\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 11504,
+                            DuelProblemId = 115,
+                            ExpectedJson = "-1",
+                            Hidden = true,
+                            InputJson = "[\n            -1,\n            -7\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 11505,
+                            DuelProblemId = 115,
+                            ExpectedJson = "1",
+                            Hidden = true,
+                            InputJson = "[\n            0,\n            1\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 11506,
+                            DuelProblemId = 115,
+                            ExpectedJson = "123",
+                            Hidden = true,
+                            InputJson = "[\n            123,\n            122\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 11601,
+                            DuelProblemId = 116,
+                            ExpectedJson = "3",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              \"a\",\n              \"b\",\n              \"c\"\n            ]\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 11602,
+                            DuelProblemId = 116,
+                            ExpectedJson = "0",
+                            Hidden = false,
+                            InputJson = "[\n            []\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 11603,
+                            DuelProblemId = 116,
+                            ExpectedJson = "1",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              1\n            ]\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 11604,
+                            DuelProblemId = 116,
+                            ExpectedJson = "7",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              1,\n              2,\n              3,\n              4,\n              5,\n              6,\n              7\n            ]\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 11605,
+                            DuelProblemId = 116,
+                            ExpectedJson = "2",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              \"x\",\n              \"x\"\n            ]\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 11606,
+                            DuelProblemId = 116,
+                            ExpectedJson = "3",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              0,\n              0,\n              0\n            ]\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 12101,
+                            DuelProblemId = 121,
+                            ExpectedJson = "6",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              1,\n              2,\n              3\n            ]\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 12102,
+                            DuelProblemId = 121,
+                            ExpectedJson = "0",
+                            Hidden = false,
+                            InputJson = "[\n            []\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 12103,
+                            DuelProblemId = 121,
+                            ExpectedJson = "10",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              10\n            ]\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 12104,
+                            DuelProblemId = 121,
+                            ExpectedJson = "0",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              -1,\n              1,\n              -1,\n              1\n            ]\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 12105,
+                            DuelProblemId = 121,
+                            ExpectedJson = "600",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              100,\n              200,\n              300\n            ]\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 12106,
+                            DuelProblemId = 121,
+                            ExpectedJson = "20",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              5,\n              5,\n              5,\n              5\n            ]\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 12201,
+                            DuelProblemId = 122,
+                            ExpectedJson = "9",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              1,\n              9,\n              3\n            ]\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 12202,
+                            DuelProblemId = 122,
+                            ExpectedJson = "5",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              5\n            ]\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 12203,
+                            DuelProblemId = 122,
+                            ExpectedJson = "-1",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              -3,\n              -1,\n              -2\n            ]\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 12204,
+                            DuelProblemId = 122,
+                            ExpectedJson = "0",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              0,\n              0\n            ]\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 12205,
+                            DuelProblemId = 122,
+                            ExpectedJson = "30",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              10,\n              20,\n              30,\n              25\n            ]\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 12206,
+                            DuelProblemId = 122,
+                            ExpectedJson = "8",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              7,\n              7,\n              8\n            ]\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 12301,
+                            DuelProblemId = 123,
+                            ExpectedJson = "2",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              1,\n              2,\n              3,\n              4\n            ]\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 12302,
+                            DuelProblemId = 123,
+                            ExpectedJson = "0",
+                            Hidden = false,
+                            InputJson = "[\n            []\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 12303,
+                            DuelProblemId = 123,
+                            ExpectedJson = "0",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              1,\n              3,\n              5\n            ]\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 12304,
+                            DuelProblemId = 123,
+                            ExpectedJson = "3",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              0,\n              2,\n              4\n            ]\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 12305,
+                            DuelProblemId = 123,
+                            ExpectedJson = "1",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              -2,\n              -3\n            ]\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 12306,
+                            DuelProblemId = 123,
+                            ExpectedJson = "3",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              10,\n              11,\n              12,\n              13,\n              14\n            ]\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 12401,
+                            DuelProblemId = 124,
+                            ExpectedJson = "\"aigam\"",
+                            Hidden = false,
+                            InputJson = "[\n            \"magia\"\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 12402,
+                            DuelProblemId = 124,
+                            ExpectedJson = "\"\"",
+                            Hidden = false,
+                            InputJson = "[\n            \"\"\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 12403,
+                            DuelProblemId = 124,
+                            ExpectedJson = "\"a\"",
+                            Hidden = false,
+                            InputJson = "[\n            \"a\"\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 12404,
+                            DuelProblemId = 124,
+                            ExpectedJson = "\"cba\"",
+                            Hidden = true,
+                            InputJson = "[\n            \"abc\"\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 12405,
+                            DuelProblemId = 124,
+                            ExpectedJson = "\"agnol adapse\"",
+                            Hidden = true,
+                            InputJson = "[\n            \"espada longa\"\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 12406,
+                            DuelProblemId = 124,
+                            ExpectedJson = "\"12321\"",
+                            Hidden = true,
+                            InputJson = "[\n            \"12321\"\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 12501,
+                            DuelProblemId = 125,
+                            ExpectedJson = "\"Arthur\"",
+                            Hidden = false,
+                            InputJson = "[\n            \"arthur\"\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 12502,
+                            DuelProblemId = 125,
+                            ExpectedJson = "\"Merlin\"",
+                            Hidden = false,
+                            InputJson = "[\n            \"MERLIN\"\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 12503,
+                            DuelProblemId = 125,
+                            ExpectedJson = "\"\"",
+                            Hidden = false,
+                            InputJson = "[\n            \"\"\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 12504,
+                            DuelProblemId = 125,
+                            ExpectedJson = "\"A\"",
+                            Hidden = true,
+                            InputJson = "[\n            \"a\"\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 12505,
+                            DuelProblemId = 125,
+                            ExpectedJson = "\"Lancelot\"",
+                            Hidden = true,
+                            InputJson = "[\n            \"lAnCeLoT\"\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 12506,
+                            DuelProblemId = 125,
+                            ExpectedJson = "\"Z\"",
+                            Hidden = true,
+                            InputJson = "[\n            \"z\"\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 12601,
+                            DuelProblemId = 126,
+                            ExpectedJson = "8",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              7,\n              8,\n              9\n            ]\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 12602,
+                            DuelProblemId = 126,
+                            ExpectedJson = "10",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              10\n            ]\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 12603,
+                            DuelProblemId = 126,
+                            ExpectedJson = "1.5",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              1,\n              2\n            ]\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 12604,
+                            DuelProblemId = 126,
+                            ExpectedJson = "5.33",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              5,\n              5,\n              6\n            ]\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 12605,
+                            DuelProblemId = 126,
+                            ExpectedJson = "0.33",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              0,\n              0,\n              1\n            ]\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 12606,
+                            DuelProblemId = 126,
+                            ExpectedJson = "8.88",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              9.5,\n              8.25\n            ]\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 13101,
+                            DuelProblemId = 131,
+                            ExpectedJson = "120",
+                            Hidden = false,
+                            InputJson = "[\n            5\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 13102,
+                            DuelProblemId = 131,
+                            ExpectedJson = "1",
+                            Hidden = false,
+                            InputJson = "[\n            0\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 13103,
+                            DuelProblemId = 131,
+                            ExpectedJson = "1",
+                            Hidden = false,
+                            InputJson = "[\n            1\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 13104,
+                            DuelProblemId = 131,
+                            ExpectedJson = "6",
+                            Hidden = true,
+                            InputJson = "[\n            3\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 13105,
+                            DuelProblemId = 131,
+                            ExpectedJson = "3628800",
+                            Hidden = true,
+                            InputJson = "[\n            10\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 13106,
+                            DuelProblemId = 131,
+                            ExpectedJson = "479001600",
+                            Hidden = true,
+                            InputJson = "[\n            12\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 13201,
+                            DuelProblemId = 132,
+                            ExpectedJson = "true",
+                            Hidden = false,
+                            InputJson = "[\n            \"arara\"\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 13202,
+                            DuelProblemId = 132,
+                            ExpectedJson = "false",
+                            Hidden = false,
+                            InputJson = "[\n            \"espada\"\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 13203,
+                            DuelProblemId = 132,
+                            ExpectedJson = "true",
+                            Hidden = false,
+                            InputJson = "[\n            \"\"\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 13204,
+                            DuelProblemId = 132,
+                            ExpectedJson = "true",
+                            Hidden = true,
+                            InputJson = "[\n            \"a\"\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 13205,
+                            DuelProblemId = 132,
+                            ExpectedJson = "true",
+                            Hidden = true,
+                            InputJson = "[\n            \"reviver\"\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 13206,
+                            DuelProblemId = 132,
+                            ExpectedJson = "false",
+                            Hidden = true,
+                            InputJson = "[\n            \"ab\"\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 13301,
+                            DuelProblemId = 133,
+                            ExpectedJson = "4",
+                            Hidden = false,
+                            InputJson = "[\n            \"Excalibur\"\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 13302,
+                            DuelProblemId = 133,
+                            ExpectedJson = "0",
+                            Hidden = false,
+                            InputJson = "[\n            \"\"\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 13303,
+                            DuelProblemId = 133,
+                            ExpectedJson = "0",
+                            Hidden = false,
+                            InputJson = "[\n            \"bcd\"\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 13304,
+                            DuelProblemId = 133,
+                            ExpectedJson = "5",
+                            Hidden = true,
+                            InputJson = "[\n            \"AEIOU\"\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 13305,
+                            DuelProblemId = 133,
+                            ExpectedJson = "6",
+                            Hidden = true,
+                            InputJson = "[\n            \"o rei chegou\"\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 13306,
+                            DuelProblemId = 133,
+                            ExpectedJson = "1",
+                            Hidden = true,
+                            InputJson = "[\n            \"xyz a\"\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 13401,
+                            DuelProblemId = 134,
+                            ExpectedJson = "[\n            1,\n            2,\n            3\n          ]",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              1,\n              2,\n              2,\n              3,\n              1\n            ]\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 13402,
+                            DuelProblemId = 134,
+                            ExpectedJson = "[]",
+                            Hidden = false,
+                            InputJson = "[\n            []\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 13403,
+                            DuelProblemId = 134,
+                            ExpectedJson = "[\n            \"a\"\n          ]",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              \"a\",\n              \"a\",\n              \"a\"\n            ]\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 13404,
+                            DuelProblemId = 134,
+                            ExpectedJson = "[\n            3,\n            2,\n            1\n          ]",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              3,\n              2,\n              1\n            ]\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 13405,
+                            DuelProblemId = 134,
+                            ExpectedJson = "[\n            \"x\",\n            \"y\",\n            \"z\"\n          ]",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              \"x\",\n              \"y\",\n              \"x\",\n              \"z\",\n              \"y\"\n            ]\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 13406,
+                            DuelProblemId = 134,
+                            ExpectedJson = "[\n            0,\n            1\n          ]",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              0,\n              0,\n              1\n            ]\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 13501,
+                            DuelProblemId = 135,
+                            ExpectedJson = "[\n            \"1\",\n            \"2\",\n            \"Fizz\",\n            \"4\",\n            \"Buzz\"\n          ]",
+                            Hidden = false,
+                            InputJson = "[\n            5\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 13502,
+                            DuelProblemId = 135,
+                            ExpectedJson = "[\n            \"1\"\n          ]",
+                            Hidden = false,
+                            InputJson = "[\n            1\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 13503,
+                            DuelProblemId = 135,
+                            ExpectedJson = "[]",
+                            Hidden = false,
+                            InputJson = "[\n            0\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 13504,
+                            DuelProblemId = 135,
+                            ExpectedJson = "[\n            \"1\",\n            \"2\",\n            \"Fizz\",\n            \"4\",\n            \"Buzz\",\n            \"Fizz\",\n            \"7\",\n            \"8\",\n            \"Fizz\",\n            \"Buzz\",\n            \"11\",\n            \"Fizz\",\n            \"13\",\n            \"14\",\n            \"FizzBuzz\"\n          ]",
+                            Hidden = true,
+                            InputJson = "[\n            15\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 13505,
+                            DuelProblemId = 135,
+                            ExpectedJson = "[\n            \"1\",\n            \"2\",\n            \"Fizz\"\n          ]",
+                            Hidden = true,
+                            InputJson = "[\n            3\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 13506,
+                            DuelProblemId = 135,
+                            ExpectedJson = "[\n            \"1\",\n            \"2\",\n            \"Fizz\",\n            \"4\",\n            \"Buzz\",\n            \"Fizz\",\n            \"7\",\n            \"8\",\n            \"Fizz\",\n            \"Buzz\"\n          ]",
+                            Hidden = true,
+                            InputJson = "[\n            10\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 13601,
+                            DuelProblemId = 136,
+                            ExpectedJson = "6",
+                            Hidden = false,
+                            InputJson = "[\n            123\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 13602,
+                            DuelProblemId = 136,
+                            ExpectedJson = "0",
+                            Hidden = false,
+                            InputJson = "[\n            0\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 13603,
+                            DuelProblemId = 136,
+                            ExpectedJson = "9",
+                            Hidden = false,
+                            InputJson = "[\n            9\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 13604,
+                            DuelProblemId = 136,
+                            ExpectedJson = "2",
+                            Hidden = true,
+                            InputJson = "[\n            1001\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 13605,
+                            DuelProblemId = 136,
+                            ExpectedJson = "45",
+                            Hidden = true,
+                            InputJson = "[\n            99999\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 13606,
+                            DuelProblemId = 136,
+                            ExpectedJson = "22",
+                            Hidden = true,
+                            InputJson = "[\n            4567\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 21101,
+                            DuelProblemId = 211,
+                            ExpectedJson = "32",
+                            Hidden = false,
+                            InputJson = "[\n            0\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 21102,
+                            DuelProblemId = 211,
+                            ExpectedJson = "212",
+                            Hidden = false,
+                            InputJson = "[\n            100\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 21103,
+                            DuelProblemId = 211,
+                            ExpectedJson = "-40",
+                            Hidden = false,
+                            InputJson = "[\n            -40\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 21104,
+                            DuelProblemId = 211,
+                            ExpectedJson = "98.6",
+                            Hidden = true,
+                            InputJson = "[\n            37\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 21105,
+                            DuelProblemId = 211,
+                            ExpectedJson = "68",
+                            Hidden = true,
+                            InputJson = "[\n            20\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 21106,
+                            DuelProblemId = 211,
+                            ExpectedJson = "14",
+                            Hidden = true,
+                            InputJson = "[\n            -10\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 21201,
+                            DuelProblemId = 212,
+                            ExpectedJson = "12",
+                            Hidden = false,
+                            InputJson = "[\n            3,\n            4\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 21202,
+                            DuelProblemId = 212,
+                            ExpectedJson = "0",
+                            Hidden = false,
+                            InputJson = "[\n            0,\n            5\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 21203,
+                            DuelProblemId = 212,
+                            ExpectedJson = "1",
+                            Hidden = false,
+                            InputJson = "[\n            1,\n            1\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 21204,
+                            DuelProblemId = 212,
+                            ExpectedJson = "200",
+                            Hidden = true,
+                            InputJson = "[\n            10,\n            20\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 21205,
+                            DuelProblemId = 212,
+                            ExpectedJson = "21",
+                            Hidden = true,
+                            InputJson = "[\n            7,\n            3\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 21206,
+                            DuelProblemId = 212,
+                            ExpectedJson = "200",
+                            Hidden = true,
+                            InputJson = "[\n            100,\n            2\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 21301,
+                            DuelProblemId = 213,
+                            ExpectedJson = "60",
+                            Hidden = false,
+                            InputJson = "[\n            1\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 21302,
+                            DuelProblemId = 213,
+                            ExpectedJson = "0",
+                            Hidden = false,
+                            InputJson = "[\n            0\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 21303,
+                            DuelProblemId = 213,
+                            ExpectedJson = "600",
+                            Hidden = false,
+                            InputJson = "[\n            10\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 21304,
+                            DuelProblemId = 213,
+                            ExpectedJson = "150",
+                            Hidden = true,
+                            InputJson = "[\n            2.5\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 21305,
+                            DuelProblemId = 213,
+                            ExpectedJson = "3600",
+                            Hidden = true,
+                            InputJson = "[\n            60\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 21306,
+                            DuelProblemId = 213,
+                            ExpectedJson = "420",
+                            Hidden = true,
+                            InputJson = "[\n            7\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 21401,
+                            DuelProblemId = 214,
+                            ExpectedJson = "1",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              3,\n              1,\n              2\n            ]\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 21402,
+                            DuelProblemId = 214,
+                            ExpectedJson = "5",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              5\n            ]\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 21403,
+                            DuelProblemId = 214,
+                            ExpectedJson = "-5",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              -1,\n              -5,\n              0\n            ]\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 21404,
+                            DuelProblemId = 214,
+                            ExpectedJson = "9",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              9,\n              9\n            ]\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 21405,
+                            DuelProblemId = 214,
+                            ExpectedJson = "50",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              100,\n              50,\n              75\n            ]\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 21406,
+                            DuelProblemId = 214,
+                            ExpectedJson = "0",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              0,\n              1\n            ]\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 21501,
+                            DuelProblemId = 215,
+                            ExpectedJson = "\"Arthur Pendragon\"",
+                            Hidden = false,
+                            InputJson = "[\n            \"Arthur\",\n            \"Pendragon\"\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 21502,
+                            DuelProblemId = 215,
+                            ExpectedJson = "\"Ana Lima\"",
+                            Hidden = false,
+                            InputJson = "[\n            \"Ana\",\n            \"Lima\"\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 21503,
+                            DuelProblemId = 215,
+                            ExpectedJson = "\"A B\"",
+                            Hidden = false,
+                            InputJson = "[\n            \"A\",\n            \"B\"\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 21504,
+                            DuelProblemId = 215,
+                            ExpectedJson = "\"Merlin Ambrosius\"",
+                            Hidden = true,
+                            InputJson = "[\n            \"Merlin\",\n            \"Ambrosius\"\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 21505,
+                            DuelProblemId = 215,
+                            ExpectedJson = "\"x y\"",
+                            Hidden = true,
+                            InputJson = "[\n            \"x\",\n            \"y\"\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 21506,
+                            DuelProblemId = 215,
+                            ExpectedJson = "\"Rei Leão\"",
+                            Hidden = true,
+                            InputJson = "[\n            \"Rei\",\n            \"Leão\"\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 21601,
+                            DuelProblemId = 216,
+                            ExpectedJson = "true",
+                            Hidden = false,
+                            InputJson = "[\n            18\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 21602,
+                            DuelProblemId = 216,
+                            ExpectedJson = "false",
+                            Hidden = false,
+                            InputJson = "[\n            17\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 21603,
+                            DuelProblemId = 216,
+                            ExpectedJson = "true",
+                            Hidden = false,
+                            InputJson = "[\n            30\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 21604,
+                            DuelProblemId = 216,
+                            ExpectedJson = "false",
+                            Hidden = true,
+                            InputJson = "[\n            0\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 21605,
+                            DuelProblemId = 216,
+                            ExpectedJson = "true",
+                            Hidden = true,
+                            InputJson = "[\n            99\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 21606,
+                            DuelProblemId = 216,
+                            ExpectedJson = "true",
+                            Hidden = true,
+                            InputJson = "[\n            18.5\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 22101,
+                            DuelProblemId = 221,
+                            ExpectedJson = "3",
+                            Hidden = false,
+                            InputJson = "[\n            \"o rei chegou\"\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 22102,
+                            DuelProblemId = 221,
+                            ExpectedJson = "0",
+                            Hidden = false,
+                            InputJson = "[\n            \"\"\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 22103,
+                            DuelProblemId = 221,
+                            ExpectedJson = "0",
+                            Hidden = false,
+                            InputJson = "[\n            \"   \"\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 22104,
+                            DuelProblemId = 221,
+                            ExpectedJson = "1",
+                            Hidden = true,
+                            InputJson = "[\n            \"espada\"\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 22105,
+                            DuelProblemId = 221,
+                            ExpectedJson = "3",
+                            Hidden = true,
+                            InputJson = "[\n            \"  um  dois   tres \"\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 22106,
+                            DuelProblemId = 221,
+                            ExpectedJson = "5",
+                            Hidden = true,
+                            InputJson = "[\n            \"a b c d e\"\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 22201,
+                            DuelProblemId = 222,
+                            ExpectedJson = "[\n            5,\n            10\n          ]",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              1,\n              5,\n              10\n            ],\n            4\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 22202,
+                            DuelProblemId = 222,
+                            ExpectedJson = "[]",
+                            Hidden = false,
+                            InputJson = "[\n            [],\n            3\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 22203,
+                            DuelProblemId = 222,
+                            ExpectedJson = "[]",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              1,\n              2\n            ],\n            5\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 22204,
+                            DuelProblemId = 222,
+                            ExpectedJson = "[\n            6\n          ]",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              5,\n              5,\n              6\n            ],\n            5\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 22205,
+                            DuelProblemId = 222,
+                            ExpectedJson = "[\n            0,\n            1\n          ]",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              -1,\n              0,\n              1\n            ],\n            -1\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 22206,
+                            DuelProblemId = 222,
+                            ExpectedJson = "[\n            10,\n            20,\n            30\n          ]",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              10,\n              20,\n              30\n            ],\n            0\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 22301,
+                            DuelProblemId = 223,
+                            ExpectedJson = "[\n            2,\n            4,\n            6\n          ]",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              1,\n              2,\n              3\n            ]\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 22302,
+                            DuelProblemId = 223,
+                            ExpectedJson = "[]",
+                            Hidden = false,
+                            InputJson = "[\n            []\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 22303,
+                            DuelProblemId = 223,
+                            ExpectedJson = "[\n            0\n          ]",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              0\n            ]\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 22304,
+                            DuelProblemId = 223,
+                            ExpectedJson = "[\n            -2,\n            10\n          ]",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              -1,\n              5\n            ]\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 22305,
+                            DuelProblemId = 223,
+                            ExpectedJson = "[\n            20,\n            40\n          ]",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              10,\n              20\n            ]\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 22306,
+                            DuelProblemId = 223,
+                            ExpectedJson = "[\n            14,\n            14,\n            14\n          ]",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              7,\n              7,\n              7\n            ]\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 22401,
+                            DuelProblemId = 224,
+                            ExpectedJson = "9",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              1,\n              2,\n              3,\n              4,\n              5\n            ]\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 22402,
+                            DuelProblemId = 224,
+                            ExpectedJson = "0",
+                            Hidden = false,
+                            InputJson = "[\n            []\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 22403,
+                            DuelProblemId = 224,
+                            ExpectedJson = "0",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              2,\n              4\n            ]\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 22404,
+                            DuelProblemId = 224,
+                            ExpectedJson = "0",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              -3,\n              3\n            ]\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 22405,
+                            DuelProblemId = 224,
+                            ExpectedJson = "24",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              11,\n              13\n            ]\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 22406,
+                            DuelProblemId = 224,
+                            ExpectedJson = "7",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              7\n            ]\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 22501,
+                            DuelProblemId = 225,
+                            ExpectedJson = "\"hahaha\"",
+                            Hidden = false,
+                            InputJson = "[\n            \"ha\",\n            3\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 22502,
+                            DuelProblemId = 225,
+                            ExpectedJson = "\"eco\"",
+                            Hidden = false,
+                            InputJson = "[\n            \"eco\",\n            1\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 22503,
+                            DuelProblemId = 225,
+                            ExpectedJson = "\"\"",
+                            Hidden = false,
+                            InputJson = "[\n            \"x\",\n            0\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 22504,
+                            DuelProblemId = 225,
+                            ExpectedJson = "\"\"",
+                            Hidden = true,
+                            InputJson = "[\n            \"\",\n            5\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 22505,
+                            DuelProblemId = 225,
+                            ExpectedJson = "\"abab\"",
+                            Hidden = true,
+                            InputJson = "[\n            \"ab\",\n            2\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 22506,
+                            DuelProblemId = 225,
+                            ExpectedJson = "\"oi oi \"",
+                            Hidden = true,
+                            InputJson = "[\n            \"oi \",\n            2\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 22601,
+                            DuelProblemId = 226,
+                            ExpectedJson = "1",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              \"a\",\n              \"b\",\n              \"c\"\n            ],\n            \"b\"\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 22602,
+                            DuelProblemId = 226,
+                            ExpectedJson = "-1",
+                            Hidden = false,
+                            InputJson = "[\n            [],\n            \"a\"\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 22603,
+                            DuelProblemId = 226,
+                            ExpectedJson = "0",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              1,\n              2,\n              1\n            ],\n            1\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 22604,
+                            DuelProblemId = 226,
+                            ExpectedJson = "-1",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              5,\n              6\n            ],\n            7\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 22605,
+                            DuelProblemId = 226,
+                            ExpectedJson = "0",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              \"x\"\n            ],\n            \"x\"\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 22606,
+                            DuelProblemId = 226,
+                            ExpectedJson = "2",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              0,\n              0,\n              3\n            ],\n            3\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 23101,
+                            DuelProblemId = 231,
+                            ExpectedJson = "55",
+                            Hidden = false,
+                            InputJson = "[\n            10\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 23102,
+                            DuelProblemId = 231,
+                            ExpectedJson = "0",
+                            Hidden = false,
+                            InputJson = "[\n            0\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 23103,
+                            DuelProblemId = 231,
+                            ExpectedJson = "1",
+                            Hidden = false,
+                            InputJson = "[\n            1\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 23104,
+                            DuelProblemId = 231,
+                            ExpectedJson = "1",
+                            Hidden = true,
+                            InputJson = "[\n            2\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 23105,
+                            DuelProblemId = 231,
+                            ExpectedJson = "6765",
+                            Hidden = true,
+                            InputJson = "[\n            20\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 23106,
+                            DuelProblemId = 231,
+                            ExpectedJson = "832040",
+                            Hidden = true,
+                            InputJson = "[\n            30\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 23201,
+                            DuelProblemId = 232,
+                            ExpectedJson = "true",
+                            Hidden = false,
+                            InputJson = "[\n            7\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 23202,
+                            DuelProblemId = 232,
+                            ExpectedJson = "false",
+                            Hidden = false,
+                            InputJson = "[\n            1\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 23203,
+                            DuelProblemId = 232,
+                            ExpectedJson = "true",
+                            Hidden = false,
+                            InputJson = "[\n            2\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 23204,
+                            DuelProblemId = 232,
+                            ExpectedJson = "false",
+                            Hidden = true,
+                            InputJson = "[\n            9\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 23205,
+                            DuelProblemId = 232,
+                            ExpectedJson = "true",
+                            Hidden = true,
+                            InputJson = "[\n            97\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 23206,
+                            DuelProblemId = 232,
+                            ExpectedJson = "false",
+                            Hidden = true,
+                            InputJson = "[\n            100\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 23301,
+                            DuelProblemId = 233,
+                            ExpectedJson = "4",
+                            Hidden = false,
+                            InputJson = "[\n            12,\n            8\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 23302,
+                            DuelProblemId = 233,
+                            ExpectedJson = "1",
+                            Hidden = false,
+                            InputJson = "[\n            7,\n            3\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 23303,
+                            DuelProblemId = 233,
+                            ExpectedJson = "10",
+                            Hidden = false,
+                            InputJson = "[\n            10,\n            10\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 23304,
+                            DuelProblemId = 233,
+                            ExpectedJson = "25",
+                            Hidden = true,
+                            InputJson = "[\n            100,\n            75\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 23305,
+                            DuelProblemId = 233,
+                            ExpectedJson = "17",
+                            Hidden = true,
+                            InputJson = "[\n            17,\n            51\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 23306,
+                            DuelProblemId = 233,
+                            ExpectedJson = "1",
+                            Hidden = true,
+                            InputJson = "[\n            1,\n            1\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 23401,
+                            DuelProblemId = 234,
+                            ExpectedJson = "3",
+                            Hidden = false,
+                            InputJson = "[\n            \"banana\",\n            \"a\"\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 23402,
+                            DuelProblemId = 234,
+                            ExpectedJson = "0",
+                            Hidden = false,
+                            InputJson = "[\n            \"\",\n            \"a\"\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 23403,
+                            DuelProblemId = 234,
+                            ExpectedJson = "0",
+                            Hidden = false,
+                            InputJson = "[\n            \"abc\",\n            \"z\"\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 23404,
+                            DuelProblemId = 234,
+                            ExpectedJson = "2",
+                            Hidden = true,
+                            InputJson = "[\n            \"AaA\",\n            \"A\"\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 23405,
+                            DuelProblemId = 234,
+                            ExpectedJson = "4",
+                            Hidden = true,
+                            InputJson = "[\n            \"mississippi\",\n            \"s\"\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 23406,
+                            DuelProblemId = 234,
+                            ExpectedJson = "4",
+                            Hidden = true,
+                            InputJson = "[\n            \"xxxx\",\n            \"x\"\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 23501,
+                            DuelProblemId = 235,
+                            ExpectedJson = "\"alo odnum\"",
+                            Hidden = false,
+                            InputJson = "[\n            \"ola mundo\"\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 23502,
+                            DuelProblemId = 235,
+                            ExpectedJson = "\"\"",
+                            Hidden = false,
+                            InputJson = "[\n            \"\"\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 23503,
+                            DuelProblemId = 235,
+                            ExpectedJson = "\"a\"",
+                            Hidden = false,
+                            InputJson = "[\n            \"a\"\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 23504,
+                            DuelProblemId = 235,
+                            ExpectedJson = "\"ier los\"",
+                            Hidden = true,
+                            InputJson = "[\n            \"rei sol\"\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 23505,
+                            DuelProblemId = 235,
+                            ExpectedJson = "\"cba fed\"",
+                            Hidden = true,
+                            InputJson = "[\n            \"abc  def\"\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 23506,
+                            DuelProblemId = 235,
+                            ExpectedJson = "\"adapse\"",
+                            Hidden = true,
+                            InputJson = "[\n            \"espada\"\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 23601,
+                            DuelProblemId = 236,
+                            ExpectedJson = "2",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              1,\n              3,\n              2\n            ]\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 23602,
+                            DuelProblemId = 236,
+                            ExpectedJson = "null",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              5\n            ]\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 23603,
+                            DuelProblemId = 236,
+                            ExpectedJson = "null",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              4,\n              4,\n              4\n            ]\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 23604,
+                            DuelProblemId = 236,
+                            ExpectedJson = "9",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              10,\n              9,\n              10\n            ]\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 23605,
+                            DuelProblemId = 236,
+                            ExpectedJson = "-2",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              -1,\n              -2\n            ]\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 23606,
+                            DuelProblemId = 236,
+                            ExpectedJson = "null",
+                            Hidden = true,
+                            InputJson = "[\n            []\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 31101,
+                            DuelProblemId = 311,
+                            ExpectedJson = "5",
+                            Hidden = false,
+                            InputJson = "[\n            -5\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 31102,
+                            DuelProblemId = 311,
+                            ExpectedJson = "3",
+                            Hidden = false,
+                            InputJson = "[\n            3\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 31103,
+                            DuelProblemId = 311,
+                            ExpectedJson = "0",
+                            Hidden = false,
+                            InputJson = "[\n            0\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 31104,
+                            DuelProblemId = 311,
+                            ExpectedJson = "100",
+                            Hidden = true,
+                            InputJson = "[\n            -100\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 31105,
+                            DuelProblemId = 311,
+                            ExpectedJson = "7.5",
+                            Hidden = true,
+                            InputJson = "[\n            7.5\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 31106,
+                            DuelProblemId = 311,
+                            ExpectedJson = "0.25",
+                            Hidden = true,
+                            InputJson = "[\n            -0.25\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 31201,
+                            DuelProblemId = 312,
+                            ExpectedJson = "true",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              \"ouro\",\n              \"prata\"\n            ],\n            \"ouro\"\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 31202,
+                            DuelProblemId = 312,
+                            ExpectedJson = "false",
+                            Hidden = false,
+                            InputJson = "[\n            [],\n            \"x\"\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 31203,
+                            DuelProblemId = 312,
+                            ExpectedJson = "false",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              1,\n              2\n            ],\n            3\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 31204,
+                            DuelProblemId = 312,
+                            ExpectedJson = "true",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              \"a\"\n            ],\n            \"a\"\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 31205,
+                            DuelProblemId = 312,
+                            ExpectedJson = "true",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              0\n            ],\n            0\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 31206,
+                            DuelProblemId = 312,
+                            ExpectedJson = "false",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              \"A\"\n            ],\n            \"a\"\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 31301,
+                            DuelProblemId = 313,
+                            ExpectedJson = "[\n            1,\n            2\n          ]",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              1\n            ],\n            [\n              2\n            ]\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 31302,
+                            DuelProblemId = 313,
+                            ExpectedJson = "[]",
+                            Hidden = false,
+                            InputJson = "[\n            [],\n            []\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 31303,
+                            DuelProblemId = 313,
+                            ExpectedJson = "[\n            1,\n            2\n          ]",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              1,\n              2\n            ],\n            []\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 31304,
+                            DuelProblemId = 313,
+                            ExpectedJson = "[\n            \"x\"\n          ]",
+                            Hidden = true,
+                            InputJson = "[\n            [],\n            [\n              \"x\"\n            ]\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 31305,
+                            DuelProblemId = 313,
+                            ExpectedJson = "[\n            \"a\",\n            \"b\",\n            \"c\"\n          ]",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              \"a\",\n              \"b\"\n            ],\n            [\n              \"c\"\n            ]\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 31306,
+                            DuelProblemId = 313,
+                            ExpectedJson = "[\n            0,\n            0,\n            0\n          ]",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              0,\n              0\n            ],\n            [\n              0\n            ]\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 31401,
+                            DuelProblemId = 314,
+                            ExpectedJson = "5",
+                            Hidden = false,
+                            InputJson = "[\n            \"magia\"\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 31402,
+                            DuelProblemId = 314,
+                            ExpectedJson = "0",
+                            Hidden = false,
+                            InputJson = "[\n            \"\"\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 31403,
+                            DuelProblemId = 314,
+                            ExpectedJson = "1",
+                            Hidden = false,
+                            InputJson = "[\n            \" \"\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 31404,
+                            DuelProblemId = 314,
+                            ExpectedJson = "5",
+                            Hidden = true,
+                            InputJson = "[\n            \"o rei\"\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 31405,
+                            DuelProblemId = 314,
+                            ExpectedJson = "10",
+                            Hidden = true,
+                            InputJson = "[\n            \"abcdefghij\"\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 31406,
+                            DuelProblemId = 314,
+                            ExpectedJson = "2",
+                            Hidden = true,
+                            InputJson = "[\n            \"12\"\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 31501,
+                            DuelProblemId = 315,
+                            ExpectedJson = "2",
+                            Hidden = false,
+                            InputJson = "[\n            1.2\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 31502,
+                            DuelProblemId = 315,
+                            ExpectedJson = "2",
+                            Hidden = false,
+                            InputJson = "[\n            2\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 31503,
+                            DuelProblemId = 315,
+                            ExpectedJson = "-1",
+                            Hidden = false,
+                            InputJson = "[\n            -1.5\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 31504,
+                            DuelProblemId = 315,
+                            ExpectedJson = "1",
+                            Hidden = true,
+                            InputJson = "[\n            0.01\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 31505,
+                            DuelProblemId = 315,
+                            ExpectedJson = "10",
+                            Hidden = true,
+                            InputJson = "[\n            9.99\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 31506,
+                            DuelProblemId = 315,
+                            ExpectedJson = "0",
+                            Hidden = true,
+                            InputJson = "[\n            0\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 31601,
+                            DuelProblemId = 316,
+                            ExpectedJson = "9",
+                            Hidden = false,
+                            InputJson = "[\n            3\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 31602,
+                            DuelProblemId = 316,
+                            ExpectedJson = "0",
+                            Hidden = false,
+                            InputJson = "[\n            0\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 31603,
+                            DuelProblemId = 316,
+                            ExpectedJson = "16",
+                            Hidden = false,
+                            InputJson = "[\n            -4\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 31604,
+                            DuelProblemId = 316,
+                            ExpectedJson = "100",
+                            Hidden = true,
+                            InputJson = "[\n            10\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 31605,
+                            DuelProblemId = 316,
+                            ExpectedJson = "2.25",
+                            Hidden = true,
+                            InputJson = "[\n            1.5\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 31606,
+                            DuelProblemId = 316,
+                            ExpectedJson = "10000",
+                            Hidden = true,
+                            InputJson = "[\n            100\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 32101,
+                            DuelProblemId = 321,
+                            ExpectedJson = "\"O Rei Arthur\"",
+                            Hidden = false,
+                            InputJson = "[\n            \"o rei arthur\"\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 32102,
+                            DuelProblemId = 321,
+                            ExpectedJson = "\"\"",
+                            Hidden = false,
+                            InputJson = "[\n            \"\"\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 32103,
+                            DuelProblemId = 321,
+                            ExpectedJson = "\"A\"",
+                            Hidden = false,
+                            InputJson = "[\n            \"a\"\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 32104,
+                            DuelProblemId = 321,
+                            ExpectedJson = "\"Sir Lancelot\"",
+                            Hidden = true,
+                            InputJson = "[\n            \"SIR LANCELOT\"\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 32105,
+                            DuelProblemId = 321,
+                            ExpectedJson = "\"Dama Do Lago\"",
+                            Hidden = true,
+                            InputJson = "[\n            \"dama do lago\"\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 32106,
+                            DuelProblemId = 321,
+                            ExpectedJson = "\"X Y\"",
+                            Hidden = true,
+                            InputJson = "[\n            \"x y\"\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 32201,
+                            DuelProblemId = 322,
+                            ExpectedJson = "{\n            \"pares\": [\n              2,\n              4\n            ],\n            \"impares\": [\n              1,\n              3\n            ]\n          }",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              1,\n              2,\n              3,\n              4\n            ]\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 32202,
+                            DuelProblemId = 322,
+                            ExpectedJson = "{\n            \"pares\": [],\n            \"impares\": []\n          }",
+                            Hidden = false,
+                            InputJson = "[\n            []\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 32203,
+                            DuelProblemId = 322,
+                            ExpectedJson = "{\n            \"pares\": [\n              2,\n              4\n            ],\n            \"impares\": []\n          }",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              2,\n              4\n            ]\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 32204,
+                            DuelProblemId = 322,
+                            ExpectedJson = "{\n            \"pares\": [],\n            \"impares\": [\n              1\n            ]\n          }",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              1\n            ]\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 32205,
+                            DuelProblemId = 322,
+                            ExpectedJson = "{\n            \"pares\": [\n              0,\n              -2\n            ],\n            \"impares\": [\n              -1\n            ]\n          }",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              0,\n              -1,\n              -2\n            ]\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 32206,
+                            DuelProblemId = 322,
+                            ExpectedJson = "{\n            \"pares\": [\n              6\n            ],\n            \"impares\": [\n              5,\n              5\n            ]\n          }",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              5,\n              5,\n              6\n            ]\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 32301,
+                            DuelProblemId = 323,
+                            ExpectedJson = "10",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              [\n                1,\n                2\n              ],\n              [\n                3,\n                4\n              ]\n            ]\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 32302,
+                            DuelProblemId = 323,
+                            ExpectedJson = "0",
+                            Hidden = false,
+                            InputJson = "[\n            []\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 32303,
+                            DuelProblemId = 323,
+                            ExpectedJson = "0",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              []\n            ]\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 32304,
+                            DuelProblemId = 323,
+                            ExpectedJson = "5",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              [\n                5\n              ]\n            ]\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 32305,
+                            DuelProblemId = 323,
+                            ExpectedJson = "9",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              [\n                1,\n                1,\n                1\n              ],\n              [\n                2,\n                2,\n                2\n              ]\n            ]\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 32306,
+                            DuelProblemId = 323,
+                            ExpectedJson = "0",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              [\n                -1,\n                1\n              ],\n              [\n                0\n              ]\n            ]\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 32401,
+                            DuelProblemId = 324,
+                            ExpectedJson = "{\n            \"b\": 1,\n            \"a\": 3,\n            \"n\": 2\n          }",
+                            Hidden = false,
+                            InputJson = "[\n            \"banana\"\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 32402,
+                            DuelProblemId = 324,
+                            ExpectedJson = "{}",
+                            Hidden = false,
+                            InputJson = "[\n            \"\"\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 32403,
+                            DuelProblemId = 324,
+                            ExpectedJson = "{\n            \"a\": 2,\n            \"b\": 1\n          }",
+                            Hidden = false,
+                            InputJson = "[\n            \"a b a\"\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 32404,
+                            DuelProblemId = 324,
+                            ExpectedJson = "{\n            \"z\": 2,\n            \"t\": 1,\n            \"o\": 1,\n            \"p\": 1\n          }",
+                            Hidden = true,
+                            InputJson = "[\n            \"zz top\"\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 32405,
+                            DuelProblemId = 324,
+                            ExpectedJson = "{}",
+                            Hidden = true,
+                            InputJson = "[\n            \"123\"\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 32406,
+                            DuelProblemId = 324,
+                            ExpectedJson = "{\n            \"a\": 1,\n            \"b\": 1,\n            \"c\": 1\n          }",
+                            Hidden = true,
+                            InputJson = "[\n            \"abc\"\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 32501,
+                            DuelProblemId = 325,
+                            ExpectedJson = "[\n            1,\n            2,\n            3\n          ]",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              3,\n              1,\n              2\n            ]\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 32502,
+                            DuelProblemId = 325,
+                            ExpectedJson = "[]",
+                            Hidden = false,
+                            InputJson = "[\n            []\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 32503,
+                            DuelProblemId = 325,
+                            ExpectedJson = "[\n            1\n          ]",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              1\n            ]\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 32504,
+                            DuelProblemId = 325,
+                            ExpectedJson = "[\n            -1,\n            0,\n            5,\n            10\n          ]",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              10,\n              -1,\n              5,\n              0\n            ]\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 32505,
+                            DuelProblemId = 325,
+                            ExpectedJson = "[\n            1,\n            2,\n            2\n          ]",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              2,\n              2,\n              1\n            ]\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 32506,
+                            DuelProblemId = 325,
+                            ExpectedJson = "[\n            3,\n            20,\n            100\n          ]",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              100,\n              20,\n              3\n            ]\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 32601,
+                            DuelProblemId = 326,
+                            ExpectedJson = "\"mAGIA\"",
+                            Hidden = false,
+                            InputJson = "[\n            \"Magia\"\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 32602,
+                            DuelProblemId = 326,
+                            ExpectedJson = "\"\"",
+                            Hidden = false,
+                            InputJson = "[\n            \"\"\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 32603,
+                            DuelProblemId = 326,
+                            ExpectedJson = "\"abc\"",
+                            Hidden = false,
+                            InputJson = "[\n            \"ABC\"\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 32604,
+                            DuelProblemId = 326,
+                            ExpectedJson = "\"ABC\"",
+                            Hidden = true,
+                            InputJson = "[\n            \"abc\"\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 32605,
+                            DuelProblemId = 326,
+                            ExpectedJson = "\"rEi 1\"",
+                            Hidden = true,
+                            InputJson = "[\n            \"ReI 1\"\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 32606,
+                            DuelProblemId = 326,
+                            ExpectedJson = "\"X\"",
+                            Hidden = true,
+                            InputJson = "[\n            \"x\"\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 33101,
+                            DuelProblemId = 331,
+                            ExpectedJson = "true",
+                            Hidden = false,
+                            InputJson = "[\n            \"amor\",\n            \"roma\"\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 33102,
+                            DuelProblemId = 331,
+                            ExpectedJson = "false",
+                            Hidden = false,
+                            InputJson = "[\n            \"abc\",\n            \"abd\"\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 33103,
+                            DuelProblemId = 331,
+                            ExpectedJson = "true",
+                            Hidden = false,
+                            InputJson = "[\n            \"\",\n            \"\"\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 33104,
+                            DuelProblemId = 331,
+                            ExpectedJson = "true",
+                            Hidden = true,
+                            InputJson = "[\n            \"Dormitory\",\n            \"dirty room\"\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 33105,
+                            DuelProblemId = 331,
+                            ExpectedJson = "false",
+                            Hidden = true,
+                            InputJson = "[\n            \"aa\",\n            \"a\"\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 33106,
+                            DuelProblemId = 331,
+                            ExpectedJson = "true",
+                            Hidden = true,
+                            InputJson = "[\n            \"Listen\",\n            \"Silent\"\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 33201,
+                            DuelProblemId = 332,
+                            ExpectedJson = "[\n            1,\n            2,\n            3\n          ]",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              [\n                1,\n                2\n              ],\n              [\n                3\n              ]\n            ]\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 33202,
+                            DuelProblemId = 332,
+                            ExpectedJson = "[]",
+                            Hidden = false,
+                            InputJson = "[\n            []\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 33203,
+                            DuelProblemId = 332,
+                            ExpectedJson = "[]",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              [],\n              []\n            ]\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 33204,
+                            DuelProblemId = 332,
+                            ExpectedJson = "[\n            1,\n            2,\n            3\n          ]",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              [\n                1\n              ],\n              [\n                2\n              ],\n              [\n                3\n              ]\n            ]\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 33205,
+                            DuelProblemId = 332,
+                            ExpectedJson = "[\n            \"a\",\n            \"b\",\n            \"c\"\n          ]",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              [\n                \"a\"\n              ],\n              [\n                \"b\",\n                \"c\"\n              ]\n            ]\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 33206,
+                            DuelProblemId = 332,
+                            ExpectedJson = "[\n            0,\n            [\n              1\n            ]\n          ]",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              [\n                0,\n                [\n                  1\n                ]\n              ]\n            ]\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 33301,
+                            DuelProblemId = 333,
+                            ExpectedJson = "[\n            4,\n            1,\n            2,\n            3\n          ]",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              1,\n              2,\n              3,\n              4\n            ],\n            1\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 33302,
+                            DuelProblemId = 333,
+                            ExpectedJson = "[]",
+                            Hidden = false,
+                            InputJson = "[\n            [],\n            3\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 33303,
+                            DuelProblemId = 333,
+                            ExpectedJson = "[\n            1,\n            2,\n            3\n          ]",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              1,\n              2,\n              3\n            ],\n            0\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 33304,
+                            DuelProblemId = 333,
+                            ExpectedJson = "[\n            1,\n            2,\n            3\n          ]",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              1,\n              2,\n              3\n            ],\n            3\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 33305,
+                            DuelProblemId = 333,
+                            ExpectedJson = "[\n            3,\n            1,\n            2\n          ]",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              1,\n              2,\n              3\n            ],\n            4\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 33306,
+                            DuelProblemId = 333,
+                            ExpectedJson = "[\n            \"b\",\n            \"a\"\n          ]",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              \"a\",\n              \"b\"\n            ],\n            1\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 33401,
+                            DuelProblemId = 334,
+                            ExpectedJson = "\"c\"",
+                            Hidden = false,
+                            InputJson = "[\n            \"aabbcd\"\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 33402,
+                            DuelProblemId = 334,
+                            ExpectedJson = "null",
+                            Hidden = false,
+                            InputJson = "[\n            \"aabb\"\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 33403,
+                            DuelProblemId = 334,
+                            ExpectedJson = "null",
+                            Hidden = false,
+                            InputJson = "[\n            \"\"\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 33404,
+                            DuelProblemId = 334,
+                            ExpectedJson = "\"x\"",
+                            Hidden = true,
+                            InputJson = "[\n            \"x\"\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 33405,
+                            DuelProblemId = 334,
+                            ExpectedJson = "\"c\"",
+                            Hidden = true,
+                            InputJson = "[\n            \"abcabd\"\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 33406,
+                            DuelProblemId = 334,
+                            ExpectedJson = "\"y\"",
+                            Hidden = true,
+                            InputJson = "[\n            \"zzyx\"\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 33501,
+                            DuelProblemId = 335,
+                            ExpectedJson = "[\n            0,\n            1\n          ]",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              2,\n              7,\n              11,\n              15\n            ],\n            9\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 33502,
+                            DuelProblemId = 335,
+                            ExpectedJson = "null",
+                            Hidden = false,
+                            InputJson = "[\n            [],\n            1\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 33503,
+                            DuelProblemId = 335,
+                            ExpectedJson = "null",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              1,\n              2\n            ],\n            5\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 33504,
+                            DuelProblemId = 335,
+                            ExpectedJson = "[\n            0,\n            1\n          ]",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              3,\n              3\n            ],\n            6\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 33505,
+                            DuelProblemId = 335,
+                            ExpectedJson = "[\n            0,\n            1\n          ]",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              1,\n              5,\n              3,\n              3\n            ],\n            6\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 33506,
+                            DuelProblemId = 335,
+                            ExpectedJson = "[\n            1,\n            2\n          ]",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              0,\n              -1,\n              1\n            ],\n            0\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 33601,
+                            DuelProblemId = 336,
+                            ExpectedJson = "\"101\"",
+                            Hidden = false,
+                            InputJson = "[\n            5\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 33602,
+                            DuelProblemId = 336,
+                            ExpectedJson = "\"0\"",
+                            Hidden = false,
+                            InputJson = "[\n            0\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 33603,
+                            DuelProblemId = 336,
+                            ExpectedJson = "\"1\"",
+                            Hidden = false,
+                            InputJson = "[\n            1\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 33604,
+                            DuelProblemId = 336,
+                            ExpectedJson = "\"1000\"",
+                            Hidden = true,
+                            InputJson = "[\n            8\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 33605,
+                            DuelProblemId = 336,
+                            ExpectedJson = "\"11111111\"",
+                            Hidden = true,
+                            InputJson = "[\n            255\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 33606,
+                            DuelProblemId = 336,
+                            ExpectedJson = "\"10000000000\"",
+                            Hidden = true,
+                            InputJson = "[\n            1024\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 41101,
+                            DuelProblemId = 411,
+                            ExpectedJson = "\"a\"",
+                            Hidden = false,
+                            InputJson = "[\n            \"magia\"\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 41102,
+                            DuelProblemId = 411,
+                            ExpectedJson = "\"\"",
+                            Hidden = false,
+                            InputJson = "[\n            \"\"\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 41103,
+                            DuelProblemId = 411,
+                            ExpectedJson = "\"a\"",
+                            Hidden = false,
+                            InputJson = "[\n            \"a\"\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 41104,
+                            DuelProblemId = 411,
+                            ExpectedJson = "\"!\"",
+                            Hidden = true,
+                            InputJson = "[\n            \"rei!\"\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 41105,
+                            DuelProblemId = 411,
+                            ExpectedJson = "\"y\"",
+                            Hidden = true,
+                            InputJson = "[\n            \"xy\"\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 41106,
+                            DuelProblemId = 411,
+                            ExpectedJson = "\"2\"",
+                            Hidden = true,
+                            InputJson = "[\n            \"12\"\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 41201,
+                            DuelProblemId = 412,
+                            ExpectedJson = "2",
+                            Hidden = false,
+                            InputJson = "[\n            14\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 41202,
+                            DuelProblemId = 412,
+                            ExpectedJson = "0",
+                            Hidden = false,
+                            InputJson = "[\n            6\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 41203,
+                            DuelProblemId = 412,
+                            ExpectedJson = "0",
+                            Hidden = false,
+                            InputJson = "[\n            0\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 41204,
+                            DuelProblemId = 412,
+                            ExpectedJson = "2",
+                            Hidden = true,
+                            InputJson = "[\n            15\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 41205,
+                            DuelProblemId = 412,
+                            ExpectedJson = "10",
+                            Hidden = true,
+                            InputJson = "[\n            70\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 41206,
+                            DuelProblemId = 412,
+                            ExpectedJson = "14",
+                            Hidden = true,
+                            InputJson = "[\n            100\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 41301,
+                            DuelProblemId = 413,
+                            ExpectedJson = "[\n            3,\n            2,\n            1\n          ]",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              1,\n              2,\n              3\n            ]\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 41302,
+                            DuelProblemId = 413,
+                            ExpectedJson = "[]",
+                            Hidden = false,
+                            InputJson = "[\n            []\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 41303,
+                            DuelProblemId = 413,
+                            ExpectedJson = "[\n            \"a\"\n          ]",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              \"a\"\n            ]\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 41304,
+                            DuelProblemId = 413,
+                            ExpectedJson = "[\n            2,\n            1\n          ]",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              1,\n              2\n            ]\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 41305,
+                            DuelProblemId = 413,
+                            ExpectedJson = "[\n            \"w\",\n            \"y\",\n            \"z\",\n            \"x\"\n          ]",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              \"x\",\n              \"y\",\n              \"z\",\n              \"w\"\n            ]\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 41306,
+                            DuelProblemId = 413,
+                            ExpectedJson = "[\n            1,\n            0,\n            0\n          ]",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              0,\n              0,\n              1\n            ]\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 41401,
+                            DuelProblemId = 414,
+                            ExpectedJson = "2",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              1,\n              -1,\n              2\n            ]\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 41402,
+                            DuelProblemId = 414,
+                            ExpectedJson = "0",
+                            Hidden = false,
+                            InputJson = "[\n            []\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 41403,
+                            DuelProblemId = 414,
+                            ExpectedJson = "0",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              0,\n              0\n            ]\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 41404,
+                            DuelProblemId = 414,
+                            ExpectedJson = "0",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              -5,\n              -2\n            ]\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 41405,
+                            DuelProblemId = 414,
+                            ExpectedJson = "3",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              3,\n              4,\n              5\n            ]\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 41406,
+                            DuelProblemId = 414,
+                            ExpectedJson = "1",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              0.5\n            ]\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 41501,
+                            DuelProblemId = 415,
+                            ExpectedJson = "10",
+                            Hidden = false,
+                            InputJson = "[\n            4\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 41502,
+                            DuelProblemId = 415,
+                            ExpectedJson = "0",
+                            Hidden = false,
+                            InputJson = "[\n            0\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 41503,
+                            DuelProblemId = 415,
+                            ExpectedJson = "1",
+                            Hidden = false,
+                            InputJson = "[\n            1\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 41504,
+                            DuelProblemId = 415,
+                            ExpectedJson = "55",
+                            Hidden = true,
+                            InputJson = "[\n            10\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 41505,
+                            DuelProblemId = 415,
+                            ExpectedJson = "5050",
+                            Hidden = true,
+                            InputJson = "[\n            100\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 41506,
+                            DuelProblemId = 415,
+                            ExpectedJson = "0",
+                            Hidden = true,
+                            InputJson = "[\n            -3\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 41601,
+                            DuelProblemId = 416,
+                            ExpectedJson = "\"AP\"",
+                            Hidden = false,
+                            InputJson = "[\n            \"Arthur Pendragon\"\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 41602,
+                            DuelProblemId = 416,
+                            ExpectedJson = "\"\"",
+                            Hidden = false,
+                            InputJson = "[\n            \"\"\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 41603,
+                            DuelProblemId = 416,
+                            ExpectedJson = "\"M\"",
+                            Hidden = false,
+                            InputJson = "[\n            \"merlin\"\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 41604,
+                            DuelProblemId = 416,
+                            ExpectedJson = "\"DDL\"",
+                            Hidden = true,
+                            InputJson = "[\n            \"dama do lago\"\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 41605,
+                            DuelProblemId = 416,
+                            ExpectedJson = "\"AB\"",
+                            Hidden = true,
+                            InputJson = "[\n            \"  a  b \"\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 41606,
+                            DuelProblemId = 416,
+                            ExpectedJson = "\"SLDL\"",
+                            Hidden = true,
+                            InputJson = "[\n            \"Sir Lancelot du Lac\"\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 42101,
+                            DuelProblemId = 421,
+                            ExpectedJson = "2",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              1,\n              2,\n              2,\n              3\n            ]\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 42102,
+                            DuelProblemId = 421,
+                            ExpectedJson = "5",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              5\n            ]\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 42103,
+                            DuelProblemId = 421,
+                            ExpectedJson = "1",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              3,\n              3,\n              1,\n              1\n            ]\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 42104,
+                            DuelProblemId = 421,
+                            ExpectedJson = "-1",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              -1,\n              -1,\n              0\n            ]\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 42105,
+                            DuelProblemId = 421,
+                            ExpectedJson = "7",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              7,\n              8,\n              9\n            ]\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 42106,
+                            DuelProblemId = 421,
+                            ExpectedJson = "4",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              4,\n              4,\n              4,\n              2,\n              2\n            ]\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 42201,
+                            DuelProblemId = 422,
+                            ExpectedJson = "[\n            [\n              1,\n              2\n            ],\n            [\n              3,\n              4\n            ],\n            [\n              5\n            ]\n          ]",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              1,\n              2,\n              3,\n              4,\n              5\n            ],\n            2\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 42202,
+                            DuelProblemId = 422,
+                            ExpectedJson = "[]",
+                            Hidden = false,
+                            InputJson = "[\n            [],\n            3\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 42203,
+                            DuelProblemId = 422,
+                            ExpectedJson = "[\n            [\n              1,\n              2\n            ]\n          ]",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              1,\n              2\n            ],\n            5\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 42204,
+                            DuelProblemId = 422,
+                            ExpectedJson = "[\n            [\n              1\n            ],\n            [\n              2\n            ],\n            [\n              3\n            ]\n          ]",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              1,\n              2,\n              3\n            ],\n            1\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 42205,
+                            DuelProblemId = 422,
+                            ExpectedJson = "[\n            [\n              \"a\",\n              \"b\"\n            ],\n            [\n              \"c\",\n              \"d\"\n            ]\n          ]",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              \"a\",\n              \"b\",\n              \"c\",\n              \"d\"\n            ],\n            2\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 42206,
+                            DuelProblemId = 422,
+                            ExpectedJson = "[\n            [\n              0\n            ]\n          ]",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              0\n            ],\n            1\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 42301,
+                            DuelProblemId = 423,
+                            ExpectedJson = "\"xclbr\"",
+                            Hidden = false,
+                            InputJson = "[\n            \"Excalibur\"\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 42302,
+                            DuelProblemId = 423,
+                            ExpectedJson = "\"\"",
+                            Hidden = false,
+                            InputJson = "[\n            \"\"\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 42303,
+                            DuelProblemId = 423,
+                            ExpectedJson = "\"\"",
+                            Hidden = false,
+                            InputJson = "[\n            \"aeiou\"\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 42304,
+                            DuelProblemId = 423,
+                            ExpectedJson = "\"xyz\"",
+                            Hidden = true,
+                            InputJson = "[\n            \"xyz\"\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 42305,
+                            DuelProblemId = 423,
+                            ExpectedJson = "\" R\"",
+                            Hidden = true,
+                            InputJson = "[\n            \"O Rei\"\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 42306,
+                            DuelProblemId = 423,
+                            ExpectedJson = "\"bnn splt\"",
+                            Hidden = true,
+                            InputJson = "[\n            \"banana split\"\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 42401,
+                            DuelProblemId = 424,
+                            ExpectedJson = "[\n            2,\n            3\n          ]",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              1,\n              2,\n              3\n            ],\n            [\n              2,\n              3,\n              4\n            ]\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 42402,
+                            DuelProblemId = 424,
+                            ExpectedJson = "[]",
+                            Hidden = false,
+                            InputJson = "[\n            [],\n            [\n              1\n            ]\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 42403,
+                            DuelProblemId = 424,
+                            ExpectedJson = "[\n            1\n          ]",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              1,\n              1,\n              2\n            ],\n            [\n              1\n            ]\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 42404,
+                            DuelProblemId = 424,
+                            ExpectedJson = "[]",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              5\n            ],\n            [\n              6\n            ]\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 42405,
+                            DuelProblemId = 424,
+                            ExpectedJson = "[\n            \"a\",\n            \"b\"\n          ]",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              \"a\",\n              \"b\"\n            ],\n            [\n              \"b\",\n              \"a\"\n            ]\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 42406,
+                            DuelProblemId = 424,
+                            ExpectedJson = "[\n            0,\n            1\n          ]",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              0,\n              1\n            ],\n            [\n              1,\n              0,\n              0\n            ]\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 42501,
+                            DuelProblemId = 425,
+                            ExpectedJson = "2",
+                            Hidden = false,
+                            InputJson = "[\n            \"Rei Arthur\"\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 42502,
+                            DuelProblemId = 425,
+                            ExpectedJson = "0",
+                            Hidden = false,
+                            InputJson = "[\n            \"\"\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 42503,
+                            DuelProblemId = 425,
+                            ExpectedJson = "0",
+                            Hidden = false,
+                            InputJson = "[\n            \"abc\"\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 42504,
+                            DuelProblemId = 425,
+                            ExpectedJson = "3",
+                            Hidden = true,
+                            InputJson = "[\n            \"ABC\"\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 42505,
+                            DuelProblemId = 425,
+                            ExpectedJson = "4",
+                            Hidden = true,
+                            InputJson = "[\n            \"O Senhor Do Castelo\"\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 42506,
+                            DuelProblemId = 425,
+                            ExpectedJson = "2",
+                            Hidden = true,
+                            InputJson = "[\n            \"x1Y2Z\"\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 42601,
+                            DuelProblemId = 426,
+                            ExpectedJson = "\"olaMundo\"",
+                            Hidden = false,
+                            InputJson = "[\n            \"ola mundo\"\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 42602,
+                            DuelProblemId = 426,
+                            ExpectedJson = "\"\"",
+                            Hidden = false,
+                            InputJson = "[\n            \"\"\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 42603,
+                            DuelProblemId = 426,
+                            ExpectedJson = "\"espada\"",
+                            Hidden = false,
+                            InputJson = "[\n            \"espada\"\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 42604,
+                            DuelProblemId = 426,
+                            ExpectedJson = "\"oReiDoNorte\"",
+                            Hidden = true,
+                            InputJson = "[\n            \"o rei do norte\"\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 42605,
+                            DuelProblemId = 426,
+                            ExpectedJson = "\"aB\"",
+                            Hidden = true,
+                            InputJson = "[\n            \"  a  b \"\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 42606,
+                            DuelProblemId = 426,
+                            ExpectedJson = "\"xpTotalDoHeroi\"",
+                            Hidden = true,
+                            InputJson = "[\n            \"xp total do heroi\"\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 43101,
+                            DuelProblemId = 431,
+                            ExpectedJson = "true",
+                            Hidden = false,
+                            InputJson = "[\n            \"([]{})\"\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 43102,
+                            DuelProblemId = 431,
+                            ExpectedJson = "false",
+                            Hidden = false,
+                            InputJson = "[\n            \"(]\"\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 43103,
+                            DuelProblemId = 431,
+                            ExpectedJson = "true",
+                            Hidden = false,
+                            InputJson = "[\n            \"\"\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 43104,
+                            DuelProblemId = 431,
+                            ExpectedJson = "false",
+                            Hidden = true,
+                            InputJson = "[\n            \"(((\"\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 43105,
+                            DuelProblemId = 431,
+                            ExpectedJson = "true",
+                            Hidden = true,
+                            InputJson = "[\n            \"a(b)c[d]\"\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 43106,
+                            DuelProblemId = 431,
+                            ExpectedJson = "false",
+                            Hidden = true,
+                            InputJson = "[\n            \"([)]\"\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 43201,
+                            DuelProblemId = 432,
+                            ExpectedJson = "\"IV\"",
+                            Hidden = false,
+                            InputJson = "[\n            4\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 43202,
+                            DuelProblemId = 432,
+                            ExpectedJson = "\"IX\"",
+                            Hidden = false,
+                            InputJson = "[\n            9\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 43203,
+                            DuelProblemId = 432,
+                            ExpectedJson = "\"LVIII\"",
+                            Hidden = false,
+                            InputJson = "[\n            58\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 43204,
+                            DuelProblemId = 432,
+                            ExpectedJson = "\"MCMXCIV\"",
+                            Hidden = true,
+                            InputJson = "[\n            1994\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 43205,
+                            DuelProblemId = 432,
+                            ExpectedJson = "\"MMMCMXCIX\"",
+                            Hidden = true,
+                            InputJson = "[\n            3999\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 43206,
+                            DuelProblemId = 432,
+                            ExpectedJson = "\"I\"",
+                            Hidden = true,
+                            InputJson = "[\n            1\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 43301,
+                            DuelProblemId = 433,
+                            ExpectedJson = "3",
+                            Hidden = false,
+                            InputJson = "[\n            \"III\"\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 43302,
+                            DuelProblemId = 433,
+                            ExpectedJson = "4",
+                            Hidden = false,
+                            InputJson = "[\n            \"IV\"\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 43303,
+                            DuelProblemId = 433,
+                            ExpectedJson = "58",
+                            Hidden = false,
+                            InputJson = "[\n            \"LVIII\"\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 43304,
+                            DuelProblemId = 433,
+                            ExpectedJson = "1994",
+                            Hidden = true,
+                            InputJson = "[\n            \"MCMXCIV\"\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 43305,
+                            DuelProblemId = 433,
+                            ExpectedJson = "3999",
+                            Hidden = true,
+                            InputJson = "[\n            \"MMMCMXCIX\"\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 43306,
+                            DuelProblemId = 433,
+                            ExpectedJson = "40",
+                            Hidden = true,
+                            InputJson = "[\n            \"XL\"\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 43401,
+                            DuelProblemId = 434,
+                            ExpectedJson = "\"a3b2c1\"",
+                            Hidden = false,
+                            InputJson = "[\n            \"aaabbc\"\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 43402,
+                            DuelProblemId = 434,
+                            ExpectedJson = "\"\"",
+                            Hidden = false,
+                            InputJson = "[\n            \"\"\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 43403,
+                            DuelProblemId = 434,
+                            ExpectedJson = "\"a1\"",
+                            Hidden = false,
+                            InputJson = "[\n            \"a\"\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 43404,
+                            DuelProblemId = 434,
+                            ExpectedJson = "\"a1b1c1\"",
+                            Hidden = true,
+                            InputJson = "[\n            \"abc\"\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 43405,
+                            DuelProblemId = 434,
+                            ExpectedJson = "\"z6\"",
+                            Hidden = true,
+                            InputJson = "[\n            \"zzzzzz\"\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 43406,
+                            DuelProblemId = 434,
+                            ExpectedJson = "\"a2b2a2\"",
+                            Hidden = true,
+                            InputJson = "[\n            \"aabbaa\"\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 43501,
+                            DuelProblemId = 435,
+                            ExpectedJson = "3",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              1,\n              2,\n              3,\n              1,\n              2\n            ]\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 43502,
+                            DuelProblemId = 435,
+                            ExpectedJson = "0",
+                            Hidden = false,
+                            InputJson = "[\n            []\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 43503,
+                            DuelProblemId = 435,
+                            ExpectedJson = "1",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              5\n            ]\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 43504,
+                            DuelProblemId = 435,
+                            ExpectedJson = "1",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              3,\n              2,\n              1\n            ]\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 43505,
+                            DuelProblemId = 435,
+                            ExpectedJson = "4",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              1,\n              2,\n              2,\n              3,\n              4,\n              5\n            ]\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 43506,
+                            DuelProblemId = 435,
+                            ExpectedJson = "4",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              1,\n              3,\n              5,\n              7\n            ]\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 43601,
+                            DuelProblemId = 436,
+                            ExpectedJson = "6",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              -2,\n              1,\n              -3,\n              4,\n              -1,\n              2,\n              1,\n              -5,\n              4\n            ]\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 43602,
+                            DuelProblemId = 436,
+                            ExpectedJson = "1",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              1\n            ]\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 43603,
+                            DuelProblemId = 436,
+                            ExpectedJson = "-1",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              -3,\n              -1,\n              -2\n            ]\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 43604,
+                            DuelProblemId = 436,
+                            ExpectedJson = "23",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              5,\n              4,\n              -1,\n              7,\n              8\n            ]\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 43605,
+                            DuelProblemId = 436,
+                            ExpectedJson = "0",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              0,\n              0\n            ]\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 43606,
+                            DuelProblemId = 436,
+                            ExpectedJson = "3",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              2,\n              -1,\n              2\n            ]\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 51101,
+                            DuelProblemId = 511,
+                            ExpectedJson = "[\n            5,\n            4,\n            3,\n            2,\n            1\n          ]",
+                            Hidden = false,
+                            InputJson = "[\n            5\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 51102,
+                            DuelProblemId = 511,
+                            ExpectedJson = "[]",
+                            Hidden = false,
+                            InputJson = "[\n            0\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 51103,
+                            DuelProblemId = 511,
+                            ExpectedJson = "[\n            1\n          ]",
+                            Hidden = false,
+                            InputJson = "[\n            1\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 51104,
+                            DuelProblemId = 511,
+                            ExpectedJson = "[\n            3,\n            2,\n            1\n          ]",
+                            Hidden = true,
+                            InputJson = "[\n            3\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 51105,
+                            DuelProblemId = 511,
+                            ExpectedJson = "[\n            10,\n            9,\n            8,\n            7,\n            6,\n            5,\n            4,\n            3,\n            2,\n            1\n          ]",
+                            Hidden = true,
+                            InputJson = "[\n            10\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 51106,
+                            DuelProblemId = 511,
+                            ExpectedJson = "[]",
+                            Hidden = true,
+                            InputJson = "[\n            -2\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 51201,
+                            DuelProblemId = 512,
+                            ExpectedJson = "5",
+                            Hidden = false,
+                            InputJson = "[\n            5,\n            0,\n            10\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 51202,
+                            DuelProblemId = 512,
+                            ExpectedJson = "0",
+                            Hidden = false,
+                            InputJson = "[\n            -3,\n            0,\n            10\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 51203,
+                            DuelProblemId = 512,
+                            ExpectedJson = "10",
+                            Hidden = false,
+                            InputJson = "[\n            15,\n            0,\n            10\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 51204,
+                            DuelProblemId = 512,
+                            ExpectedJson = "0",
+                            Hidden = true,
+                            InputJson = "[\n            0,\n            0,\n            0\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 51205,
+                            DuelProblemId = 512,
+                            ExpectedJson = "7",
+                            Hidden = true,
+                            InputJson = "[\n            7,\n            7,\n            9\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 51206,
+                            DuelProblemId = 512,
+                            ExpectedJson = "-10",
+                            Hidden = true,
+                            InputJson = "[\n            -50,\n            -10,\n            -5\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 51301,
+                            DuelProblemId = 513,
+                            ExpectedJson = "\"******23\"",
+                            Hidden = false,
+                            InputJson = "[\n            \"senha123\"\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 51302,
+                            DuelProblemId = 513,
+                            ExpectedJson = "\"\"",
+                            Hidden = false,
+                            InputJson = "[\n            \"\"\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 51303,
+                            DuelProblemId = 513,
+                            ExpectedJson = "\"a\"",
+                            Hidden = false,
+                            InputJson = "[\n            \"a\"\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 51304,
+                            DuelProblemId = 513,
+                            ExpectedJson = "\"ab\"",
+                            Hidden = true,
+                            InputJson = "[\n            \"ab\"\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 51305,
+                            DuelProblemId = 513,
+                            ExpectedJson = "\"*bc\"",
+                            Hidden = true,
+                            InputJson = "[\n            \"abc\"\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 51306,
+                            DuelProblemId = 513,
+                            ExpectedJson = "\"*****ro\"",
+                            Hidden = true,
+                            InputJson = "[\n            \"tesouro\"\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 51401,
+                            DuelProblemId = 514,
+                            ExpectedJson = "\"a - b - c\"",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              \"a\",\n              \"b\",\n              \"c\"\n            ]\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 51402,
+                            DuelProblemId = 514,
+                            ExpectedJson = "\"\"",
+                            Hidden = false,
+                            InputJson = "[\n            []\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 51403,
+                            DuelProblemId = 514,
+                            ExpectedJson = "\"rei\"",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              \"rei\"\n            ]\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 51404,
+                            DuelProblemId = 514,
+                            ExpectedJson = "\"ouro - prata\"",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              \"ouro\",\n              \"prata\"\n            ]\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 51405,
+                            DuelProblemId = 514,
+                            ExpectedJson = "\"1 - 2 - 3 - 4\"",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              \"1\",\n              \"2\",\n              \"3\",\n              \"4\"\n            ]\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 51406,
+                            DuelProblemId = 514,
+                            ExpectedJson = "\" - x\"",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              \"\",\n              \"x\"\n            ]\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 51501,
+                            DuelProblemId = 515,
+                            ExpectedJson = "true",
+                            Hidden = false,
+                            InputJson = "[\n            10,\n            5\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 51502,
+                            DuelProblemId = 515,
+                            ExpectedJson = "false",
+                            Hidden = false,
+                            InputJson = "[\n            10,\n            3\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 51503,
+                            DuelProblemId = 515,
+                            ExpectedJson = "true",
+                            Hidden = false,
+                            InputJson = "[\n            0,\n            7\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 51504,
+                            DuelProblemId = 515,
+                            ExpectedJson = "true",
+                            Hidden = true,
+                            InputJson = "[\n            -9,\n            3\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 51505,
+                            DuelProblemId = 515,
+                            ExpectedJson = "false",
+                            Hidden = true,
+                            InputJson = "[\n            100,\n            7\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 51506,
+                            DuelProblemId = 515,
+                            ExpectedJson = "true",
+                            Hidden = true,
+                            InputJson = "[\n            49,\n            7\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 51601,
+                            DuelProblemId = 516,
+                            ExpectedJson = "[\n            2,\n            4\n          ]",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              1,\n              2,\n              3,\n              4\n            ]\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 51602,
+                            DuelProblemId = 516,
+                            ExpectedJson = "[]",
+                            Hidden = false,
+                            InputJson = "[\n            []\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 51603,
+                            DuelProblemId = 516,
+                            ExpectedJson = "[]",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              1,\n              3\n            ]\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 51604,
+                            DuelProblemId = 516,
+                            ExpectedJson = "[\n            0,\n            -2\n          ]",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              0,\n              -2,\n              5\n            ]\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 51605,
+                            DuelProblemId = 516,
+                            ExpectedJson = "[\n            10,\n            20\n          ]",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              10,\n              20\n            ]\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 51606,
+                            DuelProblemId = 516,
+                            ExpectedJson = "[\n            8,\n            10\n          ]",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              7,\n              8,\n              9,\n              10\n            ]\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 52101,
+                            DuelProblemId = 521,
+                            ExpectedJson = "{\n            \"3\": [\n              \"rei\",\n              \"sol\"\n            ],\n            \"4\": [\n              \"mago\"\n            ]\n          }",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              \"rei\",\n              \"sol\",\n              \"mago\"\n            ]\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 52102,
+                            DuelProblemId = 521,
+                            ExpectedJson = "{}",
+                            Hidden = false,
+                            InputJson = "[\n            []\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 52103,
+                            DuelProblemId = 521,
+                            ExpectedJson = "{\n            \"1\": [\n              \"a\"\n            ]\n          }",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              \"a\"\n            ]\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 52104,
+                            DuelProblemId = 521,
+                            ExpectedJson = "{\n            \"1\": [\n              \"e\"\n            ],\n            \"2\": [\n              \"ab\",\n              \"cd\"\n            ],\n            \"3\": [\n              \"fgh\"\n            ]\n          }",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              \"ab\",\n              \"cd\",\n              \"e\",\n              \"fgh\"\n            ]\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 52105,
+                            DuelProblemId = 521,
+                            ExpectedJson = "{\n            \"6\": [\n              \"espada\",\n              \"escudo\"\n            ]\n          }",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              \"espada\",\n              \"escudo\"\n            ]\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 52106,
+                            DuelProblemId = 521,
+                            ExpectedJson = "{\n            \"1\": [\n              \"x\",\n              \"z\"\n            ],\n            \"2\": [\n              \"yy\"\n            ]\n          }",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              \"x\",\n              \"yy\",\n              \"z\"\n            ]\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 52201,
+                            DuelProblemId = 522,
+                            ExpectedJson = "[\n            1,\n            3\n          ]",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              1,\n              2,\n              3\n            ],\n            [\n              2\n            ]\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 52202,
+                            DuelProblemId = 522,
+                            ExpectedJson = "[]",
+                            Hidden = false,
+                            InputJson = "[\n            [],\n            [\n              1\n            ]\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 52203,
+                            DuelProblemId = 522,
+                            ExpectedJson = "[\n            1,\n            1\n          ]",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              1,\n              1,\n              2\n            ],\n            [\n              2\n            ]\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 52204,
+                            DuelProblemId = 522,
+                            ExpectedJson = "[\n            5\n          ]",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              5\n            ],\n            []\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 52205,
+                            DuelProblemId = 522,
+                            ExpectedJson = "[]",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              \"a\",\n              \"b\"\n            ],\n            [\n              \"a\",\n              \"b\"\n            ]\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 52206,
+                            DuelProblemId = 522,
+                            ExpectedJson = "[\n            3,\n            2,\n            1\n          ]",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              3,\n              2,\n              1\n            ],\n            [\n              4\n            ]\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 52301,
+                            DuelProblemId = 523,
+                            ExpectedJson = "\"o rei\"",
+                            Hidden = false,
+                            InputJson = "[\n            \"  o   rei  \"\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 52302,
+                            DuelProblemId = 523,
+                            ExpectedJson = "\"\"",
+                            Hidden = false,
+                            InputJson = "[\n            \"\"\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 52303,
+                            DuelProblemId = 523,
+                            ExpectedJson = "\"\"",
+                            Hidden = false,
+                            InputJson = "[\n            \"   \"\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 52304,
+                            DuelProblemId = 523,
+                            ExpectedJson = "\"a\"",
+                            Hidden = true,
+                            InputJson = "[\n            \"a\"\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 52305,
+                            DuelProblemId = 523,
+                            ExpectedJson = "\"um dois\"",
+                            Hidden = true,
+                            InputJson = "[\n            \"um dois\"\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 52306,
+                            DuelProblemId = 523,
+                            ExpectedJson = "\"x y z\"",
+                            Hidden = true,
+                            InputJson = "[\n            \" x  y   z \"\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 52401,
+                            DuelProblemId = 524,
+                            ExpectedJson = "\"MaGiA\"",
+                            Hidden = false,
+                            InputJson = "[\n            \"magia\"\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 52402,
+                            DuelProblemId = 524,
+                            ExpectedJson = "\"\"",
+                            Hidden = false,
+                            InputJson = "[\n            \"\"\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 52403,
+                            DuelProblemId = 524,
+                            ExpectedJson = "\"A\"",
+                            Hidden = false,
+                            InputJson = "[\n            \"a\"\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 52404,
+                            DuelProblemId = 524,
+                            ExpectedJson = "\"AbCd\"",
+                            Hidden = true,
+                            InputJson = "[\n            \"ABCD\"\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 52405,
+                            DuelProblemId = 524,
+                            ExpectedJson = "\"O ReI\"",
+                            Hidden = true,
+                            InputJson = "[\n            \"o rei\"\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 52406,
+                            DuelProblemId = 524,
+                            ExpectedJson = "\"Xy\"",
+                            Hidden = true,
+                            InputJson = "[\n            \"xy\"\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 52501,
+                            DuelProblemId = 525,
+                            ExpectedJson = "[\n            9,\n            7,\n            5\n          ]",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              5,\n              1,\n              9,\n              3,\n              7\n            ]\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 52502,
+                            DuelProblemId = 525,
+                            ExpectedJson = "[]",
+                            Hidden = false,
+                            InputJson = "[\n            []\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 52503,
+                            DuelProblemId = 525,
+                            ExpectedJson = "[\n            2\n          ]",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              2\n            ]\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 52504,
+                            DuelProblemId = 525,
+                            ExpectedJson = "[\n            2,\n            1\n          ]",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              1,\n              2\n            ]\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 52505,
+                            DuelProblemId = 525,
+                            ExpectedJson = "[\n            4,\n            4,\n            4\n          ]",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              4,\n              4,\n              4,\n              4\n            ]\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 52506,
+                            DuelProblemId = 525,
+                            ExpectedJson = "[\n            0,\n            -1,\n            -3\n          ]",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              -1,\n              -5,\n              -3,\n              0\n            ]\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 52601,
+                            DuelProblemId = 526,
+                            ExpectedJson = "{\n            \"espada\": 2,\n            \"escudo\": 1\n          }",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              \"espada\",\n              \"escudo\",\n              \"espada\"\n            ]\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 52602,
+                            DuelProblemId = 526,
+                            ExpectedJson = "{}",
+                            Hidden = false,
+                            InputJson = "[\n            []\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 52603,
+                            DuelProblemId = 526,
+                            ExpectedJson = "{\n            \"x\": 1\n          }",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              \"x\"\n            ]\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 52604,
+                            DuelProblemId = 526,
+                            ExpectedJson = "{\n            \"a\": 3,\n            \"b\": 2\n          }",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              \"a\",\n              \"b\",\n              \"a\",\n              \"b\",\n              \"a\"\n            ]\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 52605,
+                            DuelProblemId = 526,
+                            ExpectedJson = "{\n            \"pocao\": 2\n          }",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              \"pocao\",\n              \"pocao\"\n            ]\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 52606,
+                            DuelProblemId = 526,
+                            ExpectedJson = "{\n            \"1\": 1,\n            \"2\": 1\n          }",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              \"1\",\n              \"2\"\n            ]\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 53101,
+                            DuelProblemId = 531,
+                            ExpectedJson = "[\n            [\n              1,\n              3\n            ],\n            [\n              2,\n              4\n            ]\n          ]",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              [\n                1,\n                2\n              ],\n              [\n                3,\n                4\n              ]\n            ]\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 53102,
+                            DuelProblemId = 531,
+                            ExpectedJson = "[\n            [\n              1\n            ]\n          ]",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              [\n                1\n              ]\n            ]\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 53103,
+                            DuelProblemId = 531,
+                            ExpectedJson = "[\n            [\n              1\n            ],\n            [\n              2\n            ],\n            [\n              3\n            ]\n          ]",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              [\n                1,\n                2,\n                3\n              ]\n            ]\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 53104,
+                            DuelProblemId = 531,
+                            ExpectedJson = "[\n            [\n              1,\n              2,\n              3\n            ]\n          ]",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              [\n                1\n              ],\n              [\n                2\n              ],\n              [\n                3\n              ]\n            ]\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 53105,
+                            DuelProblemId = 531,
+                            ExpectedJson = "[\n            [\n              1,\n              4\n            ],\n            [\n              2,\n              5\n            ],\n            [\n              3,\n              6\n            ]\n          ]",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              [\n                1,\n                2,\n                3\n              ],\n              [\n                4,\n                5,\n                6\n              ]\n            ]\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 53106,
+                            DuelProblemId = 531,
+                            ExpectedJson = "[\n            [\n              0,\n              0\n            ],\n            [\n              0,\n              1\n            ]\n          ]",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              [\n                0,\n                0\n              ],\n              [\n                0,\n                1\n              ]\n            ]\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 53201,
+                            DuelProblemId = 532,
+                            ExpectedJson = "[\n            [\n              1\n            ],\n            [\n              1,\n              1\n            ],\n            [\n              1,\n              2,\n              1\n            ]\n          ]",
+                            Hidden = false,
+                            InputJson = "[\n            3\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 53202,
+                            DuelProblemId = 532,
+                            ExpectedJson = "[]",
+                            Hidden = false,
+                            InputJson = "[\n            0\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 53203,
+                            DuelProblemId = 532,
+                            ExpectedJson = "[\n            [\n              1\n            ]\n          ]",
+                            Hidden = false,
+                            InputJson = "[\n            1\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 53204,
+                            DuelProblemId = 532,
+                            ExpectedJson = "[\n            [\n              1\n            ],\n            [\n              1,\n              1\n            ],\n            [\n              1,\n              2,\n              1\n            ],\n            [\n              1,\n              3,\n              3,\n              1\n            ],\n            [\n              1,\n              4,\n              6,\n              4,\n              1\n            ]\n          ]",
+                            Hidden = true,
+                            InputJson = "[\n            5\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 53205,
+                            DuelProblemId = 532,
+                            ExpectedJson = "[\n            [\n              1\n            ],\n            [\n              1,\n              1\n            ]\n          ]",
+                            Hidden = true,
+                            InputJson = "[\n            2\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 53206,
+                            DuelProblemId = 532,
+                            ExpectedJson = "[\n            [\n              1\n            ],\n            [\n              1,\n              1\n            ],\n            [\n              1,\n              2,\n              1\n            ],\n            [\n              1,\n              3,\n              3,\n              1\n            ],\n            [\n              1,\n              4,\n              6,\n              4,\n              1\n            ],\n            [\n              1,\n              5,\n              10,\n              10,\n              5,\n              1\n            ]\n          ]",
+                            Hidden = true,
+                            InputJson = "[\n            6\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 53301,
+                            DuelProblemId = 533,
+                            ExpectedJson = "[\n            2,\n            2,\n            3\n          ]",
+                            Hidden = false,
+                            InputJson = "[\n            12\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 53302,
+                            DuelProblemId = 533,
+                            ExpectedJson = "[\n            2\n          ]",
+                            Hidden = false,
+                            InputJson = "[\n            2\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 53303,
+                            DuelProblemId = 533,
+                            ExpectedJson = "[\n            97\n          ]",
+                            Hidden = false,
+                            InputJson = "[\n            97\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 53304,
+                            DuelProblemId = 533,
+                            ExpectedJson = "[\n            2,\n            2,\n            5,\n            5\n          ]",
+                            Hidden = true,
+                            InputJson = "[\n            100\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 53305,
+                            DuelProblemId = 533,
+                            ExpectedJson = "[\n            2,\n            2,\n            2,\n            3,\n            3,\n            5\n          ]",
+                            Hidden = true,
+                            InputJson = "[\n            360\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 53306,
+                            DuelProblemId = 533,
+                            ExpectedJson = "[\n            2,\n            2,\n            2,\n            2,\n            2,\n            2,\n            2,\n            2,\n            2,\n            2\n          ]",
+                            Hidden = true,
+                            InputJson = "[\n            1024\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 53401,
+                            DuelProblemId = 534,
+                            ExpectedJson = "\"arthur\"",
+                            Hidden = false,
+                            InputJson = "[\n            \"o rei arthur\"\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 53402,
+                            DuelProblemId = 534,
+                            ExpectedJson = "\"\"",
+                            Hidden = false,
+                            InputJson = "[\n            \"\"\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 53403,
+                            DuelProblemId = 534,
+                            ExpectedJson = "\"bb\"",
+                            Hidden = false,
+                            InputJson = "[\n            \"a bb cc\"\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 53404,
+                            DuelProblemId = 534,
+                            ExpectedJson = "\"espada\"",
+                            Hidden = true,
+                            InputJson = "[\n            \"espada\"\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 53405,
+                            DuelProblemId = 534,
+                            ExpectedJson = "\"dois\"",
+                            Hidden = true,
+                            InputJson = "[\n            \"  um dois tres \"\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 53406,
+                            DuelProblemId = 534,
+                            ExpectedJson = "\"xy\"",
+                            Hidden = true,
+                            InputJson = "[\n            \"xy z\"\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 53501,
+                            DuelProblemId = 535,
+                            ExpectedJson = "[\n            {\n              \"nome\": \"ana\",\n              \"idade\": 20\n            },\n            {\n              \"nome\": \"bia\",\n              \"idade\": 30\n            }\n          ]",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              {\n                \"nome\": \"bia\",\n                \"idade\": 30\n              },\n              {\n                \"nome\": \"ana\",\n                \"idade\": 20\n              }\n            ]\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 53502,
+                            DuelProblemId = 535,
+                            ExpectedJson = "[]",
+                            Hidden = false,
+                            InputJson = "[\n            []\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 53503,
+                            DuelProblemId = 535,
+                            ExpectedJson = "[\n            {\n              \"nome\": \"z\",\n              \"idade\": 1\n            }\n          ]",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              {\n                \"nome\": \"z\",\n                \"idade\": 1\n              }\n            ]\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 53504,
+                            DuelProblemId = 535,
+                            ExpectedJson = "[\n            {\n              \"nome\": \"duda\",\n              \"idade\": 10\n            },\n            {\n              \"nome\": \"ana\",\n              \"idade\": 25\n            },\n            {\n              \"nome\": \"caio\",\n              \"idade\": 25\n            }\n          ]",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              {\n                \"nome\": \"caio\",\n                \"idade\": 25\n              },\n              {\n                \"nome\": \"ana\",\n                \"idade\": 25\n              },\n              {\n                \"nome\": \"duda\",\n                \"idade\": 10\n              }\n            ]\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 53505,
+                            DuelProblemId = 535,
+                            ExpectedJson = "[\n            {\n              \"nome\": \"y\",\n              \"idade\": 4\n            },\n            {\n              \"nome\": \"w\",\n              \"idade\": 5\n            },\n            {\n              \"nome\": \"x\",\n              \"idade\": 5\n            }\n          ]",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              {\n                \"nome\": \"x\",\n                \"idade\": 5\n              },\n              {\n                \"nome\": \"y\",\n                \"idade\": 4\n              },\n              {\n                \"nome\": \"w\",\n                \"idade\": 5\n              }\n            ]\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 53506,
+                            DuelProblemId = 535,
+                            ExpectedJson = "[\n            {\n              \"nome\": \"a\",\n              \"idade\": 2\n            },\n            {\n              \"nome\": \"b\",\n              \"idade\": 2\n            }\n          ]",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              {\n                \"nome\": \"b\",\n                \"idade\": 2\n              },\n              {\n                \"nome\": \"a\",\n                \"idade\": 2\n              }\n            ]\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 53601,
+                            DuelProblemId = 536,
+                            ExpectedJson = "2",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              3,\n              0,\n              1\n            ]\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 53602,
+                            DuelProblemId = 536,
+                            ExpectedJson = "0",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              1\n            ]\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 53603,
+                            DuelProblemId = 536,
+                            ExpectedJson = "1",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              0\n            ]\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 53604,
+                            DuelProblemId = 536,
+                            ExpectedJson = "8",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              9,\n              6,\n              4,\n              2,\n              3,\n              5,\n              7,\n              0,\n              1\n            ]\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 53605,
+                            DuelProblemId = 536,
+                            ExpectedJson = "3",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              0,\n              1,\n              2,\n              4\n            ]\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 53606,
+                            DuelProblemId = 536,
+                            ExpectedJson = "0",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              1,\n              2,\n              3\n            ]\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 61101,
+                            DuelProblemId = 611,
+                            ExpectedJson = "5",
+                            Hidden = false,
+                            InputJson = "[\n            3,\n            4\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 61102,
+                            DuelProblemId = 611,
+                            ExpectedJson = "1.41",
+                            Hidden = false,
+                            InputJson = "[\n            1,\n            1\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 61103,
+                            DuelProblemId = 611,
+                            ExpectedJson = "5",
+                            Hidden = false,
+                            InputJson = "[\n            0,\n            5\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 61104,
+                            DuelProblemId = 611,
+                            ExpectedJson = "13",
+                            Hidden = true,
+                            InputJson = "[\n            5,\n            12\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 61105,
+                            DuelProblemId = 611,
+                            ExpectedJson = "3.61",
+                            Hidden = true,
+                            InputJson = "[\n            2,\n            3\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 61106,
+                            DuelProblemId = 611,
+                            ExpectedJson = "14.14",
+                            Hidden = true,
+                            InputJson = "[\n            10,\n            10\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 61201,
+                            DuelProblemId = 612,
+                            ExpectedJson = "true",
+                            Hidden = false,
+                            InputJson = "[\n            2024\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 61202,
+                            DuelProblemId = 612,
+                            ExpectedJson = "false",
+                            Hidden = false,
+                            InputJson = "[\n            2023\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 61203,
+                            DuelProblemId = 612,
+                            ExpectedJson = "false",
+                            Hidden = false,
+                            InputJson = "[\n            1900\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 61204,
+                            DuelProblemId = 612,
+                            ExpectedJson = "true",
+                            Hidden = true,
+                            InputJson = "[\n            2000\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 61205,
+                            DuelProblemId = 612,
+                            ExpectedJson = "false",
+                            Hidden = true,
+                            InputJson = "[\n            2100\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 61206,
+                            DuelProblemId = 612,
+                            ExpectedJson = "true",
+                            Hidden = true,
+                            InputJson = "[\n            1600\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 61301,
+                            DuelProblemId = 613,
+                            ExpectedJson = "3",
+                            Hidden = false,
+                            InputJson = "[\n            123\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 61302,
+                            DuelProblemId = 613,
+                            ExpectedJson = "1",
+                            Hidden = false,
+                            InputJson = "[\n            0\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 61303,
+                            DuelProblemId = 613,
+                            ExpectedJson = "2",
+                            Hidden = false,
+                            InputJson = "[\n            -45\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 61304,
+                            DuelProblemId = 613,
+                            ExpectedJson = "7",
+                            Hidden = true,
+                            InputJson = "[\n            1000000\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 61305,
+                            DuelProblemId = 613,
+                            ExpectedJson = "1",
+                            Hidden = true,
+                            InputJson = "[\n            9\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 61306,
+                            DuelProblemId = 613,
+                            ExpectedJson = "1",
+                            Hidden = true,
+                            InputJson = "[\n            -7\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 61401,
+                            DuelProblemId = 614,
+                            ExpectedJson = "[\n            3,\n            4\n          ]",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              1,\n              2,\n              3,\n              4\n            ],\n            2\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 61402,
+                            DuelProblemId = 614,
+                            ExpectedJson = "[]",
+                            Hidden = false,
+                            InputJson = "[\n            [],\n            3\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 61403,
+                            DuelProblemId = 614,
+                            ExpectedJson = "[\n            1,\n            2\n          ]",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              1,\n              2\n            ],\n            5\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 61404,
+                            DuelProblemId = 614,
+                            ExpectedJson = "[]",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              1,\n              2,\n              3\n            ],\n            0\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 61405,
+                            DuelProblemId = 614,
+                            ExpectedJson = "[\n            \"c\"\n          ]",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              \"a\",\n              \"b\",\n              \"c\"\n            ],\n            1\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 61406,
+                            DuelProblemId = 614,
+                            ExpectedJson = "[\n            9\n          ]",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              9\n            ],\n            1\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 61501,
+                            DuelProblemId = 615,
+                            ExpectedJson = "14",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              1,\n              2,\n              3\n            ]\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 61502,
+                            DuelProblemId = 615,
+                            ExpectedJson = "0",
+                            Hidden = false,
+                            InputJson = "[\n            []\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 61503,
+                            DuelProblemId = 615,
+                            ExpectedJson = "4",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              -2\n            ]\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 61504,
+                            DuelProblemId = 615,
+                            ExpectedJson = "0",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              0,\n              0\n            ]\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 61505,
+                            DuelProblemId = 615,
+                            ExpectedJson = "200",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              10,\n              10\n            ]\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 61506,
+                            DuelProblemId = 615,
+                            ExpectedJson = "3",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              1,\n              -1,\n              1\n            ]\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 61601,
+                            DuelProblemId = 616,
+                            ExpectedJson = "true",
+                            Hidden = false,
+                            InputJson = "[\n            \"espada\",\n            \"da\"\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 61602,
+                            DuelProblemId = 616,
+                            ExpectedJson = "false",
+                            Hidden = false,
+                            InputJson = "[\n            \"espada\",\n            \"es\"\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 61603,
+                            DuelProblemId = 616,
+                            ExpectedJson = "true",
+                            Hidden = false,
+                            InputJson = "[\n            \"\",\n            \"\"\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 61604,
+                            DuelProblemId = 616,
+                            ExpectedJson = "true",
+                            Hidden = true,
+                            InputJson = "[\n            \"abc\",\n            \"\"\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 61605,
+                            DuelProblemId = 616,
+                            ExpectedJson = "false",
+                            Hidden = true,
+                            InputJson = "[\n            \"a\",\n            \"abc\"\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 61606,
+                            DuelProblemId = 616,
+                            ExpectedJson = "true",
+                            Hidden = true,
+                            InputJson = "[\n            \"reino\",\n            \"reino\"\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 62101,
+                            DuelProblemId = 621,
+                            ExpectedJson = "{\n            \"1\": \"espada\",\n            \"2\": \"escudo\"\n          }",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              {\n                \"id\": 1,\n                \"nome\": \"espada\"\n              },\n              {\n                \"id\": 2,\n                \"nome\": \"escudo\"\n              }\n            ]\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 62102,
+                            DuelProblemId = 621,
+                            ExpectedJson = "{}",
+                            Hidden = false,
+                            InputJson = "[\n            []\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 62103,
+                            DuelProblemId = 621,
+                            ExpectedJson = "{\n            \"7\": \"x\"\n          }",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              {\n                \"id\": 7,\n                \"nome\": \"x\"\n              }\n            ]\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 62104,
+                            DuelProblemId = 621,
+                            ExpectedJson = "{\n            \"a\": \"b\"\n          }",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              {\n                \"id\": \"a\",\n                \"nome\": \"b\"\n              }\n            ]\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 62105,
+                            DuelProblemId = 621,
+                            ExpectedJson = "{\n            \"3\": \"b\"\n          }",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              {\n                \"id\": 3,\n                \"nome\": \"a\"\n              },\n              {\n                \"id\": 3,\n                \"nome\": \"b\"\n              }\n            ]\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 62106,
+                            DuelProblemId = 621,
+                            ExpectedJson = "{\n            \"10\": \"arco\",\n            \"20\": \"flecha\",\n            \"30\": \"aljava\"\n          }",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              {\n                \"id\": 10,\n                \"nome\": \"arco\"\n              },\n              {\n                \"id\": 20,\n                \"nome\": \"flecha\"\n              },\n              {\n                \"id\": 30,\n                \"nome\": \"aljava\"\n              }\n            ]\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 62201,
+                            DuelProblemId = 622,
+                            ExpectedJson = "[\n            \"o rei\",\n            \"chegou ao\",\n            \"castelo\"\n          ]",
+                            Hidden = false,
+                            InputJson = "[\n            \"o rei chegou ao castelo\",\n            10\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 62202,
+                            DuelProblemId = 622,
+                            ExpectedJson = "[]",
+                            Hidden = false,
+                            InputJson = "[\n            \"\",\n            5\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 62203,
+                            DuelProblemId = 622,
+                            ExpectedJson = "[\n            \"abc\"\n          ]",
+                            Hidden = false,
+                            InputJson = "[\n            \"abc\",\n            3\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 62204,
+                            DuelProblemId = 622,
+                            ExpectedJson = "[\n            \"a b\",\n            \"c d\"\n          ]",
+                            Hidden = true,
+                            InputJson = "[\n            \"a b c d\",\n            3\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 62205,
+                            DuelProblemId = 622,
+                            ExpectedJson = "[\n            \"um dois tres\"\n          ]",
+                            Hidden = true,
+                            InputJson = "[\n            \"um dois tres\",\n            20\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 62206,
+                            DuelProblemId = 622,
+                            ExpectedJson = "[\n            \"espada\",\n            \"de\",\n            \"prata\"\n          ]",
+                            Hidden = true,
+                            InputJson = "[\n            \"espada de prata\",\n            6\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 62301,
+                            DuelProblemId = 623,
+                            ExpectedJson = "2",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              \"amor\",\n              \"roma\",\n              \"mora\",\n              \"sol\"\n            ]\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 62302,
+                            DuelProblemId = 623,
+                            ExpectedJson = "0",
+                            Hidden = false,
+                            InputJson = "[\n            []\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 62303,
+                            DuelProblemId = 623,
+                            ExpectedJson = "1",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              \"a\"\n            ]\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 62304,
+                            DuelProblemId = 623,
+                            ExpectedJson = "1",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              \"ab\",\n              \"ba\",\n              \"ab\"\n            ]\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 62305,
+                            DuelProblemId = 623,
+                            ExpectedJson = "3",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              \"abc\",\n              \"def\",\n              \"ghi\"\n            ]\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 62306,
+                            DuelProblemId = 623,
+                            ExpectedJson = "2",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              \"rato\",\n              \"tora\",\n              \"ator\",\n              \"orta\",\n              \"x\"\n            ]\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 62401,
+                            DuelProblemId = 624,
+                            ExpectedJson = "2",
+                            Hidden = false,
+                            InputJson = "[\n            38\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 62402,
+                            DuelProblemId = 624,
+                            ExpectedJson = "0",
+                            Hidden = false,
+                            InputJson = "[\n            0\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 62403,
+                            DuelProblemId = 624,
+                            ExpectedJson = "9",
+                            Hidden = false,
+                            InputJson = "[\n            9\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 62404,
+                            DuelProblemId = 624,
+                            ExpectedJson = "9",
+                            Hidden = true,
+                            InputJson = "[\n            99999\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 62405,
+                            DuelProblemId = 624,
+                            ExpectedJson = "6",
+                            Hidden = true,
+                            InputJson = "[\n            12345\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 62406,
+                            DuelProblemId = 624,
+                            ExpectedJson = "1",
+                            Hidden = true,
+                            InputJson = "[\n            10\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 62501,
+                            DuelProblemId = 625,
+                            ExpectedJson = "[\n            0,\n            1,\n            2,\n            3,\n            4\n          ]",
+                            Hidden = false,
+                            InputJson = "[\n            0,\n            5,\n            1\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 62502,
+                            DuelProblemId = 625,
+                            ExpectedJson = "[]",
+                            Hidden = false,
+                            InputJson = "[\n            0,\n            0,\n            1\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 62503,
+                            DuelProblemId = 625,
+                            ExpectedJson = "[\n            1,\n            4,\n            7\n          ]",
+                            Hidden = false,
+                            InputJson = "[\n            1,\n            10,\n            3\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 62504,
+                            DuelProblemId = 625,
+                            ExpectedJson = "[]",
+                            Hidden = true,
+                            InputJson = "[\n            5,\n            1,\n            1\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 62505,
+                            DuelProblemId = 625,
+                            ExpectedJson = "[\n            -3,\n            -1,\n            1\n          ]",
+                            Hidden = true,
+                            InputJson = "[\n            -3,\n            3,\n            2\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 62506,
+                            DuelProblemId = 625,
+                            ExpectedJson = "[\n            0,\n            5\n          ]",
+                            Hidden = true,
+                            InputJson = "[\n            0,\n            10,\n            5\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 62601,
+                            DuelProblemId = 626,
+                            ExpectedJson = "true",
+                            Hidden = false,
+                            InputJson = "[\n            \"A man, a plan, a canal: Panama\"\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 62602,
+                            DuelProblemId = 626,
+                            ExpectedJson = "false",
+                            Hidden = false,
+                            InputJson = "[\n            \"race a car\"\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 62603,
+                            DuelProblemId = 626,
+                            ExpectedJson = "true",
+                            Hidden = false,
+                            InputJson = "[\n            \"\"\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 62604,
+                            DuelProblemId = 626,
+                            ExpectedJson = "true",
+                            Hidden = true,
+                            InputJson = "[\n            \"Socorram-me, subi no onibus em Marrocos\"\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 62605,
+                            DuelProblemId = 626,
+                            ExpectedJson = "false",
+                            Hidden = true,
+                            InputJson = "[\n            \"ab\"\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 62606,
+                            DuelProblemId = 626,
+                            ExpectedJson = "true",
+                            Hidden = true,
+                            InputJson = "[\n            \"12 21\"\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 63101,
+                            DuelProblemId = 631,
+                            ExpectedJson = "2",
+                            Hidden = false,
+                            InputJson = "[\n            2\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 63102,
+                            DuelProblemId = 631,
+                            ExpectedJson = "1",
+                            Hidden = false,
+                            InputJson = "[\n            0\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 63103,
+                            DuelProblemId = 631,
+                            ExpectedJson = "1",
+                            Hidden = false,
+                            InputJson = "[\n            1\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 63104,
+                            DuelProblemId = 631,
+                            ExpectedJson = "3",
+                            Hidden = true,
+                            InputJson = "[\n            3\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 63105,
+                            DuelProblemId = 631,
+                            ExpectedJson = "89",
+                            Hidden = true,
+                            InputJson = "[\n            10\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 63106,
+                            DuelProblemId = 631,
+                            ExpectedJson = "1346269",
+                            Hidden = true,
+                            InputJson = "[\n            30\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 63201,
+                            DuelProblemId = 632,
+                            ExpectedJson = "[\n            1,\n            2,\n            3,\n            4,\n            5\n          ]",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              1,\n              3,\n              5\n            ],\n            [\n              2,\n              4\n            ]\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 63202,
+                            DuelProblemId = 632,
+                            ExpectedJson = "[]",
+                            Hidden = false,
+                            InputJson = "[\n            [],\n            []\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 63203,
+                            DuelProblemId = 632,
+                            ExpectedJson = "[\n            1\n          ]",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              1\n            ],\n            []\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 63204,
+                            DuelProblemId = 632,
+                            ExpectedJson = "[\n            2,\n            3\n          ]",
+                            Hidden = true,
+                            InputJson = "[\n            [],\n            [\n              2,\n              3\n            ]\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 63205,
+                            DuelProblemId = 632,
+                            ExpectedJson = "[\n            1,\n            1,\n            1\n          ]",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              1,\n              1\n            ],\n            [\n              1\n            ]\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 63206,
+                            DuelProblemId = 632,
+                            ExpectedJson = "[\n            -6,\n            -5,\n            0,\n            10,\n            11\n          ]",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              -5,\n              0,\n              10\n            ],\n            [\n              -6,\n              11\n            ]\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 63301,
+                            DuelProblemId = 633,
+                            ExpectedJson = "3",
+                            Hidden = false,
+                            InputJson = "[\n            \"abcabcbb\"\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 63302,
+                            DuelProblemId = 633,
+                            ExpectedJson = "0",
+                            Hidden = false,
+                            InputJson = "[\n            \"\"\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 63303,
+                            DuelProblemId = 633,
+                            ExpectedJson = "1",
+                            Hidden = false,
+                            InputJson = "[\n            \"bbbbb\"\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 63304,
+                            DuelProblemId = 633,
+                            ExpectedJson = "3",
+                            Hidden = true,
+                            InputJson = "[\n            \"pwwkew\"\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 63305,
+                            DuelProblemId = 633,
+                            ExpectedJson = "6",
+                            Hidden = true,
+                            InputJson = "[\n            \"abcdef\"\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 63306,
+                            DuelProblemId = 633,
+                            ExpectedJson = "3",
+                            Hidden = true,
+                            InputJson = "[\n            \"dvdf\"\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 63401,
+                            DuelProblemId = 634,
+                            ExpectedJson = "[\n            1,\n            2,\n            3,\n            6,\n            9,\n            8,\n            7,\n            4,\n            5\n          ]",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              [\n                1,\n                2,\n                3\n              ],\n              [\n                4,\n                5,\n                6\n              ],\n              [\n                7,\n                8,\n                9\n              ]\n            ]\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 63402,
+                            DuelProblemId = 634,
+                            ExpectedJson = "[]",
+                            Hidden = false,
+                            InputJson = "[\n            []\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 63403,
+                            DuelProblemId = 634,
+                            ExpectedJson = "[\n            1\n          ]",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              [\n                1\n              ]\n            ]\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 63404,
+                            DuelProblemId = 634,
+                            ExpectedJson = "[\n            1,\n            2,\n            4,\n            3\n          ]",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              [\n                1,\n                2\n              ],\n              [\n                3,\n                4\n              ]\n            ]\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 63405,
+                            DuelProblemId = 634,
+                            ExpectedJson = "[\n            1,\n            2,\n            3,\n            4,\n            8,\n            12,\n            11,\n            10,\n            9,\n            5,\n            6,\n            7\n          ]",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              [\n                1,\n                2,\n                3,\n                4\n              ],\n              [\n                5,\n                6,\n                7,\n                8\n              ],\n              [\n                9,\n                10,\n                11,\n                12\n              ]\n            ]\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 63406,
+                            DuelProblemId = 634,
+                            ExpectedJson = "[\n            1,\n            2,\n            3\n          ]",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              [\n                1\n              ],\n              [\n                2\n              ],\n              [\n                3\n              ]\n            ]\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 63501,
+                            DuelProblemId = 635,
+                            ExpectedJson = "[\n            2,\n            3,\n            5,\n            7\n          ]",
+                            Hidden = false,
+                            InputJson = "[\n            10\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 63502,
+                            DuelProblemId = 635,
+                            ExpectedJson = "[]",
+                            Hidden = false,
+                            InputJson = "[\n            1\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 63503,
+                            DuelProblemId = 635,
+                            ExpectedJson = "[\n            2\n          ]",
+                            Hidden = false,
+                            InputJson = "[\n            2\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 63504,
+                            DuelProblemId = 635,
+                            ExpectedJson = "[\n            2,\n            3,\n            5,\n            7,\n            11,\n            13,\n            17,\n            19,\n            23,\n            29\n          ]",
+                            Hidden = true,
+                            InputJson = "[\n            30\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 63505,
+                            DuelProblemId = 635,
+                            ExpectedJson = "[]",
+                            Hidden = true,
+                            InputJson = "[\n            0\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 63506,
+                            DuelProblemId = 635,
+                            ExpectedJson = "[\n            2,\n            3,\n            5,\n            7,\n            11,\n            13,\n            17,\n            19,\n            23,\n            29,\n            31,\n            37,\n            41,\n            43,\n            47\n          ]",
+                            Hidden = true,
+                            InputJson = "[\n            50\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 63601,
+                            DuelProblemId = 636,
+                            ExpectedJson = "[\n            [\n              1,\n              6\n            ],\n            [\n              8,\n              10\n            ]\n          ]",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              [\n                1,\n                3\n              ],\n              [\n                2,\n                6\n              ],\n              [\n                8,\n                10\n              ]\n            ]\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 63602,
+                            DuelProblemId = 636,
+                            ExpectedJson = "[]",
+                            Hidden = false,
+                            InputJson = "[\n            []\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 63603,
+                            DuelProblemId = 636,
+                            ExpectedJson = "[\n            [\n              1,\n              5\n            ]\n          ]",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              [\n                1,\n                4\n              ],\n              [\n                4,\n                5\n              ]\n            ]\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 63604,
+                            DuelProblemId = 636,
+                            ExpectedJson = "[\n            [\n              1,\n              2\n            ],\n            [\n              5,\n              6\n            ]\n          ]",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              [\n                5,\n                6\n              ],\n              [\n                1,\n                2\n              ]\n            ]\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 63605,
+                            DuelProblemId = 636,
+                            ExpectedJson = "[\n            [\n              1,\n              10\n            ]\n          ]",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              [\n                1,\n                10\n              ],\n              [\n                2,\n                3\n              ],\n              [\n                4,\n                5\n              ]\n            ]\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 63606,
+                            DuelProblemId = 636,
+                            ExpectedJson = "[\n            [\n              0,\n              0\n            ],\n            [\n              1,\n              1\n            ]\n          ]",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              [\n                0,\n                0\n              ],\n              [\n                1,\n                1\n              ]\n            ]\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 71101,
+                            DuelProblemId = 711,
+                            ExpectedJson = "321",
+                            Hidden = false,
+                            InputJson = "[\n            123\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 71102,
+                            DuelProblemId = 711,
+                            ExpectedJson = "0",
+                            Hidden = false,
+                            InputJson = "[\n            0\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 71103,
+                            DuelProblemId = 711,
+                            ExpectedJson = "-54",
+                            Hidden = false,
+                            InputJson = "[\n            -45\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 71104,
+                            DuelProblemId = 711,
+                            ExpectedJson = "21",
+                            Hidden = true,
+                            InputJson = "[\n            1200\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 71105,
+                            DuelProblemId = 711,
+                            ExpectedJson = "7",
+                            Hidden = true,
+                            InputJson = "[\n            7\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 71106,
+                            DuelProblemId = 711,
+                            ExpectedJson = "-9",
+                            Hidden = true,
+                            InputJson = "[\n            -900\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 71201,
+                            DuelProblemId = 712,
+                            ExpectedJson = "true",
+                            Hidden = false,
+                            InputJson = "[\n            8\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 71202,
+                            DuelProblemId = 712,
+                            ExpectedJson = "false",
+                            Hidden = false,
+                            InputJson = "[\n            0\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 71203,
+                            DuelProblemId = 712,
+                            ExpectedJson = "true",
+                            Hidden = false,
+                            InputJson = "[\n            1\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 71204,
+                            DuelProblemId = 712,
+                            ExpectedJson = "false",
+                            Hidden = true,
+                            InputJson = "[\n            6\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 71205,
+                            DuelProblemId = 712,
+                            ExpectedJson = "true",
+                            Hidden = true,
+                            InputJson = "[\n            1024\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 71206,
+                            DuelProblemId = 712,
+                            ExpectedJson = "false",
+                            Hidden = true,
+                            InputJson = "[\n            -4\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 71301,
+                            DuelProblemId = 713,
+                            ExpectedJson = "true",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              1,\n              2,\n              3,\n              1\n            ]\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 71302,
+                            DuelProblemId = 713,
+                            ExpectedJson = "false",
+                            Hidden = false,
+                            InputJson = "[\n            []\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 71303,
+                            DuelProblemId = 713,
+                            ExpectedJson = "false",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              1\n            ]\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 71304,
+                            DuelProblemId = 713,
+                            ExpectedJson = "false",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              1,\n              2,\n              3\n            ]\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 71305,
+                            DuelProblemId = 713,
+                            ExpectedJson = "true",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              \"a\",\n              \"b\",\n              \"a\"\n            ]\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 71306,
+                            DuelProblemId = 713,
+                            ExpectedJson = "true",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              0,\n              0\n            ]\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 71401,
+                            DuelProblemId = 714,
+                            ExpectedJson = "2",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              1,\n              2,\n              3\n            ]\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 71402,
+                            DuelProblemId = 714,
+                            ExpectedJson = "0",
+                            Hidden = false,
+                            InputJson = "[\n            []\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 71403,
+                            DuelProblemId = 714,
+                            ExpectedJson = "5",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              5\n            ]\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 71404,
+                            DuelProblemId = 714,
+                            ExpectedJson = "0",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              10,\n              10\n            ]\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 71405,
+                            DuelProblemId = 714,
+                            ExpectedJson = "1",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              1,\n              1,\n              1,\n              1,\n              1\n            ]\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 71406,
+                            DuelProblemId = 714,
+                            ExpectedJson = "-2",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              -1,\n              -2,\n              -3\n            ]\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 71501,
+                            DuelProblemId = 715,
+                            ExpectedJson = "\"acilrst\"",
+                            Hidden = false,
+                            InputJson = "[\n            \"cristal\"\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 71502,
+                            DuelProblemId = 715,
+                            ExpectedJson = "\"\"",
+                            Hidden = false,
+                            InputJson = "[\n            \"\"\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 71503,
+                            DuelProblemId = 715,
+                            ExpectedJson = "\"a\"",
+                            Hidden = false,
+                            InputJson = "[\n            \"a\"\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 71504,
+                            DuelProblemId = 715,
+                            ExpectedJson = "\"abcd\"",
+                            Hidden = true,
+                            InputJson = "[\n            \"dcba\"\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 71505,
+                            DuelProblemId = 715,
+                            ExpectedJson = "\"aaabnn\"",
+                            Hidden = true,
+                            InputJson = "[\n            \"banana\"\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 71506,
+                            DuelProblemId = 715,
+                            ExpectedJson = "\"xyz\"",
+                            Hidden = true,
+                            InputJson = "[\n            \"zyx\"\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 71601,
+                            DuelProblemId = 716,
+                            ExpectedJson = "2",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              1,\n              2,\n              3\n            ]\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 71602,
+                            DuelProblemId = 716,
+                            ExpectedJson = "5",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              5,\n              5,\n              5\n            ]\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 71603,
+                            DuelProblemId = 716,
+                            ExpectedJson = "2.5",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              1,\n              2,\n              3,\n              4\n            ]\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 71604,
+                            DuelProblemId = 716,
+                            ExpectedJson = "5",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              10,\n              0,\n              5,\n              5\n            ]\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 71605,
+                            DuelProblemId = 716,
+                            ExpectedJson = "0.5",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              -1,\n              0,\n              1,\n              100\n            ]\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 71606,
+                            DuelProblemId = 716,
+                            ExpectedJson = "5",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              2,\n              8,\n              4,\n              6\n            ]\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 72101,
+                            DuelProblemId = 721,
+                            ExpectedJson = "\"bcd\"",
+                            Hidden = false,
+                            InputJson = "[\n            \"abc\",\n            1\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 72102,
+                            DuelProblemId = 721,
+                            ExpectedJson = "\"abc\"",
+                            Hidden = false,
+                            InputJson = "[\n            \"xyz\",\n            3\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 72103,
+                            DuelProblemId = 721,
+                            ExpectedJson = "\"\"",
+                            Hidden = false,
+                            InputJson = "[\n            \"\",\n            5\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 72104,
+                            DuelProblemId = 721,
+                            ExpectedJson = "\"byn, zhaqb!\"",
+                            Hidden = true,
+                            InputJson = "[\n            \"ola, mundo!\",\n            13\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 72105,
+                            DuelProblemId = 721,
+                            ExpectedJson = "\"zab\"",
+                            Hidden = true,
+                            InputJson = "[\n            \"abc\",\n            -1\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 72106,
+                            DuelProblemId = 721,
+                            ExpectedJson = "\"rei\"",
+                            Hidden = true,
+                            InputJson = "[\n            \"rei\",\n            26\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 72201,
+                            DuelProblemId = 722,
+                            ExpectedJson = "[\n            1,\n            2,\n            3,\n            4\n          ]",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              1,\n              [\n                2,\n                [\n                  3,\n                  [\n                    4\n                  ]\n                ]\n              ]\n            ]\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 72202,
+                            DuelProblemId = 722,
+                            ExpectedJson = "[]",
+                            Hidden = false,
+                            InputJson = "[\n            []\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 72203,
+                            DuelProblemId = 722,
+                            ExpectedJson = "[]",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              [\n                []\n              ]\n            ]\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 72204,
+                            DuelProblemId = 722,
+                            ExpectedJson = "[\n            1,\n            2,\n            3\n          ]",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              1,\n              2,\n              3\n            ]\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 72205,
+                            DuelProblemId = 722,
+                            ExpectedJson = "[\n            1,\n            2,\n            3\n          ]",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              [\n                1\n              ],\n              [\n                [\n                  2\n                ]\n              ],\n              [\n                [\n                  [\n                    3\n                  ]\n                ]\n              ]\n            ]\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 72206,
+                            DuelProblemId = 722,
+                            ExpectedJson = "[\n            \"a\",\n            \"b\",\n            \"c\"\n          ]",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              [\n                \"a\",\n                [\n                  \"b\"\n                ]\n              ],\n              \"c\"\n            ]\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 72301,
+                            DuelProblemId = 723,
+                            ExpectedJson = "3",
+                            Hidden = false,
+                            InputJson = "[\n            \"O rei e o REI\"\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 72302,
+                            DuelProblemId = 723,
+                            ExpectedJson = "0",
+                            Hidden = false,
+                            InputJson = "[\n            \"\"\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 72303,
+                            DuelProblemId = 723,
+                            ExpectedJson = "1",
+                            Hidden = false,
+                            InputJson = "[\n            \"a\"\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 72304,
+                            DuelProblemId = 723,
+                            ExpectedJson = "3",
+                            Hidden = true,
+                            InputJson = "[\n            \"um dois tres\"\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 72305,
+                            DuelProblemId = 723,
+                            ExpectedJson = "1",
+                            Hidden = true,
+                            InputJson = "[\n            \"x x x\"\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 72306,
+                            DuelProblemId = 723,
+                            ExpectedJson = "2",
+                            Hidden = true,
+                            InputJson = "[\n            \"  A  a  b \"\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 72401,
+                            DuelProblemId = 724,
+                            ExpectedJson = "true",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              1,\n              2\n            ],\n            [\n              1,\n              2,\n              3\n            ]\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 72402,
+                            DuelProblemId = 724,
+                            ExpectedJson = "true",
+                            Hidden = false,
+                            InputJson = "[\n            [],\n            [\n              1\n            ]\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 72403,
+                            DuelProblemId = 724,
+                            ExpectedJson = "false",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              1\n            ],\n            []\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 72404,
+                            DuelProblemId = 724,
+                            ExpectedJson = "false",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              1,\n              4\n            ],\n            [\n              1,\n              2,\n              3\n            ]\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 72405,
+                            DuelProblemId = 724,
+                            ExpectedJson = "true",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              \"a\"\n            ],\n            [\n              \"a\"\n            ]\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 72406,
+                            DuelProblemId = 724,
+                            ExpectedJson = "true",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              2,\n              2\n            ],\n            [\n              2\n            ]\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 72501,
+                            DuelProblemId = 725,
+                            ExpectedJson = "true",
+                            Hidden = false,
+                            InputJson = "[\n            19\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 72502,
+                            DuelProblemId = 725,
+                            ExpectedJson = "false",
+                            Hidden = false,
+                            InputJson = "[\n            2\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 72503,
+                            DuelProblemId = 725,
+                            ExpectedJson = "true",
+                            Hidden = false,
+                            InputJson = "[\n            1\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 72504,
+                            DuelProblemId = 725,
+                            ExpectedJson = "true",
+                            Hidden = true,
+                            InputJson = "[\n            7\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 72505,
+                            DuelProblemId = 725,
+                            ExpectedJson = "false",
+                            Hidden = true,
+                            InputJson = "[\n            4\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 72506,
+                            DuelProblemId = 725,
+                            ExpectedJson = "true",
+                            Hidden = true,
+                            InputJson = "[\n            100\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 72601,
+                            DuelProblemId = 726,
+                            ExpectedJson = "[\n            3,\n            7\n          ]",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              [\n                1,\n                2\n              ],\n              [\n                3,\n                4\n              ]\n            ]\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 72602,
+                            DuelProblemId = 726,
+                            ExpectedJson = "[]",
+                            Hidden = false,
+                            InputJson = "[\n            []\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 72603,
+                            DuelProblemId = 726,
+                            ExpectedJson = "[\n            0\n          ]",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              []\n            ]\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 72604,
+                            DuelProblemId = 726,
+                            ExpectedJson = "[\n            5\n          ]",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              [\n                5\n              ]\n            ]\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 72605,
+                            DuelProblemId = 726,
+                            ExpectedJson = "[\n            3,\n            4,\n            3\n          ]",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              [\n                1,\n                1,\n                1\n              ],\n              [\n                2,\n                2\n              ],\n              [\n                3\n              ]\n            ]\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 72606,
+                            DuelProblemId = 726,
+                            ExpectedJson = "[\n            0,\n            0\n          ]",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              [\n                -1,\n                1\n              ],\n              [\n                0,\n                0\n              ]\n            ]\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 73101,
+                            DuelProblemId = 731,
+                            ExpectedJson = "3",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              1,\n              2,\n              5\n            ],\n            11\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 73102,
+                            DuelProblemId = 731,
+                            ExpectedJson = "-1",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              2\n            ],\n            3\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 73103,
+                            DuelProblemId = 731,
+                            ExpectedJson = "0",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              1\n            ],\n            0\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 73104,
+                            DuelProblemId = 731,
+                            ExpectedJson = "2",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              1,\n              3,\n              4\n            ],\n            6\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 73105,
+                            DuelProblemId = 731,
+                            ExpectedJson = "2",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              5,\n              10,\n              25\n            ],\n            30\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 73106,
+                            DuelProblemId = 731,
+                            ExpectedJson = "2",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              7\n            ],\n            14\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 73201,
+                            DuelProblemId = 732,
+                            ExpectedJson = "1",
+                            Hidden = false,
+                            InputJson = "[\n            \"gato\",\n            \"rato\"\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 73202,
+                            DuelProblemId = 732,
+                            ExpectedJson = "3",
+                            Hidden = false,
+                            InputJson = "[\n            \"\",\n            \"abc\"\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 73203,
+                            DuelProblemId = 732,
+                            ExpectedJson = "0",
+                            Hidden = false,
+                            InputJson = "[\n            \"abc\",\n            \"abc\"\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 73204,
+                            DuelProblemId = 732,
+                            ExpectedJson = "3",
+                            Hidden = true,
+                            InputJson = "[\n            \"kitten\",\n            \"sitting\"\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 73205,
+                            DuelProblemId = 732,
+                            ExpectedJson = "3",
+                            Hidden = true,
+                            InputJson = "[\n            \"abc\",\n            \"\"\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 73206,
+                            DuelProblemId = 732,
+                            ExpectedJson = "5",
+                            Hidden = true,
+                            InputJson = "[\n            \"intencao\",\n            \"execucao\"\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 73301,
+                            DuelProblemId = 733,
+                            ExpectedJson = "3",
+                            Hidden = false,
+                            InputJson = "[\n            \"abcde\",\n            \"ace\"\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 73302,
+                            DuelProblemId = 733,
+                            ExpectedJson = "0",
+                            Hidden = false,
+                            InputJson = "[\n            \"\",\n            \"abc\"\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 73303,
+                            DuelProblemId = 733,
+                            ExpectedJson = "3",
+                            Hidden = false,
+                            InputJson = "[\n            \"abc\",\n            \"abc\"\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 73304,
+                            DuelProblemId = 733,
+                            ExpectedJson = "0",
+                            Hidden = true,
+                            InputJson = "[\n            \"abc\",\n            \"def\"\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 73305,
+                            DuelProblemId = 733,
+                            ExpectedJson = "3",
+                            Hidden = true,
+                            InputJson = "[\n            \"espada\",\n            \"escudo\"\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 73306,
+                            DuelProblemId = 733,
+                            ExpectedJson = "2",
+                            Hidden = true,
+                            InputJson = "[\n            \"aaaa\",\n            \"aa\"\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 73401,
+                            DuelProblemId = 734,
+                            ExpectedJson = "3",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              \"##..\",\n              \"##..\",\n              \"..#.\",\n              \"...#\"\n            ]\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 73402,
+                            DuelProblemId = 734,
+                            ExpectedJson = "0",
+                            Hidden = false,
+                            InputJson = "[\n            []\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 73403,
+                            DuelProblemId = 734,
+                            ExpectedJson = "0",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              \"....\"\n            ]\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 73404,
+                            DuelProblemId = 734,
+                            ExpectedJson = "1",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              \"#\"\n            ]\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 73405,
+                            DuelProblemId = 734,
+                            ExpectedJson = "5",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              \"#.#\",\n              \".#.\",\n              \"#.#\"\n            ]\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 73406,
+                            DuelProblemId = 734,
+                            ExpectedJson = "1",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              \"###\",\n              \"#.#\",\n              \"###\"\n            ]\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 73501,
+                            DuelProblemId = 735,
+                            ExpectedJson = "[\n            \"abc\",\n            \"acb\",\n            \"bac\",\n            \"bca\",\n            \"cab\",\n            \"cba\"\n          ]",
+                            Hidden = false,
+                            InputJson = "[\n            \"abc\"\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 73502,
+                            DuelProblemId = 735,
+                            ExpectedJson = "[\n            \"\"\n          ]",
+                            Hidden = false,
+                            InputJson = "[\n            \"\"\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 73503,
+                            DuelProblemId = 735,
+                            ExpectedJson = "[\n            \"a\"\n          ]",
+                            Hidden = false,
+                            InputJson = "[\n            \"a\"\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 73504,
+                            DuelProblemId = 735,
+                            ExpectedJson = "[\n            \"aab\",\n            \"aba\",\n            \"baa\"\n          ]",
+                            Hidden = true,
+                            InputJson = "[\n            \"aab\"\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 73505,
+                            DuelProblemId = 735,
+                            ExpectedJson = "[\n            \"ab\",\n            \"ba\"\n          ]",
+                            Hidden = true,
+                            InputJson = "[\n            \"ab\"\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 73506,
+                            DuelProblemId = 735,
+                            ExpectedJson = "[\n            \"abcd\",\n            \"abdc\",\n            \"acbd\",\n            \"acdb\",\n            \"adbc\",\n            \"adcb\",\n            \"bacd\",\n            \"badc\",\n            \"bcad\",\n            \"bcda\",\n            \"bdac\",\n            \"bdca\",\n            \"cabd\",\n            \"cadb\",\n            \"cbad\",\n            \"cbda\",\n            \"cdab\",\n            \"cdba\",\n            \"dabc\",\n            \"dacb\",\n            \"dbac\",\n            \"dbca\",\n            \"dcab\",\n            \"dcba\"\n          ]",
+                            Hidden = true,
+                            InputJson = "[\n            \"abcd\"\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 73601,
+                            DuelProblemId = 736,
+                            ExpectedJson = "28",
+                            Hidden = false,
+                            InputJson = "[\n            3,\n            7\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 73602,
+                            DuelProblemId = 736,
+                            ExpectedJson = "1",
+                            Hidden = false,
+                            InputJson = "[\n            1,\n            1\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 73603,
+                            DuelProblemId = 736,
+                            ExpectedJson = "2",
+                            Hidden = false,
+                            InputJson = "[\n            2,\n            2\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 73604,
+                            DuelProblemId = 736,
+                            ExpectedJson = "6",
+                            Hidden = true,
+                            InputJson = "[\n            3,\n            3\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 73605,
+                            DuelProblemId = 736,
+                            ExpectedJson = "1",
+                            Hidden = true,
+                            InputJson = "[\n            1,\n            10\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 73606,
+                            DuelProblemId = 736,
+                            ExpectedJson = "48620",
+                            Hidden = true,
+                            InputJson = "[\n            10,\n            10\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 90101,
+                            DuelProblemId = 901,
+                            ExpectedJson = "12",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              3,\n              4,\n              5\n            ]\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 90102,
+                            DuelProblemId = 901,
+                            ExpectedJson = "0",
+                            Hidden = false,
+                            InputJson = "[\n            []\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 90103,
+                            DuelProblemId = 901,
+                            ExpectedJson = "10",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              10\n            ]\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 90104,
+                            DuelProblemId = 901,
+                            ExpectedJson = "2",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              1,\n              -1,\n              2\n            ]\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 90105,
+                            DuelProblemId = 901,
+                            ExpectedJson = "300",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              100,\n              200\n            ]\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 90106,
+                            DuelProblemId = 901,
+                            ExpectedJson = "28",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              7,\n              7,\n              7,\n              7\n            ]\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 90201,
+                            DuelProblemId = 902,
+                            ExpectedJson = "\"AVANTE HEROIS!\"",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              \"avante\",\n              \"herois\"\n            ]\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 90202,
+                            DuelProblemId = 902,
+                            ExpectedJson = "\"!\"",
+                            Hidden = false,
+                            InputJson = "[\n            []\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 90203,
+                            DuelProblemId = 902,
+                            ExpectedJson = "\"VAI!\"",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              \"vai\"\n            ]\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 90204,
+                            DuelProblemId = 902,
+                            ExpectedJson = "\"POR DEVMANIA!\"",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              \"por\",\n              \"devmania\"\n            ]\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 90205,
+                            DuelProblemId = 902,
+                            ExpectedJson = "\"A B C!\"",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              \"a\",\n              \"b\",\n              \"c\"\n            ]\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 90206,
+                            DuelProblemId = 902,
+                            ExpectedJson = "\"REI SOL!\"",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              \"Rei\",\n              \"Sol\"\n            ]\n          ]",
+                            Order = 6
+                        },
+                        new
+                        {
+                            Id = 90301,
+                            DuelProblemId = 903,
+                            ExpectedJson = "2",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              1,\n              2,\n              3,\n              4\n            ],\n            5\n          ]",
+                            Order = 1
+                        },
+                        new
+                        {
+                            Id = 90302,
+                            DuelProblemId = 903,
+                            ExpectedJson = "0",
+                            Hidden = false,
+                            InputJson = "[\n            [],\n            1\n          ]",
+                            Order = 2
+                        },
+                        new
+                        {
+                            Id = 90303,
+                            DuelProblemId = 903,
+                            ExpectedJson = "3",
+                            Hidden = false,
+                            InputJson = "[\n            [\n              1,\n              1,\n              1\n            ],\n            2\n          ]",
+                            Order = 3
+                        },
+                        new
+                        {
+                            Id = 90304,
+                            DuelProblemId = 903,
+                            ExpectedJson = "0",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              5\n            ],\n            5\n          ]",
+                            Order = 4
+                        },
+                        new
+                        {
+                            Id = 90305,
+                            DuelProblemId = 903,
+                            ExpectedJson = "6",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              0,\n              0,\n              0,\n              0\n            ],\n            0\n          ]",
+                            Order = 5
+                        },
+                        new
+                        {
+                            Id = 90306,
+                            DuelProblemId = 903,
+                            ExpectedJson = "2",
+                            Hidden = true,
+                            InputJson = "[\n            [\n              2,\n              4,\n              6,\n              8\n            ],\n            10\n          ]",
+                            Order = 6
+                        });
+                });
+
             modelBuilder.Entity("DevMania.Domain.Entities.EmailVerificationCode", b =>
                 {
                     b.Property<Guid>("Id")
@@ -230,15 +8959,188 @@ namespace DevMania.Infrastructure.Data.Migrations
                             Name = "Ronald",
                             Title = "Cavaleiro Real",
                             Traits = "[{\"icon\":\"\",\"label\":\"Divertido\"},{\"icon\":\"\",\"label\":\"Simp\\u00E1tico\"},{\"icon\":\"\",\"label\":\"Otimista\"}]"
+                        });
+                });
+
+            modelBuilder.Entity("DevMania.Domain.Entities.Match", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("char(36)");
+
+                    b.Property<string>("BackgroundId")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("varchar(60)");
+
+                    b.Property<int>("CurrentRound")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("EndReason")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("EndedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("Kind")
+                        .HasColumnType("int");
+
+                    b.Property<int>("League")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Mode")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("StartedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<Guid?>("WinnerId")
+                        .HasColumnType("char(36)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Status");
+
+                    b.ToTable("Matches", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Matches_CurrentRound", "`CurrentRound` BETWEEN 1 AND 3");
+                        });
+                });
+
+            modelBuilder.Entity("DevMania.Domain.Entities.MatchPlayer", b =>
+                {
+                    b.Property<Guid>("MatchId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<int>("BitsEarned")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("Forfeited")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<int>("GoldEarned")
+                        .HasColumnType("int");
+
+                    b.Property<int>("RatingBefore")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("RatingDelta")
+                        .HasColumnType("int");
+
+                    b.Property<int>("RoundsWon")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Seat")
+                        .HasColumnType("int");
+
+                    b.Property<int>("SkipsUsed")
+                        .HasColumnType("int");
+
+                    b.HasKey("MatchId", "UserId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("MatchPlayers", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_MatchPlayers_Rewards", "`GoldEarned` >= 0 AND `BitsEarned` >= 0");
+
+                            t.HasCheckConstraint("CK_MatchPlayers_RoundsWon", "`RoundsWon` BETWEEN 0 AND 2");
+
+                            t.HasCheckConstraint("CK_MatchPlayers_Seat", "`Seat` BETWEEN 1 AND 2");
+
+                            t.HasCheckConstraint("CK_MatchPlayers_SkipsUsed", "`SkipsUsed` BETWEEN 0 AND 2");
+                        });
+                });
+
+            modelBuilder.Entity("DevMania.Domain.Entities.MatchRound", b =>
+                {
+                    b.Property<Guid>("MatchId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<int>("Number")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Difficulty")
+                        .HasColumnType("int");
+
+                    b.Property<int>("DuelProblemId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("EndedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("ProblemChanges")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("StartedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<Guid?>("WinnerId")
+                        .HasColumnType("char(36)");
+
+                    b.HasKey("MatchId", "Number");
+
+                    b.HasIndex("DuelProblemId");
+
+                    b.ToTable("MatchRounds", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_MatchRounds_Number", "`Number` BETWEEN 1 AND 3");
+
+                            t.HasCheckConstraint("CK_MatchRounds_ProblemChanges", "`ProblemChanges` >= 0");
+                        });
+                });
+
+            modelBuilder.Entity("DevMania.Domain.Entities.PlacementChallenge", b =>
+                {
+                    b.Property<int>("Order")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Difficulty")
+                        .HasColumnType("int");
+
+                    b.Property<int>("DuelProblemId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Points")
+                        .HasColumnType("int");
+
+                    b.HasKey("Order");
+
+                    b.HasIndex("DuelProblemId");
+
+                    b.ToTable("PlacementChallenges", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_PlacementChallenges_Order", "`Order` BETWEEN 1 AND 3");
+
+                            t.HasCheckConstraint("CK_PlacementChallenges_Points", "`Points` IN (25, 50, 100)");
+                        });
+
+                    b.HasData(
+                        new
+                        {
+                            Order = 1,
+                            Difficulty = 1,
+                            DuelProblemId = 901,
+                            Points = 25
                         },
                         new
                         {
-                            Id = 8,
-                            Description = "Durante muitos anos viajou por vastas terras, possuiu muitos reinos, travou muitas batalhas e adquiriu o nome \"Tchan\" como nome de guerra.",
-                            ImageUrl = "assets/characters/tchan_default.png",
-                            Name = "Tchan",
-                            Title = "Bárbaro",
-                            Traits = "[{\"icon\":\"\",\"label\":\"Divertido\"},{\"icon\":\"\",\"label\":\"Apoiador\"},{\"icon\":\"\",\"label\":\"Empolgado\"}]"
+                            Order = 2,
+                            Difficulty = 2,
+                            DuelProblemId = 902,
+                            Points = 50
+                        },
+                        new
+                        {
+                            Order = 3,
+                            Difficulty = 3,
+                            DuelProblemId = 903,
+                            Points = 100
                         });
                 });
 
@@ -336,6 +9238,53 @@ namespace DevMania.Infrastructure.Data.Migrations
                             t.HasCheckConstraint("CK_PlayerProfiles_GoldBalance", "`GoldBalance` >= 0");
 
                             t.HasCheckConstraint("CK_PlayerProfiles_JewelBalance", "`JewelBalance` >= 0");
+                        });
+                });
+
+            modelBuilder.Entity("DevMania.Domain.Entities.PlayerReport", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("char(36)");
+
+                    b.Property<string>("ChatLogJson")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Comment")
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<Guid?>("MatchId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<int>("Reason")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("ReportedId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<Guid>("ReporterId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MatchId");
+
+                    b.HasIndex("ReportedId");
+
+                    b.HasIndex("ReporterId");
+
+                    b.HasIndex("Status", "CreatedAt");
+
+                    b.ToTable("PlayerReports", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_PlayerReports_NotSelf", "`ReporterId` <> `ReportedId`");
                         });
                 });
 
@@ -1955,6 +10904,30 @@ namespace DevMania.Infrastructure.Data.Migrations
                     b.ToTable("QuestSessions", (string)null);
                 });
 
+            modelBuilder.Entity("DevMania.Domain.Entities.RecentChallenge", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("DuelProblemId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("SeenAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("char(36)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DuelProblemId");
+
+                    b.HasIndex("UserId", "SeenAt");
+
+                    b.ToTable("RecentChallenges", (string)null);
+                });
+
             modelBuilder.Entity("DevMania.Domain.Entities.Submission", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1979,6 +10952,9 @@ namespace DevMania.Infrastructure.Data.Migrations
                     b.Property<int>("Language")
                         .HasColumnType("int");
 
+                    b.Property<Guid?>("MatchId")
+                        .HasColumnType("char(36)");
+
                     b.Property<int>("PassedTests")
                         .HasColumnType("int");
 
@@ -1992,6 +10968,8 @@ namespace DevMania.Infrastructure.Data.Migrations
                         .HasColumnType("char(36)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("MatchId");
 
                     b.HasIndex("QuestId");
 
@@ -2294,11 +11272,67 @@ namespace DevMania.Infrastructure.Data.Migrations
                     b.ToTable("UserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("DevMania.Domain.Entities.DuelProblem", b =>
+                {
+                    b.HasOne("DevMania.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("AuthorId")
+                        .OnDelete(DeleteBehavior.SetNull);
+                });
+
+            modelBuilder.Entity("DevMania.Domain.Entities.DuelProblemTest", b =>
+                {
+                    b.HasOne("DevMania.Domain.Entities.DuelProblem", null)
+                        .WithMany("Tests")
+                        .HasForeignKey("DuelProblemId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("DevMania.Domain.Entities.LedgerEntry", b =>
                 {
                     b.HasOne("DevMania.Infrastructure.Identity.ApplicationUser", null)
                         .WithMany()
                         .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("DevMania.Domain.Entities.MatchPlayer", b =>
+                {
+                    b.HasOne("DevMania.Domain.Entities.Match", null)
+                        .WithMany("Players")
+                        .HasForeignKey("MatchId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("DevMania.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("DevMania.Domain.Entities.MatchRound", b =>
+                {
+                    b.HasOne("DevMania.Domain.Entities.DuelProblem", null)
+                        .WithMany()
+                        .HasForeignKey("DuelProblemId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("DevMania.Domain.Entities.Match", null)
+                        .WithMany("Rounds")
+                        .HasForeignKey("MatchId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("DevMania.Domain.Entities.PlacementChallenge", b =>
+                {
+                    b.HasOne("DevMania.Domain.Entities.DuelProblem", null)
+                        .WithMany()
+                        .HasForeignKey("DuelProblemId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
@@ -2335,6 +11369,26 @@ namespace DevMania.Infrastructure.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("Master");
+                });
+
+            modelBuilder.Entity("DevMania.Domain.Entities.PlayerReport", b =>
+                {
+                    b.HasOne("DevMania.Domain.Entities.Match", null)
+                        .WithMany()
+                        .HasForeignKey("MatchId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("DevMania.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("ReportedId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("DevMania.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("ReporterId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("DevMania.Domain.Entities.Quest", b =>
@@ -2420,8 +11474,28 @@ namespace DevMania.Infrastructure.Data.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("DevMania.Domain.Entities.RecentChallenge", b =>
+                {
+                    b.HasOne("DevMania.Domain.Entities.DuelProblem", null)
+                        .WithMany()
+                        .HasForeignKey("DuelProblemId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("DevMania.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("DevMania.Domain.Entities.Submission", b =>
                 {
+                    b.HasOne("DevMania.Domain.Entities.Match", null)
+                        .WithMany()
+                        .HasForeignKey("MatchId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
                     b.HasOne("DevMania.Domain.Entities.Quest", null)
                         .WithMany()
                         .HasForeignKey("QuestId")
@@ -2483,6 +11557,18 @@ namespace DevMania.Infrastructure.Data.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("DevMania.Domain.Entities.DuelProblem", b =>
+                {
+                    b.Navigation("Tests");
+                });
+
+            modelBuilder.Entity("DevMania.Domain.Entities.Match", b =>
+                {
+                    b.Navigation("Players");
+
+                    b.Navigation("Rounds");
                 });
 
             modelBuilder.Entity("DevMania.Domain.Entities.QuestProblem", b =>

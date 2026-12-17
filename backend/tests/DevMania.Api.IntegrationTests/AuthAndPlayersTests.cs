@@ -68,7 +68,7 @@ public class AuthAndPlayersTests(DevManiaApiFactory factory)
     {
         var masters = await client.GetFromJsonAsync<List<MasterDto>>("/api/v1/masters", Json);
         Assert.NotNull(masters);
-        Assert.Equal(8, masters.Count);
+        Assert.Equal(7, masters.Count);
         Assert.Contains(masters, m => m.Name == "Ronald" && m.Title == "Cavaleiro Real");
     }
 

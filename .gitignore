@@ -1,17 +1,47 @@
 # See https://docs.github.com/get-started/getting-started-with-git/ignoring-files for more about ignoring files.
 
+# ---------- Front-end (Angular, em frontend/) ----------
 # Compiled output
-/dist
-/tmp
-/out-tsc
-/bazel-out
+dist/
+tmp/
+out-tsc/
+bazel-out/
 
 # Node
-/node_modules
+node_modules/
 npm-debug.log
 yarn-error.log
 
-# IDEs and editors
+# Angular
+.angular/cache
+.sass-cache/
+connect.lock
+coverage/
+libpeerconnection.log
+testem.log
+typings/
+__screenshots__/
+
+# ---------- Back-end (.NET, em backend/) ----------
+[Bb]in/
+[Oo]bj/
+.vs/
+*.user
+*.suo
+*.userprefs
+TestResults/
+*.trx
+efbundle
+efbundle.exe
+migracoes.sql
+logs/
+
+# Segredos e configurações locais (nunca versionar)
+.env
+.env.*
+appsettings.*.local.json
+
+# ---------- IDEs e editores ----------
 .idea/
 .project
 .classpath
@@ -29,16 +59,6 @@ yarn-error.log
 !.vscode/mcp.json
 .history/*
 
-# Miscellaneous
-/.angular/cache
-.sass-cache/
-/connect.lock
-/coverage
-/libpeerconnection.log
-testem.log
-/typings
-__screenshots__/
-
-# System files
+# ---------- Sistema ----------
 .DS_Store
 Thumbs.db

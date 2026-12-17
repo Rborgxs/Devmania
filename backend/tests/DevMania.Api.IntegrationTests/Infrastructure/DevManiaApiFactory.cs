@@ -18,6 +18,9 @@ public sealed class DevManiaApiFactory : WebApplicationFactory<Program>, IAsyncL
 {
     public const string FixedEmailCode = "246810";
 
+    /// <summary>E-mail com permissão de admin (Admin:Emails) nos testes.</summary>
+    public const string AdminEmail = "admin-teste@devmania.test";
+
     public CapturingEmailSender Emails { get; } = new();
     public FakeSandboxClient Sandbox { get; } = new();
 
@@ -28,6 +31,7 @@ public sealed class DevManiaApiFactory : WebApplicationFactory<Program>, IAsyncL
         builder.UseSetting("ConnectionStrings:DefaultConnection", TestDatabase.ConnectionString ?? "server=localhost;database=devmania_test");
         builder.UseSetting("Jwt:Key", "chave-de-teste-com-mais-de-32-bytes-0123456789");
         builder.UseSetting("RateLimiting:Enabled", "false");
+        builder.UseSetting("Admin:Emails:0", AdminEmail);
         // O sandbox é trocado por um falso; "Piston" só evita o executor local, recusado fora do Development.
         builder.UseSetting("Sandbox:Provider", "Piston");
         builder.UseSetting("Sandbox:BaseUrl", "http://sandbox.invalid");

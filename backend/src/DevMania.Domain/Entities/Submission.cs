@@ -15,11 +15,12 @@ public class Submission
     }
 
     public Submission(Guid id, Guid userId, int? questId, SubmissionKind kind, string code, ProgrammingLanguage language,
-        int passedTests, int totalTests, ErrorType errorType, long durationMs, DateTime createdAt)
+        int passedTests, int totalTests, ErrorType errorType, long durationMs, DateTime createdAt, Guid? matchId = null)
     {
         Id = id;
         UserId = userId;
         QuestId = questId;
+        MatchId = matchId;
         Kind = kind;
         Code = code;
         Language = language;
@@ -33,6 +34,9 @@ public class Submission
     public Guid Id { get; private set; }
     public Guid UserId { get; private set; }
     public int? QuestId { get; private set; }
+
+    /// <summary>Partida de duelo, quando a tentativa foi um "Testar" na fila de validação.</summary>
+    public Guid? MatchId { get; private set; }
     public SubmissionKind Kind { get; private set; }
     public string Code { get; private set; } = string.Empty;
     public ProgrammingLanguage Language { get; private set; }

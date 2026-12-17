@@ -4,5 +4,8 @@ namespace DevMania.Domain.Enums;
 public enum SubmissionKind
 {
     Run = 1,
-    Submit = 2
+    Submit = 2,
+
+    /// <summary>Envio na fila de validação de um duelo.</summary>
+    Duel = 3
 }
