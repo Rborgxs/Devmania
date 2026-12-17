@@ -1,6 +1,6 @@
 # Deploy (seção 15.5): push em develop → homologação; push em main → produção.
 # 1. Roda os workflows de build e testes (backend.yml e frontend.yml).
-# 2. Publica as imagens da API e do front no GitHub Container Registry, com a tag do commit,
+# 2. Publica as imagens da API, do Workers e do front no GitHub Container Registry, com a tag do commit,
 #    e gera o migration bundle do EF Core.
 # 3. Na VPS, por SSH: grava o .env a partir dos secrets do GitHub Environment, aplica as
 #    migrations e sobe a versão nova (deploy/scripts/deploy.sh).
@@ -37,6 +37,7 @@ jobs:
     outputs:
       api_image: ${{ steps.names.outputs.api }}
       front_image: ${{ steps.names.outputs.front }}
+      workers_image: ${{ steps.names.outputs.workers }}
     steps:
       - uses: actions/checkout@v4
 
@@ -46,6 +47,7 @@ jobs:
           owner="${GITHUB_REPOSITORY_OWNER,,}"
           echo "api=ghcr.io/${owner}/devmania-api:${GITHUB_SHA}" >> "$GITHUB_OUTPUT"
           echo "front=ghcr.io/${owner}/devmania-front:${GITHUB_SHA}" >> "$GITHUB_OUTPUT"
+          echo "workers=ghcr.io/${owner}/devmania-workers:${GITHUB_SHA}" >> "$GITHUB_OUTPUT"
 
       - uses: docker/setup-buildx-action@v3
 
@@ -64,6 +66,16 @@ jobs:
           tags: ${{ steps.names.outputs.api }}
           cache-from: type=gha,scope=api
           cache-to: type=gha,mode=max,scope=api
+
+      - name: Imagem do Workers
+        uses: docker/build-push-action@v6
+        with:
+          context: backend
+          file: backend/src/DevMania.Workers/Dockerfile
+          push: true
+          tags: ${{ steps.names.outputs.workers }}
+          cache-from: type=gha,scope=workers
+          cache-to: type=gha,mode=max,scope=workers
 
       - name: Imagem do front
         uses: docker/build-push-action@v6
@@ -132,6 +144,7 @@ jobs:
         env:
           API_IMAGE: ${{ needs.build.outputs.api_image }}
           FRONT_IMAGE: ${{ needs.build.outputs.front_image }}
+          WORKERS_IMAGE: ${{ needs.build.outputs.workers_image }}
           MYSQL_ROOT_PASSWORD: ${{ secrets.MYSQL_ROOT_PASSWORD }}
           MYSQL_PASSWORD: ${{ secrets.MYSQL_PASSWORD }}
           JWT_KEY: ${{ secrets.JWT_KEY }}
@@ -146,7 +159,7 @@ jobs:
           {
             echo "STACK=${STACK}"
             echo "ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENVIRONMENT}"
-            for name in API_IMAGE FRONT_IMAGE MYSQL_ROOT_PASSWORD MYSQL_PASSWORD JWT_KEY \
+            for name in API_IMAGE FRONT_IMAGE WORKERS_IMAGE MYSQL_ROOT_PASSWORD MYSQL_PASSWORD JWT_KEY \
                         SMTP_HOST SMTP_PORT SMTP_USER SMTP_PASSWORD SMTP_FROM ADMIN_EMAIL; do
               printf "%s='%s'\n" "$name" "${!name}"
             done

@@ -14,19 +14,27 @@ builder.Services.AddInfrastructure(builder.Configuration, isDevelopment: builder
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")!;
 var gameTimeZone = TimeZoneInfo.FindSystemTimeZoneById(GameCalendar.TimeZoneId);
 
-builder.Services.AddQuartz(quartz =>
+// Quartz 4: hosting, DI e o serializador System.Text.Json (padrão) vêm todos no pacote Quartz.
+builder.AddQuartz(quartz =>
 {
-    quartz.SchedulerName = "DevMania";
+    quartz.ConfigureScheduler(scheduler => scheduler.InstanceName = "DevMania");
 
     quartz.UsePersistentStore(store =>
     {
-        // Só texto no JobDataMap; o provedor "MySql" do Quartz usa o MySql.Data, o mesmo do EF Core.
-        store.UseProperties = true;
+        // O provedor "MySql" do Quartz usa o MySql.Data, o mesmo do EF Core (MySql.EntityFrameworkCore).
         store.UseMySql(connectionString);
-        store.UseSystemTextJsonSerializer();
+
+        // Só texto no JobDataMap.
+        store.ConfigureStore(options => options.StoreJobDataAsStrings = true);
+
+        // As tabelas QRTZ_ são criadas pelo próprio Quartz na primeira subida, no schema exato desta
+        // versão (o pacote não traz o script SQL). Só cria o que falta; atualizar o schema numa
+        // versão futura do Quartz é trabalho de migration (Apêndice A.8).
+        store.ProvisionSchema();
     });
 
-    quartz.AddJob<WeeklyLeagueJob>(WeeklyLeagueJob.Key, job => job
+    quartz.AddJob<WeeklyLeagueJob>(job => job
+        .WithIdentity(WeeklyLeagueJob.Key)
         .StoreDurably()
         .WithDescription("Fecha a semana das ligas: promoção, rebaixamento e bits zerados."));
 
@@ -36,7 +44,7 @@ builder.Services.AddQuartz(quartz =>
         .WithIdentity("weekly-league-close-sunday", "leagues")
         .WithCronSchedule("0 0 0 ? * SUN", cron => cron
             .InTimeZone(gameTimeZone)
-            .WithMisfireHandlingInstructionDoNothing()));
+            .WithMisfireInstruction(CronTriggerMisfireInstruction.DoNothing)));
 
     quartz.AddTrigger(trigger => trigger
         .ForJob(WeeklyLeagueJob.Key)
@@ -44,6 +52,6 @@ builder.Services.AddQuartz(quartz =>
         .StartNow());
 });
 
-builder.Services.AddQuartzHostedService(options => options.WaitForJobsToComplete = true);
+builder.AddQuartzHostedService(options => options.WaitForJobsToComplete = true);
 
 builder.Build().Run();

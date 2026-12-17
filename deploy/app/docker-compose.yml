@@ -1,4 +1,4 @@
-# Pilha de um ambiente (homologação ou produção): API, front (SSR) e MySQL.
+# Pilha de um ambiente (homologação ou produção): API, Workers (jobs), front (SSR) e MySQL.
 # Os dois ambientes usam este mesmo arquivo na mesma VPS, cada um com sua pasta, seu .env e seu
 # nome de projeto, e por isso com containers, volumes e banco separados (seção 15.1):
 #
@@ -64,6 +64,21 @@ services:
       edge:
         aliases:
           - ${STACK:?defina STACK (staging ou production)}-api
+
+  # Jobs do Quartz.NET (seção 7.3), como o fechamento semanal das ligas. Só na rede interna, sem
+  # porta. O Workers é um Generic Host: lê DOTNET_ENVIRONMENT, não ASPNETCORE_ENVIRONMENT.
+  # O deploy.sh só o sobe depois do migrate. As tabelas QRTZ_ o próprio Quartz cria na primeira subida.
+  workers:
+    image: ${WORKERS_IMAGE:?defina WORKERS_IMAGE no .env}
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      <<: *api-environment
+      DOTNET_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT}
+    networks:
+      - internal
 
   # Migrations do EF Core (seção 15.4): o pipeline envia o migration bundle (efbundle) e o
   # deploy.sh roda `docker compose run --rm migrate` antes de subir a nova API.

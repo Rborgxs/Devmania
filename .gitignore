@@ -13,7 +13,7 @@ npm-debug.log
 yarn-error.log
 
 # Angular
-.angular/cache
+**/.angular/cache/
 .sass-cache/
 connect.lock
 coverage/

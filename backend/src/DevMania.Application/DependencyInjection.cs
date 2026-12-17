@@ -24,13 +24,8 @@ public static class DependencyInjection
         services.AddScoped<PracticeService>();
         services.AddScoped<TerminalService>();
 
-        // Duelos (fase 3): estado ao vivo em memória (singletons) e gravações por escopo.
-        services.AddSingleton<MatchRegistry>();
-        services.AddSingleton<MatchmakingQueue>();
-        services.AddSingleton<DuelCoordinator>();
-        services.AddSingleton<MatchmakingService>();
+        // Duelos (fase 3): gravações e consultas por escopo. O estado ao vivo fica em AddLiveDuels.
         services.AddScoped<DuelPersistence>();
-        services.AddScoped<PlacementService>();
         services.AddScoped<MatchQueryService>();
         services.AddScoped<DuelProblemAdminService>();
 
@@ -39,6 +34,22 @@ public static class DependencyInjection
         services.AddScoped<WeeklyCloseService>();
         services.AddScoped<ShopService>();
         services.AddScoped<DevWalletService>();
+
+        return services;
+    }
+
+    /// <summary>
+    /// Duelos ao vivo: estado em memória (singletons), fila e colocação. Dependem das abstrações de
+    /// tempo real (<c>IDuelNotifier</c>, <c>IMatchmakingNotifier</c>, <c>IValidationScheduler</c>),
+    /// que só a Api implementa (SignalR). Por isso o Workers não chama este método.
+    /// </summary>
+    public static IServiceCollection AddLiveDuels(this IServiceCollection services)
+    {
+        services.AddSingleton<MatchRegistry>();
+        services.AddSingleton<MatchmakingQueue>();
+        services.AddSingleton<DuelCoordinator>();
+        services.AddSingleton<MatchmakingService>();
+        services.AddScoped<PlacementService>();
 
         return services;
     }

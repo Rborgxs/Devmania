@@ -4,12 +4,13 @@
 
 O DevMania é um RPG em pixel art para programadores **estudarem, praticarem com problemas reais e competirem**. O jogador cria um personagem, escolhe um mestre que o guia e resolve desafios de programação para ganhar ouro, subir de liga e personalizar o seu mundo.
 
-Esta versão entrega as **fases 1 a 3** do roadmap:
+Esta versão entrega as **fases 1 a 4** do roadmap:
 - a conta do jogador (cadastro com verificação de e-mail, login e perfil);
 - a **Prática**: quests diárias, desafio semanal, dicas pagas, terminal e verificação do código num sandbox isolado;
-- os **duelos do modo Fit** em tempo real e a **colocação** que define a liga inicial.
+- os **duelos do modo Fit** em tempo real e a **colocação** que define a liga inicial;
+- as **ligas semanais** (bits, grupos de 30, promoção e rebaixamento) e a **loja** da Oficina, com inventário e equipamento.
 
-Ligas semanais, bits, baús, loja e mundo são as fases seguintes. As regras deles já estão no [documento de arquitetura](arquitetura.md), e as que são puras (bits, ligas) já estão implementadas e testadas no Domain.
+Modos Fix e Style, mundo, joias pagas e social são as fases seguintes. As regras deles estão no [documento de arquitetura](arquitetura.md).
 
 ## 2. Funcionalidades desta versão
 
@@ -31,6 +32,11 @@ Ligas semanais, bits, baús, loja e mundo são as fases seguintes. As regras del
 | Pular problema (com aceite do adversário), desistir, chat com emojis e denúncia | Tela do duelo |
 | Aviso de queda e reconexão com o estado e o rascunho de volta | Tela do duelo |
 | Pop-up de fim de partida: resultado, ouro, saldo e rating (quando visível) | Tela do duelo |
+| Semana da liga: bits, partidas, progresso até o grupo e tempo até a virada | Ligas (`/ligas`, pela Arena → "Ranking da semana") |
+| Ranking do grupo de 30 com as zonas de subida e descida | Ligas → "Meu grupo" |
+| Ranking global do Cristal (100 vagas) | Ligas → "Cristal (top global)" |
+| Catálogo com filtros, compra com ouro ou joias | Oficina → Loja |
+| Itens comprados e equipamento por slot | Oficina → Inventário |
 
 ## 3. Regras de negócio
 
@@ -112,7 +118,9 @@ Ligas semanais, bits, baús, loja e mundo são as fases seguintes. As regras del
 
 ### 3.6 Economia
 
-- O jogo tem duas moedas: **ouro** (comum) e **joias** (premium; a compra chega numa fase posterior). Não existe XP.
+- O jogo tem duas moedas: **ouro** (comum) e **joias** (premium; a compra com dinheiro chega na fase 6). Não existe XP.
+- **Ganhos de ouro:** quest fácil 10, média 20, difícil 40; desafio semanal nível × 10; vitória em duelo ranqueado 30, derrota 10.
+- **Gastos:** dicas da Prática (ouro) e itens da loja (ouro ou joias, seção 3.9).
 - Todo movimento de ouro e joias é gravado no **livro-razão**, com usuário, moeda, valor, motivo, referência e saldo depois do lançamento.
   - O saldo nunca fica negativo.
   - O front nunca altera saldo: ele só mostra o valor devolvido pela API.
@@ -150,15 +158,57 @@ Os duelos são em tempo real (SignalR) e **sempre em JavaScript**. O servidor é
 
 **Recompensas e rating:**
 - **Vitória: 30 de ouro. Derrota: 10 de ouro.** Tudo passa pelo livro-razão.
-- O rating do Fit muda pelo Elo (seção 3.8). Nas ligas da base (Madeira e Pedra) o rating **não aparece** para o jogador.
+- O rating do Fit muda pelo Elo (seção 3.10). Nas ligas da base (Madeira e Pedra) o rating **não aparece** para o jogador.
 
 **Chat e denúncia:**
 - Chat da partida com até **200 caracteres** por mensagem e um conjunto fixo de emojis.
 - Denúncia por ofensa, trapaça, abandono ou outro motivo, com comentário opcional (até 500 caracteres). Fica disponível durante e depois da partida, e não existe contra o bot.
 
-### 3.8 Regras já implementadas para as próximas fases
+### 3.8 Ligas semanais
 
-Estas regras estão no Domain, cobertas por testes. O Elo, o K e a colocação já são usados pelos duelos; bits e ligas entram na fase 4:
+A liga é o placar da semana. A semana vai de **domingo 0h a domingo 0h** (horário de São Paulo), e cada partida ranqueada conta para ela.
+
+**Bits:**
+- Vitória **100**, +**25** na vitória por 2 a 0; derrota **0**, +**10** na derrota com uma rodada vencida.
+- Multiplicador do modo: Fit ×1,0, Fix ×1,2, Style ×1,1 (o Style pode dar meio bit).
+- Só as **20 primeiras** partidas da semana somam bits. As outras contam só para o mínimo de 5.
+- Nas ligas do topo (Ametista, Diamante e Cristal) não há bits: o ranking é pelo **rating geral**.
+- Quem desiste na 1ª rodada não tem a partida contada: nem bits, nem o mínimo.
+
+**Grupo:**
+- Na **5ª partida** da semana, o jogador entra num grupo de até **30** jogadores da mesma divisão. Antes disso, a tela mostra o progresso ("faltam 3 partidas").
+- Ordem do ranking: mais bits; empate pelo maior rating geral; depois quem entrou primeiro no grupo. No topo: rating geral, depois entrada.
+- **Cristal:** um ranking global único. As **100 primeiras** vagas ficam no Cristal; quem passa da 100ª volta para Diamante 1.
+
+**Virada da semana (domingo 0h):**
+
+| Liga | Sobem | Descem |
+|---|---|---|
+| Madeira | 1º ao 10º | ninguém (proteção do iniciante) |
+| Pedra | 1º ao 8º | 28º ao 30º |
+| Safira | 1º ao 6º | 26º ao 30º |
+| Rubi | 1º ao 4º | 26º ao 30º |
+| Ametista | 1º ao 3º | 26º ao 30º |
+| Diamante | 1º e 2º | 26º ao 30º |
+
+- Num grupo com menos de 30, as zonas encolhem na mesma proporção (por exemplo, 9 jogadores em Safira: sobem 2, descem 2).
+- Sobe ou desce **uma divisão**. Da divisão 1 vai para a divisão mais baixa da liga seguinte (Madeira 1 → Pedra 4); da mais baixa, para a divisão 1 da anterior.
+- Quem jogou **menos de 5** partidas fica **fora do ranking** e permanece na mesma divisão.
+- Os bits voltam a **zero** na semana nova.
+
+**O que cada liga libera:** Fit desde Madeira; Fix a partir de Safira; Style a partir de Rubi; torneios a partir de Safira. (Fix, Style e torneios aparecem bloqueados até as fases seguintes.)
+
+### 3.9 Loja e inventário
+
+- O catálogo da Oficina tem armas, elmos, armaduras, roupas, capas, botas e pets.
+- **Comum, Incomum e Rara** custam **ouro**; **Épica, Lendária e Mítica** custam **joias**.
+- A compra confere o saldo, debita no livro-razão e entrega o item numa só transação. Sem saldo, nada acontece. Duas compras ao mesmo tempo nunca gastam o mesmo saldo, e o mesmo item não é comprado duas vezes.
+- **Equipamento:** um item por slot (arma, cabeça, tronco, costas, pés e pet). Equipar troca o que estava no slot; o slot também pode ficar vazio. Armaduras e roupas dividem o tronco.
+- A arte dos itens no avatar chega na fase 5.
+
+### 3.10 Regras de cálculo
+
+Estas regras estão no Domain, cobertas por testes:
 
 | Regra | Resumo |
 |---|---|
@@ -174,7 +224,7 @@ Estas regras estão no Domain, cobertas por testes. O Elo, o K e a colocação j
 - Login com Google e GitHub (os botões avisam que chega em breve).
 - Chat livre com o mestre e discussão da comunidade (a aba do mestre mostra só as dicas).
 - Modos Fix e Style, duelo casual e torneios.
-- Ligas semanais (promoção e rebaixamento), bits, baús e o job semanal (Quartz.NET).
+- Baús da Arena.
 - Histórico de partidas na tela (a API já tem `GET /matches/history`).
-- Loja, mapa, guildas e pagamentos com Mercado Pago.
-- Na Arena, baús e barra de elo ainda usam dados de exemplo; Academia, Taberna e Oficina também.
+- Mapa, avatar em camadas, guildas e compra de joias com Mercado Pago.
+- Na Arena, baús e barra de elo ainda usam dados de exemplo; Academia e Taberna também. Na Oficina, as abas Avatar e Perfil.

@@ -1266,7 +1266,7 @@ As fases não têm datas: cada uma pode ocupar uma ou mais sprints do Scrum, com
 
 ## Apêndice A: decisões de implementação
 
-Decisões tomadas em 16/12/2026, ao começar as fases 1 e 2 (A.1 a A.5), e na fase 3 (A.6 e A.7). Elas completam ou ajustam o texto acima.
+Decisões tomadas em 16/12/2026, ao começar as fases 1 e 2 (A.1 a A.5), na fase 3 (A.6 e A.7) e na fase 4 (A.8). Elas completam ou ajustam o texto acima.
 
 ### A.1 Regras de jogo
 
@@ -1299,6 +1299,11 @@ Decisões tomadas em 16/12/2026, ao começar as fases 1 e 2 (A.1 a A.5), e na fa
 | Nova tabela `QuestHintUnlocks` (UserId, QuestId, HintOrder) | Guardar quais dicas o jogador já comprou |
 | Nova tabela `TerminalCommands` (Command, Response) | Lista de comandos válidos do CMD (seção 10.6) |
 | Nova tabela `EmailVerificationCodes` (Email, CodeHash, ExpiresAt, Attempts) | Verificação de e-mail do cadastro |
+| `Weeks` virou `LeagueWeeks` (StartsAt, EndsAt, Status, ClosedAt) | Nome sem ambiguidade com o desafio semanal da Prática |
+| `LeagueGroups` ganha `MemberCount` e `Version` (token de concorrência) | Dois jogadores não ocupam a última vaga do grupo ao mesmo tempo |
+| `LeagueGroupMembers` ganha `WeekId`, `GroupId` nulo, `League`, `Division`, `MatchesPlayed`, `Outcome` e `OverallRatingAtClose`; `Bits` é decimal | A linha nasce na 1ª partida da semana, antes de existir grupo (A.8); `MatchesPlayed` conta o mínimo de 5 e `MatchesCounted` as 20 que somam bits |
+| `Items` ganha `Name`, `Description` e `IsActive`; um só preço (`PriceGold` ou `PriceJewel`, CHECK) | A moeda vem da raridade (A.8) |
+| `LedgerReason.DevGrant` | Crédito de teste, só no Development (A.8) |
 
 ### A.4 Estrutura e ferramentas
 
@@ -1343,5 +1348,27 @@ Decisões de 17/12/2026, ao montar o deploy da seção 15:
 - **Um Piston só**, compartilhado pelos dois ambientes (`sandbox/`), na rede Docker `edge` e preso em `127.0.0.1:2000` no host para o túnel SSH do desenvolvimento.
 - **Nginx e certbot** (`deploy/edge`) atendem os dois domínios; os certificados são do Let's Encrypt.
 - **Pipeline** (`.github/workflows/deploy.yml`): `develop` → homologação, `main` → produção, usando GitHub Environments com os secrets de cada ambiente. As imagens vão para o GitHub Container Registry; as migrations rodam por migration bundle num container na rede interna, antes de subir a API.
-- **Workers fora do deploy até a fase 4**: o projeto ainda não tem jobs; o Quartz.NET entra com o primeiro job (o fechamento semanal das ligas).
+- **Workers no deploy desde a fase 4**: o serviço `workers` do Compose roda os jobs do Quartz.NET (o primeiro é o fechamento semanal das ligas), só na rede interna, com imagem própria no GHCR (`devmania-workers`). Sobe depois das migrations.
 - **Backup**: `mysqldump` diário com 14 dias de retenção na VPS. O destino fora da VPS (seção 15.4) ainda não foi escolhido.
+
+### A.8 Ligas e economia (fase 4)
+
+Decisões de 17/12/2026 que completam as seções 5.1, 5.4, 6 e 11.5, como estão em `LeagueRules`, `WeeklyRanking`, `LeagueEntities` e `ShopEntities` (Domain) e em `LeagueService`, `WeeklyCloseService` e `ShopService` (Application), com testes:
+
+| # | Ponto | Decisão |
+|---|---|---|
+| 1 | Semana | De domingo 0h a domingo 0h no fuso de São Paulo, gravada em UTC (`LeagueWeeks`). Os bits ficam na linha da semana; a semana nova começa do zero, sem apagar nada. |
+| 2 | Entrada no grupo | A linha do jogador nasce na 1ª partida ranqueada da semana, ainda sem grupo. **Na 5ª partida** ele entra num grupo aberto da sua divisão (até 30) ou abre um novo. Antes disso, a tela mostra só o progresso. Enquanto a semana anterior não fechar, ninguém entra em grupo, porque a divisão ainda pode mudar. |
+| 3 | Bits | `BitsCalculator` com o multiplicador do modo, em **decimal** (o Style gera meio bit: 125 × 1,1 = 137,5). Só as **20 primeiras** partidas da semana somam; as seguintes contam só para o mínimo de 5. Nas ligas do topo a partida conta, mas sem bits. |
+| 4 | Desistência na 1ª rodada | Não conta para a semana de quem desistiu: nem bits, nem o mínimo de 5 (coerente com A.6.3). |
+| 5 | Grupo incompleto | As zonas são **proporcionais** ao tamanho do grupo: zona × membros ÷ 30, arredondando 0,5 para cima. Com 30, valem as da seção 5.4. Se as zonas se sobrepõem, a promoção vence. |
+| 6 | Desempate | Base e meio: bits, depois rating geral, depois quem entrou primeiro no grupo. Topo: rating geral, depois entrada no grupo. |
+| 7 | Cristal | Um grupo **global** por semana, sem limite de membros. Fecha pelo rating geral: quem passa da 100ª posição volta para Diamante 1. A tela mostra as 100 vagas e a linha do jogador. |
+| 8 | Fechamento | `WeeklyCloseService`: cada grupo fecha na sua transação (ordena, aplica as zonas e sobe ou desce o jogador), depois o Cristal, depois quem ficou abaixo de 5 partidas é marcado `NotRanked` (permanece na divisão) e a semana é fechada. É **idempotente**: rodar de novo não muda nada, e uma virada perdida é feita na próxima execução. |
+| 9 | Job | `WeeklyLeagueJob` no **Workers** (Quartz.NET), domingo à 0h em São Paulo, e uma vez ao iniciar. Quartz.NET **4**: hosting, DI e o serializador System.Text.Json vêm no próprio pacote `Quartz`. Store persistente no MySQL; as tabelas `QRTZ_` são criadas pelo **próprio Quartz** na primeira subida (`ProvisionSchema`), no schema exato da versão instalada, porque o pacote não traz o script SQL. Ele só cria o que falta: ao atualizar o Quartz para uma versão que mude o schema, a mudança vai numa migration. |
+| 10 | Modos e torneios por liga | `UnlockedModes` e `CanJoinTournaments` vão em `GET /players/me`. O matchmaking recusa um modo ainda bloqueado na liga do jogador. |
+| 11 | Moeda pela raridade | Comum, Incomum e Rara custam **ouro**; Épica, Lendária e Mítica custam **joias**. Cada item tem um preço só. No seed (os 17 itens do protótipo), as raridades de joia custam o valor do protótipo ÷ 10. |
+| 12 | Compra | Numa transação: confere o saldo, lança no livro-razão (`ItemPurchase`) e grava o inventário. O `Version` do perfil impede gasto duplo; a chave (UserId, ItemId) do inventário impede o mesmo item duas vezes. |
+| 13 | Slots | `Weapon`, `Head`, `Torso`, `Back`, `Feet` e `Pet`, um item por slot (`EquippedItems` única por UserId e Slot). Armaduras e roupas dividem o `Torso`. A arte (`AssetUrl`) chega com o avatar em camadas, na fase 5. |
+| 14 | Rotas | A loja ficou em `GET /shop/items`, `POST /shop/items/{id}/purchase`, `GET /inventory` e `PUT`/`DELETE /inventory/equipment/{slot}`, no lugar de `/items` e `/equipment/{slot}` da seção 12. |
+| 15 | Ferramentas de teste | Só no Development e no ambiente Testing: `POST /api/v1/dev/leagues/close-week` (a semana atual termina agora e passa pelo mesmo fechamento do job) e `POST /api/v1/dev/wallet/grant` (crédito de ouro ou joias com o motivo `DevGrant`). Em Staging e Production as rotas não existem. |

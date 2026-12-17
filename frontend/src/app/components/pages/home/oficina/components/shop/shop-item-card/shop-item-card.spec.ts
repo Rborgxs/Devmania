@@ -1,7 +1,23 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { ShopItemCard } from './shop-item-card';
-import { ShopService } from '../../../../../../../services/shop';
+import { ShopItem } from '../../../../../../../models/shop-item';
+
+// O catálogo vem da API (o ShopService começa vazio): o card recebe um item fixo no formato do DTO.
+const ITEM: ShopItem = {
+  id: 4,
+  name: 'Arco da Precisão',
+  description: 'Acerta o alvo com exatidão de tipo.',
+  type: 'Skin',
+  slot: 'Weapon',
+  rarity: 'Common',
+  currency: 'Gold',
+  price: 90,
+  assetUrl: null,
+  layerOrder: 50,
+  owned: false,
+  equipped: false
+};
 
 describe('ShopItemCard', () => {
   let component: ShopItemCard;
@@ -13,8 +29,7 @@ describe('ShopItemCard', () => {
     }).compileComponents();
 
     fixture = TestBed.createComponent(ShopItemCard);
-    // Inputs obrigatórios, com os dados de exemplo da tela.
-    fixture.componentRef.setInput('item', TestBed.inject(ShopService).items()[0]);
+    fixture.componentRef.setInput('item', ITEM);
     component = fixture.componentInstance;
     await fixture.whenStable();
   });
@@ -24,6 +39,9 @@ describe('ShopItemCard', () => {
   });
 
   it('renders the given data', () => {
-    expect(fixture.nativeElement.textContent).toContain(TestBed.inject(ShopService).items()[0].name);
+    const text = fixture.nativeElement.textContent as string;
+    expect(text).toContain(ITEM.name);
+    expect(text).toContain('Comum');
+    expect(text).toContain('90 de ouro');
   });
 });

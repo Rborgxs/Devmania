@@ -12,6 +12,9 @@
         @if (fitRating() !== null) {
           <span class="arena-profile-block__league-name">· Rating Fit {{ fitRating() }}</span>
         }
+        @if (hasLeague()) {
+          <a class="arena-profile-block__league-link" routerLink="/ligas">Ranking da semana</a>
+        }
       </div>
     </div>
   </div>

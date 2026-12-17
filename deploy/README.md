@@ -12,8 +12,8 @@ Uma VPS Linux com Docker roda os dois ambientes (seção 15.3 da arquitetura):
    ┌─────────────▼───┐   ┌─────▼───────────────┐
    │ devmania-       │   │ devmania-staging    │   rede "edge" (externa)
    │ production      │   │  front · api        │──────────┐
-   │  front · api    │   │  mysql (interno)    │          │
-   │  mysql (interno)│   └─────────────────────┘   ┌──────▼──────┐
+   │  front · api    │   │  workers · mysql    │          │
+   │  workers · mysql│   └─────────────────────┘   ┌──────▼──────┐
    └────────┬────────┘                             │ Piston      │ sandbox/
             └──────────────────────────────────────►  (1 só)     │
                                                    └─────────────┘
@@ -23,9 +23,9 @@ Uma VPS Linux com Docker roda os dois ambientes (seção 15.3 da arquitetura):
 |---|---|---|
 | `deploy/edge/` | Nginx e certbot | Uma vez, à mão |
 | `sandbox/` | Piston compartilhado | Uma vez, à mão |
-| `deploy/app/` | API, front e MySQL de um ambiente | A cada push, pelo pipeline (`.github/workflows/deploy.yml`) |
+| `deploy/app/` | API, Workers, front e MySQL de um ambiente | A cada push, pelo pipeline (`.github/workflows/deploy.yml`) |
 
-O Workers (jobs do Quartz.NET) ainda não entra: ele só ganha jobs na fase 4.
+O Workers roda os jobs do Quartz.NET, como o fechamento semanal das ligas (domingo à 0h em São Paulo). Ele fica só na rede interna, sem porta, e guarda os agendamentos nas tabelas `QRTZ_` do MySQL do ambiente, que o próprio Quartz cria na primeira subida.
 
 ## 1. Preparar a VPS (uma vez)
 
@@ -101,11 +101,11 @@ Para gerar senhas e a chave: `openssl rand -base64 48`.
 A cada push em `develop` (homologação) ou `main` (produção):
 
 1. roda `backend.yml` e `frontend.yml` (build e testes);
-2. publica `ghcr.io/<dono>/devmania-api:<sha>` e `ghcr.io/<dono>/devmania-front:<sha>` e gera o migration bundle (`efbundle`);
+2. publica `ghcr.io/<dono>/devmania-api:<sha>`, `ghcr.io/<dono>/devmania-workers:<sha>` e `ghcr.io/<dono>/devmania-front:<sha>` e gera o migration bundle (`efbundle`);
 3. por SSH, envia `docker-compose.yml`, `deploy.sh`, `efbundle` e o `.env` (gerado dos secrets, `chmod 600`) para `~/devmania/<ambiente>/`;
-4. roda `deploy.sh`: baixa as imagens, garante o MySQL de pé, aplica as migrations, sobe API e front e confere o `/health`.
+4. roda `deploy.sh`: baixa as imagens, garante o MySQL de pé, aplica as migrations, sobe API, Workers e front e confere o `/health`.
 
-Para voltar uma versão, rode de novo o workflow de um commit anterior (**Actions → deploy → Re-run**), ou edite `API_IMAGE`/`FRONT_IMAGE` no `.env` da VPS e rode `docker compose -p devmania-<ambiente> up -d`. Migrations não voltam sozinhas.
+Para voltar uma versão, rode de novo o workflow de um commit anterior (**Actions → deploy → Re-run**), ou edite `API_IMAGE`/`WORKERS_IMAGE`/`FRONT_IMAGE` no `.env` da VPS e rode `docker compose -p devmania-<ambiente> up -d`. Migrations não voltam sozinhas.
 
 ## 6. Backup
 
@@ -123,5 +123,6 @@ O script guarda 14 dias de `mysqldump` na VPS. **O envio para fora da VPS ainda 
 cd ~/devmania/production
 docker compose -p devmania-production ps
 docker compose -p devmania-production logs -f api
+docker compose -p devmania-production logs -f workers
 docker compose -p devmania-production exec mysql sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" devmania'
 ```

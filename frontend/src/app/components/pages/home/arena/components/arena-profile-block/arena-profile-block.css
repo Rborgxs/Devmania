@@ -73,6 +73,18 @@
   font-size: 0.78rem;
 }
 
+.arena-profile-block__league-link {
+  font-family: var(--fonte-std);
+  color: var(--color-yellow-primary);
+  font-size: 0.78rem;
+  text-decoration: underline;
+}
+
+.arena-profile-block__league-link:hover,
+.arena-profile-block__league-link:focus-visible {
+  color: var(--color-yellow-secundary);
+}
+
 .arena-profile-block__elo {
   display: flex;
   align-items: center;

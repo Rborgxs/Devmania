@@ -14,12 +14,12 @@ public sealed class WeeklyLeagueJob(IServiceScopeFactory scopes, GameCalendar ca
 {
     public static readonly JobKey Key = new("weekly-league-close", "leagues");
 
-    public async Task Execute(IJobExecutionContext context)
+    public async ValueTask Execute(IJobExecutionContext context, CancellationToken cancellationToken)
     {
         await using var scope = scopes.CreateAsyncScope();
         var close = scope.ServiceProvider.GetRequiredService<WeeklyCloseService>();
 
-        var report = await close.CloseDueWeeksAsync(calendar.UtcNow, context.CancellationToken);
+        var report = await close.CloseDueWeeksAsync(calendar.UtcNow, cancellationToken);
 
         logger.LogInformation(
             "Virada das ligas: {Closed} semana(s) fechada(s); semana atual {WeekId} ({StartsAt:u} a {EndsAt:u}); {Placed} jogador(es) colocados em grupos",

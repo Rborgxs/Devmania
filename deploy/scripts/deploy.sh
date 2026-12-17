@@ -4,7 +4,7 @@
 # o migration bundle (efbundle) da versão nova.
 #
 # Ordem (seção 15.4): baixa as imagens → garante o MySQL de pé → aplica as migrations → sobe a
-# API e o front novos → confere o /health.
+# API, o Workers e o front novos → confere o /health.
 set -euo pipefail
 
 cd "$(dirname "$0")"
@@ -18,7 +18,7 @@ PROJECT="devmania-${STACK}"
 compose() { docker compose -p "$PROJECT" "$@"; }
 
 echo "==> ${PROJECT}: baixando imagens"
-compose pull api front
+compose pull api workers front
 
 echo "==> ${PROJECT}: banco"
 compose up -d --wait mysql
@@ -27,8 +27,8 @@ echo "==> ${PROJECT}: migrations"
 chmod +x efbundle
 compose run --rm migrate
 
-echo "==> ${PROJECT}: subindo API e front"
-compose up -d --remove-orphans api front
+echo "==> ${PROJECT}: subindo API, Workers e front"
+compose up -d --remove-orphans api workers front
 
 echo "==> ${PROJECT}: conferindo o /health"
 for attempt in $(seq 1 20); do

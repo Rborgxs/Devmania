@@ -1,6 +1,6 @@
 # DevMania: modelo de dados
 
-Banco **MySQL 8** (charset `utf8mb4`), modelado com **EF Core 10** (code-first) e o provedor oficial da Oracle. As tabelas abaixo são as das fases 1 e 2, criadas pela migration `Inicial` (`backend/src/DevMania.Infrastructure/Data/Migrations`). O modelo completo das próximas fases está na seção 11 do [documento de arquitetura](arquitetura.md).
+Banco **MySQL 8** (charset `utf8mb4`), modelado com **EF Core 10** (code-first) e o provedor oficial da Oracle. As tabelas abaixo são as das fases 1, 2 e 4, criadas pelas migrations `Inicial` e `Fase4LigasEconomia` (`backend/src/DevMania.Infrastructure/Data/Migrations`). As tabelas de duelo da fase 3 (migration `Fase3Duelos`) seguem a seção 11.2 do [documento de arquitetura](arquitetura.md), que também tem o modelo completo das próximas fases.
 
 ## 1. Diagrama
 
@@ -25,6 +25,14 @@ erDiagram
     Quests ||--o{ QuestHintUnlocks : ""
     Quests ||--o{ QuestCompletions : ""
     Quests ||--o{ Submissions : ""
+
+    LeagueWeeks ||--o{ LeagueGroups : agrupa
+    LeagueWeeks ||--o{ LeagueGroupMembers : "uma linha por jogador"
+    LeagueGroups |o--o{ LeagueGroupMembers : "até 30"
+    Users ||--o{ LeagueGroupMembers : joga
+    Items ||--o{ Inventory : aparece_em
+    Users ||--o{ Inventory : possui
+    Inventory ||--o| EquippedItems : "equipado no slot"
 ```
 
 ## 2. Tabelas
@@ -45,12 +53,18 @@ erDiagram
 | `PlayerModeRatings` | UserId + Mode (PK), Rating, MatchesPlayed, LastPlayedAt, InactivityBoostLeft | 3 linhas por jogador, todas começando em 500. Índice (Mode, Rating) para o matchmaking |
 | `PlayerLeagues` | UserId (PK), League, Division, PlacementDone | Liga nula até a colocação |
 | `GameModes` | Mode (PK), BitsMultiplier, RoundTimeMinutes | Seed: Fit 1.0/10 min, Fix 1.2/10 min, Style 1.1 (tempo por liga) |
+| `LeagueWeeks` | Id, StartsAt (único), EndsAt, Status, ClosedAt | Semana de domingo 0h a domingo 0h (São Paulo), em UTC. Índice (Status, EndsAt) para o job achar as semanas vencidas |
+| `LeagueGroups` | Id, WeekId (FK), League, Division, MemberCount, CreatedAt, ClosedAt, **Version** | Até 30 membros (o Cristal é um grupo global sem limite). `Version` impede duas entradas na última vaga |
+| `LeagueGroupMembers` | Id, WeekId (FK), UserId (FK), GroupId (FK, nulo), League, Division, Bits (decimal 7,1), MatchesCounted, MatchesPlayed, CreatedAt, JoinedAt, FinalPosition, Outcome, OverallRatingAtClose | Uma linha por jogador e semana (índice único). Nasce na 1ª partida; ganha grupo na 5ª |
 
 ### 2.3 Economia
 
 | Tabela | Campos principais | Observações |
 |---|---|---|
-| `LedgerEntries` | Id, UserId, Currency, Amount, Reason, RefType, RefId, BalanceAfter, CreatedAt | Livro-razão imutável. Motivos: `SignupBonus`, `QuestReward`, `HintPurchase` |
+| `LedgerEntries` | Id, UserId, Currency, Amount, Reason, RefType, RefId, BalanceAfter, CreatedAt | Livro-razão imutável. Motivos: `SignupBonus`, `QuestReward`, `HintPurchase`, `DuelReward`, `ItemPurchase` e `DevGrant` (só no Development) |
+| `Items` | Id, Name, Description, Type (Skin, Pet), Slot, Rarity, PriceGold, PriceJewel, AssetUrl, LayerOrder, IsActive | Um preço só: ouro até Rara, joias de Épica para cima |
+| `Inventory` | UserId + ItemId (PK), AcquiredAt | A chave impede o mesmo item duas vezes |
+| `EquippedItems` | UserId + Slot (PK), ItemId | Um item por slot; FK (UserId, ItemId) para `Inventory`: só se equipa o que se tem |
 
 ### 2.4 Prática
 
@@ -82,6 +96,11 @@ erDiagram
 | Rating não negativo | `CHECK (Rating >= 0)` |
 | Testes coerentes | `CHECK (PassedTests <= TotalTests)` em `Submissions` |
 | Lançamento sem valor zero | `CHECK (Amount <> 0)` em `LedgerEntries` |
+| Compra sem gasto duplo | Débito, lançamento e inventário na mesma transação; `Version` do perfil e PK (UserId, ItemId) em `Inventory` |
+| Um preço por item | `CHECK`: exatamente um entre `PriceGold` e `PriceJewel`, positivo |
+| Grupo de no máximo 30 | `CHECK (MemberCount <= 30)` fora do Cristal; `Version` em `LeagueGroups` |
+| Bits e partidas coerentes | `CHECK (Bits >= 0)`, `MatchesCounted` de 0 a 20 e `MatchesPlayed >= MatchesCounted` |
+| Uma semana por início | Índice único em `LeagueWeeks.StartsAt` |
 
 ## 4. Conteúdo inicial (seed)
 
@@ -94,10 +113,15 @@ erDiagram
 | Testes | 78 (3 públicos e 3 ocultos por problema) | idem |
 | Código inicial | 39 (3 linguagens por problema) | idem |
 | Dicas | 39 (3 por problema) | idem |
+| Itens da loja | 17 (12 skins e 5 pets) | `Data/Seed/ShopSeed.cs` |
 
 Os valores esperados dos testes foram conferidos rodando soluções de referência pelo próprio harness do sandbox.
 
-## 5. Migrations
+## 5. Tabelas do Quartz.NET
+
+Os jobs do Workers (seção 7.3 da arquitetura) guardam agendamentos e gatilhos no mesmo banco, nas tabelas `QRTZ_` (`QRTZ_JOB_DETAILS`, `QRTZ_TRIGGERS`, `QRTZ_CRON_TRIGGERS`, `QRTZ_LOCKS` e as demais). Elas não são mapeadas pelo EF Core nem criadas por migration: o próprio Quartz 4 cria o que falta na primeira subida do Workers (`ProvisionSchema`, Apêndice A.8), no schema exato da versão instalada. Por isso o usuário do banco precisa poder criar tabelas, como já precisa para as migrations.
+
+## 6. Migrations
 
 | Ação | Comando (dentro de `backend/`) |
 |---|---|

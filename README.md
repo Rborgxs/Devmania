@@ -2,13 +2,13 @@
 <img src="./frontend/src/app/assets/logo_nome_devmania.png" alt="Logo do DevMania" height="300px">
 <h1>Um mundo feito por devs e para devs</h1>
 
-![Status](https://img.shields.io/badge/Status-Fase%203%20(Duelos)-8a3503?style=for-the-badge)
+![Status](https://img.shields.io/badge/Status-Fase%204%20(Ligas%20e%20loja)-8a3503?style=for-the-badge)
 ![.NET](https://img.shields.io/badge/.NET-10-8a3503?style=for-the-badge&logo=dotnet&logoColor=white)
 ![Angular](https://img.shields.io/badge/Angular-21-8a3503?style=for-the-badge&logo=angular&logoColor=white)
 ![MySQL](https://img.shields.io/badge/MySQL-8-8a3503?style=for-the-badge&logo=mysql&logoColor=white)
 </div>
 
-O **DevMania** é um RPG em pixel art para programadores estudarem, praticarem com problemas reais e competirem. Esta entrega cobre as **fases 1 a 3** do roadmap: a fundação da API, a **Prática** (quests diárias, desafio semanal, dicas pagas em ouro, terminal e execução de código num sandbox isolado) e os **duelos do Fit em tempo real**, com fila ranqueada e colocação.
+O **DevMania** é um RPG em pixel art para programadores estudarem, praticarem com problemas reais e competirem. Esta entrega cobre as **fases 1 a 4** do roadmap: a fundação da API, a **Prática** (quests diárias, desafio semanal, dicas pagas em ouro, terminal e execução de código num sandbox isolado), os **duelos do Fit em tempo real**, com fila ranqueada e colocação, e as **ligas semanais** (bits, grupos de 30, promoção e rebaixamento pelo job de domingo) com a **loja** da Oficina (compra com ouro ou joias, inventário e equipamento).
 
 - Arquitetura completa: [docs/arquitetura.md](docs/arquitetura.md)
 - Regras de negócio: [docs/funcional.md](docs/funcional.md)
@@ -40,12 +40,12 @@ devmania/
 ├── backend/                         # Solução C# (abre no Visual Studio: DevMania.sln)
 │   ├── src/
 │   │   ├── DevMania.Domain/         # Entidades e regras puras (Elo, K, bits, ligas, colocação, recompensas)
-│   │   ├── DevMania.Application/    # Casos de uso: Auth, Players, Practice, Duels (sem dependência do EF)
+│   │   ├── DevMania.Application/    # Casos de uso: Auth, Players, Practice, Duels, Leagues, Shop (sem dependência do EF)
 │   │   ├── DevMania.Infrastructure/ # EF Core/MySQL, Identity, JWT, SMTP, cliente do Piston, harnesses, seed
 │   │   ├── DevMania.Api/            # Controllers, hubs do SignalR, erros (ProblemDetails), Swagger, health checks, Dockerfile
-│   │   └── DevMania.Workers/        # Reservado para os jobs (Quartz.NET) das próximas fases
+│   │   └── DevMania.Workers/        # Jobs do Quartz.NET (fechamento semanal das ligas), Dockerfile
 │   └── tests/                       # Domain.Tests, Application.Tests, Api.IntegrationTests
-├── frontend/                        # Angular (Masmorra, Prática, Arena, duelo e colocação ligados à API), Dockerfile
+├── frontend/                        # Angular (Masmorra, Prática, Arena, duelo, colocação, Ligas e loja ligados à API), Dockerfile
 ├── sandbox/                         # Docker Compose do Piston e instalação das linguagens
 ├── deploy/                          # VPS: Nginx/certbot (edge), pilha de cada ambiente (app) e scripts
 ├── docs/                            # Arquitetura, documento funcional, banco e Postman
@@ -80,7 +80,7 @@ cd backend
 dotnet ef database update --project src/DevMania.Infrastructure --startup-project src/DevMania.Api
 ```
 
-A migration `Inicial` cria as tabelas e o conteúdo inicial: os 8 mestres, os modos de jogo, os comandos do terminal e 13 problemas da Prática (6 diários e 7 semanais). A migration `Fase3Duelos` acrescenta as tabelas dos duelos, os problemas de duelo (com os testes) e os 3 desafios da colocação.
+A migration `Inicial` cria as tabelas e o conteúdo inicial: os 8 mestres, os modos de jogo, os comandos do terminal e 13 problemas da Prática (6 diários e 7 semanais). A migration `Fase3Duelos` acrescenta as tabelas dos duelos, os problemas de duelo (com os testes) e os 3 desafios da colocação. A `Fase4LigasEconomia` cria as tabelas das ligas e da loja e os 17 itens do catálogo.
 
 ### 3. Sandbox
 
@@ -128,7 +128,29 @@ Passo a passo:
 
 Para testar a queda de conexão, feche uma das abas e abra de novo a partida (`/duelo/<id>`) em menos de 30 segundos: o estado e o rascunho voltam.
 
-### 7. Testes
+### 7. Workers (job semanal das ligas)
+
+O Workers usa os mesmos user-secrets da API (a connection string é configurada uma vez só):
+
+```powershell
+cd backend
+dotnet run --project src/DevMania.Workers
+```
+
+Ao iniciar, ele roda o fechamento uma vez (para pegar uma virada perdida) e agenda o próximo para domingo à 0h (São Paulo). O log mostra "Virada das ligas: N semana(s) fechada(s)…". O agendamento fica nas tabelas `QRTZ_`, que o próprio Quartz cria na primeira subida.
+
+### 8. Virada de semana e saldo de teste (só no Development)
+
+Para não esperar o domingo, a API tem duas rotas de teste, que não existem em homologação e produção (também estão na pasta "Dev" da coleção do Postman):
+
+| Rota 🔒 | O que faz |
+|---|---|
+| `POST /api/v1/dev/leagues/close-week` | A semana atual termina agora e passa pelo mesmo fechamento do job: promoção, rebaixamento, fora do ranking e semana nova com bits zerados. Devolve o relatório |
+| `POST /api/v1/dev/wallet/grant` | Credita ouro ou joias no jogador logado (`{ "currency": "Gold", "amount": 500 }`), para testar a loja |
+
+Para ver alguém subir: jogue 5 duelos com cada conta (o jogador entra no grupo na 5ª partida), chame a virada e abra Arena → "Ranking da semana".
+
+### 9. Testes
 
 ```powershell
 cd backend
@@ -192,6 +214,14 @@ Todas as rotas têm o prefixo `/api/v1`, menos o `/health`. As marcadas com 🔒
 | GET 🔒 | `/duel-problems` | Problemas de duelo (só administradores) |
 | POST 🔒 | `/duel-problems` | Cadastra um problema de duelo como rascunho (só administradores) |
 | POST 🔒 | `/duel-problems/{id}/approve` | Aprova um problema de duelo (só administradores) |
+| GET 🔒 | `/leagues/me/group` | Semana do jogador: bits, partidas, progresso e o ranking do grupo com as zonas |
+| GET 🔒 | `/leagues/global` | Ranking global do Cristal (100 vagas) |
+| GET 🔒 | `/shop/items?type=&slot=` | Catálogo da loja, marcando o que o jogador tem e equipou |
+| POST 🔒 | `/shop/items/{id}/purchase` | Compra com ouro ou joias (pelo livro-razão); devolve os saldos novos |
+| GET 🔒 | `/inventory` | Itens do jogador e o equipamento por slot |
+| PUT 🔒 | `/inventory/equipment/{slot}` | Equipa um item do inventário (`{ "itemId": 3 }`) |
+| DELETE 🔒 | `/inventory/equipment/{slot}` | Esvazia o slot |
+| POST 🔒 | `/dev/leagues/close-week`, `/dev/wallet/grant` | Só no Development (seção 8 acima) |
 | GET | `/health` | Estado da API, do MySQL e do sandbox |
 
 ### Hubs do SignalR
@@ -216,4 +246,4 @@ As regras do jogo violadas voltam como `HubException` com a mensagem em portugu�
 
 Uma VPS Linux com Docker roda homologação e produção lado a lado, cada uma com seus containers e seu banco, atrás de um Nginx com HTTPS, e um Piston compartilhado. O passo a passo (VPS, DNS, certificados, secrets do GitHub e backup) está em [deploy/README.md](deploy/README.md); o Piston, em [sandbox/README.md](sandbox/README.md).
 
-O Workers (jobs do Quartz.NET) ainda não é implantado: os primeiros jobs chegam na fase 4.
+O Workers (jobs do Quartz.NET) sobe junto com a API em cada ambiente, com imagem própria (`devmania-workers`), depois das migrations.

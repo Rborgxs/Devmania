@@ -90,6 +90,7 @@ builder.Services.AddSingleton<DuelConnectionTracker>();
 builder.Services.AddSingleton<IDuelNotifier, DuelHubNotifier>();
 builder.Services.AddSingleton<IMatchmakingNotifier, MatchmakingHubNotifier>();
 builder.Services.AddSingleton<IValidationScheduler, BackgroundValidationScheduler>();
+builder.Services.AddLiveDuels();
 builder.Services.AddHostedService<MatchmakingWorker>();
 builder.Services.AddHostedService<DuelClockWorker>();
 

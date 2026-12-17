@@ -8783,6 +8783,24 @@ namespace DevMania.Infrastructure.Data.Migrations
                     b.ToTable("EmailVerificationCodes", (string)null);
                 });
 
+            modelBuilder.Entity("DevMania.Domain.Entities.EquippedItem", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<int>("Slot")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ItemId")
+                        .HasColumnType("int");
+
+                    b.HasKey("UserId", "Slot");
+
+                    b.HasIndex("UserId", "ItemId");
+
+                    b.ToTable("EquippedItems", (string)null);
+                });
+
             modelBuilder.Entity("DevMania.Domain.Entities.GameModeSetting", b =>
                 {
                     b.Property<int>("Mode")
@@ -8816,6 +8834,418 @@ namespace DevMania.Infrastructure.Data.Migrations
                         {
                             Mode = 3,
                             BitsMultiplier = 1.1m
+                        });
+                });
+
+            modelBuilder.Entity("DevMania.Domain.Entities.InventoryItem", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<int>("ItemId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("AcquiredAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.HasKey("UserId", "ItemId");
+
+                    b.HasIndex("ItemId");
+
+                    b.ToTable("Inventory", (string)null);
+                });
+
+            modelBuilder.Entity("DevMania.Domain.Entities.Item", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("int");
+
+                    b.Property<string>("AssetUrl")
+                        .HasMaxLength(300)
+                        .HasColumnType("varchar(300)");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("varchar(300)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<int>("LayerOrder")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("varchar(80)");
+
+                    b.Property<int?>("PriceGold")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("PriceJewel")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Rarity")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Slot")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IsActive", "Type", "Slot");
+
+                    b.ToTable("Items", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Items_Price", "(`PriceGold` IS NULL) <> (`PriceJewel` IS NULL) AND COALESCE(`PriceGold`, `PriceJewel`) > 0");
+                        });
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Description = "Uma lâmina forjada nas chamas do compilador.",
+                            IsActive = true,
+                            LayerOrder = 50,
+                            Name = "Espada Flamejante",
+                            PriceJewel = 45,
+                            Rarity = 4,
+                            Slot = 1,
+                            Type = 1
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Description = "Esmaga código legado com um golpe.",
+                            IsActive = true,
+                            LayerOrder = 50,
+                            Name = "Martelo do Refactor",
+                            PriceGold = 280,
+                            Rarity = 3,
+                            Slot = 1,
+                            Type = 1
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Description = "Revela bugs ocultos no reino.",
+                            IsActive = true,
+                            LayerOrder = 50,
+                            Name = "Cajado do Debugger",
+                            PriceJewel = 90,
+                            Rarity = 5,
+                            Slot = 1,
+                            Type = 1
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Description = "Acerta o alvo com exatidão de tipo.",
+                            IsActive = true,
+                            LayerOrder = 50,
+                            Name = "Arco da Precisão",
+                            PriceGold = 90,
+                            Rarity = 1,
+                            Slot = 1,
+                            Type = 1
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Description = "Protege contra más decisões de design.",
+                            IsActive = true,
+                            LayerOrder = 40,
+                            Name = "Elmo do Arquiteto",
+                            PriceGold = 150,
+                            Rarity = 2,
+                            Slot = 2,
+                            Type = 1
+                        },
+                        new
+                        {
+                            Id = 6,
+                            Description = "Blinda contra regressões inesperadas.",
+                            IsActive = true,
+                            LayerOrder = 30,
+                            Name = "Armadura de Testes",
+                            PriceGold = 320,
+                            Rarity = 3,
+                            Slot = 3,
+                            Type = 1
+                        },
+                        new
+                        {
+                            Id = 7,
+                            Description = "Invisível durante deploys arriscados.",
+                            IsActive = true,
+                            LayerOrder = 10,
+                            Name = "Capa do Deploy Noturno",
+                            PriceJewel = 50,
+                            Rarity = 4,
+                            Slot = 4,
+                            Type = 1
+                        },
+                        new
+                        {
+                            Id = 8,
+                            Description = "Move-se rápido entre arquivos.",
+                            IsActive = true,
+                            LayerOrder = 20,
+                            Name = "Botas do Hot Reload",
+                            PriceGold = 70,
+                            Rarity = 1,
+                            Slot = 5,
+                            Type = 1
+                        },
+                        new
+                        {
+                            Id = 9,
+                            Description = "Um companheiro lendário que cospe stack traces.",
+                            IsActive = true,
+                            LayerOrder = 0,
+                            Name = "Dragão Bebê",
+                            PriceJewel = 200,
+                            Rarity = 6,
+                            Slot = 6,
+                            Type = 2
+                        },
+                        new
+                        {
+                            Id = 10,
+                            Description = "Vigia seu código enquanto você dorme.",
+                            IsActive = true,
+                            LayerOrder = 0,
+                            Name = "Lobo Sentinela",
+                            PriceGold = 350,
+                            Rarity = 3,
+                            Slot = 6,
+                            Type = 2
+                        },
+                        new
+                        {
+                            Id = 11,
+                            Description = "Rápida como um algoritmo otimizado.",
+                            IsActive = true,
+                            LayerOrder = 0,
+                            Name = "Raposa Ágil",
+                            PriceGold = 200,
+                            Rarity = 2,
+                            Slot = 6,
+                            Type = 2
+                        },
+                        new
+                        {
+                            Id = 12,
+                            Description = "Sábia em todas as linguagens.",
+                            IsActive = true,
+                            LayerOrder = 0,
+                            Name = "Coruja Arcana",
+                            PriceJewel = 60,
+                            Rarity = 4,
+                            Slot = 6,
+                            Type = 2
+                        },
+                        new
+                        {
+                            Id = 13,
+                            Description = "Construído com blocos de código robusto.",
+                            IsActive = true,
+                            LayerOrder = 0,
+                            Name = "Golem de Pedra",
+                            PriceJewel = 85,
+                            Rarity = 5,
+                            Slot = 6,
+                            Type = 2
+                        },
+                        new
+                        {
+                            Id = 14,
+                            Description = "Aumenta sua sabedoria aparente em code review.",
+                            IsActive = true,
+                            LayerOrder = 30,
+                            Name = "Manto do Mago Sênior",
+                            PriceGold = 180,
+                            Rarity = 3,
+                            Slot = 3,
+                            Type = 1
+                        },
+                        new
+                        {
+                            Id = 15,
+                            Description = "Veste-se para produção sem conflitos.",
+                            IsActive = true,
+                            LayerOrder = 30,
+                            Name = "Túnica do Merge Tranquilo",
+                            PriceJewel = 40,
+                            Rarity = 4,
+                            Slot = 3,
+                            Type = 1
+                        },
+                        new
+                        {
+                            Id = 16,
+                            Description = "Para quem tem coragem questionável.",
+                            IsActive = true,
+                            LayerOrder = 30,
+                            Name = "Colete do Deploy de Sexta",
+                            PriceGold = 50,
+                            Rarity = 1,
+                            Slot = 3,
+                            Type = 1
+                        },
+                        new
+                        {
+                            Id = 17,
+                            Description = "Um brilho que só aparece em código bem formatado.",
+                            IsActive = true,
+                            LayerOrder = 30,
+                            Name = "Vestes do Código Limpo",
+                            PriceJewel = 150,
+                            Rarity = 6,
+                            Slot = 3,
+                            Type = 1
+                        });
+                });
+
+            modelBuilder.Entity("DevMania.Domain.Entities.LeagueGroup", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("ClosedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("Division")
+                        .HasColumnType("int");
+
+                    b.Property<int>("League")
+                        .HasColumnType("int");
+
+                    b.Property<int>("MemberCount")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int");
+
+                    b.Property<int>("WeekId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("WeekId", "League", "Division");
+
+                    b.ToTable("LeagueGroups", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_LeagueGroups_Division", "`Division` BETWEEN 1 AND 4");
+
+                            t.HasCheckConstraint("CK_LeagueGroups_MemberCount", "`MemberCount` >= 0 AND (`League` = 7 OR `MemberCount` <= 30)");
+                        });
+                });
+
+            modelBuilder.Entity("DevMania.Domain.Entities.LeagueGroupMember", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    b.Property<decimal>("Bits")
+                        .HasPrecision(7, 1)
+                        .HasColumnType("decimal(7,1)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("Division")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("FinalPosition")
+                        .HasColumnType("int");
+
+                    b.Property<long?>("GroupId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("JoinedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("League")
+                        .HasColumnType("int");
+
+                    b.Property<int>("MatchesCounted")
+                        .HasColumnType("int");
+
+                    b.Property<int>("MatchesPlayed")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("Outcome")
+                        .HasColumnType("int");
+
+                    b.Property<double?>("OverallRatingAtClose")
+                        .HasColumnType("double");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<int>("WeekId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("GroupId");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("WeekId", "UserId")
+                        .IsUnique();
+
+                    b.ToTable("LeagueGroupMembers", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_LeagueGroupMembers_Bits", "`Bits` >= 0");
+
+                            t.HasCheckConstraint("CK_LeagueGroupMembers_Division", "`Division` BETWEEN 1 AND 4");
+
+                            t.HasCheckConstraint("CK_LeagueGroupMembers_FinalPosition", "`FinalPosition` IS NULL OR `FinalPosition` >= 1");
+
+                            t.HasCheckConstraint("CK_LeagueGroupMembers_Matches", "`MatchesCounted` BETWEEN 0 AND 20 AND `MatchesPlayed` >= `MatchesCounted`");
+                        });
+                });
+
+            modelBuilder.Entity("DevMania.Domain.Entities.LeagueWeek", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("ClosedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<DateTime>("EndsAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<DateTime>("StartsAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("StartsAt")
+                        .IsUnique();
+
+                    b.HasIndex("Status", "EndsAt");
+
+                    b.ToTable("LeagueWeeks", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_LeagueWeeks_Period", "`EndsAt` >= `StartsAt`");
                         });
                 });
 
@@ -9017,8 +9447,9 @@ namespace DevMania.Infrastructure.Data.Migrations
                     b.Property<Guid>("UserId")
                         .HasColumnType("char(36)");
 
-                    b.Property<int>("BitsEarned")
-                        .HasColumnType("int");
+                    b.Property<decimal>("BitsEarned")
+                        .HasPrecision(7, 1)
+                        .HasColumnType("decimal(7,1)");
 
                     b.Property<bool>("Forfeited")
                         .HasColumnType("tinyint(1)");
@@ -11287,6 +11718,61 @@ namespace DevMania.Infrastructure.Data.Migrations
                         .HasForeignKey("DuelProblemId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("DevMania.Domain.Entities.EquippedItem", b =>
+                {
+                    b.HasOne("DevMania.Domain.Entities.InventoryItem", null)
+                        .WithMany()
+                        .HasForeignKey("UserId", "ItemId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("DevMania.Domain.Entities.InventoryItem", b =>
+                {
+                    b.HasOne("DevMania.Domain.Entities.Item", null)
+                        .WithMany()
+                        .HasForeignKey("ItemId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("DevMania.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("DevMania.Domain.Entities.LeagueGroup", b =>
+                {
+                    b.HasOne("DevMania.Domain.Entities.LeagueWeek", null)
+                        .WithMany()
+                        .HasForeignKey("WeekId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("DevMania.Domain.Entities.LeagueGroupMember", b =>
+                {
+                    b.HasOne("DevMania.Domain.Entities.LeagueGroup", "Group")
+                        .WithMany()
+                        .HasForeignKey("GroupId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("DevMania.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("DevMania.Domain.Entities.LeagueWeek", null)
+                        .WithMany()
+                        .HasForeignKey("WeekId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Group");
                 });
 
             modelBuilder.Entity("DevMania.Domain.Entities.LedgerEntry", b =>

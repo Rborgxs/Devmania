@@ -169,8 +169,8 @@ public class LeagueAndShopTests(DevManiaApiFactory factory)
         var inventory = (await equipped.Content.ReadFromJsonAsync<InventoryDto>(Json))!;
         Assert.Equal((ItemSlot.Weapon, 1), (inventory.Equipped.Single().Slot, inventory.Equipped.Single().ItemId));
 
-        var catalog = await client.GetFromJsonAsync<List<ShopItemDto>>("/api/v1/shop/items?slot=Weapon", Json);
-        Assert.True(catalog!.Single(i => i.Id == 1).Equipped);
+        var catalog = (await client.GetFromJsonAsync<List<ShopItemDto>>("/api/v1/shop/items?slot=Weapon", Json))!;
+        Assert.True(catalog.Single(i => i.Id == 1).Equipped);
         Assert.Equal((Currency.Jewel, 45), (catalog.Single(i => i.Id == 1).Currency, catalog.Single(i => i.Id == 1).Price));
 
         var removed = await client.DeleteAsync("/api/v1/inventory/equipment/Weapon");
