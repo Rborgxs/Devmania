@@ -1,0 +1,250 @@
+
+
+// ===== Harness do DevMania para C# (seção 10.2) =====
+// Anexado depois do código do jogador, no mesmo arquivo: por isso não tem "using" e usa nomes
+// completos. Compatível com C# 9 / .NET 5. Lê os testes do stdin, chama o método da classe
+// Solution e imprime uma linha JSON curta por teste.
+public static class DevManiaHarness
+{
+    private static readonly System.Text.Json.JsonSerializerOptions ReadOptions =
+        new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+
+    private static readonly System.Text.Json.JsonSerializerOptions WriteOptions =
+        new System.Text.Json.JsonSerializerOptions
+        {
+            PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase,
+            // Acentos legíveis no valor mostrado ao jogador; a linha de saída inteira continua escapada.
+            Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping
+        };
+
+    public static int Main()
+    {
+        var stdout = new System.IO.StreamWriter(System.Console.OpenStandardOutput(), new System.Text.UTF8Encoding(false));
+        stdout.AutoFlush = true;
+
+        System.Text.Json.JsonElement input;
+        using (var reader = new System.IO.StreamReader(System.Console.OpenStandardInput(), System.Text.Encoding.UTF8))
+        {
+            input = System.Text.Json.JsonDocument.Parse(reader.ReadToEnd()).RootElement.Clone();
+        }
+
+        int timeoutMs = ReadInt(input, "timeoutMs", 1000);
+        int maxValue = ReadInt(input, "maxValue", 300);
+        int maxLogs = ReadInt(input, "maxLogs", 400);
+        string name = input.GetProperty("fn").GetString();
+
+        System.Type solutionType = null;
+        foreach (var type in System.Reflection.Assembly.GetExecutingAssembly().GetTypes())
+        {
+            if (type.Name == "Solution") { solutionType = type; break; }
+        }
+
+        if (solutionType == null)
+        {
+            Emit(stdout, Fatal("missing_function", "A classe Solution não foi encontrada."));
+            return 0;
+        }
+
+        System.Reflection.MethodInfo method = null;
+        var flags = System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic
+            | System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.DeclaredOnly;
+        foreach (var candidate in solutionType.GetMethods(flags))
+        {
+            if (candidate.Name == name) { method = candidate; break; }
+        }
+
+        if (method == null)
+        {
+            Emit(stdout, Fatal("missing_function", "O método " + name + " não foi encontrado na classe Solution."));
+            return 0;
+        }
+
+        object instance = null;
+        if (!method.IsStatic)
+        {
+            try { instance = System.Activator.CreateInstance(solutionType); }
+            catch (System.Exception error) { Emit(stdout, Fatal("runtime", Describe(error))); return 0; }
+        }
+
+        var parameters = method.GetParameters();
+
+        foreach (var test in input.GetProperty("tests").EnumerateArray())
+        {
+            var result = new System.Collections.Generic.Dictionary<string, object>();
+            result["id"] = test.GetProperty("id").GetInt32();
+            result["pass"] = false;
+            result["ms"] = 0L;
+            result["err"] = null;
+            bool debug = test.TryGetProperty("debug", out var debugElement) && debugElement.ValueKind == System.Text.Json.JsonValueKind.True;
+
+            var logs = new System.IO.StringWriter();
+            object[] args;
+            try
+            {
+                args = BuildArgs(test.GetProperty("input"), parameters);
+            }
+            catch (System.Exception error)
+            {
+                result["err"] = "runtime";
+                result["msg"] = Cut(error.Message, 300);
+                Emit(stdout, result);
+                continue;
+            }
+
+            object value = null;
+            System.Exception failure = null;
+            System.Console.SetOut(logs);
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+            var task = System.Threading.Tasks.Task.Run(() =>
+            {
+                try { value = method.Invoke(instance, args); }
+                catch (System.Reflection.TargetInvocationException error) { failure = error.InnerException ?? error; }
+                catch (System.Exception error) { failure = error; }
+            });
+            bool finished = task.Wait(timeoutMs);
+            watch.Stop();
+            result["ms"] = watch.ElapsedMilliseconds;
+
+            if (!finished)
+            {
+                result["err"] = "timeout";
+            }
+            else if (failure != null)
+            {
+                result["err"] = "runtime";
+                result["msg"] = Describe(failure);
+            }
+            else
+            {
+                string json;
+                try
+                {
+                    json = value == null ? "null" : System.Text.Json.JsonSerializer.Serialize(value, value.GetType(), WriteOptions);
+                }
+                catch (System.Exception error)
+                {
+                    json = null;
+                    result["err"] = "runtime";
+                    result["msg"] = Cut("O retorno não pode ser convertido em JSON: " + error.Message, 300);
+                }
+
+                if (json != null)
+                {
+                    using (var actual = System.Text.Json.JsonDocument.Parse(json))
+                    {
+                        bool pass = DeepEqual(actual.RootElement, test.GetProperty("expected"));
+                        result["pass"] = pass;
+                        if (!pass) result["err"] = "wrong";
+                    }
+
+                    if (debug) result["out"] = Cut(json, maxValue);
+                }
+            }
+
+            if (debug) result["logs"] = SplitLogs(logs.ToString(), maxLogs);
+            Emit(stdout, result);
+        }
+
+        stdout.Flush();
+        // Encerra mesmo se um teste em laço infinito ainda estiver rodando em segundo plano.
+        System.Environment.Exit(0);
+        return 0;
+    }
+
+    private static object[] BuildArgs(System.Text.Json.JsonElement input, System.Reflection.ParameterInfo[] parameters)
+    {
+        var values = new System.Collections.Generic.List<System.Text.Json.JsonElement>();
+        if (input.ValueKind == System.Text.Json.JsonValueKind.Array)
+        {
+            foreach (var item in input.EnumerateArray()) values.Add(item);
+        }
+        else
+        {
+            values.Add(input);
+        }
+
+        if (values.Count != parameters.Length)
+        {
+            throw new System.ArgumentException("O teste envia " + values.Count + " argumento(s), mas o método recebe " + parameters.Length + " parâmetro(s).");
+        }
+
+        var args = new object[parameters.Length];
+        for (int i = 0; i < parameters.Length; i++)
+        {
+            args[i] = System.Text.Json.JsonSerializer.Deserialize(values[i].GetRawText(), parameters[i].ParameterType, ReadOptions);
+        }
+
+        return args;
+    }
+
+    private static bool DeepEqual(System.Text.Json.JsonElement a, System.Text.Json.JsonElement b)
+    {
+        if (a.ValueKind == System.Text.Json.JsonValueKind.Number && b.ValueKind == System.Text.Json.JsonValueKind.Number)
+        {
+            double x = a.GetDouble(), y = b.GetDouble();
+            return x == y || System.Math.Abs(x - y) <= 1e-9 * System.Math.Max(1.0, System.Math.Max(System.Math.Abs(x), System.Math.Abs(y)));
+        }
+
+        if (a.ValueKind != b.ValueKind) return false;
+
+        switch (a.ValueKind)
+        {
+            case System.Text.Json.JsonValueKind.String:
+                return a.GetString() == b.GetString();
+            case System.Text.Json.JsonValueKind.Array:
+                if (a.GetArrayLength() != b.GetArrayLength()) return false;
+                var left = a.EnumerateArray();
+                var right = b.EnumerateArray();
+                while (left.MoveNext() && right.MoveNext())
+                {
+                    if (!DeepEqual(left.Current, right.Current)) return false;
+                }
+                return true;
+            case System.Text.Json.JsonValueKind.Object:
+                int countA = 0, countB = 0;
+                foreach (var property in a.EnumerateObject())
+                {
+                    countA++;
+                    if (!b.TryGetProperty(property.Name, out var other) || !DeepEqual(property.Value, other)) return false;
+                }
+                foreach (var property in b.EnumerateObject()) countB++;
+                return countA == countB;
+            default:
+                return true; // True, False e Null: o tipo igual já basta.
+        }
+    }
+
+    private static System.Collections.Generic.List<string> SplitLogs(string text, int maxLogs)
+    {
+        var lines = new System.Collections.Generic.List<string>();
+        int size = 0;
+        foreach (var raw in text.Replace("\r", "").Split('\n'))
+        {
+            if (raw.Length == 0) continue;
+            if (size >= maxLogs) break;
+            var piece = Cut(raw, maxLogs - size);
+            lines.Add(piece);
+            size += piece.Length;
+        }
+
+        return lines;
+    }
+
+    private static System.Collections.Generic.Dictionary<string, object> Fatal(string kind, string message)
+    {
+        var fatal = new System.Collections.Generic.Dictionary<string, object>();
+        fatal["fatal"] = kind;
+        fatal["msg"] = message;
+        return fatal;
+    }
+
+    private static string Describe(System.Exception error) => Cut(error.GetType().Name + ": " + error.Message, 300);
+
+    private static string Cut(string text, int max) => text.Length > max ? text.Substring(0, max) + "…" : text;
+
+    private static int ReadInt(System.Text.Json.JsonElement input, string name, int fallback) =>
+        input.TryGetProperty(name, out var value) && value.ValueKind == System.Text.Json.JsonValueKind.Number ? value.GetInt32() : fallback;
+
+    private static void Emit(System.IO.StreamWriter stdout, object payload) =>
+        stdout.WriteLine(System.Text.Json.JsonSerializer.Serialize(payload));
+}

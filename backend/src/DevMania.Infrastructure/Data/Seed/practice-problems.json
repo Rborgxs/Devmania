@@ -1,0 +1,506 @@
+{
+  "problems": [
+    {
+      "id": 1,
+      "kind": "Daily",
+      "difficulty": "Easy",
+      "title": "O Mensageiro do Rei",
+      "description": "O Rei precisa enviar mensagens urgentes ao reino. Crie uma função que formate nomes para os pergaminhos reais, capitalizando cada parte do nome e do sobrenome.",
+      "rules": [
+        "Cada parte do nome começa com letra maiúscula e o resto fica em minúsculas.",
+        "Nome e sobrenome são unidos por um espaço."
+      ],
+      "restrictions": [
+        "1 <= firstName.length <= 50",
+        "1 <= lastName.length <= 50",
+        "As partes de um nome são separadas por um único espaço."
+      ],
+      "examples": [
+        { "input": "formatName(\"arthur\", \"pendragon\")", "output": "\"Arthur Pendragon\"" },
+        { "input": "formatName(\"lancelot\", \"du lac\")", "output": "\"Lancelot Du Lac\"", "explanation": "Cada parte do sobrenome também é capitalizada." }
+      ],
+      "functions": { "JavaScript": "formatName", "Python": "format_name", "CSharp": "FormatName" },
+      "starters": {
+        "JavaScript": "function formatName(firstName, lastName) {\n  // Capitalize cada parte do nome e do sobrenome.\n  return '';\n}\n",
+        "Python": "def format_name(first_name, last_name):\n    # Capitalize cada parte do nome e do sobrenome.\n    return \"\"\n",
+        "CSharp": "using System;\n\npublic class Solution\n{\n    public static string FormatName(string firstName, string lastName)\n    {\n        // Capitalize cada parte do nome e do sobrenome.\n        return \"\";\n    }\n}\n"
+      },
+      "tests": [
+        { "input": ["arthur", "pendragon"], "expected": "Arthur Pendragon", "hidden": false },
+        { "input": ["MERLIN", "AMBROSIUS"], "expected": "Merlin Ambrosius", "hidden": false },
+        { "input": ["lancelot", "du lac"], "expected": "Lancelot Du Lac", "hidden": false },
+        { "input": ["a", "b"], "expected": "A B", "hidden": true },
+        { "input": ["gUINEVERE", "de leodegrance"], "expected": "Guinevere De Leodegrance", "hidden": true },
+        { "input": ["morgana", "LE FAY"], "expected": "Morgana Le Fay", "hidden": true }
+      ],
+      "hints": [
+        "Separe cada nome em partes pelo espaço e trate uma parte de cada vez.",
+        "Em cada parte, deixe a primeira letra maiúscula e o resto minúsculo (em Python, capitalize() faz isso).",
+        "Junte as partes de volta com espaço e, no fim, una nome e sobrenome com um espaço entre eles."
+      ]
+    },
+    {
+      "id": 2,
+      "kind": "Daily",
+      "difficulty": "Easy",
+      "title": "Contagem do Tesouro",
+      "description": "O tesoureiro do castelo anotou moedas boas e dívidas na mesma lista. Some apenas as moedas válidas, isto é, os valores maiores que zero.",
+      "rules": [
+        "Valores negativos e zero não entram na soma.",
+        "Lista vazia tem total zero."
+      ],
+      "restrictions": [
+        "0 <= coins.length <= 1000",
+        "-1000 <= coins[i] <= 1000"
+      ],
+      "examples": [
+        { "input": "sumValidCoins([5, -2, 10, 0, 3])", "output": "18" },
+        { "input": "sumValidCoins([])", "output": "0" }
+      ],
+      "functions": { "JavaScript": "sumValidCoins", "Python": "sum_valid_coins", "CSharp": "SumValidCoins" },
+      "starters": {
+        "JavaScript": "function sumValidCoins(coins) {\n  // Some apenas os valores maiores que zero.\n  return 0;\n}\n",
+        "Python": "def sum_valid_coins(coins):\n    # Some apenas os valores maiores que zero.\n    return 0\n",
+        "CSharp": "using System;\n\npublic class Solution\n{\n    public static int SumValidCoins(int[] coins)\n    {\n        // Some apenas os valores maiores que zero.\n        return 0;\n    }\n}\n"
+      },
+      "tests": [
+        { "input": [[5, -2, 10, 0, 3]], "expected": 18, "hidden": false },
+        { "input": [[]], "expected": 0, "hidden": false },
+        { "input": [[-1, -5]], "expected": 0, "hidden": false },
+        { "input": [[1]], "expected": 1, "hidden": true },
+        { "input": [[100, 200, -300, 400]], "expected": 700, "hidden": true },
+        { "input": [[0, 0, 7]], "expected": 7, "hidden": true }
+      ],
+      "hints": [
+        "Comece com um total igual a zero.",
+        "Percorra as moedas e some só os valores maiores que zero.",
+        "Lista vazia não precisa de caso especial: o laço não roda e o total continua zero."
+      ]
+    },
+    {
+      "id": 3,
+      "kind": "Daily",
+      "difficulty": "Medium",
+      "title": "Runas Repetidas",
+      "description": "Um feitiço só se ativa quando uma runa aparece pela segunda vez. Dada a sequência de runas, retorne a primeira runa a se repetir, ou nulo se nenhuma se repetir.",
+      "rules": [
+        "Vale a runa cuja segunda aparição vem primeiro na sequência.",
+        "Se nenhuma runa se repete, retorne null (None em Python)."
+      ],
+      "restrictions": [
+        "0 <= runes.length <= 10000",
+        "Cada runa é uma palavra em minúsculas."
+      ],
+      "examples": [
+        { "input": "firstRepeated([\"fogo\", \"agua\", \"terra\", \"agua\", \"fogo\"])", "output": "\"agua\"", "explanation": "\"agua\" se repete na posição 3, antes de \"fogo\" se repetir na posição 4." },
+        { "input": "firstRepeated([\"luz\", \"sombra\"])", "output": "null" }
+      ],
+      "functions": { "JavaScript": "firstRepeated", "Python": "first_repeated", "CSharp": "FirstRepeated" },
+      "starters": {
+        "JavaScript": "function firstRepeated(runes) {\n  // Retorne a primeira runa a se repetir, ou null.\n  return null;\n}\n",
+        "Python": "def first_repeated(runes):\n    # Retorne a primeira runa a se repetir, ou None.\n    return None\n",
+        "CSharp": "using System;\nusing System.Collections.Generic;\n\npublic class Solution\n{\n    public static string FirstRepeated(string[] runes)\n    {\n        // Retorne a primeira runa a se repetir, ou null.\n        return null;\n    }\n}\n"
+      },
+      "tests": [
+        { "input": [["fogo", "agua", "terra", "agua", "fogo"]], "expected": "agua", "hidden": false },
+        { "input": [["ar", "fogo", "ar"]], "expected": "ar", "hidden": false },
+        { "input": [["luz", "sombra"]], "expected": null, "hidden": false },
+        { "input": [[]], "expected": null, "hidden": true },
+        { "input": [["a", "b", "c", "b", "a"]], "expected": "b", "hidden": true },
+        { "input": [["x", "x"]], "expected": "x", "hidden": true }
+      ],
+      "hints": [
+        "Guarde as runas que você já viu enquanto percorre a lista.",
+        "Um Set (JavaScript), set (Python) ou HashSet (C#) responde rápido se a runa já foi vista.",
+        "Na primeira runa que já estiver guardada, retorne-a. Se a lista acabar, retorne null/None."
+      ]
+    },
+    {
+      "id": 4,
+      "kind": "Daily",
+      "difficulty": "Medium",
+      "title": "Palíndromo Arcano",
+      "description": "Os magos acreditam que frases que se leem igual nos dois sentidos guardam poder. Verifique se um texto é palíndromo, ignorando maiúsculas, espaços e pontuação.",
+      "rules": [
+        "Considere apenas letras e números.",
+        "Maiúsculas e minúsculas são iguais.",
+        "Texto vazio é palíndromo."
+      ],
+      "restrictions": [
+        "0 <= text.length <= 10000",
+        "O texto não tem acentos."
+      ],
+      "examples": [
+        { "input": "isPalindrome(\"Socorram-me, subi no onibus em Marrocos\")", "output": "true" },
+        { "input": "isPalindrome(\"Excalibur\")", "output": "false" }
+      ],
+      "functions": { "JavaScript": "isPalindrome", "Python": "is_palindrome", "CSharp": "IsPalindrome" },
+      "starters": {
+        "JavaScript": "function isPalindrome(text) {\n  // Ignore maiúsculas, espaços e pontuação.\n  return false;\n}\n",
+        "Python": "def is_palindrome(text):\n    # Ignore maiúsculas, espaços e pontuação.\n    return False\n",
+        "CSharp": "using System;\n\npublic class Solution\n{\n    public static bool IsPalindrome(string text)\n    {\n        // Ignore maiúsculas, espaços e pontuação.\n        return false;\n    }\n}\n"
+      },
+      "tests": [
+        { "input": ["Socorram-me, subi no onibus em Marrocos"], "expected": true, "hidden": false },
+        { "input": ["Ana"], "expected": true, "hidden": false },
+        { "input": ["Excalibur"], "expected": false, "hidden": false },
+        { "input": [""], "expected": true, "hidden": true },
+        { "input": ["A sacada da casa"], "expected": true, "hidden": true },
+        { "input": ["12321x"], "expected": false, "hidden": true }
+      ],
+      "hints": [
+        "Primeiro limpe o texto: deixe só letras e números, tudo em minúsculas.",
+        "Uma expressão regular como [^a-z0-9] (aplicada depois de passar para minúsculas) ajuda na limpeza.",
+        "Compare o texto limpo com ele mesmo invertido, ou use dois índices vindo das pontas para o meio."
+      ]
+    },
+    {
+      "id": 5,
+      "kind": "Daily",
+      "difficulty": "Hard",
+      "title": "A Guarda Noturna",
+      "description": "O capitão da guarda recebeu os turnos de patrulha como pares [início, fim], fora de ordem e às vezes sobrepostos. Junte os turnos que se sobrepõem e retorne os blocos ordenados pelo início.",
+      "rules": [
+        "Turnos que se sobrepõem viram um só bloco.",
+        "Turnos que se tocam (um termina quando o outro começa) também se juntam.",
+        "O resultado vem ordenado pelo início."
+      ],
+      "restrictions": [
+        "0 <= shifts.length <= 10000",
+        "shifts[i] = [inicio, fim], com inicio <= fim"
+      ],
+      "examples": [
+        { "input": "mergeShifts([[1, 3], [2, 6], [8, 10], [15, 18]])", "output": "[[1, 6], [8, 10], [15, 18]]", "explanation": "[1, 3] e [2, 6] se sobrepõem e viram [1, 6]." },
+        { "input": "mergeShifts([[1, 4], [4, 5]])", "output": "[[1, 5]]" }
+      ],
+      "functions": { "JavaScript": "mergeShifts", "Python": "merge_shifts", "CSharp": "MergeShifts" },
+      "starters": {
+        "JavaScript": "function mergeShifts(shifts) {\n  // Junte os turnos sobrepostos e ordene pelo início.\n  return [];\n}\n",
+        "Python": "def merge_shifts(shifts):\n    # Junte os turnos sobrepostos e ordene pelo início.\n    return []\n",
+        "CSharp": "using System;\nusing System.Collections.Generic;\nusing System.Linq;\n\npublic class Solution\n{\n    public static int[][] MergeShifts(int[][] shifts)\n    {\n        // Junte os turnos sobrepostos e ordene pelo início.\n        return new int[0][];\n    }\n}\n"
+      },
+      "tests": [
+        { "input": [[[1, 3], [2, 6], [8, 10], [15, 18]]], "expected": [[1, 6], [8, 10], [15, 18]], "hidden": false },
+        { "input": [[[1, 4], [4, 5]]], "expected": [[1, 5]], "hidden": false },
+        { "input": [[[5, 7], [1, 2]]], "expected": [[1, 2], [5, 7]], "hidden": false },
+        { "input": [[]], "expected": [], "hidden": true },
+        { "input": [[[1, 10], [2, 3], [4, 5]]], "expected": [[1, 10]], "hidden": true },
+        { "input": [[[6, 8], [1, 9], [2, 4], [4, 7]]], "expected": [[1, 9]], "hidden": true }
+      ],
+      "hints": [
+        "Ordene os turnos pelo horário de início.",
+        "Percorra em ordem: se o turno começa antes ou exatamente no fim do último bloco, estenda o fim desse bloco.",
+        "Senão, o turno abre um bloco novo. Lembre de usar o maior fim ao estender: um turno pode estar todo dentro de outro."
+      ]
+    },
+    {
+      "id": 6,
+      "kind": "Daily",
+      "difficulty": "Hard",
+      "title": "O Caminho do Cavaleiro",
+      "description": "O cavaleiro precisa atravessar o labirinto do castelo, do canto superior esquerdo ao canto inferior direito. Cada linha da grade é um texto: '.' é chão livre e '#' é parede. Retorne o menor número de passos, andando para cima, baixo, esquerda ou direita, ou -1 se não houver caminho.",
+      "rules": [
+        "Cada passo move uma casa na horizontal ou na vertical.",
+        "Não dá para atravessar paredes nem sair da grade.",
+        "Se o início ou o fim for parede, não há caminho."
+      ],
+      "restrictions": [
+        "1 <= grid.length <= 100",
+        "1 <= grid[i].length <= 100",
+        "Todas as linhas têm o mesmo tamanho."
+      ],
+      "examples": [
+        { "input": "shortestPath([\"..#\", \"#..\", \"...\"])", "output": "4" },
+        { "input": "shortestPath([\".#\", \"#.\"])", "output": "-1" }
+      ],
+      "functions": { "JavaScript": "shortestPath", "Python": "shortest_path", "CSharp": "ShortestPath" },
+      "starters": {
+        "JavaScript": "function shortestPath(grid) {\n  // Retorne o menor número de passos ou -1.\n  return -1;\n}\n",
+        "Python": "def shortest_path(grid):\n    # Retorne o menor número de passos ou -1.\n    return -1\n",
+        "CSharp": "using System;\nusing System.Collections.Generic;\n\npublic class Solution\n{\n    public static int ShortestPath(string[] grid)\n    {\n        // Retorne o menor número de passos ou -1.\n        return -1;\n    }\n}\n"
+      },
+      "tests": [
+        { "input": [["..#", "#..", "..."]], "expected": 4, "hidden": false },
+        { "input": [[".#", "#."]], "expected": -1, "hidden": false },
+        { "input": [["."]], "expected": 0, "hidden": false },
+        { "input": [["....", "###.", "....", ".###", "...."]], "expected": 13, "hidden": true },
+        { "input": [["#.", ".."]], "expected": -1, "hidden": true },
+        { "input": [["......", ".####.", "......"]], "expected": 7, "hidden": true }
+      ],
+      "hints": [
+        "Pense na grade como um grafo: cada casa livre se liga às vizinhas de cima, baixo, esquerda e direita.",
+        "Uma busca em largura (BFS) com fila encontra o menor número de passos.",
+        "Marque as casas visitadas para não andar em círculos, e confira antes se o início e o fim estão livres."
+      ]
+    },
+    {
+      "id": 101,
+      "kind": "Weekly",
+      "weeklyLevel": 1,
+      "title": "Contagem de Vogais",
+      "description": "O escriba precisa saber quantas vogais há em cada proclamação. Conte as vogais (a, e, i, o, u) do texto, sem diferenciar maiúsculas de minúsculas.",
+      "rules": [
+        "Vogais são a, e, i, o, u, maiúsculas ou minúsculas.",
+        "Outros caracteres não contam."
+      ],
+      "restrictions": [
+        "0 <= text.length <= 10000",
+        "O texto não tem acentos."
+      ],
+      "examples": [
+        { "input": "countVowels(\"Excalibur\")", "output": "4" },
+        { "input": "countVowels(\"RITMO\")", "output": "2" }
+      ],
+      "functions": { "JavaScript": "countVowels", "Python": "count_vowels", "CSharp": "CountVowels" },
+      "starters": {
+        "JavaScript": "function countVowels(text) {\n  // Conte a, e, i, o, u sem diferenciar maiúsculas.\n  return 0;\n}\n",
+        "Python": "def count_vowels(text):\n    # Conte a, e, i, o, u sem diferenciar maiúsculas.\n    return 0\n",
+        "CSharp": "using System;\n\npublic class Solution\n{\n    public static int CountVowels(string text)\n    {\n        // Conte a, e, i, o, u sem diferenciar maiúsculas.\n        return 0;\n    }\n}\n"
+      },
+      "tests": [
+        { "input": ["Excalibur"], "expected": 4, "hidden": false },
+        { "input": ["RITMO"], "expected": 2, "hidden": false },
+        { "input": [""], "expected": 0, "hidden": false },
+        { "input": ["bcdfg"], "expected": 0, "hidden": true },
+        { "input": ["AEIOU aeiou"], "expected": 10, "hidden": true },
+        { "input": ["O rei Arthur"], "expected": 5, "hidden": true }
+      ],
+      "hints": [
+        "Passe o texto para minúsculas antes de contar.",
+        "Percorra letra por letra e verifique se ela está em \"aeiou\".",
+        "Some 1 ao contador a cada vogal encontrada."
+      ]
+    },
+    {
+      "id": 102,
+      "kind": "Weekly",
+      "weeklyLevel": 2,
+      "title": "Pergaminho Invertido",
+      "description": "Um pergaminho foi copiado de trás para a frente. Inverta a ordem das palavras da frase, removendo espaços extras.",
+      "rules": [
+        "Palavras são separadas por um ou mais espaços.",
+        "O resultado tem as palavras em ordem inversa, separadas por um único espaço, sem espaços nas pontas."
+      ],
+      "restrictions": [
+        "0 <= sentence.length <= 10000"
+      ],
+      "examples": [
+        { "input": "reverseWords(\"o rei chegou\")", "output": "\"chegou rei o\"" },
+        { "input": "reverseWords(\"  espada   de   prata \")", "output": "\"prata de espada\"" }
+      ],
+      "functions": { "JavaScript": "reverseWords", "Python": "reverse_words", "CSharp": "ReverseWords" },
+      "starters": {
+        "JavaScript": "function reverseWords(sentence) {\n  // Inverta a ordem das palavras.\n  return '';\n}\n",
+        "Python": "def reverse_words(sentence):\n    # Inverta a ordem das palavras.\n    return \"\"\n",
+        "CSharp": "using System;\nusing System.Linq;\n\npublic class Solution\n{\n    public static string ReverseWords(string sentence)\n    {\n        // Inverta a ordem das palavras.\n        return \"\";\n    }\n}\n"
+      },
+      "tests": [
+        { "input": ["o rei chegou"], "expected": "chegou rei o", "hidden": false },
+        { "input": ["  espada   de   prata "], "expected": "prata de espada", "hidden": false },
+        { "input": ["dragao"], "expected": "dragao", "hidden": false },
+        { "input": [""], "expected": "", "hidden": true },
+        { "input": ["   "], "expected": "", "hidden": true },
+        { "input": ["a b c d"], "expected": "d c b a", "hidden": true }
+      ],
+      "hints": [
+        "Divida a frase em palavras, descartando os pedaços vazios.",
+        "Inverta a lista de palavras.",
+        "Junte as palavras com um único espaço."
+      ]
+    },
+    {
+      "id": 103,
+      "kind": "Weekly",
+      "weeklyLevel": 3,
+      "title": "Raiz Mágica",
+      "description": "O alquimista reduz cada número somando seus dígitos até sobrar um só dígito. Retorne esse dígito final, chamado raiz digital.",
+      "rules": [
+        "Some os dígitos do número; se o resultado tiver mais de um dígito, repita.",
+        "A raiz digital de 0 é 0."
+      ],
+      "restrictions": [
+        "0 <= n <= 2000000000"
+      ],
+      "examples": [
+        { "input": "digitalRoot(9875)", "output": "2", "explanation": "9 + 8 + 7 + 5 = 29, 2 + 9 = 11, 1 + 1 = 2." },
+        { "input": "digitalRoot(38)", "output": "2" }
+      ],
+      "functions": { "JavaScript": "digitalRoot", "Python": "digital_root", "CSharp": "DigitalRoot" },
+      "starters": {
+        "JavaScript": "function digitalRoot(n) {\n  // Some os dígitos até sobrar um só.\n  return 0;\n}\n",
+        "Python": "def digital_root(n):\n    # Some os dígitos até sobrar um só.\n    return 0\n",
+        "CSharp": "using System;\n\npublic class Solution\n{\n    public static int DigitalRoot(int n)\n    {\n        // Some os dígitos até sobrar um só.\n        return 0;\n    }\n}\n"
+      },
+      "tests": [
+        { "input": [9875], "expected": 2, "hidden": false },
+        { "input": [0], "expected": 0, "hidden": false },
+        { "input": [38], "expected": 2, "hidden": false },
+        { "input": [9], "expected": 9, "hidden": true },
+        { "input": [123456789], "expected": 9, "hidden": true },
+        { "input": [10], "expected": 1, "hidden": true }
+      ],
+      "hints": [
+        "Para pegar o último dígito use n % 10; para tirá-lo, divida por 10 (parte inteira).",
+        "Repita a soma dos dígitos enquanto o número for maior ou igual a 10.",
+        "Curiosidade: para n > 0, o resultado é 1 + (n - 1) % 9."
+      ]
+    },
+    {
+      "id": 104,
+      "kind": "Weekly",
+      "weeklyLevel": 4,
+      "title": "Selos Equilibrados",
+      "description": "Os selos mágicos só funcionam se cada abertura tiver o fechamento certo. Verifique se os parênteses (), colchetes [] e chaves {} do texto estão equilibrados e bem aninhados.",
+      "rules": [
+        "Cada símbolo de abertura precisa de um fechamento do mesmo tipo.",
+        "Os pares não podem se cruzar: \"([)]\" não vale.",
+        "Outros caracteres são ignorados."
+      ],
+      "restrictions": [
+        "0 <= text.length <= 10000"
+      ],
+      "examples": [
+        { "input": "isBalanced(\"(a[b]{c})\")", "output": "true" },
+        { "input": "isBalanced(\"([)]\")", "output": "false" }
+      ],
+      "functions": { "JavaScript": "isBalanced", "Python": "is_balanced", "CSharp": "IsBalanced" },
+      "starters": {
+        "JavaScript": "function isBalanced(text) {\n  // Verifique (), [] e {}.\n  return false;\n}\n",
+        "Python": "def is_balanced(text):\n    # Verifique (), [] e {}.\n    return False\n",
+        "CSharp": "using System;\nusing System.Collections.Generic;\n\npublic class Solution\n{\n    public static bool IsBalanced(string text)\n    {\n        // Verifique (), [] e {}.\n        return false;\n    }\n}\n"
+      },
+      "tests": [
+        { "input": ["(a[b]{c})"], "expected": true, "hidden": false },
+        { "input": ["(]"], "expected": false, "hidden": false },
+        { "input": ["([)]"], "expected": false, "hidden": false },
+        { "input": [""], "expected": true, "hidden": true },
+        { "input": ["((("], "expected": false, "hidden": true },
+        { "input": ["{[()()]}x"], "expected": true, "hidden": true }
+      ],
+      "hints": [
+        "Use uma pilha: empilhe cada símbolo de abertura.",
+        "Ao achar um fechamento, o topo da pilha precisa ser a abertura correspondente; se não for, está desequilibrado.",
+        "No fim, a pilha precisa estar vazia."
+      ]
+    },
+    {
+      "id": 105,
+      "kind": "Weekly",
+      "weeklyLevel": 5,
+      "title": "Palavras do Bardo",
+      "description": "O bardo quer saber quais palavras mais repete nas suas canções. Retorne as k palavras mais frequentes do texto, da mais frequente para a menos frequente.",
+      "rules": [
+        "Palavras são sequências de letras de a a z; qualquer outro caractere separa palavras.",
+        "Maiúsculas e minúsculas são a mesma palavra, e o resultado vem em minúsculas.",
+        "Em empate de frequência, a ordem é alfabética.",
+        "Se houver menos de k palavras diferentes, retorne todas."
+      ],
+      "restrictions": [
+        "0 <= text.length <= 10000",
+        "1 <= k <= 100",
+        "O texto não tem acentos."
+      ],
+      "examples": [
+        { "input": "topWords(\"o dragao e o cavaleiro e o rei\", 2)", "output": "[\"o\", \"e\"]" },
+        { "input": "topWords(\"beta alfa beta alfa gama\", 2)", "output": "[\"alfa\", \"beta\"]", "explanation": "Empate em 2: vem primeiro a ordem alfabética." }
+      ],
+      "functions": { "JavaScript": "topWords", "Python": "top_words", "CSharp": "TopWords" },
+      "starters": {
+        "JavaScript": "function topWords(text, k) {\n  // Retorne as k palavras mais frequentes.\n  return [];\n}\n",
+        "Python": "def top_words(text, k):\n    # Retorne as k palavras mais frequentes.\n    return []\n",
+        "CSharp": "using System;\nusing System.Collections.Generic;\nusing System.Linq;\n\npublic class Solution\n{\n    public static string[] TopWords(string text, int k)\n    {\n        // Retorne as k palavras mais frequentes.\n        return new string[0];\n    }\n}\n"
+      },
+      "tests": [
+        { "input": ["o dragao e o cavaleiro e o rei", 2], "expected": ["o", "e"], "hidden": false },
+        { "input": ["Luz luz SOMBRA", 1], "expected": ["luz"], "hidden": false },
+        { "input": ["a b c", 5], "expected": ["a", "b", "c"], "hidden": false },
+        { "input": ["", 3], "expected": [], "hidden": true },
+        { "input": ["beta alfa beta alfa gama", 2], "expected": ["alfa", "beta"], "hidden": true },
+        { "input": ["x! x? y, y. z", 3], "expected": ["x", "y", "z"], "hidden": true }
+      ],
+      "hints": [
+        "Passe o texto para minúsculas e separe as palavras por tudo que não for letra.",
+        "Conte as ocorrências num dicionário (Map, dict ou Dictionary).",
+        "Ordene por frequência decrescente e, no empate, alfabeticamente; depois pegue as k primeiras."
+      ]
+    },
+    {
+      "id": 106,
+      "kind": "Weekly",
+      "weeklyLevel": 6,
+      "title": "Moedas do Mercador",
+      "description": "O mercador quer dar o troco com o menor número de moedas. Dados os valores de moeda disponíveis (quantidade ilimitada de cada) e o valor do troco, retorne o menor número de moedas, ou -1 se não for possível.",
+      "rules": [
+        "Cada valor de moeda pode ser usado quantas vezes quiser.",
+        "Troco 0 usa 0 moedas.",
+        "Se nenhuma combinação fecha o valor, retorne -1."
+      ],
+      "restrictions": [
+        "1 <= coins.length <= 12",
+        "1 <= coins[i] <= 10000",
+        "0 <= amount <= 10000"
+      ],
+      "examples": [
+        { "input": "minCoins([1, 2, 5], 11)", "output": "3", "explanation": "5 + 5 + 1." },
+        { "input": "minCoins([2], 3)", "output": "-1" }
+      ],
+      "functions": { "JavaScript": "minCoins", "Python": "min_coins", "CSharp": "MinCoins" },
+      "starters": {
+        "JavaScript": "function minCoins(coins, amount) {\n  // Menor número de moedas para o troco, ou -1.\n  return -1;\n}\n",
+        "Python": "def min_coins(coins, amount):\n    # Menor número de moedas para o troco, ou -1.\n    return -1\n",
+        "CSharp": "using System;\n\npublic class Solution\n{\n    public static int MinCoins(int[] coins, int amount)\n    {\n        // Menor número de moedas para o troco, ou -1.\n        return -1;\n    }\n}\n"
+      },
+      "tests": [
+        { "input": [[1, 2, 5], 11], "expected": 3, "hidden": false },
+        { "input": [[2], 3], "expected": -1, "hidden": false },
+        { "input": [[1], 0], "expected": 0, "hidden": false },
+        { "input": [[1, 3, 4], 6], "expected": 2, "hidden": true },
+        { "input": [[5, 10], 7], "expected": -1, "hidden": true },
+        { "input": [[2, 5, 10, 1], 27], "expected": 4, "hidden": true }
+      ],
+      "hints": [
+        "Escolher sempre a maior moeda nem sempre funciona: com [1, 3, 4] e troco 6, o guloso usa 3 moedas e o certo são 2.",
+        "Programação dinâmica: calcule o mínimo de moedas para cada valor de 0 até o troco.",
+        "minimo[v] = 1 + menor minimo[v - moeda] entre as moedas que cabem em v; valores impossíveis ficam marcados como infinito."
+      ]
+    },
+    {
+      "id": 107,
+      "kind": "Weekly",
+      "weeklyLevel": 7,
+      "title": "A Muralha e a Chuva",
+      "description": "Depois da tempestade, a água ficou presa entre as torres da muralha. Dada a altura de cada torre (largura 1), calcule quantas unidades de água ficaram acumuladas.",
+      "rules": [
+        "A água sobre uma torre sobe até a menor entre a torre mais alta à esquerda e a mais alta à direita.",
+        "Não acumula água nas pontas."
+      ],
+      "restrictions": [
+        "0 <= heights.length <= 20000",
+        "0 <= heights[i] <= 100000"
+      ],
+      "examples": [
+        { "input": "trapWater([0, 1, 0, 2, 1, 0, 1, 3, 2, 1, 2, 1])", "output": "6" },
+        { "input": "trapWater([4, 2, 0, 3, 2, 5])", "output": "9" }
+      ],
+      "functions": { "JavaScript": "trapWater", "Python": "trap_water", "CSharp": "TrapWater" },
+      "starters": {
+        "JavaScript": "function trapWater(heights) {\n  // Calcule a água acumulada entre as torres.\n  return 0;\n}\n",
+        "Python": "def trap_water(heights):\n    # Calcule a água acumulada entre as torres.\n    return 0\n",
+        "CSharp": "using System;\n\npublic class Solution\n{\n    public static int TrapWater(int[] heights)\n    {\n        // Calcule a água acumulada entre as torres.\n        return 0;\n    }\n}\n"
+      },
+      "tests": [
+        { "input": [[0, 1, 0, 2, 1, 0, 1, 3, 2, 1, 2, 1]], "expected": 6, "hidden": false },
+        { "input": [[4, 2, 0, 3, 2, 5]], "expected": 9, "hidden": false },
+        { "input": [[]], "expected": 0, "hidden": false },
+        { "input": [[1, 2, 3]], "expected": 0, "hidden": true },
+        { "input": [[3, 0, 3]], "expected": 3, "hidden": true },
+        { "input": [[5, 4, 1, 2]], "expected": 1, "hidden": true }
+      ],
+      "hints": [
+        "Para cada torre, a água sobre ela é min(maiorÀEsquerda, maiorÀDireita) - altura, se for positiva.",
+        "Pré-calcule os máximos da esquerda e da direita em dois vetores, para não recalcular a cada torre.",
+        "Dá para fazer em uma passada com dois ponteiros, um em cada ponta, avançando sempre pelo lado mais baixo."
+      ]
+    }
+  ]
+}

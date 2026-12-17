@@ -1,0 +1,85 @@
+using DevMania.Application.Abstractions;
+using Microsoft.AspNetCore.Identity;
+
+namespace DevMania.Infrastructure.Identity;
+
+/// <summary>
+/// Implementa <see cref="IIdentityService"/> com o UserManager. Ele grava pelo mesmo DbContext
+/// do resto da aplicação, então participa da transação aberta pela unidade de trabalho.
+/// </summary>
+public sealed class IdentityService(UserManager<ApplicationUser> userManager, TimeProvider timeProvider) : IIdentityService
+{
+    public async Task<bool> EmailInUseAsync(string email, CancellationToken cancellationToken) =>
+        await userManager.FindByEmailAsync(email) is not null;
+
+    public async Task<bool> UserNameInUseAsync(string userName, CancellationToken cancellationToken) =>
+        await userManager.FindByNameAsync(userName) is not null;
+
+    public async Task<CreateUserResult> CreateUserAsync(string email, string userName, string password, CancellationToken cancellationToken)
+    {
+        var user = new ApplicationUser
+        {
+            Id = Guid.NewGuid(),
+            Email = email,
+            UserName = userName,
+            EmailConfirmed = true,
+            CreatedAt = timeProvider.GetUtcNow().UtcDateTime
+        };
+
+        var result = await userManager.CreateAsync(user, password);
+        if (result.Succeeded)
+        {
+            return new CreateUserResult(true, user.Id, new Dictionary<string, string[]>());
+        }
+
+        var errors = result.Errors
+            .GroupBy(e => FieldFor(e.Code))
+            .ToDictionary(g => g.Key, g => g.Select(e => e.Description).ToArray());
+        return new CreateUserResult(false, Guid.Empty, errors);
+    }
+
+    public async Task<CredentialCheckResult> CheckCredentialsAsync(string login, string password, CancellationToken cancellationToken)
+    {
+        var user = login.Contains('@')
+            ? await userManager.FindByEmailAsync(login)
+            : await userManager.FindByNameAsync(login);
+
+        if (user is null)
+        {
+            return new CredentialCheckResult(CredentialCheckStatus.InvalidCredentials, null);
+        }
+
+        if (await userManager.IsLockedOutAsync(user))
+        {
+            return new CredentialCheckResult(CredentialCheckStatus.LockedOut, null);
+        }
+
+        if (!await userManager.CheckPasswordAsync(user, password))
+        {
+            await userManager.AccessFailedAsync(user);
+            var status = await userManager.IsLockedOutAsync(user)
+                ? CredentialCheckStatus.LockedOut
+                : CredentialCheckStatus.InvalidCredentials;
+            return new CredentialCheckResult(status, null);
+        }
+
+        await userManager.ResetAccessFailedCountAsync(user);
+        return new CredentialCheckResult(CredentialCheckStatus.Success, ToAccount(user));
+    }
+
+    public async Task<UserAccount?> FindByIdAsync(Guid userId, CancellationToken cancellationToken)
+    {
+        var user = await userManager.FindByIdAsync(userId.ToString());
+        return user is null ? null : ToAccount(user);
+    }
+
+    private static UserAccount ToAccount(ApplicationUser user) => new(user.Id, user.UserName!, user.Email!);
+
+    private static string FieldFor(string code) => code switch
+    {
+        _ when code.StartsWith("Password", StringComparison.Ordinal) => "password",
+        _ when code.Contains("Email", StringComparison.Ordinal) => "email",
+        _ when code.Contains("UserName", StringComparison.Ordinal) => "userName",
+        _ => "account"
+    };
+}

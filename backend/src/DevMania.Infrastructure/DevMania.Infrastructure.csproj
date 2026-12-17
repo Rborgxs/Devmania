@@ -1,0 +1,35 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\DevMania.Application\DevMania.Application.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="MailKit" Version="5.1.1" />
+    <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.16" />
+    <PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
+    <PackageReference Include="Microsoft.Extensions.Http" Version="10.0.16" />
+    <PackageReference Include="Microsoft.IdentityModel.JsonWebTokens" Version="8.25.0" />
+    <PackageReference Include="MySql.EntityFrameworkCore" Version="10.0.12" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <!-- Harnesses do sandbox (seção 10.2) e conteúdo inicial da Prática, embutidos na DLL. -->
+  <ItemGroup>
+    <EmbeddedResource Include="Sandbox\Harnesses\harness.js" LogicalName="DevMania.Harness.js" />
+    <EmbeddedResource Include="Sandbox\Harnesses\harness.py" LogicalName="DevMania.Harness.py" />
+    <!-- O nome não pode ser Harness.cs.txt: o MSBuild leria ".cs" como cultura (tcheco). -->
+    <EmbeddedResource Include="Sandbox\Harnesses\harness-csharp.txt" LogicalName="DevMania.Harness.cs" />
+    <EmbeddedResource Include="Data\Seed\practice-problems.json" LogicalName="DevMania.Seed.PracticeProblems.json" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="DevMania.Api.IntegrationTests" />
+  </ItemGroup>
+
+</Project>

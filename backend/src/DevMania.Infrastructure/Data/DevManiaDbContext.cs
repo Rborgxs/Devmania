@@ -1,0 +1,56 @@
+using DevMania.Domain.Entities;
+using DevMania.Infrastructure.Identity;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
+
+namespace DevMania.Infrastructure.Data;
+
+/// <summary>
+/// Contexto do EF Core sobre o MySQL 8 (seção 11). O mapeamento de cada entidade fica em
+/// Data/Configurations, um arquivo por entidade.
+/// </summary>
+public class DevManiaDbContext(DbContextOptions<DevManiaDbContext> options)
+    : IdentityDbContext<ApplicationUser, IdentityRole<Guid>, Guid>(options)
+{
+    public DbSet<PlayerProfile> PlayerProfiles => Set<PlayerProfile>();
+    public DbSet<Master> Masters => Set<Master>();
+    public DbSet<PlayerModeRating> PlayerModeRatings => Set<PlayerModeRating>();
+    public DbSet<PlayerLeague> PlayerLeagues => Set<PlayerLeague>();
+    public DbSet<LedgerEntry> LedgerEntries => Set<LedgerEntry>();
+    public DbSet<GameModeSetting> GameModes => Set<GameModeSetting>();
+    public DbSet<QuestProblem> QuestProblems => Set<QuestProblem>();
+    public DbSet<QuestProblemTest> QuestProblemTests => Set<QuestProblemTest>();
+    public DbSet<QuestProblemStarter> QuestProblemStarters => Set<QuestProblemStarter>();
+    public DbSet<QuestProblemHint> QuestProblemHints => Set<QuestProblemHint>();
+    public DbSet<Quest> Quests => Set<Quest>();
+    public DbSet<QuestSession> QuestSessions => Set<QuestSession>();
+    public DbSet<QuestHintUnlock> QuestHintUnlocks => Set<QuestHintUnlock>();
+    public DbSet<QuestCompletion> QuestCompletions => Set<QuestCompletion>();
+    public DbSet<Submission> Submissions => Set<Submission>();
+    public DbSet<TerminalCommand> TerminalCommands => Set<TerminalCommand>();
+    public DbSet<EmailVerificationCode> EmailVerificationCodes => Set<EmailVerificationCode>();
+
+    protected override void OnModelCreating(ModelBuilder builder)
+    {
+        base.OnModelCreating(builder);
+
+        // Nomes das tabelas do Identity como na seção 11.1 ("Users"), sem o prefixo AspNet.
+        builder.Entity<ApplicationUser>().ToTable("Users");
+        builder.Entity<IdentityRole<Guid>>().ToTable("Roles");
+        builder.Entity<IdentityUserRole<Guid>>().ToTable("UserRoles");
+        builder.Entity<IdentityUserClaim<Guid>>().ToTable("UserClaims");
+        builder.Entity<IdentityUserLogin<Guid>>().ToTable("UserLogins");
+        builder.Entity<IdentityUserToken<Guid>>().ToTable("UserTokens");
+        builder.Entity<IdentityRoleClaim<Guid>>().ToTable("RoleClaims");
+
+        builder.ApplyConfigurationsFromAssembly(typeof(DevManiaDbContext).Assembly);
+    }
+
+    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
+    {
+        // Datas sempre em UTC no banco.
+        configurationBuilder.Properties<DateTime>().HaveConversion<UtcDateTimeConverter>();
+        configurationBuilder.Properties<DateOnly>().HaveConversion<DateOnlyConverter>().HaveColumnType("date");
+    }
+}

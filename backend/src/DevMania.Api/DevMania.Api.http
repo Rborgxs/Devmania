@@ -1,0 +1,53 @@
+# Requisições de exemplo para o Visual Studio (Endpoints Explorer) ou a extensão REST Client.
+# Fluxo: pedir código → ver o código no console da API (sem SMTP) → registrar → usar o token.
+
+@host = http://localhost:5103
+@token = cole-aqui-o-accessToken
+
+### Saúde (API, MySQL e Piston)
+GET {{host}}/health
+
+### Mestres disponíveis no cadastro
+GET {{host}}/api/v1/masters
+
+### 1. Pedir o código de verificação
+POST {{host}}/api/v1/auth/email-code
+Content-Type: application/json
+
+{ "email": "arthur@exemplo.com" }
+
+### 2. Conferir o código (não consome)
+POST {{host}}/api/v1/auth/email-code/verify
+Content-Type: application/json
+
+{ "email": "arthur@exemplo.com", "code": "123456" }
+
+### 3. Registrar
+POST {{host}}/api/v1/auth/register
+Content-Type: application/json
+
+{
+  "email": "arthur@exemplo.com",
+  "code": "123456",
+  "password": "excalibur1",
+  "userName": "arthur",
+  "displayName": "Arthur Pendragon",
+  "masterId": 7
+}
+
+### Login (e-mail ou nome de usuário)
+POST {{host}}/api/v1/auth/login
+Content-Type: application/json
+
+{ "login": "arthur", "password": "excalibur1" }
+
+### Meu perfil
+GET {{host}}/api/v1/players/me
+Authorization: Bearer {{token}}
+
+### Editar perfil
+PUT {{host}}/api/v1/players/me
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "bio": "Rei de Camelot e dev nas horas vagas", "preferredLanguage": "Python" }

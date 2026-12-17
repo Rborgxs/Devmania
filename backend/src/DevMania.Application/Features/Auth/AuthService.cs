@@ -1,0 +1,209 @@
+using System.Security.Cryptography;
+using System.Text;
+using DevMania.Application.Abstractions;
+using DevMania.Application.Common;
+using DevMania.Application.Dtos;
+using DevMania.Application.Features.Players;
+using DevMania.Domain.Entities;
+using Microsoft.Extensions.Logging;
+
+namespace DevMania.Application.Features.Auth;
+
+/// <summary>
+/// Cadastro com código de e-mail, registro e login (Apêndice A.2). O fluxo do cadastro é:
+/// pedir código → conferir código → registrar (que consome o código).
+/// </summary>
+public sealed partial class AuthService(
+    IIdentityService identity,
+    IEmailVerificationRepository verificationCodes,
+    IPlayerRepository players,
+    ILedgerRepository ledger,
+    IMasterRepository masters,
+    IUnitOfWork unitOfWork,
+    IJwtTokenService tokens,
+    IEmailSender emailSender,
+    IRandomSource random,
+    GameCalendar calendar,
+    PlayerService playerService,
+    ILogger<AuthService> logger)
+{
+    /// <summary>Intervalo mínimo entre dois pedidos de código para o mesmo e-mail.</summary>
+    public static readonly TimeSpan ResendCooldown = TimeSpan.FromSeconds(60);
+
+    public async Task SendEmailCodeAsync(SendEmailCodeRequest request, CancellationToken cancellationToken)
+    {
+        var email = NormalizeEmail(request.Email);
+
+        if (await identity.EmailInUseAsync(email, cancellationToken))
+        {
+            throw AppException.Conflict("email_in_use", "Já existe uma conta com este e-mail.");
+        }
+
+        var now = calendar.UtcNow;
+        var latest = await verificationCodes.GetLatestAsync(email, cancellationToken);
+        if (latest is not null && now - latest.CreatedAt < ResendCooldown)
+        {
+            throw new AppException(AppErrorKind.TooManyRequests, "code_cooldown", "Aguarde um minuto antes de pedir outro código.");
+        }
+
+        var code = random.NumericCode(EmailVerificationCode.CodeLength);
+        var id = Guid.NewGuid();
+        verificationCodes.Add(new EmailVerificationCode(id, email, HashCode(id, code), now));
+        await unitOfWork.SaveChangesAsync(cancellationToken);
+
+        try
+        {
+            await emailSender.SendAsync(BuildCodeEmail(email, code), cancellationToken);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            logger.LogError(ex, "Falha ao enviar o código de verificação para {Email}", email);
+            throw new AppException(AppErrorKind.Unavailable, "email_unavailable", "Não foi possível enviar o e-mail agora. Tente de novo em instantes.");
+        }
+    }
+
+    /// <summary>Confere o código sem consumi-lo (etapa de verificação do cadastro).</summary>
+    public async Task VerifyEmailCodeAsync(VerifyEmailCodeRequest request, CancellationToken cancellationToken)
+    {
+        var email = NormalizeEmail(request.Email);
+        var code = await verificationCodes.GetLatestAsync(email, cancellationToken);
+        await CheckCodeAsync(code, request.Code, cancellationToken);
+    }
+
+    public async Task<AuthResponse> RegisterAsync(RegisterRequest request, CancellationToken cancellationToken)
+    {
+        var email = NormalizeEmail(request.Email);
+        var userName = request.UserName.Trim();
+
+        if (request.MasterId is { } masterId && await masters.GetAsync(masterId, cancellationToken) is null)
+        {
+            throw AppException.Validation("master_not_found", "Mestre não encontrado.");
+        }
+
+        var code = await verificationCodes.GetLatestAsync(email, cancellationToken);
+        await CheckCodeAsync(code, request.Code, cancellationToken);
+
+        if (await identity.EmailInUseAsync(email, cancellationToken))
+        {
+            throw AppException.Conflict("email_in_use", "Já existe uma conta com este e-mail.");
+        }
+
+        if (await identity.UserNameInUseAsync(userName, cancellationToken))
+        {
+            throw AppException.Conflict("username_in_use", "Este nome de usuário já está em uso.");
+        }
+
+        var userId = await unitOfWork.ExecuteInTransactionAsync(async ct =>
+        {
+            var created = await identity.CreateUserAsync(email, userName, request.Password, ct);
+            if (!created.Succeeded)
+            {
+                throw AppException.Validation("invalid_account", "Não foi possível criar a conta. Confira os campos.", created.Errors);
+            }
+
+            var now = calendar.UtcNow;
+            var profile = PlayerProfile.Create(created.UserId, request.DisplayName, request.MasterId, now);
+            players.Add(profile);
+            ledger.Add(profile.GrantSignupBonus(now));
+            players.AddRatings(PlayerModeRating.CreateInitial(created.UserId));
+            players.Add(PlayerLeague.CreateUnplaced(created.UserId));
+
+            var verification = await verificationCodes.GetLatestAsync(email, ct);
+            verification?.Consume(now);
+
+            await unitOfWork.SaveChangesAsync(ct);
+            return created.UserId;
+        }, cancellationToken);
+
+        logger.LogInformation("Conta criada para o usuário {UserId}", userId);
+        return await IssueTokenAsync(new UserAccount(userId, userName, email), cancellationToken);
+    }
+
+    public async Task<AuthResponse> LoginAsync(LoginRequest request, CancellationToken cancellationToken)
+    {
+        var result = await identity.CheckCredentialsAsync(request.Login.Trim(), request.Password, cancellationToken);
+
+        return result.Status switch
+        {
+            CredentialCheckStatus.Success => await IssueTokenAsync(result.User!, cancellationToken),
+            CredentialCheckStatus.LockedOut => throw new AppException(AppErrorKind.TooManyRequests, "locked_out",
+                "Muitas tentativas de login. Tente de novo em alguns minutos."),
+            _ => throw new AppException(AppErrorKind.Unauthorized, "invalid_credentials", "E-mail, usuário ou senha incorretos.")
+        };
+    }
+
+    /// <summary>Usado pelo cadastro para avisar, enquanto o jogador digita, se o nome de usuário está livre.</summary>
+    public async Task<UserNameAvailabilityResponse> CheckUserNameAsync(string? userName, CancellationToken cancellationToken)
+    {
+        var value = userName?.Trim() ?? string.Empty;
+        if (!UserNamePattern().IsMatch(value))
+        {
+            return new UserNameAvailabilityResponse(value, false,
+                "Use de 3 a 20 caracteres: letras sem acento, números, ponto, hífen ou sublinhado.");
+        }
+
+        return await identity.UserNameInUseAsync(value, cancellationToken)
+            ? new UserNameAvailabilityResponse(value, false, "Este nome de usuário já está em uso.")
+            : new UserNameAvailabilityResponse(value, true, null);
+    }
+
+    [System.Text.RegularExpressions.GeneratedRegex(@"^[a-zA-Z0-9_.-]{3,20}$")]
+    private static partial System.Text.RegularExpressions.Regex UserNamePattern();
+
+    public static string NormalizeEmail(string email) => email.Trim().ToLowerInvariant();
+
+    /// <summary>Hash do código salgado com o id do registro. O código em si nunca é gravado.</summary>
+    public static string HashCode(Guid id, string code)
+    {
+        var bytes = SHA256.HashData(Encoding.UTF8.GetBytes($"{id:N}:{code}"));
+        return Convert.ToHexString(bytes);
+    }
+
+    private async Task CheckCodeAsync(EmailVerificationCode? stored, string code, CancellationToken cancellationToken)
+    {
+        if (stored is null || !stored.CanBeTried(calendar.UtcNow))
+        {
+            throw AppException.Validation("invalid_code", "Código inválido ou expirado. Peça um novo código.");
+        }
+
+        var expected = Convert.FromHexString(stored.CodeHash);
+        var actual = Convert.FromHexString(HashCode(stored.Id, code.Trim()));
+        if (CryptographicOperations.FixedTimeEquals(expected, actual))
+        {
+            return;
+        }
+
+        stored.RegisterFailedAttempt();
+        await unitOfWork.SaveChangesAsync(cancellationToken);
+
+        var left = EmailVerificationCode.MaxAttempts - stored.Attempts;
+        var message = left > 0
+            ? $"Código incorreto. Você ainda tem {left} tentativa(s)."
+            : "Código incorreto. As tentativas acabaram: peça um novo código.";
+        throw AppException.Validation("wrong_code", message);
+    }
+
+    private async Task<AuthResponse> IssueTokenAsync(UserAccount user, CancellationToken cancellationToken)
+    {
+        var token = tokens.Create(user);
+        var me = await playerService.GetMeAsync(user.Id, cancellationToken);
+        return new AuthResponse(token.Token, token.ExpiresAt, me);
+    }
+
+    private static EmailMessage BuildCodeEmail(string email, string code) => new(
+        email,
+        "Seu código de verificação do DevMania",
+        $"""
+        Olá, aventureiro!
+
+        Seu código de verificação do DevMania é: {code}
+
+        Ele vale por 15 minutos. Se você não pediu este código, pode ignorar este e-mail.
+        """,
+        $"""
+        <p>Olá, aventureiro!</p>
+        <p>Seu código de verificação do DevMania é:</p>
+        <p style="font-size:28px;font-weight:bold;letter-spacing:6px">{code}</p>
+        <p>Ele vale por 15 minutos. Se você não pediu este código, pode ignorar este e-mail.</p>
+        """);
+}
