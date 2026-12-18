@@ -4,7 +4,6 @@ using DevMania.Domain.Rules;
 
 namespace DevMania.Domain.Tests.Rules;
 
-/// <summary>Cuidado com os pets (seção 13.4 e Apêndice A.9).</summary>
 public class PetCareRulesTests
 {
     private static readonly DateTime T0 = new(2026, 12, 17, 12, 0, 0, DateTimeKind.Utc);

@@ -4,10 +4,6 @@ using DevMania.Domain.Rules;
 
 namespace DevMania.Infrastructure.Data.Seed;
 
-/// <summary>
-/// Os 7 mestres que o front mostra no cadastro (etapa "mestre"). O Tchan (id 8) saiu na fase 3: os
-/// perfis que o tinham ficam sem mestre (FK com SET NULL) e escolhem outro pelo PUT /players/me.
-/// </summary>
 public static class MasterSeed
 {
     public static readonly Master[] All =
@@ -41,7 +37,6 @@ public static class GameModeSeed
     ];
 }
 
-/// <summary>Lista de comandos aceitos pelo CMD da Prática (seção 10.6).</summary>
 public static class TerminalCommandSeed
 {
     public static readonly TerminalCommand[] All =

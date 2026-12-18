@@ -4,10 +4,6 @@ using DevMania.Domain.Entities;
 
 namespace DevMania.Application.Features.Practice;
 
-/// <summary>
-/// CMD da Prática (seção 10.6): não é um terminal de verdade. Só aceita os comandos cadastrados e
-/// devolve a resposta pronta; qualquer outro é recusado.
-/// </summary>
 public sealed class TerminalService(ITerminalCommandRepository commands)
 {
     public async Task<TerminalCommandResponse> RunAsync(TerminalCommandRequest request, CancellationToken cancellationToken)

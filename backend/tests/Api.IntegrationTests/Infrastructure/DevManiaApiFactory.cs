@@ -9,16 +9,10 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace DevMania.Api.IntegrationTests.Infrastructure;
 
-/// <summary>
-/// Sobe a API em memória contra o banco <c>devmania_test</c>, recriado do zero pelas migrations
-/// a cada execução. Sandbox, e-mail e aleatoriedade são falsos: os testes nunca chamam o Piston
-/// nem um servidor SMTP de verdade.
-/// </summary>
 public sealed class DevManiaApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
     public const string FixedEmailCode = "246810";
 
-    /// <summary>E-mail com permissão de admin (Admin:Emails) nos testes.</summary>
     public const string AdminEmail = "admin-teste@devmania.test";
 
     public CapturingEmailSender Emails { get; } = new();

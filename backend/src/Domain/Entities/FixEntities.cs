@@ -4,10 +4,6 @@ using DevMania.Domain.Rules;
 
 namespace DevMania.Domain.Entities;
 
-/// <summary>
-/// Projeto correto do Fix (tabela FixProjects, seção 11.3): arquivos e testes. As partidas usam
-/// variantes dele com linhas removidas. A dificuldade vem do tamanho do projeto (Apêndice A.9).
-/// </summary>
 public class FixProject
 {
     public const int TitleMaxLength = 120;
@@ -35,7 +31,6 @@ public class FixProject
     public string Description { get; private set; } = string.Empty;
     public Difficulty Difficulty { get; private set; }
 
-    /// <summary>Liga mais baixa em que o projeto aparece (o sorteio prefere a liga da partida).</summary>
     public League League { get; private set; }
 
     public List<FixProjectFile> Files { get; private set; } = [];
@@ -45,7 +40,6 @@ public class FixProject
         Files.OrderBy(f => f.Path, StringComparer.Ordinal).ToDictionary(f => f.Path, f => f.Content, StringComparer.Ordinal);
 }
 
-/// <summary>Arquivo de um projeto do Fix. O caminho é relativo à raiz (ex.: "src/carrinho.js").</summary>
 public class FixProjectFile
 {
     public const int PathMaxLength = 120;
@@ -66,10 +60,6 @@ public class FixProjectFile
     public string Content { get; private set; } = string.Empty;
 }
 
-/// <summary>
-/// Teste de um projeto do Fix (desvio do Apêndice A.3): chama a função <see cref="FunctionName"/>
-/// exportada pelo módulo <see cref="Module"/> com a entrada e compara com o esperado.
-/// </summary>
 public class FixProjectTest
 {
     private FixProjectTest()
@@ -96,14 +86,8 @@ public class FixProjectTest
     public string ExpectedJson { get; private set; } = string.Empty;
 }
 
-/// <summary>Um bug de uma variante: a linha removida e os testes que ela quebra sozinha.</summary>
-/// <param name="Line">Número da linha no arquivo original, a partir de 1.</param>
 public sealed record FixBug(string Path, int Line, string Text, IReadOnlyList<int> TestIds);
 
-/// <summary>
-/// Variante gerada de um projeto (tabela FixVariants, seção 10.4): as linhas removidas e o mapa
-/// "bug → testes que ele quebra". A correção é medida pelos testes, não pelo texto da linha.
-/// </summary>
 public class FixVariant
 {
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
@@ -116,7 +100,6 @@ public class FixVariant
     public int ProjectId { get; private set; }
     public Difficulty Difficulty { get; private set; }
 
-    /// <summary>[{ path, line, text, testIds }], um por bug.</summary>
     public string BugsJson { get; private set; } = "[]";
 
     public DateTime CreatedAt { get; private set; }
@@ -130,7 +113,7 @@ public class FixVariant
 
         if (bugs.Any(b => b.TestIds.Count == 0))
         {
-            throw new ArgumentException("Todo bug precisa quebrar pelo menos um teste (seção 10.4).", nameof(bugs));
+            throw new ArgumentException("Todo bug precisa quebrar pelo menos um teste.", nameof(bugs));
         }
 
         if (bugs.GroupBy(b => (b.Path, b.Line)).Any(g => g.Count() > 1))
@@ -149,10 +132,8 @@ public class FixVariant
 
     public IReadOnlyList<FixBug> Bugs() => JsonSerializer.Deserialize<List<FixBug>>(BugsJson, Json) ?? [];
 
-    /// <summary>Os arquivos do projeto sem as linhas dos bugs: o que o jogador recebe na rodada.</summary>
     public IReadOnlyDictionary<string, string> ApplyTo(IReadOnlyDictionary<string, string> files) => RemoveLines(files, Bugs());
 
-    /// <summary>Tira as linhas indicadas (números do arquivo original), mantendo as quebras de linha do arquivo.</summary>
     public static IReadOnlyDictionary<string, string> RemoveLines(IReadOnlyDictionary<string, string> files, IEnumerable<FixBug> bugs)
     {
         var byFile = bugs.GroupBy(b => b.Path).ToDictionary(g => g.Key, g => g.Select(b => b.Line).ToHashSet());
@@ -175,20 +156,14 @@ public class FixVariant
 
     public static string[] SplitLines(string content) => content.Replace("\r\n", "\n", StringComparison.Ordinal).Split('\n');
 
-    /// <summary>
-    /// Bugs corrigidos num envio: os bugs com todos os seus testes passando (seção 10.4). A rodada
-    /// só é vencida com todos os testes do projeto verdes.
-    /// </summary>
     public static int CountSolved(IEnumerable<FixBug> bugs, IReadOnlySet<int> passedTestIds) =>
         bugs.Count(b => b.TestIds.All(passedTestIds.Contains));
 }
 
-/// <summary>Uma linha candidata a bug, com o número no arquivo original.</summary>
 public sealed record FixLine(string Path, int Line, string Text);
 
 public static class FixProjectLines
 {
-    /// <summary>Linhas elegíveis de todos os arquivos (<see cref="FixLineRules.IsEligible"/>).</summary>
     public static IReadOnlyList<FixLine> Eligible(IReadOnlyDictionary<string, string> files) =>
         files.OrderBy(f => f.Key, StringComparer.Ordinal)
             .SelectMany(f => FixVariant.SplitLines(f.Value).Select((text, index) => new FixLine(f.Key, index + 1, text)))

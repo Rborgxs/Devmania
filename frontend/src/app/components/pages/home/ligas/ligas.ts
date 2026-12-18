@@ -13,10 +13,6 @@ const ZONE_LABEL: Record<LeagueZone, string> = {
   Relegation: 'Desce'
 };
 
-/**
- * Tela de ligas (seção 5.4): a semana do jogador, o progresso até entrar num grupo (5 partidas),
- * as 20 partidas que somam bits e o ranking do grupo com as zonas; na aba Cristal, o top global.
- */
 @Component({
   selector: 'app-ligas',
   standalone: true,
@@ -56,7 +52,6 @@ export class Ligas implements OnInit {
     return mine ? Math.min(100, (mine.matchesCounted / mine.matchesCountedLimit) * 100) : 0;
   });
 
-  /** "2 dias e 5 h" até domingo 0h (São Paulo), atualizado a cada minuto. */
   readonly timeLeft = computed(() => {
     const mine = this.mine();
     if (!mine) return '';

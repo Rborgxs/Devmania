@@ -6,11 +6,6 @@ using DevMania.Domain.Enums;
 
 namespace DevMania.Application.Features.Shop;
 
-/// <summary>
-/// Loja da Oficina (seção 6): catálogo, compra com ouro ou joias pelo livro-razão, inventário e
-/// equipamento por slot. A compra roda numa transação com o <c>Version</c> do perfil como token
-/// de concorrência: duas compras ao mesmo tempo não gastam o mesmo saldo duas vezes.
-/// </summary>
 public sealed class ShopService(
     IShopRepository shop,
     IPlayerRepository players,
@@ -48,7 +43,7 @@ public sealed class ShopService(
                 ledger.Add(entry);
                 shop.Add(owned);
 
-                // Pet novo chega com fome e felicidade cheias, na mesma transação da compra (seção 13.4).
+                // Pet novo chega com fome e felicidade cheias, na mesma transação da compra.
                 if (item.Type == ItemType.Pet)
                 {
                     shop.Add(PetState.Adopt(userId, item.Id, calendar.UtcNow));
@@ -84,7 +79,6 @@ public sealed class ShopService(
         return new InventoryDto(list, Equipment(equipped));
     }
 
-    /// <summary>Equipa um item que o jogador tem no slot dele, trocando o que estava lá.</summary>
     public async Task<InventoryDto> EquipAsync(Guid userId, ItemSlot slot, int itemId, CancellationToken cancellationToken)
     {
         if (!Enum.IsDefined(slot))

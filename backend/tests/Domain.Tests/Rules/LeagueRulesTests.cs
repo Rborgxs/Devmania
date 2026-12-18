@@ -46,7 +46,7 @@ public class LeagueRulesTests
         Assert.Equal(metric, LeagueRules.GetRankingMetric(league));
     }
 
-    // Tabela de zonas da seção 5.4 num grupo cheio: última posição promovida, primeira rebaixada.
+    // Tabela de zonas num grupo cheio: última posição promovida, primeira rebaixada.
     [Theory]
     [InlineData(League.Madeira, 10, null)]
     [InlineData(League.Pedra, 8, 28)]
@@ -81,8 +81,8 @@ public class LeagueRulesTests
     }
 
     [Theory]
-    [InlineData(League.Madeira, 3, League.Madeira, 2)] // exemplo da seção 5.4
-    [InlineData(League.Madeira, 1, League.Pedra, 4)]   // exemplo da seção 5.4
+    [InlineData(League.Madeira, 3, League.Madeira, 2)] // exemplo
+    [InlineData(League.Madeira, 1, League.Pedra, 4)]   // exemplo
     [InlineData(League.Rubi, 1, League.Ametista, 3)]   // quem sobe de Rubi 1 entra em Ametista
     [InlineData(League.Diamante, 1, League.Cristal, 1)] // quem sobe de Diamante 1 entra no Cristal
     [InlineData(League.Ametista, 3, League.Ametista, 2)]

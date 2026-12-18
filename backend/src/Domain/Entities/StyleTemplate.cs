@@ -2,11 +2,6 @@ using DevMania.Domain.Enums;
 
 namespace DevMania.Domain.Entities;
 
-/// <summary>
-/// Tela de referência do Style (tabela StyleTemplates, seções 4.3 e 10.5): HTML e CSS escritos pela
-/// equipe, sem prints de sistemas reais. Um job renderiza a tela com o Playwright na largura e altura
-/// fixas e guarda o PNG, que é o que os jogadores veem.
-/// </summary>
 public class StyleTemplate
 {
     public const int TitleMaxLength = 120;
@@ -53,7 +48,6 @@ public class StyleTemplate
     public int ViewportWidth { get; private set; }
     public int ViewportHeight { get; private set; }
 
-    /// <summary>PNG da referência; nulo até o job renderizar.</summary>
     public byte[]? ReferenceImage { get; private set; }
 
     public DateTime? RenderedAt { get; private set; }

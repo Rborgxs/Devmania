@@ -1,6 +1,4 @@
-# Harness do DevMania para Python (seção 10.2).
-# Lê os testes do stdin, roda a função do jogador (arquivo solucao.py) e imprime uma linha JSON
-# curta por teste. O limite de tempo por teste usa SIGALRM, disponível no Linux do Piston.
+# Lê os testes do stdin, roda solucao.py e imprime uma linha JSON por teste (tempo limite via SIGALRM).
 import contextlib
 import io
 import json

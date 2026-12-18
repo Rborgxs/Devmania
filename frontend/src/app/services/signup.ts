@@ -16,7 +16,6 @@ export interface SignupData {
   email: string;
   verificationCode: string;
   password: string;
-  /** Id numérico do mestre na API (GET /api/v1/masters). */
   masterId: number | null;
   name: string;
   username: string;
@@ -36,10 +35,6 @@ const EMPTY_DATA: SignupData = {
   username: ''
 };
 
-/**
- * Fluxo do cadastro: pedir código por e-mail → conferir o código → senha → mestre → nome e
- * usuário → registrar. A conta só é criada no fim, quando a API consome o código.
- */
 @Injectable({ providedIn: 'root' })
 export class SignupService {
   private readonly api = inject(AuthApi);
@@ -81,7 +76,6 @@ export class SignupService {
     }
   }
 
-  /** Pede o código de verificação e, se a API aceitar, segue para a etapa do código. */
   requestCode(email: string): Observable<void> {
     return this.api.sendEmailCode(email).pipe(
       tap(() => {
@@ -91,12 +85,10 @@ export class SignupService {
     );
   }
 
-  /** Reenvia o código para o e-mail já informado. */
   resendCode(): Observable<void> {
     return this.api.sendEmailCode(this.dataSignal().email);
   }
 
-  /** Confere o código sem consumi-lo; a conta só é criada no fim do fluxo. */
   verifyCode(code: string): Observable<void> {
     return this.api.verifyEmailCode(this.dataSignal().email, code).pipe(
       tap(() => {
@@ -106,7 +98,6 @@ export class SignupService {
     );
   }
 
-  /** Cria a conta e já deixa o jogador logado. */
   register(): Observable<AuthResponse> {
     const data = this.dataSignal();
     return this.auth.register({

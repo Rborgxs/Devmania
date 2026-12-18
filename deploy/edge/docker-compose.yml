@@ -1,10 +1,4 @@
-# Borda da VPS: Nginx (HTTPS e proxy reverso, com WebSocket para o SignalR) e o certbot
-# (certificados Let's Encrypt). Sobe uma vez e atende os dois ambientes:
-#   https://${PROD_DOMAIN}     → production-front / production-api
-#   https://${STAGING_DOMAIN}  → staging-front / staging-api
-#
-# Tudo conversa pela rede externa "edge" (docker network create edge), que também tem o Piston
-# (sandbox/) e as pilhas de cada ambiente (deploy/app). Passos em deploy/README.md.
+# Nginx (HTTPS, proxy e WebSocket) e certbot, na frente dos dois ambientes, pela rede "edge".
 name: devmania-edge
 
 services:

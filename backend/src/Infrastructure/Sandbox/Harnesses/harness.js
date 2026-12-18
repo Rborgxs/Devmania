@@ -1,8 +1,5 @@
-// Harness do DevMania para JavaScript (seção 10.2).
-// Lê os testes do stdin, roda a função do jogador (arquivo solucao.js) num contexto vm separado,
-// com limite de tempo por teste, e imprime uma linha JSON curta por teste.
-// Modo projeto (Fix, seção 10.4): com "files" no stdin, os arquivos do projeto viram módulos com
-// um require mínimo, e cada teste chama a função exportada pelo seu "module".
+// Lê os testes do stdin, roda solucao.js num vm com limite de tempo e imprime uma linha JSON por teste.
+// Com "files" (Fix), os arquivos viram módulos com um require mínimo.
 'use strict';
 
 const fs = require('fs');

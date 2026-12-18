@@ -5,10 +5,6 @@ export interface Invocation {
   args: unknown[];
 }
 
-/**
- * Canal falso do SignalR para os testes: grava as chamadas, devolve respostas configuradas e
- * deixa o teste disparar eventos do servidor e quedas de conexão.
- */
 export class FakeRealtimeChannel implements RealtimeChannel {
   started = false;
   stopped = false;
@@ -21,13 +17,11 @@ export class FakeRealtimeChannel implements RealtimeChannel {
   private readonly reconnected: (() => void)[] = [];
   private readonly closed: ((error?: Error) => void)[] = [];
 
-  /** Resposta de um método do hub (por exemplo, o estado do JoinMatch). */
   respond(method: string, response: (...args: unknown[]) => unknown): this {
     this.responses.set(method, response);
     return this;
   }
 
-  /** Faz o método falhar como uma HubException do servidor. */
   fail(method: string, message: string): this {
     this.failures.set(method, message);
     return this;
@@ -68,7 +62,6 @@ export class FakeRealtimeChannel implements RealtimeChannel {
     this.closed.push(handler);
   }
 
-  /** O servidor envia um evento. */
   emit(event: string, payload: unknown): void {
     for (const handler of this.handlers.get(event) ?? []) {
       handler(payload);

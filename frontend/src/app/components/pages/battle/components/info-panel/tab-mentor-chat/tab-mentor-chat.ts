@@ -3,10 +3,6 @@ import { FormsModule } from '@angular/forms';
 import { BattleStateService } from '../../../../../../services/battle-state';
 import { WalletService } from '../../../../../../services/wallet';
 
-/**
- * Painel do mestre: as 3 dicas pré-definidas da quest, pagas em ouro (seção 3.2). O chat com
- * perguntas prontas sobre o código (seção 7.4) chega numa fase posterior.
- */
 @Component({
   selector: 'app-tab-mentor-chat',
   standalone: true,
@@ -35,7 +31,6 @@ export class TabMentorChat {
     this.draft.set('');
   }
 
-  /** A próxima dica que pode ser comprada (elas abrem na ordem). */
   nextHintOrder(): number {
     return this.battleState.hints().filter(h => h.unlocked).length + 1;
   }

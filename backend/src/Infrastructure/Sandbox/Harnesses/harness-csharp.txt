@@ -1,9 +1,6 @@
 
 
-// ===== Harness do DevMania para C# (seção 10.2) =====
-// Anexado depois do código do jogador, no mesmo arquivo: por isso não tem "using" e usa nomes
-// completos. Compatível com C# 9 / .NET 5. Lê os testes do stdin, chama o método da classe
-// Solution e imprime uma linha JSON curta por teste.
+// Anexado ao código do jogador (sem using, C# 9). Lê os testes do stdin e imprime uma linha JSON por teste.
 public static class DevManiaHarness
 {
     private static readonly System.Text.Json.JsonSerializerOptions ReadOptions =

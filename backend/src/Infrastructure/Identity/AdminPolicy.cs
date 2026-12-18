@@ -3,10 +3,6 @@ using Microsoft.Extensions.Configuration;
 
 namespace DevMania.Infrastructure.Identity;
 
-/// <summary>
-/// Admins definidos por e-mail na configuração (<c>Admin:Emails</c>, uma lista). No desenvolvimento,
-/// pelo user-secrets; fora dele, pela variável <c>Admin__Emails__0</c>. Sem a lista, ninguém é admin.
-/// </summary>
 public sealed class AdminPolicy : IAdminPolicy
 {
     private readonly HashSet<string> emails;

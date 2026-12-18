@@ -4,7 +4,6 @@ using DevMania.Domain.Enums;
 
 namespace DevMania.Application.Dtos;
 
-/// <summary>Item da loja com o preço numa moeda só e o que o jogador já tem.</summary>
 public sealed record ShopItemDto(
     int Id,
     string Name,
@@ -40,7 +39,6 @@ public sealed record EquipRequest
     public int? ItemId { get; init; }
 }
 
-/// <summary>Crédito de teste (só no Development): a compra de joias chega na fase 6.</summary>
 public sealed record DevGrantRequest
 {
     [Required(ErrorMessage = "Escolha a moeda.")]

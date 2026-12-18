@@ -8,11 +8,6 @@ using Microsoft.Extensions.Logging;
 
 namespace DevMania.Application.Features.Duels;
 
-/// <summary>
-/// Matchmaking (seção 5.5): pareia pelo rating do modo, não pela liga. A janela começa em ±50 e
-/// abre a cada minuto (±100, ±200, ±250 e depois +50). Não entra bot no ranqueado: a busca
-/// continua até achar um oponente humano.
-/// </summary>
 public sealed class MatchmakingService(
     MatchmakingQueue queue,
     MatchRegistry registry,
@@ -25,7 +20,6 @@ public sealed class MatchmakingService(
     public const string QueueStatusEvent = "QueueStatus";
     public const string MatchFoundEvent = "MatchFound";
 
-    /// <summary>Modos com duelo implementado: os três (Fix desde Safira, Style desde Rubi).</summary>
     public static readonly IReadOnlySet<GameMode> AvailableModes = new HashSet<GameMode> { GameMode.Fit, GameMode.Fix, GameMode.Style };
 
     public async Task EnterAsync(Guid userId, GameMode mode, CancellationToken cancellationToken)
@@ -69,7 +63,6 @@ public sealed class MatchmakingService(
 
     public void Leave(Guid userId) => queue.Remove(userId);
 
-    /// <summary>Tenta parear os jogadores da fila; chamado a cada segundo.</summary>
     public async Task TickAsync(CancellationToken cancellationToken)
     {
         var now = calendar.UtcNow;

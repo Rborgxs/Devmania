@@ -1,9 +1,5 @@
 namespace DevMania.Domain.Entities;
 
-/// <summary>
-/// Código de verificação de e-mail do cadastro (tabela EmailVerificationCodes, Apêndice A.2).
-/// Só o hash do código é guardado. Vale 15 minutos e aceita até 5 tentativas.
-/// </summary>
 public class EmailVerificationCode
 {
     public static readonly TimeSpan Lifetime = TimeSpan.FromMinutes(15);
@@ -33,12 +29,7 @@ public class EmailVerificationCode
 
     public bool CanBeTried(DateTime nowUtc) => ConsumedAt is null && nowUtc < ExpiresAt && Attempts < MaxAttempts;
 
-    /// <summary>Conta uma tentativa errada; depois de 5, o código deixa de valer.</summary>
     public void RegisterFailedAttempt() => Attempts++;
 
-    /// <summary>
-    /// Marca o código como usado. A etapa de verificação do cadastro só confere o código;
-    /// quem consome é o registro, no fim do fluxo.
-    /// </summary>
     public void Consume(DateTime nowUtc) => ConsumedAt = nowUtc;
 }

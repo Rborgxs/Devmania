@@ -13,10 +13,8 @@ import { SignupService } from '../../../../../services/signup';
 import { toApiError } from '../../../../../core/api/api-error';
 import { KingDialogueLayout } from '../../../../layout/king-dialogue/king-dialogue';
 
-/** A API gera códigos de 6 dígitos, válidos por 15 minutos. */
 const CODE_LENGTH = 6;
 
-/** A API só aceita um novo pedido de código depois de 60 segundos. */
 const RESEND_COOLDOWN_SECONDS = 60;
 
 @Component({

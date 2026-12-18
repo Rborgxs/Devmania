@@ -4,7 +4,6 @@ import { Observable } from 'rxjs';
 import { API_BASE } from './api-error';
 import { AuthResponse, MasterDto, PlayerMe, RegisterRequest, UpdatePlayerRequest, UserNameAvailability } from './api.models';
 
-/** Cadastro, login e perfil (seção 12: Autenticação e Perfil). */
 @Injectable({ providedIn: 'root' })
 export class AuthApi {
   private readonly http = inject(HttpClient);

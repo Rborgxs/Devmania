@@ -4,7 +4,7 @@ using DevMania.Infrastructure;
 using DevMania.Workers.Jobs;
 using Quartz;
 
-// Jobs agendados (seção 7.3), num processo separado da Api. Os agendamentos ficam nas tabelas
+// Jobs agendados, num processo separado da Api. Os agendamentos ficam nas tabelas
 // QRTZ_ do mesmo MySQL e sobrevivem a um reinício.
 var builder = Host.CreateApplicationBuilder(args);
 
@@ -27,9 +27,7 @@ builder.AddQuartz(quartz =>
         // Só texto no JobDataMap.
         store.ConfigureStore(options => options.StoreJobDataAsStrings = true);
 
-        // As tabelas QRTZ_ são criadas pelo próprio Quartz na primeira subida, no schema exato desta
-        // versão (o pacote não traz o script SQL). Só cria o que falta; atualizar o schema numa
-        // versão futura do Quartz é trabalho de migration (Apêndice A.8).
+        // O Quartz cria as tabelas QRTZ_ que faltam na primeira subida.
         store.ProvisionSchema();
     });
 
@@ -51,7 +49,7 @@ builder.AddQuartz(quartz =>
         .WithIdentity("weekly-league-close-startup", "leagues")
         .StartNow());
 
-    // Fix: estoque de variantes prontas, ao iniciar e a cada hora (seção 10.4).
+    // Fix: estoque de variantes prontas, ao iniciar e a cada hora.
     quartz.AddJob<FixVariantJob>(job => job
         .WithIdentity(FixVariantJob.Key)
         .StoreDurably()
@@ -69,7 +67,7 @@ builder.AddQuartz(quartz =>
         .WithIdentity("fix-variant-stock-startup", "fix")
         .StartNow());
 
-    // Style: imagens de referência que faltam, ao iniciar e a cada hora (seção 10.5).
+    // Style: imagens de referência que faltam, ao iniciar e a cada hora.
     quartz.AddJob<StyleReferenceJob>(job => job
         .WithIdentity(StyleReferenceJob.Key)
         .StoreDurably()

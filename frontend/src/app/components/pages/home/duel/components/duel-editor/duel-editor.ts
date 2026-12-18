@@ -7,10 +7,6 @@ import { TestResult } from '../../../../../../core/api/api.models';
 import { formatClock } from '../../duel-format';
 import { StylePreview } from '../style-preview/style-preview';
 
-/**
- * Editor do duelo (Monaco, JavaScript), as ações da rodada e o terminal com o resultado dos testes.
- * Copiar e colar ficam bloqueados no editor e no terminal (seção 4.5).
- */
 @Component({
   selector: 'app-duel-editor',
   standalone: true,
@@ -30,10 +26,8 @@ export class DuelEditor {
 
   readonly opponentName = computed(() => this.session.opponent()?.displayName ?? 'Adversário');
 
-  /** Style: a entrega pede confirmação ("deseja mesmo entregar assim?", seção 4.3). */
   readonly confirmingStyle = signal(false);
 
-  /** Style: o que está acontecendo na rodada, numa linha. */
   readonly styleStatus = computed(() => {
     if (this.session.styleEvaluating()) return 'Avaliando as duas telas no navegador isolado…';
     const scores = this.session.styleScores();
@@ -51,7 +45,6 @@ export class DuelEditor {
     return 'Copie a tela de referência em HTML e CSS. Vence quem ficar mais parecido (nota de 0 a 100).';
   });
 
-  /** Fix: bugs corrigidos de cada um (o adversário aparece só como número, seção 9.2). */
   readonly progressBars = computed(() => {
     const total = this.session.fixTotal();
     const percent = (solved: number) => (total > 0 ? Math.round((solved / total) * 100) : 0);
@@ -63,7 +56,6 @@ export class DuelEditor {
     ];
   });
 
-  /** Linha de estado da fila de validação única da partida. */
   readonly queueLine = computed(() => {
     const validating = this.session.validating();
     const mine = this.session.mySubmission();

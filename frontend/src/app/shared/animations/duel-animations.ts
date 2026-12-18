@@ -1,23 +1,10 @@
-/**
- * Animações do duelo com GSAP (seção 13.6): embate no início de cada rodada e vitória/derrota da
- * rodada, no estilo das batalhas de Pokémon, mais a entrada do pop-up de recompensas.
- *
- * O GSAP é carregado só no navegador, na primeira animação. Com "reduzir movimento" ligado no
- * sistema, cada animação vira só o estado final, sem movimento.
- */
 
-/** Elementos do palco de animação da tela do duelo. */
 export interface DuelStage {
-  /** Camada que cobre a tela durante a animação. */
   root: HTMLElement;
-  /** Personagem do jogador (esquerda) e do adversário (direita). */
   left: HTMLElement;
   right: HTMLElement;
-  /** Clarão branco da colisão. */
   flash: HTMLElement;
-  /** Texto grande ("Rodada 2", "Vitória!"). */
   banner: HTMLElement;
-  /** Barras de vida, uma por lado. */
   leftHp: HTMLElement;
   rightHp: HTMLElement;
 }
@@ -35,7 +22,6 @@ export function prefersReducedMotion(): boolean {
   return typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
-/** Embate: os dois entram pelas laterais, se encaram, colidem no centro com tremor e clarão. */
 export async function playClash(stage: DuelStage, round: number): Promise<void> {
   stage.banner.textContent = `Rodada ${round}`;
 
@@ -71,7 +57,6 @@ export async function playClash(stage: DuelStage, round: number): Promise<void> 
   gsap.set(stage.root, { x: 0 });
 }
 
-/** Fim da rodada: o vencedor golpeia, a barra de vida do outro cai e ele é derrotado. */
 export async function playRoundResult(stage: DuelStage, youWon: boolean): Promise<void> {
   stage.banner.textContent = youWon ? 'Rodada vencida!' : 'Rodada perdida';
 
@@ -109,7 +94,6 @@ export async function playRoundResult(stage: DuelStage, youWon: boolean): Promis
   gsap.set([stage.left, stage.right, defender], { x: 0, rotation: 0, y: 0, autoAlpha: 1 });
 }
 
-/** Faixa curta quando o problema é trocado (tempo esgotado ou pulo aceito). */
 export async function playBanner(element: HTMLElement): Promise<void> {
   if (prefersReducedMotion()) {
     element.style.visibility = 'visible';
@@ -127,7 +111,6 @@ export async function playBanner(element: HTMLElement): Promise<void> {
     .then();
 }
 
-/** Entrada do pop-up de recompensas: o cartão cresce e o ouro conta de 0 até o valor ganho. */
 export async function playRewardEntrance(card: HTMLElement, goldElement: HTMLElement | null, gold: number): Promise<void> {
   if (prefersReducedMotion()) {
     if (goldElement) goldElement.textContent = `+${gold}`;

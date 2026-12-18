@@ -5,7 +5,6 @@ using DevMania.Domain.Enums;
 
 namespace DevMania.Application.Tests.Features;
 
-/// <summary>Partida do Style de ponta a ponta no coordenador (seções 4.3, 9.2 e 10.5, Apêndice A.9).</summary>
 public class StyleDuelTests
 {
     private readonly DuelTestBed bed = new();

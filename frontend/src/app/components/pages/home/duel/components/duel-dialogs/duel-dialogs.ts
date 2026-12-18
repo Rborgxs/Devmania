@@ -3,10 +3,6 @@ import { FormsModule } from '@angular/forms';
 import { DuelSession } from '../../../../../../services/duel-session';
 import { REPORT_REASONS, ReportReason } from '../../../../../../core/api/duel.models';
 
-/**
- * Diálogos do duelo: resposta ao pedido de pulo do adversário (aparece sozinho), confirmação de
- * desistência e denúncia.
- */
 @Component({
   selector: 'app-duel-dialogs',
   standalone: true,
@@ -30,7 +26,6 @@ export class DuelDialogs {
 
   readonly skipSeconds = computed(() => Math.ceil((this.session.skipLeftMs() ?? 0) / 1000));
 
-  /** Seção 4.5 e Apêndice A.6: na 1ª rodada quem sai não perde rating; depois conta como derrota. */
   readonly forfeitText = computed(() => {
     if (this.session.isPlacement()) {
       return 'A colocação termina agora, com os pontos dos desafios que você já resolveu.';

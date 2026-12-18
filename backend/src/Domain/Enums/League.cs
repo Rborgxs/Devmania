@@ -1,6 +1,5 @@
 namespace DevMania.Domain.Enums;
 
-/// <summary>Ligas em ordem crescente (seção 5.1).</summary>
 public enum League
 {
     Madeira = 1,

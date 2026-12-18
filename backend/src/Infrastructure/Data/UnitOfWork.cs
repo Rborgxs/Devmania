@@ -6,16 +6,10 @@ using MySql.Data.MySqlClient;
 
 namespace DevMania.Infrastructure.Data;
 
-/// <summary>
-/// Unidade de trabalho sobre o <see cref="DevManiaDbContext"/>. Toda operação que mexe em saldo
-/// roda aqui dentro de uma transação; o token <c>Version</c> do perfil detecta escrita
-/// simultânea, e a operação é repetida do zero até <see cref="MaxAttempts"/> vezes.
-/// </summary>
 public sealed class UnitOfWork(DevManiaDbContext db, ILogger<UnitOfWork> logger) : IUnitOfWork
 {
     public const int MaxAttempts = 3;
 
-    /// <summary>Código do MySQL para chave duplicada (ER_DUP_ENTRY).</summary>
     private const int DuplicateEntryError = 1062;
 
     public async Task SaveChangesAsync(CancellationToken cancellationToken)

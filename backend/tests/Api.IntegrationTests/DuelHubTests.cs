@@ -12,11 +12,6 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace DevMania.Api.IntegrationTests;
 
-/// <summary>
-/// Os hubs de ponta a ponta, como o front os usa: fila → MatchFound → JoinMatch → Testar →
-/// RoundWon → MatchEnded. Confere nomes de eventos, payloads (camelCase, enums como texto) e a
-/// autenticação dos hubs. O sandbox é o falso da factory: código sem marca passa em tudo.
-/// </summary>
 [Collection(ApiCollection.Name)]
 public class DuelHubTests(DevManiaApiFactory factory)
 {
@@ -170,7 +165,6 @@ public class DuelHubTests(DevManiaApiFactory factory)
         return new Player(auth.Player.UserId, auth.AccessToken, client);
     }
 
-    /// <summary>Jogador com a colocação feita (Pedra 3) direto no banco, para ir à fila sem jogar os 3 desafios.</summary>
     private async Task<Player> NewPlacedPlayerAsync()
     {
         var player = await NewPlayerAsync();

@@ -4,7 +4,6 @@ using DevMania.Domain.Enums;
 
 namespace DevMania.Application.Tests.Features;
 
-/// <summary>Virada da semana (seção 5.4 e Apêndice A.8): grupos cheios e incompletos, Cristal e idempotência.</summary>
 public sealed class WeeklyCloseServiceTests
 {
     private readonly LeagueTestBed bed = new();
@@ -255,7 +254,6 @@ public sealed class WeeklyCloseServiceTests
     }
 }
 
-/// <summary>Bits e entrada no grupo a cada partida (seção 5.4).</summary>
 public sealed class LeagueServiceTests
 {
     private readonly LeagueTestBed bed = new();

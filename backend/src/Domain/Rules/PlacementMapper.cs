@@ -2,10 +2,6 @@ using DevMania.Domain.Enums;
 
 namespace DevMania.Domain.Rules;
 
-/// <summary>
-/// Colocação inicial (seção 5.2): três desafios valem 25, 50 e 100 pontos, e o total define a
-/// divisão inicial, de Madeira 4 até Pedra 3 (o teto). O rating continua em 500.
-/// </summary>
 public static class PlacementMapper
 {
     public const int MaxPoints = 175;

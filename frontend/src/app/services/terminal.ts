@@ -14,10 +14,6 @@ const WELCOME: TerminalLine = {
   text: 'Terminal do DevMania. Digite "ajuda" para ver os comandos disponíveis.'
 };
 
-/**
- * CMD da Prática (seção 10.6). Não é um terminal de verdade: o servidor só aceita os comandos da
- * lista e devolve respostas prontas. "limpar" é tratado aqui mesmo, sem chamar a API.
- */
 @Injectable({ providedIn: 'root' })
 export class TerminalService {
   private readonly api = inject(PracticeApi);

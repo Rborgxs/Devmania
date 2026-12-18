@@ -5,10 +5,6 @@ import { catchError, throwError } from 'rxjs';
 import { API_BASE } from '../api/api-error';
 import { AuthService } from '../../services/auth';
 
-/**
- * Coloca o JWT nas chamadas para a API e, se o servidor responder 401 (token vencido ou
- * inválido), encerra a sessão e volta para o login.
- */
 export const authInterceptor: HttpInterceptorFn = (request, next) => {
   if (!request.url.startsWith(API_BASE)) {
     return next(request);

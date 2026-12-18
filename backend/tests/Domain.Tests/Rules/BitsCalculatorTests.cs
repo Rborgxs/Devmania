@@ -6,13 +6,13 @@ namespace DevMania.Domain.Tests.Rules;
 public class BitsCalculatorTests
 {
     [Fact]
-    public void FitWinTwoToZero_Is125() // exemplo da seção 5.4: (100 + 25) × 1,0
+    public void FitWinTwoToZero_Is125() // exemplo: (100 + 25) × 1,0
     {
         Assert.Equal(125m, BitsCalculator.ForMatch(GameMode.Fit, League.Madeira, won: true, 2, 0, 0));
     }
 
     [Fact]
-    public void FixWinTwoToOne_Is120() // exemplo da seção 5.4: 100 × 1,2
+    public void FixWinTwoToOne_Is120() // exemplo: 100 × 1,2
     {
         Assert.Equal(120m, BitsCalculator.ForMatch(GameMode.Fix, League.Safira, won: true, 2, 1, 0));
     }

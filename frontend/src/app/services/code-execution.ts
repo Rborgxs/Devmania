@@ -3,16 +3,11 @@ import { BattleStateService } from './battle-state';
 import { PracticeApi } from '../core/api/practice-api';
 import { toApiError } from '../core/api/api-error';
 
-/**
- * Rodar/Debug e Verificar da Prática (seção 3.2). O código roda no sandbox do servidor, nunca
- * no navegador; esta classe só chama a API e atualiza o estado da tela.
- */
 @Injectable({ providedIn: 'root' })
 export class CodeExecutionService {
   private readonly battleState = inject(BattleStateService);
   private readonly api = inject(PracticeApi);
 
-  /** Rodar (ou Debug, com {@link debug}): só os testes públicos, com valor retornado e logs. */
   runPublicTests(debug = false): void {
     const quest = this.battleState.quest();
     if (!quest || this.battleState.running()) return;
@@ -34,7 +29,6 @@ export class CodeExecutionService {
     });
   }
 
-  /** Verificar: roda todos os testes, inclusive os ocultos, e entrega a quest se passar. */
   submitHiddenTests(): void {
     const quest = this.battleState.quest();
     if (!quest || this.battleState.submitPhase() === 'processing') return;

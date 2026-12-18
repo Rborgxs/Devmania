@@ -6,7 +6,6 @@ namespace DevMania.Api.Security;
 
 public static class ClaimsPrincipalExtensions
 {
-    /// <summary>Id do jogador, lido do claim <c>sub</c> do JWT.</summary>
     public static Guid GetUserId(this ClaimsPrincipal user)
     {
         var sub = user.FindFirstValue(JwtRegisteredClaimNames.Sub);

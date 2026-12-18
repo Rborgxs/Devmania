@@ -1,10 +1,5 @@
 #!/usr/bin/env bash
-# Atualiza um ambiente na VPS. Chamado pelo pipeline (deploy.yml) por SSH, dentro da pasta do
-# ambiente (~/devmania/staging ou ~/devmania/production), que já tem docker-compose.yml, .env e
-# o migration bundle (efbundle) da versão nova.
-#
-# Ordem (seção 15.4): baixa as imagens → garante o MySQL de pé → aplica as migrations → sobe a
-# API, o Workers e o front novos → confere o /health.
+# Chamado pelo pipeline na pasta do ambiente: imagens, MySQL, migrations, serviços e /health.
 set -euo pipefail
 
 cd "$(dirname "$0")"

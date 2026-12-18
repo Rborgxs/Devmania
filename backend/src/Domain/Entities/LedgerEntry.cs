@@ -2,10 +2,6 @@ using DevMania.Domain.Enums;
 
 namespace DevMania.Domain.Entities;
 
-/// <summary>
-/// Lançamento do livro-razão (tabela LedgerEntries, seção 6.2). Imutável: correções viram
-/// novos lançamentos. Só é criado por <see cref="PlayerProfile.Post"/>.
-/// </summary>
 public class LedgerEntry
 {
     private LedgerEntry()
@@ -30,12 +26,10 @@ public class LedgerEntry
     public int Amount { get; private set; }
     public LedgerReason Reason { get; private set; }
 
-    /// <summary>Tipo da referência, como "Quest" ou "QuestHint".</summary>
     public string? RefType { get; private set; }
 
     public string? RefId { get; private set; }
 
-    /// <summary>Saldo da moeda logo depois deste lançamento, para auditoria.</summary>
     public int BalanceAfter { get; private set; }
 
     public DateTime CreatedAt { get; private set; }

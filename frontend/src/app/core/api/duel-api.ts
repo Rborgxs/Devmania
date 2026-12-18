@@ -4,10 +4,6 @@ import { Observable } from 'rxjs';
 import { API_BASE } from './api-error';
 import { MatchFoundDto, MatchSummaryDto, PlacementStatusDto, ReportReason } from './duel.models';
 
-/**
- * Partes REST dos duelos: histórico, resumo da partida, denúncia depois do fim e colocação.
- * A partida ao vivo e a fila usam os hubs (core/realtime).
- */
 @Injectable({ providedIn: 'root' })
 export class DuelApi {
   private readonly http = inject(HttpClient);
@@ -16,7 +12,6 @@ export class DuelApi {
     return this.http.get<MatchSummaryDto[]>(`${API_BASE}/matches/history`);
   }
 
-  /** Imagem de referência do Style (a rota pede o JWT, então vem como blob pelo HttpClient). */
   styleImage(url: string): Observable<Blob> {
     return this.http.get(url, { responseType: 'blob' });
   }

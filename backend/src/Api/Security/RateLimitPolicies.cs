@@ -4,16 +4,11 @@ using Microsoft.AspNetCore.RateLimiting;
 
 namespace DevMania.Api.Security;
 
-/// <summary>Limites por IP nos endpoints de conta, contra força bruta e abuso do envio de e-mail.</summary>
 public static class RateLimitPolicies
 {
     public const string Auth = "auth";
     public const string EmailCode = "email-code";
 
-    /// <summary>
-    /// <c>RateLimiting:Enabled</c> = false desliga os limites (usado só nos testes de integração,
-    /// que fazem muitas chamadas do mesmo "IP").
-    /// </summary>
     public static IServiceCollection AddGameRateLimiting(this IServiceCollection services, IConfiguration configuration)
     {
         var enabled = configuration.GetValue("RateLimiting:Enabled", true);

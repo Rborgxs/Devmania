@@ -7,7 +7,6 @@ import { toApiError } from '../../../core/api/api-error';
 import { AuthService } from '../../../services/auth';
 import { avatarSrc } from '../home/duel/duel-format';
 
-/** Tabela da seção 5.2: desafios resolvidos → divisão inicial (o teto é Pedra 3). */
 export const PLACEMENT_TABLE: { solved: string; points: number; division: string }[] = [
   { solved: 'Nenhum', points: 0, division: 'Madeira 4' },
   { solved: 'Fácil', points: 25, division: 'Madeira 3' },
@@ -19,11 +18,6 @@ export const PLACEMENT_TABLE: { solved: string; points: number; division: string
   { solved: 'Os três', points: 175, division: 'Pedra 3' }
 ];
 
-/**
- * Colocação (seção 5.2): o mestre apresenta os 3 desafios (fácil 25, médio 50, difícil 100) e a
- * partida acontece na tela do duelo, contra a Sombra de Treino (PlacementBot). Define só a
- * divisão inicial; o rating continua em 500.
- */
 @Component({
   selector: 'app-placement',
   standalone: true,

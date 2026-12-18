@@ -1,9 +1,5 @@
 namespace DevMania.Domain.Entities;
 
-/// <summary>
-/// Momento em que o jogador abriu a quest (tabela QuestSessions, Apêndice A.3). O cronômetro
-/// do "resolveu rápido" é medido a partir daqui, no servidor.
-/// </summary>
 public class QuestSession
 {
     private QuestSession()
@@ -24,7 +20,6 @@ public class QuestSession
     public TimeSpan Elapsed(DateTime nowUtc) => nowUtc > StartedAt ? nowUtc - StartedAt : TimeSpan.Zero;
 }
 
-/// <summary>Dica que o jogador comprou numa quest (tabela QuestHintUnlocks, Apêndice A.3).</summary>
 public class QuestHintUnlock
 {
     private QuestHintUnlock()
@@ -47,7 +42,6 @@ public class QuestHintUnlock
     public DateTime UnlockedAt { get; private set; }
 }
 
-/// <summary>Quest resolvida (tabela QuestCompletions). Existe no máximo uma por jogador e quest.</summary>
 public class QuestCompletion
 {
     private QuestCompletion()
@@ -72,6 +66,5 @@ public class QuestCompletion
     public int HintsUsed { get; private set; }
     public int GoldEarned { get; private set; }
 
-    /// <summary>Treino "pela conta do mestre" sorteado; o resgate chega com a Academia.</summary>
     public bool FreeTrainingGranted { get; private set; }
 }

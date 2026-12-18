@@ -4,7 +4,6 @@ import { PracticeApi } from '../../../../core/api/practice-api';
 import { Difficulty, QuestSummary, TodayResponse, WeekDay, WeekDayStatus } from '../../../../core/api/api.models';
 import { toApiError } from '../../../../core/api/api-error';
 
-/** Nível de dificuldade no formato que o CSS da Masmorra usa (data-level). */
 type DifficultyLevel = 'facil' | 'medio' | 'dificil';
 
 const LEVEL: Record<Difficulty, DifficultyLevel> = { Easy: 'facil', Medium: 'medio', Hard: 'dificil' };
@@ -30,10 +29,6 @@ const STATUS_LABEL: Record<WeekDayStatus, string> = {
   Upcoming: 'em breve'
 };
 
-/**
- * Home da Prática: as 3 quests diárias e o desafio semanal do dia, vindos de GET /quests/today.
- * O desafio semanal tem um nível por dia (domingo 1 até sábado 7) e só vale no próprio dia.
- */
 @Component({
   selector: 'app-masmorra',
   standalone: true,
@@ -60,7 +55,6 @@ export class Masmorra implements OnInit {
   currentQuestIndex = signal(0);
   readonly currentQuest = computed<QuestSummary | null>(() => this.dailyQuests()[this.currentQuestIndex()] ?? null);
 
-  /** Mensagem do mestre: aponta a primeira quest diária ainda não resolvida. */
   readonly masterMessage = computed(() => {
     const pending = this.dailyQuests().find(q => !q.completed);
     if (!pending) {

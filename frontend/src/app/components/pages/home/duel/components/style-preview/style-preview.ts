@@ -2,14 +2,8 @@ import { Component, DestroyRef, ElementRef, PLATFORM_ID, afterNextRender, comput
 import { isPlatformBrowser } from '@angular/common';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 
-/**
- * CSP da prévia: nada de rede nem de script; só o CSS e as imagens embutidas no próprio HTML. Junto
- * com o iframe sem permissões (sandbox vazio, origem isolada), o HTML de qualquer jogador fica preso
- * dentro da prévia.
- */
 const PREVIEW_CSP = "default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:";
 
-/** Prévia de uma tela do Style (a sua ou a do adversário), no tamanho da referência e escalada para caber. */
 @Component({
   selector: 'app-style-preview',
   standalone: true,
@@ -53,7 +47,6 @@ export class StylePreview {
   private readonly frame = viewChild<ElementRef<HTMLElement>>('frame');
   private readonly frameWidth = signal<number | null>(null);
 
-  /** A tela é renderizada no tamanho real e reduzida para a largura do painel. */
   readonly scale = computed(() => {
     const available = this.frameWidth();
     return available ? Math.min(1, available / this.width()) : 1;
@@ -72,7 +65,6 @@ export class StylePreview {
     }
   }
 
-  /** O HTML do jogador com a CSP na frente: o navegador aplica a primeira meta de CSP que aparece. */
   readonly document = computed<SafeHtml>(() =>
     this.sanitizer.bypassSecurityTrustHtml(`<meta http-equiv="Content-Security-Policy" content="${PREVIEW_CSP}">` + this.html())
   );

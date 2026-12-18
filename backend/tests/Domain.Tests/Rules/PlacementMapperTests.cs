@@ -14,7 +14,7 @@ public class PlacementMapperTests
         Assert.Equal(points, PlacementMapper.PointsFor(difficulty));
     }
 
-    // Tabela completa da seção 5.2.
+    // Tabela completa da colocação.
     public static TheoryData<Difficulty[], int, League, int> DocumentTable => new()
     {
         { [], 0, League.Madeira, 4 },

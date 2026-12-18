@@ -3,10 +3,6 @@ import { isPlatformBrowser } from '@angular/common';
 import { GameMode } from '../../../../../../core/api/duel.models';
 import { MatchmakingService } from '../../../../../../services/matchmaking';
 
-/**
- * Busca de oponente (seção 5.5): entra na fila ao abrir e mostra a faixa de rating abrindo a cada
- * minuto (±50, ±100, ±200, ±250…). Quando o servidor acha o par, o service abre a tela do duelo.
- */
 @Component({
   selector: 'app-duel-search-modal',
   standalone: true,

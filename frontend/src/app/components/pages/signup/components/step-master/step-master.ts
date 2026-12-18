@@ -17,7 +17,6 @@ export class StepMaster implements OnInit {
   readonly activeIndex = signal(0);
   readonly slideDirection = signal<'left' | 'right'>('right');
 
-  /** Mestres cadastrados na API (seed com os 7 mestres do jogo). */
   readonly masters = signal<MasterDto[]>([]);
   readonly error = signal<string | null>(null);
 

@@ -7,7 +7,6 @@ import { ProgrammingLanguage } from '../../../../../core/api/api.models';
 const DIFFICULTY_LABEL = { Easy: 'Fácil', Medium: 'Médio', Hard: 'Difícil' } as const;
 const DIFFICULTY_LEVEL = { Easy: 'facil', Medium: 'medio', Hard: 'dificil' } as const;
 
-/** Barra superior da Prática: tipo da quest, cronômetro, troca de linguagem e os botões Rodar, Debug e Verificar. */
 @Component({
   selector: 'app-battle-navbar',
   standalone: true,

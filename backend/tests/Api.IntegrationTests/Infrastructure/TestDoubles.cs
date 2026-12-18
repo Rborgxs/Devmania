@@ -3,10 +3,6 @@ using DevMania.Application.Abstractions;
 
 namespace DevMania.Api.IntegrationTests.Infrastructure;
 
-/// <summary>
-/// Sandbox falso: nunca chama o Piston. O resultado depende de uma marca no código enviado:
-/// "// sintaxe" gera erro de compilação, "// falhar" reprova todos os testes; sem marca, todos passam.
-/// </summary>
 public sealed class FakeSandboxClient : ISandboxClient
 {
     public const string SyntaxMarker = "// sintaxe";
@@ -36,7 +32,6 @@ public sealed class FakeSandboxClient : ISandboxClient
     }
 }
 
-/// <summary>Guarda os e-mails enviados para o teste ler o código de verificação.</summary>
 public sealed class CapturingEmailSender : IEmailSender
 {
     private readonly ConcurrentQueue<EmailMessage> sent = new();

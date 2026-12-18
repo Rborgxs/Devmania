@@ -10,7 +10,6 @@ using Microsoft.Extensions.Options;
 
 namespace DevMania.Api.IntegrationTests.Sandbox;
 
-/// <summary>Testes do cliente do Piston com um HttpMessageHandler falso: nenhuma chamada sai da máquina.</summary>
 public class PistonSandboxClientTests
 {
     private sealed class StubHandler(HttpStatusCode status, string body) : HttpMessageHandler
@@ -181,11 +180,10 @@ public class PistonSandboxClientTests
     {
         var files = PistonSandboxClient.BuildFiles(language, "codigo");
         Assert.Equal([first, second], files.Select(f => f.Name));
-        Assert.Contains("DevMania", files[0].Content);
+        Assert.Contains(second, files[0].Content);
     }
 }
 
-/// <summary>O seed embutido da Prática carrega inteiro e coerente.</summary>
 public class PracticeSeedTests
 {
     [Fact]

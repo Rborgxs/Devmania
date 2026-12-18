@@ -2,7 +2,6 @@ import { Component, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { BattleStateService } from '../../../../../services/battle-state';
 
-/** Vitória e pop-up de recompensas depois de Verificar (seção 3.3). A recompensa é só ouro. */
 @Component({
   selector: 'app-submit-flow',
   standalone: true,

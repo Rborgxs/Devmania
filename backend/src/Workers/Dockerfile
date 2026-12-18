@@ -1,6 +1,4 @@
-# Imagem do Workers (jobs do Quartz.NET, seção 7.3). O contexto do build é a pasta backend/:
-#   docker build -f src/Workers/Dockerfile -t devmania-workers backend
-# Sem porta: o Workers só fala com o MySQL. As tabelas QRTZ_ o próprio Quartz cria ao subir.
+# Workers (jobs do Quartz).  docker build -f src/Workers/Dockerfile -t devmania-workers backend
 
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src

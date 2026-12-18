@@ -8,11 +8,6 @@ using Microsoft.AspNetCore.SignalR;
 
 namespace DevMania.Api.Realtime;
 
-/// <summary>
-/// Hub do duelo (seção 9.3), em <c>/hubs/duel</c>. O cliente chama <see cref="JoinMatch"/> ao abrir a
-/// tela (e de novo depois de reconectar) e recebe os eventos de <see cref="DuelEvents"/>. O servidor
-/// é a autoridade: o cliente só pede ações, e o resultado chega pelos eventos.
-/// </summary>
 [Authorize]
 public sealed class DuelHub(DuelCoordinator coordinator, DuelConnectionTracker connections, ILogger<DuelHub> logger) : Hub
 {
@@ -26,7 +21,6 @@ public sealed class DuelHub(DuelCoordinator coordinator, DuelConnectionTracker c
         return base.OnConnectedAsync();
     }
 
-    /// <summary>Fechou a última conexão: começam os 30 s para voltar, e o adversário segue jogando.</summary>
     public override async Task OnDisconnectedAsync(Exception? exception)
     {
         var userId = UserId;
@@ -45,7 +39,6 @@ public sealed class DuelHub(DuelCoordinator coordinator, DuelConnectionTracker c
         await base.OnDisconnectedAsync(exception);
     }
 
-    /// <summary>Entra (ou volta) na partida e recebe o estado completo: problema, prazo, placar, fila e rascunho.</summary>
     public async Task<MatchStateDto> JoinMatch(Guid matchId)
     {
         var state = await coordinator.JoinAsync(UserId, matchId, Context.ConnectionAborted);
@@ -53,7 +46,6 @@ public sealed class DuelHub(DuelCoordinator coordinator, DuelConnectionTracker c
         return state;
     }
 
-    /// <summary>"Testar": o código entra na fila única de validação da partida.</summary>
     public Task Submit(Guid matchId, string code) =>
         coordinator.SubmitAsync(UserId, matchId, code ?? string.Empty, Context.ConnectionAborted);
 

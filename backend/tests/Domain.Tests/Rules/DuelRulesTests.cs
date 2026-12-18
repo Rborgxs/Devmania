@@ -5,7 +5,7 @@ namespace DevMania.Domain.Tests.Rules;
 
 public class DuelRulesTests
 {
-    // Faixas de 100 a partir de 550 (Apêndice A.6).
+    // Faixas de 100 a partir de 550.
     [Theory]
     [InlineData(500, 500, League.Madeira)]
     [InlineData(500, 598, League.Madeira)]  // média 549
@@ -20,7 +20,7 @@ public class DuelRulesTests
         Assert.Equal(expected, DuelRules.MatchLeague(a, b));
     }
 
-    // Tabela de rodadas por liga (Apêndice A.6).
+    // Tabela de rodadas por liga.
     [Theory]
     [InlineData(League.Madeira, Difficulty.Easy, Difficulty.Easy, Difficulty.Medium)]
     [InlineData(League.Pedra, Difficulty.Easy, Difficulty.Medium, Difficulty.Medium)]

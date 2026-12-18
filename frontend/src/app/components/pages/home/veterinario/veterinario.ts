@@ -6,7 +6,6 @@ import { PetCareAction, PetDto } from '../../../../core/api/world.models';
 import { WalletService } from '../../../../services/wallet';
 import { SpritePortrait } from '../mundo/world/sprite-portrait';
 
-/** Rótulos das raridades (mesma ordem da loja). */
 const RARITY: Record<string, string> = {
   Common: 'Comum',
   Uncommon: 'Incomum',
@@ -16,11 +15,6 @@ const RARITY: Record<string, string> = {
   Mythic: 'Mítica'
 };
 
-/**
- * Veterinário (seção 13.4 e Apêndice A.9): os pets do jogador com fome e felicidade, que caem 2 por
- * hora. Alimentar dá +40 de fome por 5 de ouro; brincar dá +30 de felicidade, grátis, uma vez por hora.
- * Abaixo de 30, o pet fica triste. Os pets são comprados na Oficina.
- */
 @Component({
   selector: 'app-veterinario',
   standalone: true,

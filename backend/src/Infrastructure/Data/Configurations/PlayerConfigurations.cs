@@ -50,7 +50,7 @@ public sealed class PlayerModeRatingConfiguration : IEntityTypeConfiguration<Pla
         builder.ToTable("PlayerModeRatings", t => t.HasCheckConstraint("CK_PlayerModeRatings_Rating", "`Rating` >= 0"));
         builder.HasKey(r => new { r.UserId, r.Mode });
 
-        // Matchmaking procura oponentes pelo rating do modo (seção 11.7).
+        // Matchmaking procura oponentes pelo rating do modo.
         builder.HasIndex(r => new { r.Mode, r.Rating });
 
         builder.HasOne<ApplicationUser>().WithMany().HasForeignKey(r => r.UserId).OnDelete(DeleteBehavior.Cascade);

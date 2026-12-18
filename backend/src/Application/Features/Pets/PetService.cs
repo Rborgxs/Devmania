@@ -8,7 +8,6 @@ using DevMania.Domain.Rules;
 
 namespace DevMania.Application.Features.Pets;
 
-/// <summary>Um pet do jogador no Veterinário, com fome e felicidade de agora.</summary>
 public sealed record PetDto(int ItemId, string Name, ItemRarity Rarity, string? AssetUrl, int Hunger, int Happiness, bool Sad, bool Equipped,
     DateTime? CanPlayAt);
 
@@ -26,10 +25,6 @@ public sealed record PetCareRequest
     public PetCareAction? Action { get; init; }
 }
 
-/// <summary>
-/// Veterinário (seção 13.4 e Apêndice A.9): os pets do jogador e o cuidado. Alimentar custa 5 de ouro
-/// pelo livro-razão, na mesma transação que atualiza a fome; brincar é grátis, uma vez por hora.
-/// </summary>
 public sealed class PetService(IShopRepository shop, IPlayerRepository players, ILedgerRepository ledger, IUnitOfWork unitOfWork,
     GameCalendar calendar)
 {
@@ -39,7 +34,7 @@ public sealed class PetService(IShopRepository shop, IPlayerRepository players, 
         var owned = await OwnedPetItemsAsync(userId, cancellationToken);
         var states = (await shop.GetPetsAsync(userId, cancellationToken)).ToDictionary(p => p.ItemId);
 
-        // Pet comprado antes do cuidado existir (fase 5c): chega com fome e felicidade cheias.
+        // Pet comprado antes do cuidado existir: chega com fome e felicidade cheias.
         var adopted = false;
         foreach (var item in owned.Where(i => !states.ContainsKey(i.Id)))
         {

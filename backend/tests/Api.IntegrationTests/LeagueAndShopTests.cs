@@ -16,10 +16,6 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace DevMania.Api.IntegrationTests;
 
-/// <summary>
-/// Fase 4 contra o MySQL: a virada de semana pelo endpoint de dev, com grupos cheio e incompleto,
-/// e compras simultâneas sem gasto duplo (token de concorrência Version e chave do inventário).
-/// </summary>
 [Collection(ApiCollection.Name)]
 public class LeagueAndShopTests(DevManiaApiFactory factory)
 {
@@ -97,7 +93,7 @@ public class LeagueAndShopTests(DevManiaApiFactory factory)
         Assert.Equal(100, global!.Capacity);
     }
 
-    // ---------- Liga de teste (fase 5a) ----------
+    // ---------- Liga de teste ----------
 
     [MySqlFact]
     public async Task DevLeague_PutsThePlayerInSafira_AndUnlocksFix()
@@ -231,7 +227,6 @@ public class LeagueAndShopTests(DevManiaApiFactory factory)
         return body.TryGetProperty("code", out var code) ? code.GetString() : null;
     }
 
-    /// <summary>Um grupo na semana atual, montado direto no banco: cada jogador com 5 partidas e os bits pedidos.</summary>
     private async Task<(int WeekId, List<Guid> Ids)> SeedGroupAsync(League league, int division, IReadOnlyList<decimal> bits)
     {
         await using var scope = factory.Services.CreateAsyncScope();
@@ -274,7 +269,6 @@ public class LeagueAndShopTests(DevManiaApiFactory factory)
         return id;
     }
 
-    /// <summary>Usuário mínimo (sem senha) com a liga pedida.</summary>
     private static Guid AddUser(DevManiaDbContext db, League league, int division)
     {
         var id = Guid.NewGuid();

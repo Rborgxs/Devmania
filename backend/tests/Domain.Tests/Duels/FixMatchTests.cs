@@ -5,7 +5,6 @@ using DevMania.Domain.Rules;
 
 namespace DevMania.Domain.Tests.Duels;
 
-/// <summary>Rodadas do Fix no <see cref="DuelMatch"/> (seção 4.2 e Apêndice A.9).</summary>
 public class FixMatchTests
 {
     private static readonly DateTime T0 = new(2026, 12, 17, 15, 0, 0, DateTimeKind.Utc);

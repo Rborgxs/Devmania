@@ -4,7 +4,6 @@ import { ItemSlot } from '../../../../../core/api/shop.models';
 import { drawBodySheet, drawItemSheet, drawPetSheet } from './placeholder-art';
 import { AVATAR_FRAME, PET_FRAME } from './world-logic';
 
-/** Uma camada do retrato: o corpo, um item (com o slot) ou um pet. */
 export type PortraitLayer = { kind: 'body' } | { kind: 'item'; itemId: number; slot: ItemSlot } | { kind: 'pet'; itemId: number };
 
 export function layerUrl(layer: PortraitLayer): string {
@@ -18,11 +17,6 @@ export function layerUrl(layer: PortraitLayer): string {
   }
 }
 
-/**
- * Retrato parado (primeiro quadro, virado para SE) do avatar em camadas ou de um pet (seção 13.3):
- * as folhas são desenhadas uma por cima da outra num canvas. Arte que ainda não existe vira a arte
- * provisória, a mesma do mapa.
- */
 @Component({
   selector: 'app-sprite-portrait',
   standalone: true,
@@ -63,7 +57,6 @@ export class SpritePortrait {
     }
   }
 
-  /** A folha real, ou a provisória desenhada num canvas fora da tela. */
   private source(layer: PortraitLayer): Promise<CanvasImageSource> {
     return new Promise(resolve => {
       const image = new Image();

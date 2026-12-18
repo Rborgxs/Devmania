@@ -5,11 +5,6 @@ using Microsoft.Extensions.Logging;
 
 namespace DevMania.Application.Features.Style;
 
-/// <summary>
-/// Imagens de referência do Style (seção 10.5, passo 1): renderiza com o Playwright, na largura e
-/// altura da tela, o HTML escrito pela equipe e grava o PNG que os jogadores veem. Chamado pelo
-/// StyleReferenceJob do Workers e, se a imagem ainda não existir, pela própria partida.
-/// </summary>
 public sealed class StyleReferenceService(
     IStyleTemplateRepository templates,
     IStyleRenderer renderer,
@@ -17,7 +12,6 @@ public sealed class StyleReferenceService(
     GameCalendar calendar,
     ILogger<StyleReferenceService> logger)
 {
-    /// <summary>Renderiza as telas sem imagem. Devolve quantas foram renderizadas.</summary>
     public async Task<int> RenderMissingAsync(CancellationToken cancellationToken)
     {
         var rendered = 0;
@@ -38,7 +32,6 @@ public sealed class StyleReferenceService(
         return rendered;
     }
 
-    /// <summary>A tela com a imagem de referência, renderizando agora se faltar. Nulo se a tela não existe.</summary>
     public async Task<StyleTemplate?> EnsureRenderedAsync(int id, CancellationToken cancellationToken)
     {
         var template = await templates.GetAsync(id, cancellationToken);

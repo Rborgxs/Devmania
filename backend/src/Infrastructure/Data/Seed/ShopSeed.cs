@@ -3,15 +3,8 @@ using DevMania.Domain.Enums;
 
 namespace DevMania.Infrastructure.Data.Seed;
 
-/// <summary>
-/// Os 17 itens do protótipo da loja (front, services/shop.ts), com o slot e a raridade de cada um.
-/// Comum, Incomum e Rara custam o preço do protótipo em ouro; Épica, Lendária e Mítica custam o
-/// mesmo valor ÷ 10 em joias (Apêndice A.8). Armaduras e roupas dividem o slot Torso. A arte
-/// (AssetUrl) chega com o avatar em camadas, na fase 5.
-/// </summary>
 public static class ShopSeed
 {
-    /// <summary>Ordem de desenho das camadas do avatar (seção 13.3): de trás para a frente.</summary>
     public static int LayerOf(ItemSlot slot) => slot switch
     {
         ItemSlot.Back => 10,
@@ -42,7 +35,7 @@ public static class ShopSeed
         Skin(16, "Colete do Deploy de Sexta", "Para quem tem coragem questionável.", ItemSlot.Torso, ItemRarity.Common, 50),
         Skin(17, "Vestes do Código Limpo", "Um brilho que só aparece em código bem formatado.", ItemSlot.Torso, ItemRarity.Mythic, 150),
 
-        // Os 10 pets da fase 5c (seção 13.4: 15 no total). Comuns a raros em ouro; épicos para cima em joias.
+        // Pets comuns a raros custam ouro; épicos para cima, joias.
         Pet(18, "Gato do Terminal", "Dorme em cima do teclado nas horas mais erradas.", ItemRarity.Common, 120),
         Pet(19, "Sapo Compilador", "Coaxa a cada build que passa.", ItemRarity.Common, 90),
         Pet(20, "Coelho Ligeiro", "Pula de branch em branch sem conflito.", ItemRarity.Common, 110),

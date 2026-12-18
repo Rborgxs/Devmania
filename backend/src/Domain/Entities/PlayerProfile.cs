@@ -4,11 +4,6 @@ using DevMania.Domain.Rules;
 
 namespace DevMania.Domain.Entities;
 
-/// <summary>
-/// Perfil do jogador (tabela PlayerProfiles). Guarda o saldo de ouro e joias, que só muda por
-/// <see cref="Post"/>: cada movimento gera um <see cref="LedgerEntry"/> e incrementa
-/// <see cref="Version"/>, o token de concorrência que impede gasto duplo.
-/// </summary>
 public class PlayerProfile
 {
     public const int DisplayNameMaxLength = 40;
@@ -84,10 +79,6 @@ public class PlayerProfile
         _ => throw new ArgumentOutOfRangeException(nameof(currency), currency, "Moeda desconhecida.")
     };
 
-    /// <summary>
-    /// Lança um movimento no livro-razão: positivo credita, negativo debita.
-    /// Um débito maior que o saldo é recusado.
-    /// </summary>
     public LedgerEntry Post(Currency currency, int amount, LedgerReason reason, string? refType, string? refId, DateTime nowUtc)
     {
         if (amount == 0)
@@ -115,7 +106,6 @@ public class PlayerProfile
         return new LedgerEntry(UserId, currency, amount, reason, refType, refId, newBalance, nowUtc);
     }
 
-    /// <summary>Bônus de boas-vindas (Apêndice A.1.3).</summary>
     public LedgerEntry GrantSignupBonus(DateTime nowUtc) =>
         Post(Currency.Gold, PracticeRewards.StartingGold, LedgerReason.SignupBonus, null, null, nowUtc);
 }

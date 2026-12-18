@@ -1,5 +1,4 @@
-// Tipos que espelham os DTOs da API do DevMania (backend/src/DevMania.Application/Dtos).
-// Os enums chegam como texto (JsonStringEnumConverter).
+// DTOs da API (backend/src/Application/Dtos); enums chegam como texto.
 
 export type ProgrammingLanguage = 'JavaScript' | 'Python' | 'CSharp';
 export type Difficulty = 'Easy' | 'Medium' | 'Hard';
@@ -30,13 +29,10 @@ export interface PlayerLeagueDto {
   division: number | null;
   placementDone: boolean;
   ratingVisible: boolean;
-  /** Modos que a liga libera: Fix em Safira, Style em Rubi (seção 5.1). */
   unlockedModes: GameModeName[];
-  /** Torneios a partir de Safira. */
   canJoinTournaments: boolean;
 }
 
-/** Mesmo tipo que GameMode em duel.models (repetido para este arquivo não depender dele). */
 export type GameModeName = 'Fit' | 'Fix' | 'Style';
 
 export interface PlayerRatingsDto {

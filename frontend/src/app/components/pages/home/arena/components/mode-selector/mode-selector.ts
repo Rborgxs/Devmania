@@ -3,7 +3,6 @@ import { BattleMode } from '../../../../../../services/arena-state';
 import { ArenaStateService } from '../../../../../../services/arena-state';
 import { AuthService } from '../../../../../../services/auth';
 
-/** Nome do modo na API e liga em que ele é liberado (seção 5.1). */
 const MODE_RULES: Record<BattleMode, { api: 'Fit' | 'Fix' | 'Style'; unlocksAt: string; implemented: boolean }> = {
   feat: { api: 'Fit', unlocksAt: 'Madeira', implemented: true },
   fix: { api: 'Fix', unlocksAt: 'Safira', implemented: true },
@@ -16,7 +15,6 @@ interface ModeOption {
   icon: string;
   description: string;
   available: boolean;
-  /** Por que o modo está bloqueado ("Em breve", "Desde Safira"). */
   lockLabel: string | null;
 }
 
@@ -32,7 +30,6 @@ export class ModeSelector {
   private readonly arenaState = inject(ArenaStateService);
   private readonly auth = inject(AuthService);
 
-  /** Sem colocação, o botão leva aos 3 desafios em vez da fila. */
   placementDone = input(true);
 
   modeSelected = output<BattleMode>();
@@ -41,7 +38,6 @@ export class ModeSelector {
   selectedMode = this.arenaState.selectedMode;
   hoveredTooltip = signal<BattleMode | null>(null);
 
-  /** Modos liberados pela liga do jogador (vêm do /players/me). Antes da colocação, só o Fit. */
   private readonly unlocked = computed(() => this.auth.player()?.league.unlockedModes ?? ['Fit']);
 
   readonly modes = computed<ModeOption[]>(() => {

@@ -7,7 +7,6 @@ namespace DevMania.Infrastructure.Data;
 
 public sealed class DuelProblemRepository(DevManiaDbContext db) : IDuelProblemRepository
 {
-    /// <summary>Ids de 1 a 9999 ficam para o seed; os cadastrados pela plataforma começam aqui.</summary>
     public const int FirstUserProblemId = 10000;
 
     public async Task<IReadOnlyList<DuelProblemCandidate>> GetRankedCandidatesAsync(Difficulty difficulty, CancellationToken cancellationToken) =>
@@ -91,10 +90,6 @@ public sealed class RecentChallengeRepository(DevManiaDbContext db) : IRecentCha
             .ToList();
     }
 
-    /// <summary>
-    /// Grava os desafios vistos e apaga os mais antigos do mesmo modo, tudo no mesmo SaveChanges da
-    /// transação de fechamento. Um desafio já registrado é renovado (sai a linha antiga, entra a nova).
-    /// </summary>
     public async Task RecordAsync(Guid userId, IReadOnlyList<int> problemIds, DateTime seenAt, int keep, CancellationToken cancellationToken,
         GameMode mode = GameMode.Fit)
     {
@@ -121,7 +116,6 @@ public sealed class RecentChallengeRepository(DevManiaDbContext db) : IRecentCha
     };
 }
 
-/// <summary>Projetos e variantes do Fix.</summary>
 public sealed class FixRepository(DevManiaDbContext db) : IFixRepository
 {
     public async Task<IReadOnlyList<DuelProblemCandidate>> GetCandidatesAsync(Difficulty difficulty, CancellationToken cancellationToken) =>

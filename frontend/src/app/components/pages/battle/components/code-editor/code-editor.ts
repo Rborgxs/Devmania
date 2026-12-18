@@ -2,11 +2,6 @@ import { Component, signal, effect, inject, computed, untracked } from '@angular
 import { FormsModule } from '@angular/forms';
 import { BattleStateService } from '../../../../../services/battle-state';
 
-/**
- * Editor da Prática. Cada mudança vai direto para o estado (assim Rodar e Verificar sempre usam o
- * texto atual). O editor só recarrega o texto quando muda a quest ou a linguagem: aí mostra o
- * rascunho daquela linguagem ou o código inicial.
- */
 @Component({
   selector: 'app-code-editor',
   standalone: true,

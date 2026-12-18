@@ -12,10 +12,6 @@ interface StoredSession {
   expiresAt: string;
 }
 
-/**
- * Sessão do jogador: guarda o JWT (no localStorage, só no navegador) e o perfil carregado.
- * O servidor é a autoridade; aqui só fica o que a tela precisa mostrar.
- */
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly api = inject(AuthApi);
@@ -39,7 +35,6 @@ export class AuthService {
     return this.api.register(request).pipe(tap(response => this.start(response)));
   }
 
-  /** Recarrega o perfil (saldos, liga) do servidor. */
   refreshPlayer(): Observable<PlayerMe> {
     return this.api.me().pipe(tap(player => this.setPlayer(player)));
   }

@@ -3,10 +3,6 @@ using DevMania.Domain.Rules;
 
 namespace DevMania.Domain.Entities;
 
-/// <summary>
-/// Liga e divisão do jogador (tabela PlayerLeagues). O jogador novo começa sem liga até
-/// terminar a colocação (seção 5.2).
-/// </summary>
 public class PlayerLeague
 {
     private PlayerLeague()
@@ -31,10 +27,6 @@ public class PlayerLeague
         PlacementDone = true;
     }
 
-    /// <summary>
-    /// Coloca o jogador numa divisão direto, sem colocação nem virada de semana. Só para a rota de
-    /// teste do Development (<c>/dev/players/league</c>), que libera Fix e Style localmente.
-    /// </summary>
     public void ForceDivision(League league, int division)
     {
         LeagueRules.EnsureValid(league, division);
@@ -43,11 +35,6 @@ public class PlayerLeague
         PlacementDone = true;
     }
 
-    /// <summary>
-    /// Aplica o destino do fechamento da semana (seção 5.4): sobe ou desce uma divisão;
-    /// <see cref="WeeklyOutcome.Stays"/> e <see cref="WeeklyOutcome.NotRanked"/> não mudam nada.
-    /// Madeira 4 nunca desce (não há zona de rebaixamento em Madeira).
-    /// </summary>
     public void ApplyWeeklyOutcome(WeeklyOutcome outcome)
     {
         if (League is not { } league || Division is not { } division)

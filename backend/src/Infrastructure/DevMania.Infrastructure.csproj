@@ -20,7 +20,7 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
-  <!-- Harnesses do sandbox (seção 10.2) e conteúdo inicial da Prática, embutidos na DLL. -->
+  <!-- Harnesses do sandbox e conteúdo inicial da Prática, embutidos na DLL. -->
   <ItemGroup>
     <EmbeddedResource Include="Sandbox\Harnesses\harness.js" LogicalName="DevMania.Harness.js" />
     <EmbeddedResource Include="Sandbox\Harnesses\harness.py" LogicalName="DevMania.Harness.py" />

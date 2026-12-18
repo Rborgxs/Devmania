@@ -8,7 +8,6 @@ import { avatarSrc, difficultyLabel } from '../../duel-format';
 
 type PanelTab = 'problem' | 'chat' | 'mentor';
 
-/** Painel da esquerda: o problema da rodada, o chat e, na colocação, as falas do mestre. */
 @Component({
   selector: 'app-duel-problem-panel',
   standalone: true,
@@ -31,7 +30,6 @@ export class DuelProblemPanel {
   readonly fixDifficulty = computed(() => difficultyLabel(this.session.fix()?.difficulty));
   readonly styleDifficulty = computed(() => difficultyLabel(this.session.style()?.difficulty));
 
-  /** Style: a imagem de referência como URL local (a rota pede o JWT, então vem pelo HttpClient). */
   readonly referenceUrl = signal<string | null>(null);
   private readonly api = inject(DuelApi);
   readonly master = computed(() => this.auth.player()?.master ?? null);

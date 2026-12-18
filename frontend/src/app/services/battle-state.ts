@@ -24,7 +24,6 @@ export interface MentorChatMessage {
 export type InfoTab = 'objetivo' | 'testes' | 'resultados' | 'mentor';
 export type SubmitPhase = 'idle' | 'processing' | 'victory' | 'reward';
 
-/** Teste público com o último resultado de Rodar/Debug, para a aba de testes. */
 export interface PublicTestView {
   order: number;
   call: string;
@@ -38,11 +37,6 @@ export const LANGUAGE_LABELS: Record<ProgrammingLanguage, string> = {
   CSharp: 'C#'
 };
 
-/**
- * Estado da tela da Prática (quest diária ou desafio semanal). Tudo que vale ponto vem do
- * servidor: o tempo de início, o resultado dos testes, o ouro e as dicas. Aqui ficam só os
- * signals que a tela mostra e o rascunho do código, guardado por linguagem.
- */
 @Injectable({ providedIn: 'root' })
 export class BattleStateService {
   private readonly api = inject(PracticeApi);
@@ -111,7 +105,6 @@ export class BattleStateService {
 
   readonly mentorMessages = signal<MentorChatMessage[]>([greeting()]);
 
-  /** Abre a quest: carrega o detalhe, escolhe a linguagem preferida e inicia o cronômetro no servidor. */
   load(questId: number): void {
     this.reset();
     this.loading.set(true);
@@ -182,7 +175,6 @@ export class BattleStateService {
     }
   }
 
-  /** Compra a dica de número {@link order}, pagando em ouro no servidor. */
   unlockHint(order: number): void {
     const quest = this.quest();
     if (!quest || this.buyingHint() !== null) return;
@@ -241,7 +233,6 @@ export class BattleStateService {
   }
 }
 
-/** "formatName("arthur", "pendragon")" a partir da lista JSON de argumentos. */
 export function formatCall(functionName: string, inputJson: string): string {
   try {
     const args = JSON.parse(inputJson) as unknown[];

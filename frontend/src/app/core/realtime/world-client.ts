@@ -1,7 +1,6 @@
 import { TavernMoveDto, TavernPlayerDto, WorldDirection, WorldEvent } from '../api/world.models';
 import { RealtimeChannel } from './realtime-channel';
 
-/** Chamadas e eventos do WorldHub (só a Taberna é multiplayer, seção 13.1), tipados. */
 export class WorldClient {
   constructor(private readonly channel: RealtimeChannel) {}
 
@@ -13,7 +12,6 @@ export class WorldClient {
     return this.channel.stop();
   }
 
-  /** Entra na Taberna e recebe quem já está lá. */
   joinTavern(x: number, y: number): Promise<TavernPlayerDto[]> {
     return this.channel.invoke<TavernPlayerDto[]>('JoinTavern', x, y);
   }

@@ -2,10 +2,6 @@ using DevMania.Application.Features.Duels;
 
 namespace DevMania.Api.Realtime;
 
-/// <summary>
-/// Pareamento da fila, uma vez por segundo. Roda no processo da Api, junto dos hubs e do registro
-/// das partidas em memória (seção 9.4).
-/// </summary>
 public sealed class MatchmakingWorker(MatchmakingService matchmaking, ILogger<MatchmakingWorker> logger) : BackgroundService
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -25,10 +21,6 @@ public sealed class MatchmakingWorker(MatchmakingService matchmaking, ILogger<Ma
     }
 }
 
-/// <summary>
-/// Relógio dos duelos: ao subir, restaura as partidas que estavam em andamento no MySQL; depois,
-/// a cada segundo, confere os prazos (tempo da rodada, pedido de pulo, reconexão e o bot da colocação).
-/// </summary>
 public sealed class DuelClockWorker(DuelCoordinator coordinator, ILogger<DuelClockWorker> logger) : BackgroundService
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)

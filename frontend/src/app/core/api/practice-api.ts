@@ -13,7 +13,6 @@ import {
   UnlockHintResponse
 } from './api.models';
 
-/** Prática: quests do dia, Rodar/Debug, Verificar, dicas e CMD (seção 12: Prática). */
 @Injectable({ providedIn: 'root' })
 export class PracticeApi {
   private readonly http = inject(HttpClient);

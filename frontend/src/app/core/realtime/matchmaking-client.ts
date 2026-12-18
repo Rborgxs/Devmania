@@ -1,7 +1,6 @@
 import { GameMode, MatchFoundDto, MatchmakingEvent, QueueStatusDto } from '../api/duel.models';
 import { RealtimeChannel } from './realtime-channel';
 
-/** Chamadas e eventos do MatchmakingHub (seção 9.3), tipados. */
 export class MatchmakingClient {
   constructor(private readonly channel: RealtimeChannel) {}
 

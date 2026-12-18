@@ -4,13 +4,8 @@ using DevMania.Domain.Rules;
 
 namespace DevMania.Domain.Entities;
 
-/// <summary>Exemplo mostrado na descrição do problema.</summary>
 public sealed record QuestExample(string Input, string Output, string? Explanation = null);
 
-/// <summary>
-/// Problema do banco da Prática (tabela QuestProblems). Separado dos problemas de duelo e de
-/// treino. Um problema diário tem dificuldade; um semanal tem o nível do dia (1 a 7).
-/// </summary>
 public class QuestProblem
 {
     private QuestProblem()
@@ -67,7 +62,6 @@ public class QuestProblem
         ?? throw new DomainException("Este problema não está disponível nessa linguagem.", "language_not_available");
 }
 
-/// <summary>Teste do problema (tabela QuestProblemTests). Os ocultos nunca saem do servidor.</summary>
 public class QuestProblemTest
 {
     private QuestProblemTest()
@@ -87,17 +81,14 @@ public class QuestProblemTest
     public int Id { get; private set; }
     public int QuestProblemId { get; private set; }
 
-    /// <summary>Número do teste mostrado ao jogador ("falhou no teste 3").</summary>
     public int Order { get; private set; }
 
-    /// <summary>Lista JSON com os argumentos da função, por exemplo <c>["arthur","pendragon"]</c>.</summary>
     public string InputJson { get; private set; } = "[]";
 
     public string ExpectedJson { get; private set; } = "null";
     public bool Hidden { get; private set; }
 }
 
-/// <summary>Código inicial e nome da função em uma linguagem (tabela QuestProblemStarters, Apêndice A.3).</summary>
 public class QuestProblemStarter
 {
     private QuestProblemStarter()
@@ -115,13 +106,11 @@ public class QuestProblemStarter
     public int QuestProblemId { get; private set; }
     public ProgrammingLanguage Language { get; private set; }
 
-    /// <summary>Função chamada pelo harness. Em C#, é um método estático da classe <c>Solution</c>.</summary>
     public string FunctionName { get; private set; } = string.Empty;
 
     public string StarterCode { get; private set; } = string.Empty;
 }
 
-/// <summary>Dica pré-definida do problema, de 1 a 3 (tabela QuestProblemHints, Apêndice A.3).</summary>
 public class QuestProblemHint
 {
     private QuestProblemHint()

@@ -9,11 +9,6 @@ using Microsoft.Extensions.Logging;
 
 namespace DevMania.Application.Features.Practice;
 
-/// <summary>
-/// Casos de uso da Prática (seção 3 e Apêndice A.1): quests do dia, detalhe, início do
-/// cronômetro, Rodar/Debug, Verificar (entrega) e dicas pagas. O servidor decide tudo: tempo,
-/// resultado dos testes e ouro.
-/// </summary>
 public sealed class PracticeService(
     QuestScheduler scheduler,
     IQuestRepository quests,
@@ -105,7 +100,6 @@ public sealed class PracticeService(
             session?.StartedAt);
     }
 
-    /// <summary>Marca o início da quest (abre o cronômetro do servidor). Chamar de novo não reinicia o tempo.</summary>
     public async Task<StartQuestResponse> StartAsync(Guid userId, int questId, CancellationToken cancellationToken)
     {
         var quest = await LoadQuestAsync(questId, cancellationToken);
@@ -115,7 +109,6 @@ public sealed class PracticeService(
         return new StartQuestResponse(questId, session.StartedAt, calendar.UtcNow);
     }
 
-    /// <summary>Rodar/Debug: só os testes públicos, com logs e valor retornado.</summary>
     public async Task<RunResponse> RunAsync(Guid userId, int questId, CodeRequest request, CancellationToken cancellationToken)
     {
         var quest = await LoadQuestAsync(questId, cancellationToken);
@@ -136,10 +129,6 @@ public sealed class PracticeService(
             tests.Count(t => t.Passed), tests.Count, tests);
     }
 
-    /// <summary>
-    /// Verificar: roda todos os testes. Se todos passarem na primeira vez, entrega a quest, paga o
-    /// ouro e sorteia o treino grátis (só nas diárias resolvidas rápido), tudo numa transação.
-    /// </summary>
     public async Task<SubmitResponse> SubmitAsync(Guid userId, int questId, CodeRequest request, CancellationToken cancellationToken)
     {
         var quest = await LoadQuestAsync(questId, cancellationToken);
@@ -215,7 +204,6 @@ public sealed class PracticeService(
         return new SubmitResponse(true, false, "Todos os testes passaram!", tests.Count, tests.Count, tests, reward, AlreadyCompleted: reward is null);
     }
 
-    /// <summary>Compra a próxima dica (até 3, na ordem), debitando o ouro no livro-razão.</summary>
     public async Task<UnlockHintResponse> UnlockHintAsync(Guid userId, int questId, int order, CancellationToken cancellationToken)
     {
         var quest = await LoadQuestAsync(questId, cancellationToken);
@@ -272,7 +260,6 @@ public sealed class PracticeService(
         await quests.GetWithProblemAsync(questId, cancellationToken)
         ?? throw AppException.NotFound("quest_not_found", "Quest não encontrada.");
 
-    /// <summary>Código inicial da linguagem, se o sandbox atual a roda (o local só roda JavaScript).</summary>
     private QuestProblemStarter StarterFor(Quest quest, ProgrammingLanguage language)
     {
         if (!sandbox.SupportedLanguages.Contains(language))
@@ -338,7 +325,6 @@ public sealed class PracticeService(
         return result;
     }
 
-    /// <summary>Converte o resultado do sandbox, escondendo entrada, esperado e saída dos testes ocultos.</summary>
     private static List<TestResultDto> MapResults(IReadOnlyList<QuestProblemTest> tests, SandboxResult result) =>
         TestResultMapper.Map(tests.Select(t => new TestCaseInfo(t.Id, t.Order, t.Hidden, t.InputJson, t.ExpectedJson)).ToList(), result);
 

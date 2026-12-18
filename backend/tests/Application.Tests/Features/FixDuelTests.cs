@@ -9,7 +9,6 @@ using Microsoft.Extensions.Logging.Abstractions;
 
 namespace DevMania.Application.Tests.Features;
 
-/// <summary>Geração de variantes do Fix (seção 10.4) com o sandbox falso de marcas.</summary>
 public class FixVariantGeneratorTests
 {
     private readonly DuelTestBed bed = new();
@@ -76,7 +75,6 @@ public class FixVariantGeneratorTests
     }
 }
 
-/// <summary>Partida do Fix de ponta a ponta no coordenador (seções 4.2 e 9.2).</summary>
 public class FixDuelTests
 {
     private readonly DuelTestBed bed = new();

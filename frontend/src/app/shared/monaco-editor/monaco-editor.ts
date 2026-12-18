@@ -17,12 +17,6 @@ import type { editor } from 'monaco-editor';
 import { BlockedAction, guardClipboard } from '../clipboard-guard';
 import { MONACO_LOADER } from './monaco-token';
 
-/**
- * Editor Monaco de JavaScript (duelos são sempre em JavaScript). Copiar e colar ficam bloqueados.
- *
- * O texto só é trocado de fora quando {@link version} muda (problema novo ou volta de uma queda);
- * cada tecla sai por {@link valueChange}, sem recarregar o editor (assim o cursor não pula).
- */
 @Component({
   selector: 'app-monaco-editor',
   standalone: true,
@@ -48,7 +42,6 @@ export class MonacoEditor {
   readonly version = input(0);
   readonly readOnly = input(false);
   readonly ariaLabel = input('Editor de código');
-  /** Linguagem do editor: JavaScript nos duelos de código, HTML no Style. */
   readonly language = input<'javascript' | 'html'>('javascript');
 
   readonly valueChange = output<string>();

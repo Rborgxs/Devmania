@@ -119,7 +119,6 @@ public class LeagueEntitiesTests
         Assert.Throws<InvalidOperationException>(() => week.Close(Now));
     }
 
-    /// <summary>Monta a liga pela colocação e ajusta a divisão com as próprias regras semanais.</summary>
     internal static PlayerLeague PlacedAt(League league, int division)
     {
         var player = PlayerLeague.CreateUnplaced(Guid.NewGuid());

@@ -8,7 +8,6 @@ import { AuthService } from '../../../../services/auth';
 import { BattleMode } from '../../../../services/arena-state';
 import { GameMode } from '../../../../core/api/duel.models';
 
-/** Modo da tela (rótulos antigos do front) para o modo da API. */
 const API_MODE: Record<BattleMode, GameMode> = { feat: 'Fit', fix: 'Fix', style: 'Style' };
 
 @Component({
@@ -27,7 +26,6 @@ export class Arena {
   isSearching = signal(false);
   pendingMode = signal<BattleMode>('feat');
 
-  /** Enquanto o perfil não carregou, assume que a colocação foi feita (o servidor confere de novo). */
   readonly placementDone = computed(() => this.auth.player()?.league.placementDone ?? true);
   readonly apiMode = computed(() => API_MODE[this.pendingMode()]);
 

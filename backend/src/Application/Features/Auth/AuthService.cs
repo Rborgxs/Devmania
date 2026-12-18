@@ -10,10 +10,6 @@ using Microsoft.Extensions.Logging;
 
 namespace DevMania.Application.Features.Auth;
 
-/// <summary>
-/// Cadastro com código de e-mail, registro e login (Apêndice A.2). O fluxo do cadastro é:
-/// pedir código → conferir código → registrar (que consome o código).
-/// </summary>
 public sealed partial class AuthService(
     IIdentityService identity,
     IEmailVerificationRepository verificationCodes,
@@ -29,7 +25,6 @@ public sealed partial class AuthService(
     ISocialRepository social,
     ILogger<AuthService> logger)
 {
-    /// <summary>Intervalo mínimo entre dois pedidos de código para o mesmo e-mail.</summary>
     public static readonly TimeSpan ResendCooldown = TimeSpan.FromSeconds(60);
 
     public async Task SendEmailCodeAsync(SendEmailCodeRequest request, CancellationToken cancellationToken)
@@ -73,7 +68,6 @@ public sealed partial class AuthService(
             "Volte todo dia: a ofensiva rende ouro a cada 7 dias seguidos.", now);
     }
 
-    /// <summary>Confere o código sem consumi-lo (etapa de verificação do cadastro).</summary>
     public async Task VerifyEmailCodeAsync(VerifyEmailCodeRequest request, CancellationToken cancellationToken)
     {
         var email = NormalizeEmail(request.Email);
@@ -144,7 +138,6 @@ public sealed partial class AuthService(
         };
     }
 
-    /// <summary>Usado pelo cadastro para avisar, enquanto o jogador digita, se o nome de usuário está livre.</summary>
     public async Task<UserNameAvailabilityResponse> CheckUserNameAsync(string? userName, CancellationToken cancellationToken)
     {
         var value = userName?.Trim() ?? string.Empty;
@@ -164,7 +157,6 @@ public sealed partial class AuthService(
 
     public static string NormalizeEmail(string email) => email.Trim().ToLowerInvariant();
 
-    /// <summary>Hash do código salgado com o id do registro. O código em si nunca é gravado.</summary>
     public static string HashCode(Guid id, string code)
     {
         var bytes = SHA256.HashData(Encoding.UTF8.GetBytes($"{id:N}:{code}"));

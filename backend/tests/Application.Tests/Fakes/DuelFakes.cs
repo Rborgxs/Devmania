@@ -28,7 +28,6 @@ public sealed class InMemoryDuelProblems : IDuelProblemRepository
     public Task<IReadOnlyList<PlacementChallenge>> GetPlacementChallengesAsync(CancellationToken cancellationToken) =>
         Task.FromResult<IReadOnlyList<PlacementChallenge>>(Placement.OrderBy(c => c.Order).ToList());
 
-    /// <summary>Problema com 1 teste público e 1 oculto.</summary>
     public DuelProblem AddProblem(int id, League league, Difficulty difficulty, bool placement = false)
     {
         var problem = new DuelProblem(id, $"Duelo {id}", "Descrição", "f", "function f(x) {}", [new QuestExample("f(1)", "1")],
@@ -90,7 +89,6 @@ public sealed class InMemoryReports : IPlayerReportRepository
     public void Add(PlayerReport report) => All.Add(report);
 }
 
-/// <summary>Guarda tudo que seria enviado pelo hub.</summary>
 public sealed class RecordingNotifier : IDuelNotifier, IMatchmakingNotifier
 {
     public sealed record Sent(string Target, Guid Id, string Event, object Payload);
@@ -115,7 +113,6 @@ public sealed class RecordingNotifier : IDuelNotifier, IMatchmakingNotifier
     public int Count(string eventName) => All.Count(s => s.Event == eventName);
 }
 
-/// <summary>Validação manual: os envios ficam na fila até o teste mandar validar.</summary>
 public sealed class ManualValidationScheduler : IValidationScheduler
 {
     private readonly List<Func<Task>> pending = [];
@@ -144,11 +141,6 @@ public sealed class ManualValidationScheduler : IValidationScheduler
     }
 }
 
-/// <summary>
-/// Sandbox falso do duelo: passa se o código contém "PASS"; "SYNTAX" vira erro de sintaxe.
-/// Projeto (Fix): o teste de id N passa se algum arquivo ainda contém a marca "TN" (a linha com a
-/// marca foi removida = o teste quebra), e "SYNTAX" em qualquer arquivo vira erro de sintaxe.
-/// </summary>
 public sealed class CodeMarkerSandbox : ISandboxClient
 {
     public List<SandboxRequest> Requests { get; } = [];
@@ -186,7 +178,6 @@ public sealed class CodeMarkerSandbox : ISandboxClient
     public Task<bool> IsHealthyAsync(CancellationToken cancellationToken) => Task.FromResult(true);
 }
 
-/// <summary>Projetos e variantes do Fix em memória. O id da variante é dado na gravação, como o banco faria.</summary>
 public sealed class InMemoryFixes : IFixRepository
 {
     public List<FixProject> Projects { get; } = [];
@@ -214,7 +205,6 @@ public sealed class InMemoryFixes : IFixRepository
         Variants.Add(variant);
     }
 
-    /// <summary>Projeto de teste: cada linha marcada com "Tn" é a única que faz o teste n passar.</summary>
     public FixProject AddProject(int id, Difficulty difficulty, League league, IReadOnlyDictionary<string, string> files, params int[] testIds)
     {
         var project = new FixProject(id, $"Projeto {id}", "Conserte o projeto.", difficulty, league);
@@ -234,7 +224,6 @@ public sealed class InMemoryFixes : IFixRepository
     }
 }
 
-/// <summary>Telas do Style em memória.</summary>
 public sealed class InMemoryStyleTemplates : IStyleTemplateRepository
 {
     public List<StyleTemplate> Templates { get; } = [];
@@ -252,11 +241,6 @@ public sealed class InMemoryStyleTemplates : IStyleTemplateRepository
         Task.FromResult(Templates.SingleOrDefault(t => t.Id == id)?.ReferenceImage);
 }
 
-/// <summary>
-/// Render falso do Style: fundo branco com um bloco escuro proporcional a "BLOCO:NN" no HTML (sem
-/// marca, página vazia). A referência usa "BLOCO:100"; um envio com "BLOCO:60" tira 60.
-/// O "PNG" é o próprio HTML em bytes, e decodificá-lo é renderizar de novo. "FALHA" no HTML lança erro.
-/// </summary>
 public sealed class FakeStyleRenderer : IStyleRenderer
 {
     public int Renders { get; private set; }
@@ -275,7 +259,6 @@ public sealed class FakeStyleRenderer : IStyleRenderer
     public Task<byte[]> DecodePngAsync(byte[] png, CancellationToken cancellationToken) =>
         Task.FromResult(Pixels(System.Text.Encoding.UTF8.GetString(png), Width, Height));
 
-    /// <summary>Tamanho das telas de teste.</summary>
     public const int Width = 200, Height = 150;
 
     private static byte[] Pixels(string html, int width, int height)

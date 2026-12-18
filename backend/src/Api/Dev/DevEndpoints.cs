@@ -8,11 +8,6 @@ using DevMania.Application.Features.Shop;
 
 namespace DevMania.Api.Dev;
 
-/// <summary>
-/// Atalhos para testar localmente o que depende do calendário ou de dinheiro. Só existem no
-/// Development (e no ambiente Testing dos testes de integração); em Staging e Production as rotas
-/// nem são mapeadas.
-/// </summary>
 public static class DevEndpoints
 {
     public static bool IsEnabled(IHostEnvironment environment) =>
@@ -58,5 +53,4 @@ public static class DevEndpoints
     }
 }
 
-/// <summary>Liga e divisão para a rota de teste (divisão 1 se omitida).</summary>
 public sealed record DevLeagueRequest(DevMania.Domain.Enums.League? League, int? Division);

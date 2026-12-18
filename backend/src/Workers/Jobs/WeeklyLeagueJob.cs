@@ -4,11 +4,6 @@ using Quartz;
 
 namespace DevMania.Workers.Jobs;
 
-/// <summary>
-/// Virada da semana das ligas (seção 5.4): domingo à 0h em São Paulo e uma vez ao iniciar o
-/// Workers, para pegar uma virada perdida enquanto ele estava fora do ar. O fechamento é
-/// idempotente: rodar sem semana vencida não muda nada.
-/// </summary>
 [DisallowConcurrentExecution]
 public sealed class WeeklyLeagueJob(IServiceScopeFactory scopes, GameCalendar calendar, ILogger<WeeklyLeagueJob> logger) : IJob
 {

@@ -1,20 +1,13 @@
-/**
- * Arte provisória, desenhada em canvas 2D no mesmo formato da arte final (docs/assets.md): folhas de
- * 8×8 quadros (parado nas linhas 0 a 3, andando nas linhas 4 a 7; direções SE, SW, NE, NW) e o tileset
- * de 24 tiles 64×64. Usada quando um arquivo de arte ainda não existe, no mapa (Phaser) e na Oficina.
- */
 import { ItemSlot } from '../../../../../core/api/shop.models';
 import { AVATAR_FRAME, DIRECTIONS, IDLE_FRAMES, PET_FRAME, SHEET_COLUMNS, WALK_FRAMES } from './world-logic';
 
 type Ctx = CanvasRenderingContext2D;
 
-/** Cor estável para um id (o mesmo item tem sempre a mesma cor). */
 export function colorFor(id: number, lightness = 50): string {
   const hue = (id * 137.508) % 360;
   return `hsl(${hue.toFixed(0)}, 60%, ${lightness}%)`;
 }
 
-/** Desenha a folha inteira (8×8 quadros) chamando <paramref name="frame"/> em cada quadro usado. */
 function sheet(ctx: Ctx, size: number, frame: (x: number, y: number, dirIndex: number, step: number, walking: boolean) => void): void {
   for (let row = 0; row < SHEET_COLUMNS; row++) {
     const walking = row >= 4;
@@ -26,18 +19,15 @@ function sheet(ctx: Ctx, size: number, frame: (x: number, y: number, dirIndex: n
   }
 }
 
-/** Balanço do passo: sobe e desce o corpo e alterna as pernas. */
 function bob(step: number, walking: boolean): number {
   return walking ? (step % 2 === 0 ? 0 : -2) : step % 4 === 2 ? -1 : 0;
 }
 
-/** Frente (SE, SW) mostra o rosto; costas (NE, NW) não. Oeste (SW, NW) espelha. */
 function facing(dirIndex: number): { front: boolean; west: boolean } {
   const direction = DIRECTIONS[dirIndex];
   return { front: direction === 'SE' || direction === 'SW', west: direction === 'SW' || direction === 'NW' };
 }
 
-/** Corpo base: cabeça, tronco e pernas (pele e roupa de baixo neutras). */
 export function drawBodySheet(ctx: Ctx): void {
   sheet(ctx, AVATAR_FRAME, (x, y, dirIndex, step, walking) => {
     const dy = bob(step, walking);
@@ -60,7 +50,6 @@ export function drawBodySheet(ctx: Ctx): void {
   });
 }
 
-/** Item de um slot, por cima do corpo, nos mesmos quadros. */
 export function drawItemSheet(ctx: Ctx, slot: ItemSlot, itemId: number): void {
   const color = colorFor(itemId);
   const dark = colorFor(itemId, 30);
@@ -100,7 +89,6 @@ export function drawItemSheet(ctx: Ctx, slot: ItemSlot, itemId: number): void {
   });
 }
 
-/** Pet: um bichinho redondo com orelhas, na cor do pet. */
 export function drawPetSheet(ctx: Ctx, itemId: number): void {
   const color = colorFor(itemId, 55);
   sheet(ctx, PET_FRAME, (x, y, dirIndex, step, walking) => {
@@ -130,7 +118,7 @@ interface TileSpec {
   draw?: (ctx: Ctx, x: number, y: number) => void;
 }
 
-// Índices do tileset provisório, os mesmos dos mapas placeholder e da tabela em docs/arquitetura.md.
+// Índices iguais aos dos mapas placeholder.
 export const TILESET_COLUMNS = 8;
 export const TILESET_ROWS = 3;
 
@@ -161,7 +149,6 @@ const TILES: TileSpec[] = [
   { color: '#b9b2a4', kind: 'flat', draw: cobbles } // 23 calçada
 ];
 
-/** Tileset provisório: 8×3 tiles de 64×64, com o losango de 64×32 na base. */
 export function drawTileset(ctx: Ctx): void {
   TILES.forEach((tile, index) => {
     const x = (index % TILESET_COLUMNS) * 64;

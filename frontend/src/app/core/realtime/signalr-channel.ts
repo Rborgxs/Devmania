@@ -4,7 +4,6 @@ import type { HubConnection } from '@microsoft/signalr';
 import { AuthService } from '../../services/auth';
 import { REALTIME_CHANNEL_FACTORY, RECONNECT_DELAYS_MS, RealtimeChannel, RealtimeChannelFactory } from './realtime-channel';
 
-/** Registra o canal real do SignalR (app.config). No servidor (SSR), abrir um canal é erro. */
 export function provideRealtime(): Provider {
   return {
     provide: REALTIME_CHANNEL_FACTORY,
@@ -21,7 +20,6 @@ export function provideRealtime(): Provider {
   };
 }
 
-/** Implementação real. O pacote do SignalR é carregado só quando a conexão abre. */
 class SignalRChannel implements RealtimeChannel {
   private connection: HubConnection | null = null;
   private readonly handlers: [string, (payload: unknown) => void][] = [];

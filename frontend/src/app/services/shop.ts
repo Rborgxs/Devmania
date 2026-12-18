@@ -17,7 +17,6 @@ export const SLOT_INFO: Record<ItemSlot, { label: string; icon: string }> = {
 
 export const SLOTS: ItemSlot[] = ['Weapon', 'Head', 'Torso', 'Back', 'Feet', 'Pet'];
 
-/** Rótulo e a classe de cor (data-rarity) de cada raridade. */
 export const RARITY_INFO: Record<ItemRarity, { label: string; slug: string }> = {
   Common: { label: 'Comum', slug: 'comum' },
   Uncommon: { label: 'Incomum', slug: 'incomum' },
@@ -29,15 +28,10 @@ export const RARITY_INFO: Record<ItemRarity, { label: string; slug: string }> = 
 
 export const RARITIES: ItemRarity[] = ['Common', 'Uncommon', 'Rare', 'Epic', 'Legendary', 'Mythic'];
 
-/** "450 de ouro" ou "45 joias". */
 export function priceLabel(item: Pick<ShopItemDto, 'price' | 'currency'>): string {
   return item.currency === 'Gold' ? `${item.price} de ouro` : `${item.price} ${item.price === 1 ? 'joia' : 'joias'}`;
 }
 
-/**
- * Loja e inventário da Oficina sobre a API. O servidor decide preço, saldo e posse; aqui ficam
- * o catálogo carregado, os filtros e a última mensagem para o jogador.
- */
 @Injectable({ providedIn: 'root' })
 export class ShopService {
   private readonly api = inject(ShopApi);
@@ -46,7 +40,6 @@ export class ShopService {
   readonly items = signal<ShopItemDto[]>([]);
   readonly inventory = signal<InventoryDto | null>(null);
   readonly loading = signal(false);
-  /** Item com uma ação (compra, equipar) em andamento. */
   readonly busyItemId = signal<number | null>(null);
   readonly message = signal<{ kind: 'success' | 'error'; text: string } | null>(null);
 
@@ -71,7 +64,6 @@ export class ShopService {
       (ownership === 'todos' || (ownership === 'possuidos') === item.owned));
   });
 
-  /** Itens do inventário agrupados por slot, na ordem dos slots. */
   readonly inventoryBySlot = computed(() => {
     const owned = this.inventory()?.items ?? [];
     return SLOTS.map(slot => ({
@@ -162,7 +154,6 @@ export class ShopService {
     });
   }
 
-  /** O inventário devolvido manda nos indicadores "equipado" do catálogo. */
   private applyInventory(inventory: InventoryDto): void {
     this.inventory.set(inventory);
     const equipped = new Set(inventory.equipped.map(e => e.itemId));

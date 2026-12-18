@@ -3,7 +3,6 @@ using DevMania.Domain.Rules;
 
 namespace DevMania.Domain.Entities;
 
-/// <summary>Rating de um jogador em um modo (tabela PlayerModeRatings, única por usuário e modo).</summary>
 public class PlayerModeRating
 {
     private PlayerModeRating()
@@ -17,7 +16,6 @@ public class PlayerModeRating
     public DateTime? LastPlayedAt { get; private set; }
     public int InactivityBoostLeft { get; private set; }
 
-    /// <summary>Todo jogador novo começa com 500 em cada modo (seção 5.2).</summary>
     public static IEnumerable<PlayerModeRating> CreateInitial(Guid userId) =>
         Enum.GetValues<GameMode>().Select(mode => new PlayerModeRating
         {
@@ -26,7 +24,6 @@ public class PlayerModeRating
             Rating = EloCalculator.InitialRating
         });
 
-    /// <summary>Aplica o resultado de uma partida ranqueada e devolve a variação de rating.</summary>
     public int ApplyRankedResult(int opponentRating, bool won, DateTime nowUtc)
     {
         var days = LastPlayedAt is null ? (int?)null : (int)(nowUtc - LastPlayedAt.Value).TotalDays;

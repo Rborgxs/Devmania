@@ -1,6 +1,5 @@
 namespace DevMania.Domain.Enums;
 
-/// <summary>Tipo de partida (tabela Matches).</summary>
 public enum MatchKind
 {
     Ranked = 1,

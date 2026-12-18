@@ -6,12 +6,10 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 namespace DevMania.Infrastructure.Data;
 
-/// <summary>Lê as datas do banco marcadas como UTC (o MySQL não guarda o fuso).</summary>
 public sealed class UtcDateTimeConverter() : ValueConverter<DateTime, DateTime>(
     value => value.Kind == DateTimeKind.Utc ? value : value.ToUniversalTime(),
     value => DateTime.SpecifyKind(value, DateTimeKind.Utc));
 
-/// <summary>Grava <see cref="DateOnly"/> numa coluna <c>date</c>.</summary>
 public sealed class DateOnlyConverter() : ValueConverter<DateOnly, DateTime>(
     value => value.ToDateTime(TimeOnly.MinValue),
     value => DateOnly.FromDateTime(value));
@@ -20,10 +18,6 @@ internal static class JsonColumnExtensions
 {
     private static readonly JsonSerializerOptions Options = new(JsonSerializerDefaults.Web);
 
-    /// <summary>
-    /// Guarda uma lista como JSON numa coluna de texto, com comparador para o EF detectar
-    /// mudanças dentro da lista.
-    /// </summary>
     public static PropertyBuilder<List<T>> HasJsonConversion<T>(this PropertyBuilder<List<T>> property)
     {
         var comparer = new ValueComparer<List<T>>(

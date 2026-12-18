@@ -12,7 +12,7 @@ public sealed class ItemConfiguration : IEntityTypeConfiguration<Item>
     {
         builder.ToTable("Items", t =>
         {
-            // Exatamente um preço, positivo (Apêndice A.8).
+            // Exatamente um preço, positivo.
             t.HasCheckConstraint("CK_Items_Price",
                 "(`PriceGold` IS NULL) <> (`PriceJewel` IS NULL) AND COALESCE(`PriceGold`, `PriceJewel`) > 0");
         });
@@ -45,7 +45,6 @@ public sealed class InventoryItemConfiguration : IEntityTypeConfiguration<Invent
     }
 }
 
-/// <summary>Estado de cuidado de cada pet do jogador (seção 13.4). Um por pet do inventário.</summary>
 public sealed class PetStateConfiguration : IEntityTypeConfiguration<PetState>
 {
     public void Configure(EntityTypeBuilder<PetState> builder)

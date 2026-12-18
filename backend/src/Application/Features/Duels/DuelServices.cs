@@ -6,10 +6,6 @@ using DevMania.Domain.Enums;
 
 namespace DevMania.Application.Features.Duels;
 
-/// <summary>
-/// Colocação (seção 5.2): 3 desafios fixos (fácil, médio e difícil) contra o PlacementBot, guiados
-/// pelo mestre. Define só a divisão inicial; o rating continua em 500.
-/// </summary>
 public sealed class PlacementService(IPlayerRepository players, IDuelProblemRepository problems, MatchRegistry registry, DuelCoordinator coordinator)
 {
     public async Task<PlacementStatusDto> GetStatusAsync(Guid userId, CancellationToken cancellationToken)
@@ -47,7 +43,6 @@ public sealed class PlacementService(IPlayerRepository players, IDuelProblemRepo
     }
 }
 
-/// <summary>Consulta de partidas encerradas e histórico (REST, seção 12).</summary>
 public sealed class MatchQueryService(IMatchRepository matches, IPlayerRepository players)
 {
     public async Task<MatchSummaryDto> GetAsync(Guid userId, Guid matchId, CancellationToken cancellationToken)
@@ -89,7 +84,6 @@ public sealed class MatchQueryService(IMatchRepository matches, IPlayerRepositor
     }
 }
 
-/// <summary>Cadastro de problemas de duelo pela plataforma (só admins): entra como rascunho e é aprovado depois.</summary>
 public sealed class DuelProblemAdminService(IDuelProblemRepository problems, IUnitOfWork unitOfWork)
 {
     public async Task<DuelProblemAdminDto> CreateAsync(Guid authorId, CreateDuelProblemRequest request, CancellationToken cancellationToken)

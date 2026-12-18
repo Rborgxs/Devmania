@@ -40,12 +40,10 @@ import { HUBS, REALTIME_CHANNEL_FACTORY, hubErrorMessage } from '../core/realtim
 import { AuthService } from './auth';
 import { WalletService } from './wallet';
 
-/** Regras exibidas na tela. O servidor confere todas de novo (DuelRules). */
 export const SKIP_AVAILABLE_AFTER_MS = 30_000;
 export const MAX_CHAT_LENGTH = 200;
 export const DRAFT_INTERVAL_MS = 3_000;
 
-/** Ponto de partida do editor do Style: um documento HTML com o CSS dentro de <style>. */
 export const STYLE_STARTER = `<!DOCTYPE html>
 <html>
 <head>
@@ -61,7 +59,6 @@ export const STYLE_STARTER = `<!DOCTYPE html>
 
 export type ConnectionState = 'connecting' | 'connected' | 'reconnecting' | 'lost';
 
-/** Situação do envio do próprio jogador. */
 export type MySubmission =
   | { kind: 'idle' }
   | { kind: 'queued'; position: number }
@@ -75,20 +72,12 @@ export interface Notice {
   text: string;
 }
 
-/** Momentos que a tela anima (GSAP), na ordem em que acontecem. */
 export type DuelVisualEvent =
   | { type: 'clash'; round: number }
   | { type: 'problemSwap'; reason: ProblemChangeReason }
   | { type: 'roundResult'; round: number; youWon: boolean }
   | { type: 'matchEnd' };
 
-/**
- * Estado de uma partida ao vivo (DuelHub). O servidor é a autoridade: este service só aplica o
- * estado do JoinMatch e os eventos, e pede ações. O cronômetro é o prazo do servidor corrigido pela
- * diferença entre o relógio do servidor e o do navegador (seção 9.4).
- *
- * Fornecido pela tela do duelo (um por partida aberta).
- */
 @Injectable()
 export class DuelSession implements OnDestroy {
   private readonly createChannel = inject(REALTIME_CHANNEL_FACTORY);
@@ -107,13 +96,9 @@ export class DuelSession implements OnDestroy {
   readonly maxRounds = signal(3);
   readonly players = signal<DuelPlayerDto[]>([]);
   readonly problem = signal<DuelProblemView | null>(null);
-  /** Fix: o projeto da rodada, com os arquivos sem as linhas removidas. */
   readonly fix = signal<FixRoundView | null>(null);
-  /** Style: a tela da rodada. */
   readonly style = signal<StyleRoundView | null>(null);
-  /** Style: HTML do adversário, recebido depois que você entrega. */
   readonly spectateHtml = signal<string | null>(null);
-  /** Style: as notas da última avaliação. */
   readonly styleScores = signal<StyleScoresEvent | null>(null);
   readonly styleEvaluating = signal(false);
   readonly roundStartedAt = signal<number | null>(null);
@@ -123,13 +108,10 @@ export class DuelSession implements OnDestroy {
   readonly mentor = signal<MentorMessageEvent[]>([]);
   readonly finished = signal(false);
   readonly reward = signal<MatchRewardDto | null>(null);
-  /** Resumo REST quando a partida já tinha acabado ao abrir a tela. */
   readonly summary = signal<MatchSummaryDto | null>(null);
 
   // ---------- Fila de validação ----------
-  /** Quem espera na fila, na ordem (o primeiro é o próximo a ser testado). */
   readonly waiting = signal<string[]>([]);
-  /** Quem está sendo testado agora. */
   readonly validating = signal<string | null>(null);
   readonly mySubmission = signal<MySubmission>({ kind: 'idle' });
 
@@ -140,19 +122,13 @@ export class DuelSession implements OnDestroy {
   readonly notices = signal<Notice[]>([]);
 
   // ---------- Editor ----------
-  /** O que é enviado e salvo como rascunho. No Fix, o JSON dos arquivos (caminho → conteúdo). */
   readonly code = signal('');
-  /** Fix: os arquivos do projeto como o jogador está editando. */
   readonly files = signal<Record<string, string>>({});
-  /** Fix: arquivo aberto no editor. */
   readonly activeFile = signal<string | null>(null);
-  /** Muda quando o servidor troca o código (problema novo ou volta da queda): o editor recarrega. */
   readonly codeVersion = signal(0);
 
   // ---------- Relógio ----------
-  /** Date.now() do navegador, atualizado a cada 250 ms só para exibir. */
   readonly nowMs = signal(Date.now());
-  /** serverTime − relógio local, medido a cada estado ou rodada recebida. */
   private offsetMs = 0;
 
   readonly visualEvents = new Subject<DuelVisualEvent>();
@@ -166,7 +142,6 @@ export class DuelSession implements OnDestroy {
   readonly fixTotal = computed(() => this.fix()?.totalBugs ?? 0);
   readonly filePaths = computed(() => Object.keys(this.files()).sort());
 
-  /** Texto mostrado no editor: o código (Fit) ou o arquivo aberto (Fix). */
   readonly editorValue = computed(() => {
     if (!this.isFix()) return this.code();
     const active = this.activeFile();
@@ -189,7 +164,6 @@ export class DuelSession implements OnDestroy {
     return request ? Math.max(0, Date.parse(request.expiresAt) - this.serverNowMs()) : null;
   });
 
-  /** Ms que faltam para poder pedir o pulo (30 s de rodada). */
   readonly skipUnlocksInMs = computed(() => {
     const started = this.roundStartedAt();
     return started === null ? null : Math.max(0, started + SKIP_AVAILABLE_AFTER_MS - this.serverNowMs());
@@ -212,7 +186,6 @@ export class DuelSession implements OnDestroy {
       this.skipUnlocksInMs() === 0
   );
 
-  /** O pedido de pulo pendente é do adversário: cabe a este jogador responder. */
   readonly mustAnswerSkip = computed(() => {
     const request = this.skipRequest();
     return request !== null && request.requestedBy !== this.you();
@@ -232,7 +205,6 @@ export class DuelSession implements OnDestroy {
   private noticeId = 0;
   private destroyed = false;
 
-  /** Abre a conexão com o hub e entra na partida. */
   async connect(matchId: string): Promise<void> {
     this.matchId.set(matchId);
     this.connection.set('connecting');
@@ -252,7 +224,6 @@ export class DuelSession implements OnDestroy {
     }
   }
 
-  /** Tenta de novo depois de a reconexão automática desistir. */
   async retryConnection(): Promise<void> {
     const matchId = this.matchId();
     if (!matchId) return;
@@ -272,7 +243,6 @@ export class DuelSession implements OnDestroy {
     this.code.set(JSON.stringify(this.files()));
   }
 
-  /** Fix: abre outro arquivo do projeto no editor. */
   selectFile(path: string): void {
     if (!(path in this.files()) || path === this.activeFile()) return;
     this.activeFile.set(path);
@@ -317,7 +287,6 @@ export class DuelSession implements OnDestroy {
     return ok;
   }
 
-  /** Denúncia: pelo hub durante a partida; pelo REST depois que ela acabou. */
   async report(reason: ReportReason, comment: string | null): Promise<boolean> {
     const matchId = this.matchId()!;
     try {
@@ -344,7 +313,6 @@ export class DuelSession implements OnDestroy {
 
   // ---------- Estado ----------
 
-  /** Aplica o estado completo (entrada e volta de uma queda). */
   applyState(state: MatchStateDto): void {
     this.measureOffset(state.serverTime);
     this.matchId.set(state.matchId);
@@ -389,7 +357,6 @@ export class DuelSession implements OnDestroy {
     this.lastSavedDraft = code;
   }
 
-  /** Fix: arquivos da rodada; o rascunho salvo vale se tiver exatamente os mesmos arquivos. */
   private loadProject(fix: FixRoundView, draft: string | null): void {
     const original = Object.fromEntries(fix.files.map(f => [f.path, f.content]));
     let files = original;
@@ -516,7 +483,6 @@ export class DuelSession implements OnDestroy {
     return e.style ? 'tela' : e.fix ? 'projeto' : 'problema';
   }
 
-  /** Style: alguém entregou. Quem entregou passa a assistir o adversário (SpectateSnapshot). */
   onStyleSubmitted(e: StyleSubmittedEvent): void {
     this.players.update(list => list.map(p => (p.userId === e.playerId ? { ...p, styleSubmitted: true } : p)));
     if (e.playerId === this.you()) {
@@ -540,7 +506,6 @@ export class DuelSession implements OnDestroy {
     this.notify('info', parts.length ? `Notas da rodada: ${parts.join(' · ')}.` : 'A avaliação falhou: a tela será trocada.');
   }
 
-  /** Fix: a barra de progresso de quem enviou (o adversário só fica sabendo o número). */
   onFixProgress(e: FixProgressEvent): void {
     this.players.update(list => list.map(p => (p.userId === e.playerId ? { ...p, fixSolved: e.solved } : p)));
   }
@@ -615,7 +580,6 @@ export class DuelSession implements OnDestroy {
     this.connection.set('connected');
   }
 
-  /** A partida não está mais ao vivo (encerrada ou de outro jogador): mostra o resumo, se houver. */
   private async handleJoinFailure(error: unknown): Promise<void> {
     const message = hubErrorMessage(error);
     try {

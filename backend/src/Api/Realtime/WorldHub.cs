@@ -5,12 +5,6 @@ using Microsoft.AspNetCore.SignalR;
 
 namespace DevMania.Api.Realtime;
 
-/// <summary>
-/// Hub do mundo (seções 9.3 e 13.1), em <c>/hubs/world</c>: só a Taberna é multiplayer. O cliente
-/// chama <c>JoinTavern(x, y)</c> ao entrar (recebe quem já está lá), <c>Move(x, y, direção, andando)</c>
-/// algumas vezes por segundo e <c>LeaveTavern()</c> ao sair. Eventos: <c>PlayerJoined</c>,
-/// <c>PlayerMoved</c> e <c>PlayerLeft</c>. A posição é em tiles do mapa da Taberna.
-/// </summary>
 [Authorize]
 public sealed class WorldHub(TavernPresence tavern, AvatarAppearanceService appearances) : Hub
 {

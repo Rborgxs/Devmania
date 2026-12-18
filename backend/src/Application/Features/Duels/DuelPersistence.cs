@@ -11,10 +11,6 @@ using DevMania.Domain.Rules;
 
 namespace DevMania.Application.Features.Duels;
 
-/// <summary>
-/// Gravações de uma partida (seção 9.4): a partida, cada rodada, cada envio e o fechamento. O estado
-/// ao vivo fica em memória; aqui ficam os eventos importantes, para recuperar o placar se a API reiniciar.
-/// </summary>
 public sealed class DuelPersistence(
     IPlayerRepository players,
     IMasterRepository masters,
@@ -31,7 +27,6 @@ public sealed class DuelPersistence(
     public const string BotName = "Sombra de Treino";
     public const string BotAvatar = "assets/characters/rei_hello.png";
 
-    /// <summary>Participante com o rating do modo, mais nome e avatar (a imagem do mestre) para a tela.</summary>
     public async Task<(DuelParticipant Participant, DuelPlayerInfo Info)> LoadParticipantAsync(Guid userId, GameMode mode, CancellationToken cancellationToken)
     {
         var profile = await players.GetProfileAsync(userId, cancellationToken)
@@ -52,7 +47,6 @@ public sealed class DuelPersistence(
     public Task<IReadOnlyList<int>> GetRecentAsync(IEnumerable<Guid> userIds, CancellationToken cancellationToken) =>
         GetRecentAsync(userIds, GameMode.Fit, cancellationToken);
 
-    /// <summary>Últimos desafios do modo: problemas no Fit, projetos no Fix.</summary>
     public Task<IReadOnlyList<int>> GetRecentAsync(IEnumerable<Guid> userIds, GameMode mode, CancellationToken cancellationToken) =>
         recent.GetRecentProblemIdsAsync(userIds, DuelRules.RecentChallengesKept, cancellationToken, mode);
 
@@ -85,11 +79,9 @@ public sealed class DuelPersistence(
         await unitOfWork.SaveChangesAsync(cancellationToken);
     }
 
-    /// <summary>Rodada nova cria a linha; troca de problema (tempo, pulo, reinício) atualiza a mesma linha.</summary>
     public Task RecordRoundStartedAsync(Guid matchId, RoundStarted started, CancellationToken cancellationToken) =>
         RecordRoundStartedAsync(matchId, GameMode.Fit, started, cancellationToken);
 
-    /// <summary>Rodada nova ou troca de desafio: problema (Fit) ou variante de projeto (Fix).</summary>
     public async Task RecordRoundStartedAsync(Guid matchId, GameMode mode, RoundStarted started, CancellationToken cancellationToken)
     {
         var match = await matches.GetAsync(matchId, cancellationToken);
@@ -144,11 +136,6 @@ public sealed class DuelPersistence(
     private static readonly JsonSerializerOptions ChatJson =
         new(JsonSerializerDefaults.Web) { Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
 
-    /// <summary>
-    /// Fecha a partida numa transação: rating (Elo com o K de cada jogador), ouro no livro-razão,
-    /// bits da semana, placar, desafios recentes e, na colocação, a divisão inicial. Devolve o pop-up
-    /// de cada jogador.
-    /// </summary>
     public async Task<IReadOnlyDictionary<Guid, MatchRewardDto>> FinalizeAsync(LiveMatch live, DuelOutcome outcome, DateTime now,
         CancellationToken cancellationToken)
     {

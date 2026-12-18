@@ -4,7 +4,6 @@ using Microsoft.Extensions.Diagnostics.HealthChecks;
 
 namespace DevMania.Api.Health;
 
-/// <summary>Verifica se o sandbox responde: o Node.js local no desenvolvimento ou o Piston no deploy (seção 15.7).</summary>
 public sealed class SandboxHealthCheck(ISandboxClient sandbox) : IHealthCheck
 {
     public async Task<HealthCheckResult> CheckHealthAsync(HealthCheckContext context, CancellationToken cancellationToken = default) =>
@@ -14,7 +13,6 @@ public sealed class SandboxHealthCheck(ISandboxClient sandbox) : IHealthCheck
                 "Sandbox não respondeu. No sandbox local, confira se o Node.js está instalado; no Piston, o túnel SSH ou o container.");
 }
 
-/// <summary>Resposta JSON do /health, com o estado de cada dependência.</summary>
 public static class HealthResponseWriter
 {
     private static readonly JsonSerializerOptions Options = new(JsonSerializerDefaults.Web) { WriteIndented = true };

@@ -5,10 +5,6 @@ using DevMania.Domain.Enums;
 
 namespace DevMania.Application.Features.Shop;
 
-/// <summary>
-/// Crédito de ouro ou joias para testar a loja. A Api só expõe no Development: a compra de joias
-/// com dinheiro chega na fase 6. Passa pelo livro-razão como qualquer movimento (motivo DevGrant).
-/// </summary>
 public sealed class DevWalletService(IPlayerRepository players, ILedgerRepository ledger, IUnitOfWork unitOfWork, GameCalendar calendar)
 {
     public Task<WalletDto> GrantAsync(Guid userId, Currency currency, int amount, CancellationToken cancellationToken)

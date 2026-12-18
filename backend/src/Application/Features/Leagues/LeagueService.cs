@@ -7,16 +7,8 @@ using DevMania.Domain.Rules;
 
 namespace DevMania.Application.Features.Leagues;
 
-/// <summary>
-/// Liga da semana (seção 5.4): bits de cada partida ranqueada, entrada no grupo na 5ª partida
-/// (Apêndice A.8) e as telas do grupo e do ranking global do Cristal.
-/// </summary>
 public sealed class LeagueService(ILeagueRepository leagues, IPlayerRepository players, IUnitOfWork unitOfWork)
 {
-    /// <summary>
-    /// Semana que contém <paramref name="now"/>, criada se ainda não existe. Grava na hora: chame
-    /// fora da transação que vai registrar a partida.
-    /// </summary>
     public async Task<LeagueWeek> EnsureCurrentWeekAsync(DateTime now, CancellationToken cancellationToken)
     {
         var week = await leagues.GetWeekContainingAsync(now, cancellationToken);
@@ -38,11 +30,6 @@ public sealed class LeagueService(ILeagueRepository leagues, IPlayerRepository p
         return await leagues.GetOrCreateWeekAsync(start, end, cancellationToken);
     }
 
-    /// <summary>
-    /// Registra uma partida ranqueada na semana do jogador. Roda dentro da transação que fecha a
-    /// partida; a semana precisa existir (<see cref="EnsureCurrentWeekAsync"/>). Na 5ª partida, o
-    /// jogador entra num grupo aberto da divisão, ou num grupo novo.
-    /// </summary>
     public async Task<WeeklyMatchResult> RecordRankedMatchAsync(Guid userId, GameMode mode, bool won, int roundsWon, int roundsLost,
         DateTime now, CancellationToken cancellationToken)
     {
@@ -82,10 +69,6 @@ public sealed class LeagueService(ILeagueRepository leagues, IPlayerRepository p
         return new WeeklyMatchResult(added, counted);
     }
 
-    /// <summary>
-    /// Coloca em grupos quem já tem 5 partidas na semana e ainda está sem grupo (porque a semana
-    /// anterior não tinha fechado). Um jogador por transação. Devolve quantos entraram.
-    /// </summary>
     public async Task<int> PlacePendingAsync(int weekId, DateTime now, CancellationToken cancellationToken)
     {
         unitOfWork.ClearTracking();
@@ -146,7 +129,6 @@ public sealed class LeagueService(ILeagueRepository leagues, IPlayerRepository p
         return true;
     }
 
-    /// <summary>Tela de ligas: a semana, o progresso do jogador e o ranking do grupo dele.</summary>
     public async Task<MyLeagueDto> GetMyGroupAsync(Guid userId, DateTime now, CancellationToken cancellationToken)
     {
         var playerLeague = await players.GetLeagueAsync(userId, cancellationToken);
@@ -211,7 +193,6 @@ public sealed class LeagueService(ILeagueRepository leagues, IPlayerRepository p
             standings);
     }
 
-    /// <summary>Ranking global do Cristal pelo rating geral atual; as 100 vagas valem para quem fez 5 partidas.</summary>
     public async Task<GlobalRankingDto> GetGlobalAsync(Guid userId, DateTime now, CancellationToken cancellationToken)
     {
         var week = await leagues.GetWeekContainingAsync(now, cancellationToken);

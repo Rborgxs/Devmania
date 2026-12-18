@@ -1,6 +1,5 @@
 import { Difficulty } from '../../../../core/api/api.models';
 
-/** mm:ss a partir de milissegundos (nulo vira "--:--"). */
 export function formatClock(ms: number | null): string {
   if (ms === null) return '--:--';
   const total = Math.ceil(ms / 1000);
@@ -22,13 +21,11 @@ export function difficultyLabel(difficulty: Difficulty | null | undefined): stri
   }
 }
 
-/** O servidor manda caminhos relativos ("assets/characters/..."); a tela usa a raiz do site. */
 export function avatarSrc(url: string | null | undefined): string {
   if (!url) return '/assets/icons/mainavatar.png';
   return url.startsWith('/') || url.startsWith('http') ? url : `/${url}`;
 }
 
-/** Cenário de fundo pela liga da partida (BackgroundId do servidor). */
 export function backgroundSrc(backgroundId: string): string {
   switch (backgroundId) {
     case 'madeira':

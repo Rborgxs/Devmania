@@ -1,4 +1,3 @@
-using System.Reflection;
 using System.Text.Json.Serialization;
 using DevMania.Api.Dev;
 using DevMania.Api.Errors;
@@ -24,7 +23,7 @@ using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// ---------- Logs (Serilog, configurado pela seção "Serilog" do appsettings) ----------
+// ---------- Logs (Serilog, configurado no appsettings) ----------
 builder.Host.UseSerilog((context, services, logger) => logger
     .ReadFrom.Configuration(context.Configuration)
     .ReadFrom.Services(services)
@@ -80,7 +79,7 @@ builder.Services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationSc
 
 builder.Services.AddGameAuthorization();
 
-// ---------- Tempo real: duelo e matchmaking (seção 9) ----------
+// ---------- Tempo real: duelo e matchmaking ----------
 builder.Services
     .AddSignalR(options => options.AddFilter<GameHubFilter>())
     .AddJsonProtocol(options => options.PayloadSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
@@ -142,7 +141,7 @@ builder.Services.Configure<ForwardedHeadersOptions>(options =>
     }
 });
 
-// ---------- Health checks (seção 15.7) ----------
+// ---------- Health checks ----------
 builder.Services.AddHealthChecks()
     .AddCheck("api", () => HealthCheckResult.Healthy("API no ar."), tags: ["live"])
     .AddDbContextCheck<DevManiaDbContext>("mysql", failureStatus: HealthStatus.Unhealthy)
@@ -159,12 +158,6 @@ builder.Services.AddSwaggerGen(options =>
         Description = "API do DevMania: autenticação, perfil, Prática, colocação e partidas. O duelo ao vivo e a fila usam os hubs " +
             "SignalR /hubs/duel, /hubs/matchmaking e /hubs/world (token na query access_token). Os textos para o jogador estão em português."
     });
-
-    var xml = Path.Combine(AppContext.BaseDirectory, $"{Assembly.GetExecutingAssembly().GetName().Name}.xml");
-    if (File.Exists(xml))
-    {
-        options.IncludeXmlComments(xml);
-    }
 
     options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
     {
@@ -208,7 +201,7 @@ app.UseAuthorization();
 
 app.MapControllers();
 
-// Virada de semana manual e crédito de teste: só no Development (seção A.8).
+// Virada de semana manual e crédito de teste: só no Development.
 if (DevEndpoints.IsEnabled(app.Environment))
 {
     app.MapDevEndpoints();
@@ -229,5 +222,4 @@ app.MapHealthChecks("/health", new HealthCheckOptions
 
 app.Run();
 
-/// <summary>Exposto para os testes de integração (WebApplicationFactory).</summary>
 public partial class Program;

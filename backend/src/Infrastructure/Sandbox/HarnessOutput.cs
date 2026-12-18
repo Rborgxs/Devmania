@@ -5,18 +5,12 @@ using DevMania.Domain.Enums;
 
 namespace DevMania.Infrastructure.Sandbox;
 
-/// <summary>
-/// Protocolo dos harnesses (seção 10.2), comum aos dois sandboxes (local e Piston): a entrada vai
-/// pelo stdin em JSON e a saída é uma linha JSON por teste, ou uma linha "fatal".
-/// </summary>
 internal static class HarnessOutput
 {
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
-    /// <summary>Linha impressa pelo harness: um teste ou um erro fatal.</summary>
     internal sealed record HarnessLine(string? Fatal, string? Msg, int? Id, bool Pass, long Ms, string? Err, string? Out, List<string>? Logs);
 
-    /// <summary>Entrada do harness: função, limites e testes, com entrada e esperado em JSON.</summary>
     public static string BuildStdin(SandboxRequest request, SandboxOptions settings)
     {
         using var buffer = new MemoryStream();
@@ -69,10 +63,6 @@ internal static class HarnessOutput
         return Encoding.UTF8.GetString(buffer.ToArray());
     }
 
-    /// <summary>
-    /// Converte a saída do harness no resultado da seção 10.1.
-    /// </summary>
-    /// <param name="interrupted">A execução foi morta (tempo total, memória ou saída grande demais).</param>
     public static SandboxResult Parse(SandboxRequest request, string? stdout, string? stderr, bool interrupted)
     {
         var results = new Dictionary<int, SandboxTestResult>();

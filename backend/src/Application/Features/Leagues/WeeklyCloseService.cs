@@ -8,14 +8,6 @@ using Microsoft.Extensions.Logging;
 
 namespace DevMania.Application.Features.Leagues;
 
-/// <summary>
-/// Virada da semana (seção 5.4), chamada pelo job do Quartz no domingo à 0h e, no Development,
-/// pela virada manual. Para cada semana vencida: fecha cada grupo numa transação (ordena, aplica
-/// as zonas proporcionais, sobe ou desce o jogador), depois o Cristal pelo ranking global, marca
-/// quem ficou abaixo de 5 partidas como fora do ranking e fecha a semana. Por fim, coloca em
-/// grupos quem já tem 5 partidas na semana atual. Rodar de novo não muda nada: cada passo só
-/// pega o que ainda está aberto.
-/// </summary>
 public sealed class WeeklyCloseService(
     ILeagueRepository leagues,
     IPlayerRepository players,
@@ -45,7 +37,6 @@ public sealed class WeeklyCloseService(
         return new WeeklyCloseReportDto(closed, current.Id, current.StartsAt, current.EndsAt, placed);
     }
 
-    /// <summary>Virada manual (só no Development): a semana atual termina agora e é fechada na hora.</summary>
     public async Task<WeeklyCloseReportDto> ForceCloseCurrentWeekAsync(DateTime now, CancellationToken cancellationToken)
     {
         // Em segundos inteiros: o fim desta semana vira o início da próxima, procurado por igualdade
@@ -132,7 +123,6 @@ public sealed class WeeklyCloseService(
         return tally with { Groups = 1 };
     }
 
-    /// <summary>Cristal: um ranking só, pelo rating geral; quem passa da 100ª posição volta para Diamante 1.</summary>
     private async Task<Tally> CloseCristalAsync(int weekId, DateTime now, CancellationToken cancellationToken)
     {
         unitOfWork.ClearTracking();

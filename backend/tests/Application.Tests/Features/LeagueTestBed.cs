@@ -8,10 +8,8 @@ using Microsoft.Extensions.Logging.Abstractions;
 
 namespace DevMania.Application.Tests.Features;
 
-/// <summary>Ligas em memória: jogadores em qualquer divisão, semanas e grupos montados à mão.</summary>
 public sealed class LeagueTestBed
 {
-    /// <summary>Quinta-feira, 17/12/2026, 12h em São Paulo. A semana vai de 13/12 3h UTC a 20/12 3h UTC.</summary>
     public static readonly DateTimeOffset Start = new(2026, 12, 17, 15, 0, 0, TimeSpan.Zero);
 
     private static readonly PropertyInfo RatingProperty = typeof(PlayerModeRating).GetProperty(nameof(PlayerModeRating.Rating))!;
@@ -35,7 +33,6 @@ public sealed class LeagueTestBed
 
     public static (DateTime StartsAt, DateTime EndsAt) CurrentWeekBounds => GameCalendar.WeekBoundsUtc(Start.UtcDateTime);
 
-    /// <summary>Jogador já colocado na divisão pedida, com o mesmo rating nos três modos.</summary>
     public Guid AddPlayer(League league, int division, int rating = 500, string? name = null)
     {
         var id = Guid.NewGuid();
@@ -62,10 +59,6 @@ public sealed class LeagueTestBed
 
     public (League League, int Division) DivisionOf(Guid userId) => (LeagueOf(userId).League!.Value, LeagueOf(userId).Division!.Value);
 
-    /// <summary>
-    /// Registra <paramref name="matches"/> partidas pelo serviço; as vitórias por 2 a 0 vêm primeiro
-    /// (125 bits cada no Fit) e o resto é derrota sem rodada (0 bits).
-    /// </summary>
     public async Task PlayAsync(Guid userId, int matches, int wins = 0, GameMode mode = GameMode.Fit)
     {
         for (var i = 0; i < matches; i++)
@@ -75,10 +68,6 @@ public sealed class LeagueTestBed
         }
     }
 
-    /// <summary>
-    /// Monta um grupo com um jogador por bits pedidos (todos com 5 partidas), na ordem dada: quem
-    /// entra primeiro desempata. Devolve os ids na mesma ordem.
-    /// </summary>
     public async Task<IReadOnlyList<Guid>> SeedGroupAsync(League league, int division, IReadOnlyList<decimal> bits, IReadOnlyList<int>? ratings = null)
     {
         var week = await Service.EnsureCurrentWeekAsync(Now, CancellationToken.None);
@@ -100,10 +89,8 @@ public sealed class LeagueTestBed
         return ids;
     }
 
-    /// <summary>Bits decrescentes e distintos: <paramref name="count"/> × 10, …, 20, 10.</summary>
     public static IReadOnlyList<decimal> Descending(int count) =>
         Enumerable.Range(0, count).Select(i => (decimal)(count - i) * 10).ToList();
 
-    /// <summary>Avança para depois do fim da semana atual (domingo 0h em São Paulo).</summary>
     public void GoToNextWeek() => Time.Now = new DateTimeOffset(CurrentWeekBounds.EndsAt.AddMinutes(1), TimeSpan.Zero);
 }

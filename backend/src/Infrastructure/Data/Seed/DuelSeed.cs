@@ -5,12 +5,6 @@ using DevMania.Domain.Enums;
 
 namespace DevMania.Infrastructure.Data.Seed;
 
-/// <summary>
-/// Banco inicial de problemas de duelo, lido do arquivo embutido <c>duel-problems.json</c>:
-/// 7 ligas × 3 dificuldades × 6 problemas (ids liga×100 + dificuldade×10 + ordem, de 111 a 736) e
-/// os 3 desafios da colocação (901 a 903). Cada problema tem 3 testes públicos e 3 ocultos, com os
-/// esperados conferidos rodando soluções de referência pelo harness de JavaScript.
-/// </summary>
 public static class DuelSeed
 {
     private static readonly Lazy<SeedData> Data = new(Load);
@@ -19,7 +13,6 @@ public static class DuelSeed
     public static IReadOnlyList<DuelProblemTest> Tests => Data.Value.Tests;
     public static IReadOnlyList<PlacementChallenge> PlacementChallenges => Data.Value.Placement;
 
-    /// <summary>Id do teste: id do problema × 100 + ordem (o problema 111 tem os testes 11101 a 11106).</summary>
     public static int TestId(int problemId, int order) => problemId * 100 + order;
 
     private sealed record SeedData(List<DuelProblem> Problems, List<DuelProblemTest> Tests, List<PlacementChallenge> Placement);

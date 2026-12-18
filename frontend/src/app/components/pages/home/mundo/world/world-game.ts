@@ -83,7 +83,6 @@ function addGridFrames(texture: Phaser.Textures.Texture, frameWidth: number, fra
   }
 }
 
-/** Animações de uma folha: parado e andando em cada direção. */
 function ensureAnimations(scene: Phaser.Scene, key: string): void {
   for (const direction of DIRECTIONS) {
     for (const walking of [false, true]) {
@@ -315,7 +314,6 @@ class MapScene extends Phaser.Scene {
     this.syncTavern(deltaMs);
   }
 
-  /** Fora do mapa ou num tile da camada "colisao". */
   private blocked(x: number, y: number): boolean {
     const tx = Math.floor(x);
     const ty = Math.floor(y);
@@ -341,7 +339,6 @@ class MapScene extends Phaser.Scene {
     this.bridge.door(door.destino);
   }
 
-  /** Volta para onde estava; ao sair da Taberna, aparece na frente da porta dela. */
   private startPosition(spawn: Vector, from?: string): Vector {
     if (from === 'taberna') {
       const tavernDoor = this.doors.find(d => d.destino === 'taberna');
@@ -351,7 +348,6 @@ class MapScene extends Phaser.Scene {
     return this.bridge.lastPosition(this.sceneName) ?? spawn;
   }
 
-  /** Spawn e portas da camada "objetos" (posições do Tiled em pixels de tile). */
   private readObjects(): Vector {
     let spawn: Vector = { x: this.map.width / 2, y: this.map.height / 2 };
     for (const object of this.map.getObjectLayer('objetos')?.objects ?? []) {
@@ -377,7 +373,6 @@ class MapScene extends Phaser.Scene {
     return spawn;
   }
 
-  /** Paredes e construções: um sprite por tile, ordenado pela altura (o personagem passa atrás). */
   private placeTallTiles(layerName: string): void {
     const layer = this.map.getLayer(layerName);
     if (!layer) return;
@@ -392,7 +387,6 @@ class MapScene extends Phaser.Scene {
     }
   }
 
-  /** Objetos de tile da camada "elevados" (árvores, mesas): base no ponto do objeto, ordenados com o personagem. */
   private placeElevated(): void {
     const firstGid = this.map.tilesets[0]?.firstgid ?? 1;
     for (const object of this.map.getObjectLayer('elevados')?.objects ?? []) {
@@ -438,7 +432,6 @@ class MapScene extends Phaser.Scene {
     });
   }
 
-  /** Manda a posição até 10 vezes por segundo, só quando mudou; e anda os outros suavemente até a última posição. */
   private syncTavern(deltaMs: number): void {
     if (this.sceneName !== 'Tavern') return;
     for (const { avatar, target } of this.others.values()) {

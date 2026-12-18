@@ -6,7 +6,6 @@ public class VisualSimilarityTests
 {
     private const int W = 40, H = 30;
 
-    /// <summary>Fundo branco com um retângulo da cor pedida.</summary>
     private static byte[] Image(int x0 = -1, int y0 = 0, int w = 0, int h = 0, (byte R, byte G, byte B)? color = null, (byte R, byte G, byte B)? background = null)
     {
         var bg = background ?? ((byte)255, (byte)255, (byte)255);

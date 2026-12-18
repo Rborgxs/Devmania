@@ -9,11 +9,6 @@ using Microsoft.Extensions.Options;
 
 namespace DevMania.Api.IntegrationTests.Seed;
 
-/// <summary>
-/// Confere o banco inicial de problemas de duelo: a forma (7 ligas × 3 dificuldades × 6, mais os 3
-/// da colocação) e, com Node instalado, cada problema rodado pelo harness real com a solução de
-/// referência (todos os testes passam). O código inicial devolve null e não passa em todos.
-/// </summary>
 [Collection(LocalNodeCollection.Name)]
 public class DuelSeedTests
 {

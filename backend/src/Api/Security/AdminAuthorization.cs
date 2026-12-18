@@ -3,7 +3,6 @@ using Microsoft.IdentityModel.JsonWebTokens;
 
 namespace DevMania.Api.Security;
 
-/// <summary>Política "Admin": o e-mail do token precisa estar em <c>Admin:Emails</c>.</summary>
 public static class AdminAuthorization
 {
     public const string Policy = "Admin";

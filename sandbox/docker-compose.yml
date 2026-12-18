@@ -1,11 +1,5 @@
-# Piston: o sandbox que roda o código dos jogadores (seções 10.3 e 15.3).
-# Um Piston só, compartilhado por homologação e produção na mesma VPS.
-#
-# - A API o alcança pela rede Docker "edge" (http://piston:2000), criada uma vez com
-#   `docker network create edge` (ver deploy/README.md).
-# - No host, a porta fica só em 127.0.0.1:2000: nunca exposta na internet. O desenvolvimento
-#   usa essa porta pelo túnel SSH (seção 15.1).
-# - Depois de subir, instale as linguagens com ./install-packages.sh.
+# Piston, o sandbox do código dos jogadores, compartilhado pelos dois ambientes na rede "edge".
+# A porta fica só em 127.0.0.1. Depois de subir: ./install-packages.sh
 name: devmania-sandbox
 
 services:

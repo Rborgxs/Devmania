@@ -8,10 +8,8 @@ export interface PetDto {
   assetUrl: string | null;
   hunger: number;
   happiness: number;
-  /** Fome ou felicidade abaixo de 30. */
   sad: boolean;
   equipped: boolean;
-  /** Quando dá para brincar de novo (nulo = já dá). */
   canPlayAt: string | null;
 }
 
@@ -22,7 +20,6 @@ export interface PetCareResultDto {
   wallet: WalletDto;
 }
 
-/** Direções do avatar no mapa isométrico. */
 export type WorldDirection = 'SE' | 'SW' | 'NE' | 'NW';
 
 // O personagem é a skin do jogador; a aparência leva só o pet.
@@ -31,7 +28,6 @@ export interface AvatarAppearanceDto {
   petSad: boolean;
 }
 
-/** Jogador na Taberna. Posição em tiles do mapa. */
 export interface TavernPlayerDto {
   userId: string;
   displayName: string;
@@ -50,7 +46,6 @@ export interface TavernMoveDto {
   moving: boolean;
 }
 
-/** Nomes dos eventos do WorldHub. */
 export const WorldEvent = {
   PlayerJoined: 'PlayerJoined',
   PlayerMoved: 'PlayerMoved',

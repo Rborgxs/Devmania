@@ -8,10 +8,6 @@ using MimeKit;
 
 namespace DevMania.Infrastructure.Email;
 
-/// <summary>
-/// Configuração SMTP (seção "Smtp", Apêndice A.2). Usuário e senha vêm de user-secrets ou das
-/// variáveis Smtp__User e Smtp__Password.
-/// </summary>
 public sealed class SmtpOptions
 {
     public const string SectionName = "Smtp";
@@ -22,7 +18,6 @@ public sealed class SmtpOptions
     public string? Password { get; set; }
     public string From { get; set; } = "DevMania <nao-responda@devmania.dev>";
 
-    /// <summary>StartTls na porta 587 (padrão), SslOnConnect na 465.</summary>
     public bool UseSslOnConnect { get; set; }
 
     public bool IsConfigured => !string.IsNullOrWhiteSpace(Host);
@@ -61,10 +56,6 @@ public sealed class SmtpEmailSender(IOptions<SmtpOptions> options, ILogger<SmtpE
     }
 }
 
-/// <summary>
-/// Usado no Development quando não há SMTP configurado: escreve o e-mail no log, para o código
-/// de verificação aparecer no console da API. Nunca é registrado em homologação ou produção.
-/// </summary>
 public sealed class LogEmailSender(ILogger<LogEmailSender> logger) : IEmailSender
 {
     public Task SendAsync(EmailMessage message, CancellationToken cancellationToken)

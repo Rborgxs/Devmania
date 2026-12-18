@@ -6,7 +6,6 @@ import { MatchEndReason, MatchRewardDto } from '../../../../../../core/api/duel.
 import { playRewardEntrance } from '../../../../../../shared/animations/duel-animations';
 import { difficultyLabel } from '../../duel-format';
 
-/** Pop-up de fim de partida (seção 4.5): vitória, derrota ou colocação, com ouro e rating. */
 @Component({
   selector: 'app-duel-result',
   standalone: true,

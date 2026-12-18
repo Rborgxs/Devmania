@@ -9,7 +9,6 @@ using DevMania.Domain.Enums;
 
 namespace DevMania.Application.Tests.Features;
 
-/// <summary>Veterinário (seção 13.4): compra cria o estado, alimentar cobra pelo livro-razão, brincar tem espera.</summary>
 public sealed class PetServiceTests
 {
     private static readonly DateTimeOffset Start = new(2026, 12, 17, 15, 0, 0, TimeSpan.Zero);
@@ -111,7 +110,6 @@ public sealed class PetServiceTests
         Assert.Equal("pet_not_owned", ex.Code);
     }
 
-    /// <summary>O construtor de InventoryItem é interno ao Domain: monta pelo mesmo caminho da compra.</summary>
     private sealed class InventoryItemFactory
     {
         public InventoryItem Create(Guid user, int itemId, DateTime at) =>
@@ -120,7 +118,6 @@ public sealed class PetServiceTests
     }
 }
 
-/// <summary>Presença na Taberna (seções 9.3 e 13.1).</summary>
 public sealed class TavernPresenceTests
 {
     private static readonly AvatarAppearanceDto Look = new(9, false);

@@ -7,18 +7,15 @@ using Microsoft.IdentityModel.Tokens;
 
 namespace DevMania.Infrastructure.Identity;
 
-/// <summary>Configuração do JWT (seção "Jwt"). A chave vem de user-secrets ou de variável de ambiente.</summary>
 public sealed class JwtOptions
 {
     public const string SectionName = "Jwt";
 
-    /// <summary>Chave simétrica (HMAC-SHA256) com pelo menos 32 bytes. Nunca no repositório.</summary>
     public string Key { get; set; } = string.Empty;
 
     public string Issuer { get; set; } = "devmania-api";
     public string Audience { get; set; } = "devmania-app";
 
-    /// <summary>Validade do token de acesso (Apêndice A.2: 8 horas).</summary>
     public int ExpirationMinutes { get; set; } = 480;
 
     public SymmetricSecurityKey SigningKey()

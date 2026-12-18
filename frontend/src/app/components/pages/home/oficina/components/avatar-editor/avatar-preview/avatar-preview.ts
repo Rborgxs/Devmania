@@ -2,10 +2,6 @@ import { Component, OnInit, computed, inject } from '@angular/core';
 import { ShopService } from '../../../../../../../services/shop';
 import { PortraitLayer, SpritePortrait } from '../../../../mundo/world/sprite-portrait';
 
-/**
- * O avatar real (seção 13.3): o corpo e os itens equipados, na ordem de desenho (LayerOrder), e o pet
- * equipado ao lado. Mesma arte do mapa; o que ainda não tem arte aparece provisório.
- */
 @Component({
   selector: 'app-avatar-preview',
   standalone: true,

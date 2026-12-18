@@ -2,7 +2,6 @@ using Microsoft.AspNetCore.Identity;
 
 namespace DevMania.Infrastructure.Identity;
 
-/// <summary>Mensagens do ASP.NET Identity em português, porque elas chegam ao jogador.</summary>
 public sealed class PortugueseIdentityErrorDescriber : IdentityErrorDescriber
 {
     public override IdentityError DuplicateEmail(string email) =>

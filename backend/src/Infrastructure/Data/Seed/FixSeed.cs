@@ -5,12 +5,6 @@ using DevMania.Domain.Enums;
 
 namespace DevMania.Infrastructure.Data.Seed;
 
-/// <summary>
-/// Projetos do Fix, lidos do arquivo embutido <c>fix-projects.json</c>: 3 por dificuldade (fácil com
-/// 1 arquivo, médio com 2, difícil com 3 ou mais em pastas; Apêndice A.9). Cada teste chama uma
-/// função exportada por um módulo do projeto. O teste de integração do seed confere que todos os
-/// testes passam no projeto original e que cada projeto tem linhas suficientes que servem como bug.
-/// </summary>
 public static class FixSeed
 {
     private static readonly Lazy<SeedData> Data = new(Load);
@@ -19,10 +13,8 @@ public static class FixSeed
     public static IReadOnlyList<FixProjectFile> Files => Data.Value.Files;
     public static IReadOnlyList<FixProjectTest> Tests => Data.Value.Tests;
 
-    /// <summary>Id do teste: id do projeto × 100 + ordem (o projeto 3 tem os testes 301, 302...).</summary>
     public static int TestId(int projectId, int order) => projectId * 100 + order;
 
-    /// <summary>Projetos com arquivos e testes preenchidos (para testes que não passam pelo banco).</summary>
     public static IReadOnlyList<FixProject> FullProjects() => Data.Value.Full;
 
     private sealed record SeedData(List<FixProject> Projects, List<FixProjectFile> Files, List<FixProjectTest> Tests, List<FixProject> Full);

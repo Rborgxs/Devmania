@@ -5,7 +5,6 @@ using DevMania.Domain.Enums;
 
 namespace DevMania.Application.Tests.Fakes;
 
-/// <summary>Semanas, grupos e participações em listas; os ids são dados na hora, como o banco faria.</summary>
 public sealed class InMemoryLeagues : ILeagueRepository
 {
     private static readonly PropertyInfo WeekId = typeof(LeagueWeek).GetProperty(nameof(LeagueWeek.Id))!;
@@ -96,7 +95,6 @@ public sealed class InMemoryLeagues : ILeagueRepository
     }
 }
 
-/// <summary>Catálogo, inventário e equipamento em listas.</summary>
 public sealed class InMemoryShop : IShopRepository
 {
     public List<Item> Items { get; } = [];

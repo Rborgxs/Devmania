@@ -7,16 +7,6 @@ using Microsoft.Extensions.Logging;
 
 namespace DevMania.Application.Features.Fix;
 
-/// <summary>
-/// Gera variantes do Fix (seção 10.4):
-/// <list type="number">
-/// <item>roda os testes no projeto original e confirma que todos passam;</item>
-/// <item>sorteia as linhas elegíveis (<see cref="FixLineRules.IsEligible"/>);</item>
-/// <item>remove uma linha por vez e grava os testes que quebram. Linha que não quebra nenhum teste,
-/// ou que quebra a sintaxe do arquivo, não serve como bug, e outra é sorteada;</item>
-/// <item>grava a variante com os bugs e o mapa "bug → testes".</item>
-/// </list>
-/// </summary>
 public sealed class FixVariantGenerator(
     IFixRepository fixes,
     ISandboxClient sandbox,
@@ -25,7 +15,6 @@ public sealed class FixVariantGenerator(
     GameCalendar calendar,
     ILogger<FixVariantGenerator> logger)
 {
-    /// <summary>Gera e grava uma variante do projeto. Nulo se o projeto não passa ou não tem linhas suficientes.</summary>
     public async Task<FixVariant?> GenerateAsync(int projectId, CancellationToken cancellationToken)
     {
         var project = await fixes.GetProjectAsync(projectId, cancellationToken);
@@ -45,7 +34,6 @@ public sealed class FixVariantGenerator(
         return variant;
     }
 
-    /// <summary>Monta a variante sem gravar (usado também pelo teste do seed).</summary>
     public async Task<FixVariant?> BuildAsync(FixProject project, CancellationToken cancellationToken)
     {
         var files = project.FileMap();
@@ -111,7 +99,6 @@ public sealed class FixVariantGenerator(
         };
     }
 
-    /// <summary>Pedido ao sandbox para um projeto: os arquivos e um teste por função exportada.</summary>
     public static SandboxRequest BuildRequest(IReadOnlyDictionary<string, string> files, IReadOnlyList<FixProjectTest> tests, bool debugAll = false) =>
         new(ProgrammingLanguage.JavaScript, string.Empty, string.Empty,
             tests.Select(t => new SandboxTest(t.Id, t.InputJson, t.ExpectedJson, debugAll, t.Module, t.FunctionName)).ToList(),

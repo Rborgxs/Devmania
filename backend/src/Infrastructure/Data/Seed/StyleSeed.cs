@@ -5,12 +5,6 @@ using DevMania.Domain.Enums;
 
 namespace DevMania.Infrastructure.Data.Seed;
 
-/// <summary>
-/// Telas de referência do Style, lidas do arquivo embutido <c>style-templates.json</c>: HTML e CSS
-/// escritos pela equipe (seção 10.5), cobrindo as ligas e dificuldades em que o Style é jogado
-/// (A.6.2 a partir de Rubi). Flexbox nas ligas mais baixas, Grid nas mais altas. As imagens não
-/// vão no seed: o StyleReferenceJob renderiza cada tela com o Playwright.
-/// </summary>
 public static class StyleSeed
 {
     private static readonly Lazy<IReadOnlyList<StyleTemplate>> Data = new(Load);

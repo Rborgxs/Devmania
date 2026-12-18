@@ -1,10 +1,6 @@
 import { MatchStateDto, ReportReason } from '../api/duel.models';
 import { RealtimeChannel } from './realtime-channel';
 
-/**
- * Chamadas do DuelHub (seção 9.3), tipadas. O cliente só pede ações: o resultado de cada uma
- * chega pelos eventos, que o DuelSession registra com {@link on}.
- */
 export class DuelClient {
   constructor(private readonly channel: RealtimeChannel) {}
 
@@ -20,7 +16,6 @@ export class DuelClient {
     return this.channel.invoke<MatchStateDto>('JoinMatch', matchId);
   }
 
-  /** "Testar": o código entra na fila única de validação da partida. */
   submit(matchId: string, code: string): Promise<void> {
     return this.channel.invoke('Submit', matchId, code);
   }

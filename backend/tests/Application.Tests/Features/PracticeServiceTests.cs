@@ -52,7 +52,6 @@ public class PracticeServiceTests
         players.Add(profile);
     }
 
-    /// <summary>Problema com 2 testes públicos e 2 ocultos, código inicial em JS e Python e 3 dicas.</summary>
     private static QuestProblem Problem(int id, QuestKind kind, Difficulty? difficulty, int? level)
     {
         var problem = new QuestProblem(id, $"Problema {id}", "Descrição", kind, difficulty, level,

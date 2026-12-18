@@ -4,13 +4,8 @@ using DevMania.Domain.Enums;
 
 namespace DevMania.Application.Common;
 
-/// <summary>Teste de um problema (de quest ou de duelo), no formato que o mapeamento precisa.</summary>
 public sealed record TestCaseInfo(int Id, int Order, bool Hidden, string InputJson, string ExpectedJson);
 
-/// <summary>
-/// Converte o resultado do sandbox para o jogador. Dos testes ocultos só saem a ordem, se passou e
-/// o tipo de erro: nunca a entrada nem o esperado (seção 10.1). Usado pela Prática e pelos duelos.
-/// </summary>
 public static class TestResultMapper
 {
     public static List<TestResultDto> Map(IReadOnlyList<TestCaseInfo> tests, SandboxResult result) =>

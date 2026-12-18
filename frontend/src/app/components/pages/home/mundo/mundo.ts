@@ -14,7 +14,6 @@ import { WorldEvents } from './world/world-events';
 import { doorTarget } from './world/world-logic';
 import type { WorldBridge, WorldGame } from './world/world-game';
 
-/** Cria o jogo. O padrão carrega o Phaser sob demanda; os testes trocam por um falso. */
 export type WorldGameFactory = (parent: HTMLElement, bridge: WorldBridge) => Promise<WorldGame>;
 
 export const WORLD_GAME_FACTORY = new InjectionToken<WorldGameFactory>('WORLD_GAME_FACTORY', {

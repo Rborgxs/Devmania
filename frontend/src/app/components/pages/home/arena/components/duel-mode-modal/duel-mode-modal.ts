@@ -1,6 +1,5 @@
 import { Component, output } from '@angular/core';
 
-/** Filas de duelo. Por enquanto só existe a ranqueada no servidor; a casual chega depois. */
 export type DuelQueueType = 'casual' | 'ranqueado';
 
 @Component({

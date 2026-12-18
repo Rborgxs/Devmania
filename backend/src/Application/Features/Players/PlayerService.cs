@@ -6,7 +6,6 @@ using DevMania.Domain.Rules;
 
 namespace DevMania.Application.Features.Players;
 
-/// <summary>Perfil do jogador: GET e PUT de /players/me e a lista de mestres.</summary>
 public sealed class PlayerService(
     IIdentityService identity,
     IPlayerRepository players,

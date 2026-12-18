@@ -3,10 +3,9 @@ using DevMania.Domain.Rules;
 
 namespace DevMania.Domain.Tests.Rules;
 
-/// <summary>Zonas proporcionais e ordem do ranking semanal (seção 5.4 e Apêndice A.8).</summary>
 public class WeeklyRankingTests
 {
-    // Grupo cheio: as zonas são exatamente as da tabela da seção 5.4.
+    // Grupo cheio: as zonas são exatamente as da tabela de ligas.
     [Theory]
     [InlineData(League.Madeira, 10, 0)]
     [InlineData(League.Pedra, 8, 3)]

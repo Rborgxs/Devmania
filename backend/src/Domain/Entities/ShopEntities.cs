@@ -3,10 +3,6 @@ using DevMania.Domain.Enums;
 
 namespace DevMania.Domain.Entities;
 
-/// <summary>
-/// Item do catálogo da loja (tabela Items, seção 11.5). Tem um preço só, em ouro ou em joias,
-/// conforme a raridade (Apêndice A.8): Comum, Incomum e Rara em ouro; Épica, Lendária e Mítica em joias.
-/// </summary>
 public class Item
 {
     public const int NameMaxLength = 80;
@@ -25,10 +21,8 @@ public class Item
     public int? PriceGold { get; private set; }
     public int? PriceJewel { get; private set; }
 
-    /// <summary>Arte do item; nula até a fase 5 (avatar em camadas).</summary>
     public string? AssetUrl { get; private set; }
 
-    /// <summary>Ordem de desenho da camada do avatar (seção 13.3).</summary>
     public int LayerOrder { get; private set; }
 
     public bool IsActive { get; private set; }
@@ -64,7 +58,6 @@ public class Item
         };
     }
 
-    /// <summary>Moeda de cada raridade (seção 6.1 e Apêndice A.8).</summary>
     public static Currency CurrencyFor(ItemRarity rarity) =>
         rarity >= ItemRarity.Epic ? Currency.Jewel : Currency.Gold;
 
@@ -72,10 +65,6 @@ public class Item
 
     public int Price => PriceGold ?? PriceJewel ?? throw new InvalidOperationException($"O item {Id} está sem preço.");
 
-    /// <summary>
-    /// Compra: debita o preço no livro-razão do jogador (recusa se faltar saldo) e devolve o
-    /// lançamento e o item do inventário, para serem gravados juntos na mesma transação.
-    /// </summary>
     public (LedgerEntry Entry, InventoryItem Owned) SellTo(PlayerProfile buyer, DateTime nowUtc)
     {
         if (!IsActive)
@@ -88,7 +77,6 @@ public class Item
     }
 }
 
-/// <summary>Item que o jogador possui (tabela Inventory). Única por (UserId, ItemId).</summary>
 public class InventoryItem
 {
     private InventoryItem()
@@ -107,7 +95,6 @@ public class InventoryItem
     public DateTime AcquiredAt { get; private set; }
 }
 
-/// <summary>Item equipado num slot (tabela EquippedItems). Única por (UserId, Slot).</summary>
 public class EquippedItem
 {
     private EquippedItem()
@@ -120,7 +107,6 @@ public class EquippedItem
 
     public static EquippedItem Equip(Guid userId, Item item) => new() { UserId = userId, Slot = item.Slot, ItemId = item.Id };
 
-    /// <summary>Troca o item do slot; o novo precisa ser do mesmo slot.</summary>
     public void Replace(Item item)
     {
         if (item.Slot != Slot)

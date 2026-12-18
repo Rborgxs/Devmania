@@ -6,10 +6,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace DevMania.Infrastructure.Data;
 
-/// <summary>
-/// Contexto do EF Core sobre o MySQL 8 (seção 11). O mapeamento de cada entidade fica em
-/// Data/Configurations, um arquivo por entidade.
-/// </summary>
 public class DevManiaDbContext(DbContextOptions<DevManiaDbContext> options)
     : IdentityDbContext<ApplicationUser, IdentityRole<Guid>, Guid>(options)
 {
@@ -58,7 +54,7 @@ public class DevManiaDbContext(DbContextOptions<DevManiaDbContext> options)
     {
         base.OnModelCreating(builder);
 
-        // Nomes das tabelas do Identity como na seção 11.1 ("Users"), sem o prefixo AspNet.
+        // Nomes das tabelas do Identity ("Users"), sem o prefixo AspNet.
         builder.Entity<ApplicationUser>().ToTable("Users");
         builder.Entity<IdentityRole<Guid>>().ToTable("Roles");
         builder.Entity<IdentityUserRole<Guid>>().ToTable("UserRoles");

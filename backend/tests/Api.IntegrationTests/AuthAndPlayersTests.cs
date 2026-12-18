@@ -202,6 +202,8 @@ public class AuthAndPlayersTests(DevManiaApiFactory factory)
     {
         var response = await client.GetAsync("/swagger/v1/swagger.json");
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Contains("/api/v1/auth/login", await response.Content.ReadAsStringAsync());
+        var document = await response.Content.ReadAsStringAsync();
+        Assert.Contains("/api/v1/auth/login", document);
+        Assert.Contains("Últimas mensagens do jogador", document);
     }
 }

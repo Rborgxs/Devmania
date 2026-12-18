@@ -5,13 +5,8 @@ using DevMania.Domain.Rules;
 
 namespace DevMania.Application.Features.Players;
 
-/// <summary>Liga e divisão do jogador logado.</summary>
 public sealed record DevLeagueDto(League League, int Division, IReadOnlyList<GameMode> UnlockedModes);
 
-/// <summary>
-/// Coloca o jogador numa divisão direto, para testar Fix (desde Safira) e Style (desde Rubi) sem
-/// subir de liga. A Api só expõe no Development e no ambiente Testing.
-/// </summary>
 public sealed class DevLeagueService(IPlayerRepository players, IUnitOfWork unitOfWork)
 {
     public async Task<DevLeagueDto> SetAsync(Guid userId, League league, int division, CancellationToken cancellationToken)

@@ -4,10 +4,6 @@ using DevMania.Domain.Rules;
 
 namespace DevMania.Domain.Entities;
 
-/// <summary>
-/// Problema do banco de duelos do Fit (tabela DuelProblems), separado dos problemas de quest e de
-/// treino. Classificado por liga e dificuldade. Duelos são sempre em JavaScript.
-/// </summary>
 public class DuelProblem
 {
     public const int TitleMaxLength = 120;
@@ -51,7 +47,6 @@ public class DuelProblem
     public League League { get; private set; }
     public Difficulty Difficulty { get; private set; }
 
-    /// <summary>Problema reservado à colocação: nunca é sorteado no ranqueado.</summary>
     public bool IsPlacement { get; private set; }
 
     public Guid? AuthorId { get; private set; }
@@ -72,7 +67,6 @@ public class DuelProblem
     public void Reject() => ReviewStatus = ReviewStatus.Rejected;
 }
 
-/// <summary>Teste de um problema de duelo (tabela DuelProblemTests).</summary>
 public class DuelProblemTest
 {
     private DuelProblemTest()
@@ -97,7 +91,6 @@ public class DuelProblemTest
     public bool Hidden { get; private set; }
 }
 
-/// <summary>Os 3 desafios fixos da colocação (tabela PlacementChallenges, seção 5.2).</summary>
 public class PlacementChallenge
 {
     private PlacementChallenge()
@@ -123,7 +116,6 @@ public class PlacementChallenge
     public int DuelProblemId { get; private set; }
 }
 
-/// <summary>Partida (tabela Matches). O estado ao vivo fica em memória; aqui ficam os eventos importantes.</summary>
 public class Match
 {
     private Match()
@@ -147,7 +139,6 @@ public class Match
     public MatchKind Kind { get; private set; }
     public MatchStatus Status { get; private set; }
 
-    /// <summary>Liga da partida (média do rating), que define os problemas.</summary>
     public League League { get; private set; }
 
     public string BackgroundId { get; private set; } = string.Empty;
@@ -171,7 +162,6 @@ public class Match
     }
 }
 
-/// <summary>Jogador numa partida (tabela MatchPlayers). O PlacementBot não é gravado.</summary>
 public class MatchPlayer
 {
     private MatchPlayer()
@@ -189,7 +179,6 @@ public class MatchPlayer
     public Guid MatchId { get; private set; }
     public Guid UserId { get; private set; }
 
-    /// <summary>Lado na tela (1 ou 2).</summary>
     public int Seat { get; private set; }
 
     public int RoundsWon { get; private set; }
@@ -198,7 +187,6 @@ public class MatchPlayer
     public int RatingBefore { get; private set; }
     public int? RatingDelta { get; private set; }
     public int GoldEarned { get; private set; }
-    /// <summary>Bits que somaram no placar da semana (decimal: o Style gera meio bit).</summary>
     public decimal BitsEarned { get; private set; }
 
     public void UpdateProgress(int roundsWon, int skipsUsed)
@@ -216,11 +204,6 @@ public class MatchPlayer
     }
 }
 
-/// <summary>
-/// Rodada da partida (tabela MatchRounds). Guarda o último desafio da rodada e quantas trocas houve.
-/// O desafio é um problema (Fit), uma variante de projeto (Fix) ou uma tela (Style): exatamente uma
-/// coluna preenchida.
-/// </summary>
 public class MatchRound
 {
     private MatchRound()
@@ -279,7 +262,6 @@ public class MatchRound
     }
 }
 
-/// <summary>Desafio visto recentemente (tabela RecentChallenges). Só os 3 últimos de cada jogador ficam.</summary>
 public class RecentChallenge
 {
     private RecentChallenge()
@@ -291,7 +273,6 @@ public class RecentChallenge
     {
     }
 
-    /// <summary>No Fix, o desafio guardado é o projeto (não a variante): o jogador não recebe o mesmo projeto de novo.</summary>
     public RecentChallenge(Guid userId, GameMode mode, int challengeId, DateTime seenAt)
     {
         UserId = userId;
@@ -318,7 +299,6 @@ public class RecentChallenge
     public int ChallengeId => DuelProblemId ?? FixProjectId ?? StyleTemplateId ?? 0;
 }
 
-/// <summary>Denúncia de um jogador (tabela PlayerReports), com as últimas mensagens do chat como evidência.</summary>
 public class PlayerReport
 {
     public const int CommentMaxLength = 500;

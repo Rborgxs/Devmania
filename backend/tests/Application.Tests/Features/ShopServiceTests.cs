@@ -7,7 +7,6 @@ using DevMania.Domain.Enums;
 
 namespace DevMania.Application.Tests.Features;
 
-/// <summary>Loja, inventário e equipamento (seção 6) sobre repositórios em memória.</summary>
 public sealed class ShopServiceTests
 {
     private static readonly DateTimeOffset Start = new(2026, 12, 17, 15, 0, 0, TimeSpan.Zero);

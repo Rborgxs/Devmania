@@ -4,11 +4,6 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace DevMania.Api.Errors;
 
-/// <summary>
-/// Resposta 400 de validação sempre como <c>application/problem+json</c>, como os outros erros
-/// (o <see cref="GameExceptionHandler"/>). Escreve direto na resposta, sem passar pelos formatadores
-/// do MVC.
-/// </summary>
 public sealed class ValidationProblemResult(ValidationProblemDetails problem) : IActionResult
 {
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)

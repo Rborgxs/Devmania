@@ -2,10 +2,8 @@ import { Component, ElementRef, computed, effect, inject, output, signal, viewCh
 import { FormsModule } from '@angular/forms';
 import { DuelSession, MAX_CHAT_LENGTH } from '../../../../../../services/duel-session';
 
-/** Emojis rápidos do chat do duelo (seção 4.5). Conjunto fixo: o texto vai como está ao servidor. */
 export const DUEL_EMOJIS = ['👍', '👏', '😄', '😅', '😮', '😤', '🔥', '⚔️', '🛡️', '🧠', '🤝', 'GG'];
 
-/** Chat da partida, com emojis e o botão de denúncia. */
 @Component({
   selector: 'app-duel-chat',
   standalone: true,

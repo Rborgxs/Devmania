@@ -1,11 +1,4 @@
-# Deploy (seção 15.5): push em develop → homologação; push em main → produção.
-# 1. Roda os workflows de build e testes (backend.yml e frontend.yml).
-# 2. Publica as imagens da API, do Workers e do front no GitHub Container Registry, com a tag do commit,
-#    e gera o migration bundle do EF Core.
-# 3. Na VPS, por SSH: grava o .env a partir dos secrets do GitHub Environment, aplica as
-#    migrations e sobe a versão nova (deploy/scripts/deploy.sh).
-#
-# Secrets de cada Environment ("staging" e "production"): ver a seção Deploy do README.
+# develop → staging, main → production: testes, imagens no GHCR, migration bundle e deploy por SSH.
 name: deploy
 
 on:
@@ -90,7 +83,7 @@ jobs:
         with:
           dotnet-version: "10.0.x"
 
-      # Migrations aplicadas pelo pipeline, não na inicialização da API (seção 15.4).
+ # Migrations aplicadas pelo pipeline, não na inicialização da API.
       - name: Migration bundle
         working-directory: backend
         env:

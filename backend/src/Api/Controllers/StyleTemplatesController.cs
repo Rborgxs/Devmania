@@ -4,14 +4,13 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace DevMania.Api.Controllers;
 
-/// <summary>Imagens de referência do Style (seção 10.5), mostradas na tela do duelo.</summary>
 [ApiController]
 [Authorize]
 [Route("api/v1/style-templates")]
 public sealed class StyleTemplatesController(IStyleTemplateRepository templates) : ControllerBase
 {
-    /// <summary>PNG da tela de referência. 404 se a tela não existe ou ainda não foi renderizada.</summary>
     [HttpGet("{id:int}/image")]
+    [EndpointSummary("PNG da tela de referência.")]
     [Produces("image/png")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]

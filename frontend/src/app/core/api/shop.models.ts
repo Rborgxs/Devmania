@@ -5,7 +5,6 @@ export type ItemSlot = 'Weapon' | 'Head' | 'Torso' | 'Back' | 'Feet' | 'Pet';
 export type ItemRarity = 'Common' | 'Uncommon' | 'Rare' | 'Epic' | 'Legendary' | 'Mythic';
 export type Currency = 'Gold' | 'Jewel';
 
-/** Item com um preço só: Comum a Rara em ouro, Épica a Mítica em joias. */
 export interface ShopItemDto {
   id: number;
   name: string;
@@ -15,7 +14,6 @@ export interface ShopItemDto {
   rarity: ItemRarity;
   currency: Currency;
   price: number;
-  /** Nula até a arte do avatar em camadas (fase 5): a tela mostra o ícone do slot. */
   assetUrl: string | null;
   layerOrder: number;
   owned: boolean;

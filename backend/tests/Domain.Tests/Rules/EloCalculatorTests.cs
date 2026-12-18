@@ -24,7 +24,7 @@ public class EloCalculatorTests
         Assert.Equal(1.0, a + b, precision: 10);
     }
 
-    // Tabela de exemplos da seção 5.3, com K = 16 para os dois jogadores.
+    // Tabela de exemplos, com K = 16 para os dois jogadores.
     [Theory]
     [InlineData(500, 500, true, 8)]
     [InlineData(500, 500, false, -8)]

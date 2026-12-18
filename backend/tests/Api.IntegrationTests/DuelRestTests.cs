@@ -9,7 +9,6 @@ using DevMania.Domain.Enums;
 
 namespace DevMania.Api.IntegrationTests;
 
-/// <summary>REST da fase 3: colocação, partidas e cadastro de problemas de duelo.</summary>
 [Collection(ApiCollection.Name)]
 public class DuelRestTests(DevManiaApiFactory factory)
 {

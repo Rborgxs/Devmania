@@ -1,4 +1,4 @@
-# Build e testes da API em todo push e pull request (seção 15.5).
+# Build e testes da API em todo push e pull request.
 # O deploy (deploy.yml) chama este workflow antes de publicar.
 name: backend
 

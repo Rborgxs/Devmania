@@ -37,7 +37,6 @@ public sealed record RegisterRequest
     [MaxLength(128, ErrorMessage = "A senha pode ter no máximo 128 caracteres.")]
     public string Password { get; init; } = string.Empty;
 
-    /// <summary>Nome de usuário único, usado no login e nas listas do jogo.</summary>
     [Required(ErrorMessage = "Informe o nome de usuário.")]
     [RegularExpression(@"^[a-zA-Z0-9_.-]{3,20}$", ErrorMessage = "O nome de usuário tem de 3 a 20 caracteres: letras sem acento, números, ponto, hífen ou sublinhado.")]
     public string UserName { get; init; } = string.Empty;
@@ -51,7 +50,6 @@ public sealed record RegisterRequest
 
 public sealed record LoginRequest
 {
-    /// <summary>E-mail ou nome de usuário.</summary>
     [Required(ErrorMessage = "Informe o e-mail ou o nome de usuário.")]
     public string Login { get; init; } = string.Empty;
 
@@ -61,5 +59,4 @@ public sealed record LoginRequest
 
 public sealed record AuthResponse(string AccessToken, DateTime ExpiresAt, PlayerMeResponse Player);
 
-/// <summary>Resposta de GET /auth/username-available; <see cref="Message"/> explica quando não está livre.</summary>
 public sealed record UserNameAvailabilityResponse(string UserName, bool Available, string? Message);

@@ -1,7 +1,3 @@
-/**
- * Carrega o Monaco só no navegador e só quando a tela do duelo abre (chunk separado do bundle
- * inicial). Os workers são módulos: o do editor e o do TypeScript, que dá a análise de JavaScript.
- */
 import type { Monaco } from './monaco-token';
 
 let loading: Promise<Monaco> | null = null;

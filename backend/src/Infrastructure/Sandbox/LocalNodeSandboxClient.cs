@@ -8,15 +8,6 @@ using Microsoft.Extensions.Options;
 
 namespace DevMania.Infrastructure.Sandbox;
 
-/// <summary>
-/// Sandbox de desenvolvimento (<c>Sandbox:Provider = Local</c>): abre um processo <c>node</c> com o
-/// harness de JavaScript numa pasta temporária, manda os testes pelo stdin, mata o processo ao
-/// estourar o tempo e limita o tamanho da saída. Só JavaScript.
-/// </summary>
-/// <remarks>
-/// <b>Não é seguro para código de terceiros</b>: o código roda com as permissões do usuário da
-/// máquina. Por isso a Infrastructure recusa este provedor fora do ambiente Development.
-/// </remarks>
 public sealed class LocalNodeSandboxClient(IOptions<SandboxOptions> options, ILogger<LocalNodeSandboxClient> logger) : ISandboxClient
 {
     private static readonly ProgrammingLanguage[] Languages = [ProgrammingLanguage.JavaScript];
@@ -68,7 +59,6 @@ public sealed class LocalNodeSandboxClient(IOptions<SandboxOptions> options, ILo
 
     private sealed record ProcessResult(string Stdout, string Stderr, int? ExitCode, bool Interrupted, string? InterruptReason);
 
-    /// <summary>Roda o node e devolve a saída; nulo se o executável não foi encontrado.</summary>
     private async Task<ProcessResult?> RunNodeAsync(SandboxOptions settings, string workDir, string[] arguments, string? stdin,
         TimeSpan timeout, CancellationToken cancellationToken)
     {
@@ -133,7 +123,6 @@ public sealed class LocalNodeSandboxClient(IOptions<SandboxOptions> options, ILo
         return new ProcessResult(stdout, stderr, reason is null ? process.ExitCode : null, reason is not null, reason);
     }
 
-    /// <summary>Lê o fluxo até o fim ou até o limite; ao passar do limite, avisa para matar o processo.</summary>
     private static async Task<string> ReadLimitedAsync(StreamReader reader, int maxChars, Action onOverflow)
     {
         var builder = new StringBuilder();

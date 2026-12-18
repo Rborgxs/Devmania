@@ -1,9 +1,5 @@
 namespace DevMania.Application.Common;
 
-/// <summary>
-/// Relógio do jogo. O "dia" das quests segue o fuso de São Paulo (Apêndice A.1.9), mesmo com o
-/// servidor em UTC. A semana começa no domingo (seção 3.4).
-/// </summary>
 public sealed class GameCalendar(TimeProvider timeProvider)
 {
     public const string TimeZoneId = "America/Sao_Paulo";
@@ -16,13 +12,8 @@ public sealed class GameCalendar(TimeProvider timeProvider)
 
     public DateOnly GameDate(DateTime utc) => DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(utc, GameTimeZone));
 
-    /// <summary>Domingo da semana que contém <paramref name="date"/>.</summary>
     public static DateOnly WeekStart(DateOnly date) => date.AddDays(-(int)date.DayOfWeek);
 
-    /// <summary>
-    /// Semana da liga que contém <paramref name="utc"/>: de domingo 0h a domingo 0h no fuso de
-    /// São Paulo, devolvida em UTC (seção 5.4).
-    /// </summary>
     public static (DateTime StartsAt, DateTime EndsAt) WeekBoundsUtc(DateTime utc)
     {
         var local = TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(utc, DateTimeKind.Utc), GameTimeZone);

@@ -9,11 +9,6 @@ using Microsoft.Extensions.Options;
 
 namespace DevMania.Infrastructure.Sandbox;
 
-/// <summary>
-/// Sandbox do deploy (<c>Sandbox:Provider = Piston</c>): Piston auto-hospedado,
-/// <c>POST /api/v2/execute</c> (seção 10.3). Envia o harness da linguagem e o código do jogador;
-/// os testes, inclusive os ocultos, vão pelo stdin.
-/// </summary>
 public sealed partial class PistonSandboxClient(HttpClient http, IOptions<SandboxOptions> options, ILogger<PistonSandboxClient> logger) : ISandboxClient
 {
     private static readonly JsonSerializerOptions PistonJson = new(JsonSerializerDefaults.Web)
@@ -95,7 +90,6 @@ public sealed partial class PistonSandboxClient(HttpClient http, IOptions<Sandbo
         }
     }
 
-    /// <summary>Arquivos enviados ao Piston. O primeiro é o executado.</summary>
     internal static List<PistonFile> BuildFiles(ProgrammingLanguage language, string code) => language switch
     {
         ProgrammingLanguage.JavaScript => [new("harness.js", Harnesses.JavaScript), new("solucao.js", code)],
@@ -105,10 +99,6 @@ public sealed partial class PistonSandboxClient(HttpClient http, IOptions<Sandbo
         _ => throw new ArgumentOutOfRangeException(nameof(language), language, "Linguagem não suportada.")
     };
 
-    /// <summary>
-    /// Resume a saída do compilador. No C#: "linha 5: ; expected (CS1002)", sem o caminho do
-    /// arquivo nem do projeto. Nas outras linguagens: as primeiras linhas.
-    /// </summary>
     internal static string CleanCompileOutput(ProgrammingLanguage language, string? text, string? signal)
     {
         if (string.IsNullOrWhiteSpace(text))

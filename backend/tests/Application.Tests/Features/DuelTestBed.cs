@@ -13,10 +13,6 @@ using Microsoft.Extensions.Logging.Abstractions;
 
 namespace DevMania.Application.Tests.Features;
 
-/// <summary>
-/// Monta o duelo inteiro em memória: coordenador, matchmaking e colocação com repositórios,
-/// sandbox, notificador e relógio falsos. Nenhum banco, hub ou Piston.
-/// </summary>
 public sealed class DuelTestBed
 {
     public static readonly DateTimeOffset Start = new(2026, 12, 17, 15, 0, 0, TimeSpan.Zero);
@@ -82,7 +78,6 @@ public sealed class DuelTestBed
 
     public DateTime Now => Time.Now.UtcDateTime;
 
-    /// <summary>Jogador com perfil (50 de ouro), ratings em 500 e, se pedido, colocação feita (Pedra 3).</summary>
     public Guid AddPlayer(string name, bool placed = true, int? fitRating = null, League? league = null)
     {
         var id = Guid.NewGuid();
@@ -111,7 +106,6 @@ public sealed class DuelTestBed
     public int Gold(Guid userId) => Players.Profiles.Single(p => p.UserId == userId).GoldBalance;
     public int FitRating(Guid userId) => Players.Ratings.Single(r => r.UserId == userId && r.Mode == GameMode.Fit).Rating;
 
-    /// <summary>Dois jogadores entram na fila e são pareados.</summary>
     public async Task<(Guid A, Guid B, Guid MatchId)> StartRankedAsync()
     {
         var a = AddPlayer("Arthur");
@@ -126,7 +120,6 @@ public sealed class DuelTestBed
         return (a, b, matchId);
     }
 
-    /// <summary>Os jogadores entram na partida; o aviso de "adversário entrou" da primeira entrada é descartado.</summary>
     public async Task JoinAllAsync(Guid matchId, params Guid[] players)
     {
         foreach (var player in players)
@@ -137,10 +130,6 @@ public sealed class DuelTestBed
         Notifier.All.RemoveAll(s => s.Event == DuelEvents.OpponentReconnected);
     }
 
-    /// <summary>
-    /// Projeto do Fix com 6 linhas que viram bug, cada uma com a marca de um teste
-    /// (o <see cref="CodeMarkerSandbox"/> passa o teste n se a marca "Tn" estiver no código).
-    /// </summary>
     public static readonly IReadOnlyDictionary<string, string> FixFiles = new Dictionary<string, string>
     {
         ["app.js"] = string.Join("\n",
@@ -159,7 +148,6 @@ public sealed class DuelTestBed
             "module.exports = { a, b, c };")
     };
 
-    /// <summary>Dois jogadores de Safira entram na fila do Fix e são pareados; o projeto da rodada já está no ar.</summary>
     public async Task<(Guid A, Guid B, Guid MatchId)> StartFixAsync()
     {
         foreach (var difficulty in new[] { Difficulty.Easy, Difficulty.Medium, Difficulty.Hard })
@@ -177,7 +165,6 @@ public sealed class DuelTestBed
         return (a, b, matchId);
     }
 
-    /// <summary>Duas telas por dificuldade de Rubi (sem imagem: a partida renderiza na hora) e dois jogadores de Rubi pareados no Style.</summary>
     public async Task<(Guid A, Guid B, Guid MatchId)> StartStyleAsync()
     {
         var id = 1;
@@ -197,7 +184,6 @@ public sealed class DuelTestBed
         return (a, b, matchId);
     }
 
-    /// <summary>Envio do Fix: os arquivos da rodada com as linhas de <paramref name="restoredLines"/> devolvidas.</summary>
     public Task SubmitFixAsync(Guid userId, Guid matchId, params string[] restoredLines)
     {
         var live = Registry.Get(matchId)!;

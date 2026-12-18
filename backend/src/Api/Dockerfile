@@ -1,6 +1,4 @@
-# Imagem da API (REST + hubs do SignalR). O contexto do build é a pasta backend/:
-#   docker build -f src/Api/Dockerfile -t devmania-api backend
-# As migrations não rodam aqui: o pipeline aplica o migration bundle antes de subir (seção 15.4).
+# API (REST e hubs).  docker build -f src/Api/Dockerfile -t devmania-api backend
 
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src

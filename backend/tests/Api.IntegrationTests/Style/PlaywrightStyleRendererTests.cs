@@ -6,7 +6,6 @@ using Microsoft.Playwright;
 
 namespace DevMania.Api.IntegrationTests.Style;
 
-/// <summary>[Fact]/[Theory] pulados quando o Chromium do Playwright não está instalado.</summary>
 public static class Chromium
 {
     public static readonly Lazy<bool> Available = new(() =>
@@ -49,7 +48,6 @@ public sealed class ChromiumCollection : ICollectionFixture<RendererFixture>
     public const string Name = "chromium";
 }
 
-/// <summary>Um Chromium para todos os testes da coleção.</summary>
 public sealed class RendererFixture : IAsyncLifetime
 {
     public PlaywrightStyleRenderer Renderer { get; } = new(NullLogger<PlaywrightStyleRenderer>.Instance);
@@ -57,7 +55,6 @@ public sealed class RendererFixture : IAsyncLifetime
     public async Task DisposeAsync() => await Renderer.DisposeAsync();
 }
 
-/// <summary>Render do Style com o Chromium de verdade (seção 10.5).</summary>
 [Collection(ChromiumCollection.Name)]
 public class PlaywrightStyleRendererTests(RendererFixture fixture)
 {

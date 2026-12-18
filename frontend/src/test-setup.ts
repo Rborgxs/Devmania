@@ -1,6 +1,4 @@
-// Setup global dos testes (angular.json → test.options.setupFiles).
-// O jsdom não implementa ResizeObserver (usado pelos gráficos do ApexCharts) nem
-// IntersectionObserver (usado pelas animações da landing page).
+// O jsdom não tem ResizeObserver nem IntersectionObserver.
 class ObserverStub {
   observe(): void {}
   unobserve(): void {}

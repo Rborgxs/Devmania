@@ -3,10 +3,6 @@ using Microsoft.AspNetCore.Identity;
 
 namespace DevMania.Infrastructure.Identity;
 
-/// <summary>
-/// Implementa <see cref="IIdentityService"/> com o UserManager. Ele grava pelo mesmo DbContext
-/// do resto da aplicação, então participa da transação aberta pela unidade de trabalho.
-/// </summary>
 public sealed class IdentityService(UserManager<ApplicationUser> userManager, TimeProvider timeProvider) : IIdentityService
 {
     public async Task<bool> EmailInUseAsync(string email, CancellationToken cancellationToken) =>

@@ -1,5 +1,4 @@
-// Tipos que espelham os DTOs de duelo da API (backend/src/DevMania.Application/Dtos/DuelDtos.cs).
-// Valem para o REST e para os hubs do SignalR: os dois usam camelCase e enums como texto.
+// DTOs de duelo, iguais no REST e nos hubs do SignalR.
 
 import { Difficulty, ExampleDto, League, TestResult } from './api.models';
 
@@ -10,15 +9,12 @@ export type MatchEndReason = 'RoundsWon' | 'Forfeit' | 'Disconnected' | 'Annulle
 export type ReportReason = 'Offensive' | 'Cheating' | 'Abandonment' | 'Other';
 export type DuelResultKind = 'Victory' | 'Defeat' | 'Annulled' | 'PlacementCompleted';
 
-/** Por que a rodada (re)começou: rodada nova, tempo esgotado ou pulo aceito. */
 export type ProblemChangeReason = 'NewRound' | 'TimeUp' | 'Skipped';
 
-/** Placar por jogador: a chave é o UserId. */
 export type Score = Record<string, number>;
 
 // ---------- Matchmaking ----------
 
-/** Evento QueueStatus (a cada 5 s): espera, faixa atual de rating (±window) e jogadores na fila. */
 export interface QueueStatusDto {
   mode: GameMode;
   rating: number;
@@ -27,7 +23,6 @@ export interface QueueStatusDto {
   playersInQueue: number;
 }
 
-/** Evento MatchFound e resposta de POST /placement/start. */
 export interface MatchFoundDto {
   matchId: string;
   kind: MatchKind;
@@ -44,13 +39,10 @@ export interface DuelPlayerDto {
   roundsWon: number;
   skipsLeft: number;
   queuePosition: number | null;
-  /** Fix: bugs corrigidos no último envio validado da rodada. */
   fixSolved: number;
-  /** Style: já entregou a tela nesta rodada. */
   styleSubmitted: boolean;
 }
 
-/** Problema da rodada. Só os exemplos aparecem; os testes nunca saem do servidor. */
 export interface DuelProblemView {
   id: number;
   title: string;
@@ -62,13 +54,11 @@ export interface DuelProblemView {
   testCount: number;
 }
 
-/** Arquivo do projeto do Fix, já sem as linhas removidas. */
 export interface FixFileDto {
   path: string;
   content: string;
 }
 
-/** Projeto da rodada do Fix: os testes ficam no servidor; o jogador vê o resultado de cada envio. */
 export interface FixRoundView {
   variantId: number;
   title: string;
@@ -79,14 +69,12 @@ export interface FixRoundView {
   testCount: number;
 }
 
-/** Evento FixProgress: bugs corrigidos por um jogador (a barra de progresso dos dois). */
 export interface FixProgressEvent {
   playerId: string;
   solved: number;
   total: number;
 }
 
-/** Tela da rodada do Style: a referência (PNG, com JWT) e o tamanho em que o envio é comparado. */
 export interface StyleRoundView {
   templateId: number;
   title: string;
@@ -102,13 +90,11 @@ export interface StyleSubmittedEvent {
   at: string;
 }
 
-/** HTML atual do adversário, só para quem já entregou. */
 export interface SpectateSnapshotEvent {
   playerId: string;
   html: string;
 }
 
-/** Notas da rodada (0 a 100), por jogador que entregou. */
 export interface StyleScoresEvent {
   round: number;
   scores: Score;
@@ -126,7 +112,6 @@ export interface ChatMessageDto {
   at: string;
 }
 
-/** Resposta de JoinMatch: estado completo, também usado ao reconectar. */
 export interface MatchStateDto {
   matchId: string;
   kind: MatchKind;
@@ -145,17 +130,13 @@ export interface MatchStateDto {
   chat: ChatMessageDto[];
   finished: boolean;
   mode: GameMode;
-  /** Fix: o projeto da rodada (no Fit vem `problem`). */
   fix: FixRoundView | null;
-  /** Style: a tela da rodada. */
   style: StyleRoundView | null;
-  /** Style: o HTML do adversário, se você já entregou. */
   spectateHtml: string | null;
 }
 
 export interface RoundStartedDto {
   round: number;
-  /** No Fit vem `problem`; no Fix vem `fix`. */
   problem: DuelProblemView | null;
   fix?: FixRoundView | null;
   style?: StyleRoundView | null;
@@ -166,7 +147,6 @@ export interface RoundStartedDto {
   score: Score;
 }
 
-/** Evento ValidationResult, só para quem enviou. Os testes ocultos vêm mascarados. */
 export interface DuelValidationResultDto {
   passed: boolean;
   compileError: boolean;
@@ -183,7 +163,6 @@ export interface PlacementResultDto {
   solved: Difficulty[];
 }
 
-/** Evento MatchEnded: pop-up de recompensas, por jogador. */
 export interface MatchRewardDto {
   matchId: string;
   result: DuelResultKind;
@@ -196,9 +175,7 @@ export interface MatchRewardDto {
   ratingAfter: number | null;
   ratingDelta: number | null;
   placement: PlacementResultDto | null;
-  /** Bits que a partida somou na semana (seção 5.4). */
   bits: number;
-  /** Falso depois das 20 partidas da semana, na desistência da 1ª rodada, na anulada e na colocação. */
   bitsCounted: boolean;
 }
 
@@ -282,7 +259,6 @@ export interface PlacementStatusDto {
   activeMatchId: string | null;
 }
 
-/** Nomes dos eventos do DuelHub (DuelEvents no DuelCoordinator.cs). */
 export const DuelEvent = {
   RoundStarted: 'RoundStarted',
   ValidationQueued: 'ValidationQueued',
@@ -310,13 +286,11 @@ export const DuelEvent = {
 
 export type DuelEventName = (typeof DuelEvent)[keyof typeof DuelEvent];
 
-/** Nomes dos eventos do MatchmakingHub (MatchmakingService.cs). */
 export const MatchmakingEvent = {
   QueueStatus: 'QueueStatus',
   MatchFound: 'MatchFound'
 } as const;
 
-/** Rótulos dos motivos de denúncia, na ordem do enum ReportReason. */
 export const REPORT_REASONS: { value: ReportReason; label: string }[] = [
   { value: 'Offensive', label: 'Linguagem ofensiva' },
   { value: 'Cheating', label: 'Trapaça' },

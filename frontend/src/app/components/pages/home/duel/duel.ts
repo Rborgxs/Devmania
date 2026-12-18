@@ -10,10 +10,6 @@ import { DuelDialogs } from './components/duel-dialogs/duel-dialogs';
 import { DuelStage, playBanner, playClash, playRoundResult } from '../../../../shared/animations/duel-animations';
 import { avatarSrc, backgroundSrc } from './duel-format';
 
-/**
- * Tela do duelo ao vivo (seções 4.1, 4.5 e 9): conecta no DuelHub, entra na partida e mostra
- * tudo o que o servidor decide. Serve também para a colocação (partida contra o PlacementBot).
- */
 @Component({
   selector: 'app-duel',
   standalone: true,
@@ -47,7 +43,6 @@ export class Duel implements OnInit {
   private readonly stageRightHp = viewChild<ElementRef<HTMLElement>>('stageRightHp');
   private readonly swapBanner = viewChild<ElementRef<HTMLElement>>('swapBanner');
 
-  /** As animações tocam uma depois da outra: o fim da rodada antes do embate da próxima. */
   private animations: Promise<void> = Promise.resolve();
 
   ngOnInit(): void {

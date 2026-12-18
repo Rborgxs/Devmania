@@ -15,7 +15,6 @@ public class DuelMatchTests
     private static DuelMatch Ranked(int ratingA = 500, int ratingB = 500) =>
         DuelMatch.CreateRanked(Guid.NewGuid(), new DuelParticipant(A, "Arthur", ratingA), new DuelParticipant(B, "Morgana", ratingB));
 
-    /// <summary>Atende o pedido de problema como o serviço faria.</summary>
     private List<DuelEvent> Feed(DuelMatch match, IEnumerable<DuelEvent> events, DateTime now)
     {
         var all = events.ToList();
@@ -35,7 +34,6 @@ public class DuelMatchTests
         return match;
     }
 
-    /// <summary>Jogador envia, é validado e o resultado volta.</summary>
     private List<DuelEvent> SubmitAndValidate(DuelMatch match, Guid player, bool passes, DateTime now)
     {
         var events = new List<DuelEvent>(match.Enqueue(player, "function f() {}", now));

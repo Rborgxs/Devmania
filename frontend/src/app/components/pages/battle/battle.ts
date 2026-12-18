@@ -7,7 +7,6 @@ import { Terminal } from './components/terminal/terminal';
 import { SubmitFlow } from './components/submit-flow/submit-flow';
 import { BattleStateService } from '../../../services/battle-state';
 
-/** Tela da Prática para a quest diária (/batalha/:questId) e o desafio semanal (/desafio-semanal/:challengeId). */
 @Component({
   selector: 'app-battle',
   standalone: true,

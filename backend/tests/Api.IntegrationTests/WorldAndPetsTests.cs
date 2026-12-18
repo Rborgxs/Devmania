@@ -15,10 +15,6 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace DevMania.Api.IntegrationTests;
 
-/// <summary>
-/// Fase 5c contra o MySQL: o Veterinário (compra cria o estado do pet, alimentar cobra pelo
-/// livro-razão, brincar tem espera) e a Taberna pelo WorldHub com dois clientes de verdade.
-/// </summary>
 [Collection(ApiCollection.Name)]
 public class WorldAndPetsTests(DevManiaApiFactory factory)
 {

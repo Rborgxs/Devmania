@@ -4,7 +4,6 @@ using DevMania.Domain.Enums;
 
 namespace DevMania.Application.Tests.Fakes;
 
-/// <summary>Relógio controlado pelo teste.</summary>
 public sealed class FakeTimeProvider(DateTimeOffset start) : TimeProvider
 {
     public DateTimeOffset Now { get; set; } = start;
@@ -112,7 +111,6 @@ public sealed class InMemoryEmailCodes : IEmailVerificationRepository
     public void Add(EmailVerificationCode code) => Codes.Add(code);
 }
 
-/// <summary>Identity em memória, com senha em texto puro e bloqueio após 5 erros.</summary>
 public sealed class FakeIdentityService : IIdentityService
 {
     private sealed record Account(UserAccount User, string Password)

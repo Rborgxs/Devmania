@@ -93,7 +93,6 @@ public sealed class InMemoryTerminal : ITerminalCommandRepository
         Task.FromResult<IReadOnlyList<TerminalCommand>>(Commands);
 }
 
-/// <summary>Sandbox programável: por padrão, todos os testes passam.</summary>
 public sealed class ScriptedSandbox : ISandboxClient
 {
     public List<SandboxRequest> Requests { get; } = [];

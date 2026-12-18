@@ -14,11 +14,6 @@ using System.Text.Json;
 
 namespace DevMania.Application.Features.Duels;
 
-/// <summary>
-/// Coordena as partidas ao vivo (seção 9.2). Cada operação pega a trava da partida, aplica a ação
-/// na <see cref="DuelMatch"/> e trata os eventos: sorteia problemas, grava no banco, avisa os
-/// jogadores pelo hub e fecha a partida. Singleton: o banco é acessado por escopos curtos.
-/// </summary>
 public sealed class DuelCoordinator(
     MatchRegistry registry,
     IServiceScopeFactory scopes,
@@ -80,7 +75,6 @@ public sealed class DuelCoordinator(
 
     // ---------- Ações dos jogadores ----------
 
-    /// <summary>Entra (ou volta) na partida: devolve o estado completo e cancela a contagem de reconexão.</summary>
     public async Task<MatchStateDto> JoinAsync(Guid userId, Guid matchId, CancellationToken cancellationToken)
     {
         var live = GetLive(matchId, userId);
@@ -91,10 +85,6 @@ public sealed class DuelCoordinator(
         });
     }
 
-    /// <summary>
-    /// "Testar". No Fit, o código entra na fila única de validação da partida. No Fix, o envio é um
-    /// JSON com os arquivos do projeto (caminho → conteúdo) e é validado na hora, sem fila.
-    /// </summary>
     public async Task SubmitAsync(Guid userId, Guid matchId, string code, CancellationToken cancellationToken)
     {
         var live = GetLive(matchId, userId);
@@ -119,7 +109,6 @@ public sealed class DuelCoordinator(
         validationScheduler.Schedule(matchId, () => DrainValidationsAsync(matchId, CancellationToken.None));
     }
 
-    /// <summary>Rascunho do editor, enviado a cada poucos segundos (para voltar depois de uma queda).</summary>
     public async Task SaveDraftAsync(Guid userId, Guid matchId, string code)
     {
         var live = GetLive(matchId, userId);
@@ -127,7 +116,7 @@ public sealed class DuelCoordinator(
         {
             live.Match.SaveDraft(userId, code);
 
-            // Style: quem já entregou assiste à tela do adversário enquanto ele termina (seção 4.3).
+            // Style: quem já entregou assiste à tela do adversário enquanto ele termina.
             if (live.Mode == GameMode.Style && live.Match.StyleSubmissionOf(userId) is null)
             {
                 var opponent = live.Match.OpponentOf(userId);
@@ -165,7 +154,6 @@ public sealed class DuelCoordinator(
         });
     }
 
-    /// <summary>Denuncia o adversário. As últimas mensagens do chat vão junto como evidência.</summary>
     public async Task ReportAsync(Guid userId, Guid matchId, ReportReason reason, string? comment, CancellationToken cancellationToken)
     {
         await using var scope = scopes.CreateAsyncScope();
@@ -215,7 +203,6 @@ public sealed class DuelCoordinator(
         logger.LogInformation("Denúncia de {Reporter} contra {Reported} na partida {MatchId}: {Reason}", userId, opponent, matchId, reason);
     }
 
-    /// <summary>O jogador fechou a última conexão: começa a contagem de 30 s, e o adversário continua jogando.</summary>
     public async Task PlayerDisconnectedAsync(Guid userId, CancellationToken cancellationToken)
     {
         if (registry.ActiveMatchOf(userId) is not { } live)
@@ -226,7 +213,6 @@ public sealed class DuelCoordinator(
         await WithGateAsync(live, () => ProcessAsync(live, live.Match.Disconnect(userId, calendar.UtcNow), calendar.UtcNow, cancellationToken));
     }
 
-    /// <summary>Prazos de todas as partidas (tempo da rodada, pulo, reconexão), chamado a cada segundo.</summary>
     public async Task TickAsync(CancellationToken cancellationToken)
     {
         var now = calendar.UtcNow;
@@ -245,10 +231,6 @@ public sealed class DuelCoordinator(
 
     // ---------- Validação ----------
 
-    /// <summary>
-    /// Valida os envios da fila, um por vez (seção 4.1). O sandbox roda fora da trava; o resultado
-    /// volta para a máquina de estados, que descarta resultados de um problema que já mudou.
-    /// </summary>
     public async Task DrainValidationsAsync(Guid matchId, CancellationToken cancellationToken)
     {
         var live = registry.Get(matchId);
@@ -352,7 +334,6 @@ public sealed class DuelCoordinator(
         validationScheduler.Schedule(live.Match.Id, () => ValidateFixAsync(live, ticket!, challenge!, CancellationToken.None));
     }
 
-    /// <summary>Os arquivos enviados no Fix: os mesmos caminhos do projeto, nem mais nem menos.</summary>
     private static IReadOnlyDictionary<string, string> ParseProjectFiles(string code, FixChallenge challenge)
     {
         Dictionary<string, string>? files;
@@ -483,11 +464,6 @@ public sealed class DuelCoordinator(
         });
     }
 
-    /// <summary>
-    /// Avaliação visual (seção 10.5): renderiza cada envio no navegador isolado, na mesma largura e
-    /// altura da referência, e compara pixel a pixel. Roda fora da trava, porque o Playwright é lento.
-    /// Se o avaliador falhar, a rodada fica sem nota e a tela é trocada (Apêndice A.9).
-    /// </summary>
     private async Task EvaluateStyleAsync(LiveMatch live, StyleEvaluationNeeded needed, StyleChallenge challenge, CancellationToken cancellationToken)
     {
         var scores = new Dictionary<Guid, int>();
@@ -548,10 +524,6 @@ public sealed class DuelCoordinator(
 
     // ---------- Reinício da API ----------
 
-    /// <summary>
-    /// Restaura as partidas que estavam em andamento: placar e rodada do banco, problema novo com
-    /// cronômetro cheio e 30 s para os jogadores reconectarem (Apêndice A.6).
-    /// </summary>
     public async Task RestoreAsync(CancellationToken cancellationToken)
     {
         var now = calendar.UtcNow;
@@ -608,7 +580,6 @@ public sealed class DuelCoordinator(
         await WithGateAsync(live, () => ProcessAsync(live, action(live.Match), calendar.UtcNow, cancellationToken));
     }
 
-    /// <summary>Trata os eventos em ordem; pedidos de problema geram uma rodada nova, com seus próprios eventos.</summary>
     private async Task ProcessAsync(LiveMatch live, IEnumerable<DuelEvent> events, DateTime now, CancellationToken cancellationToken)
     {
         var pending = new Queue<DuelEvent>(events);
@@ -906,7 +877,6 @@ public sealed class DuelCoordinator(
         problem.FunctionName, problem.StarterCode, problem.Examples.Select(ExampleDto.From).ToList(), problem.Difficulty, problem.Tests.Count);
 }
 
-/// <summary>Nomes dos eventos que o cliente escuta no DuelHub (seção 9.3).</summary>
 public static class DuelEvents
 {
     public const string RoundStarted = nameof(RoundStarted);

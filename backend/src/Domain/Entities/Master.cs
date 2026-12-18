@@ -1,9 +1,7 @@
 namespace DevMania.Domain.Entities;
 
-/// <summary>Traço de personalidade de um mestre, mostrado no cadastro.</summary>
 public sealed record MasterTrait(string Icon, string Label);
 
-/// <summary>Mestre que o jogador escolhe no cadastro (tabela Masters).</summary>
 public class Master
 {
     private Master()

@@ -17,7 +17,6 @@ namespace DevMania.Application;
 
 public static class DependencyInjection
 {
-    /// <summary>Registra os casos de uso. As implementações das abstrações vêm da Infrastructure.</summary>
     public static IServiceCollection AddApplication(this IServiceCollection services)
     {
         services.TryAddSingleton(TimeProvider.System);
@@ -29,26 +28,26 @@ public static class DependencyInjection
         services.AddScoped<PracticeService>();
         services.AddScoped<TerminalService>();
 
-        // Duelos (fase 3): gravações e consultas por escopo. O estado ao vivo fica em AddLiveDuels.
+        // Duelos: gravações e consultas por escopo. O estado ao vivo fica em AddLiveDuels.
         services.AddScoped<DuelPersistence>();
         services.AddScoped<MatchQueryService>();
         services.AddScoped<DuelProblemAdminService>();
 
-        // Fix (fase 5a): geração de variantes, usada pelo job do Workers e pela partida.
+        // Fix: geração de variantes, usada pelo job do Workers e pela partida.
         services.AddScoped<FixVariantGenerator>();
         services.AddScoped<FixStockService>();
 
-        // Style (fase 5b): imagens de referência, usadas pelo job do Workers e pela partida.
+        // Style: imagens de referência, usadas pelo job do Workers e pela partida.
         services.AddScoped<StyleReferenceService>();
 
-        // Ligas e economia (fase 4).
+        // Ligas e economia.
         services.AddScoped<LeagueService>();
         services.AddScoped<WeeklyCloseService>();
         services.AddScoped<ShopService>();
         services.AddScoped<DevWalletService>();
         services.AddScoped<DevLeagueService>();
 
-        // Mundo (fase 5c): Veterinário.
+        // Mundo: Veterinário.
         services.AddScoped<PetService>();
         services.AddScoped<AvatarAppearanceService>();
 
@@ -60,14 +59,9 @@ public static class DependencyInjection
         return services;
     }
 
-    /// <summary>
-    /// Duelos ao vivo: estado em memória (singletons), fila e colocação. Dependem das abstrações de
-    /// tempo real (<c>IDuelNotifier</c>, <c>IMatchmakingNotifier</c>, <c>IValidationScheduler</c>),
-    /// que só a Api implementa (SignalR). Por isso o Workers não chama este método.
-    /// </summary>
     public static IServiceCollection AddLiveDuels(this IServiceCollection services)
     {
-        // Taberna (fase 5c): presença em memória, como as partidas.
+        // Taberna: presença em memória, como as partidas.
         services.AddSingleton<TavernPresence>();
 
         services.AddSingleton<MatchRegistry>();

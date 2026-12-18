@@ -11,13 +11,11 @@ export interface LeagueStandingDto {
   avatarUrl: string | null;
   bits: number;
   matchesCounted: number;
-  /** Nulo nas ligas da base, onde o rating é oculto. */
   overallRating: number | null;
   zone: LeagueZone;
   isYou: boolean;
 }
 
-/** GET /leagues/me/group: a semana, o progresso e o ranking do grupo (a partir da 5ª partida). */
 export interface MyLeagueDto {
   league: League | null;
   division: number | null;
@@ -40,7 +38,6 @@ export interface MyLeagueDto {
 }
 
 export interface GlobalStandingDto {
-  /** Nula para quem ainda não fez as 5 partidas da semana. */
   position: number | null;
   userId: string;
   displayName: string;

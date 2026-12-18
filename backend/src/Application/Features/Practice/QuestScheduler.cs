@@ -7,11 +7,6 @@ using Microsoft.Extensions.Logging;
 
 namespace DevMania.Application.Features.Practice;
 
-/// <summary>
-/// Garante que as quests do dia existam (Apêndice A.1.9): três diárias (fácil, média, difícil)
-/// e o desafio semanal do nível do dia, iguais para todos. São criadas no primeiro acesso do dia.
-/// A rotação escolhe, entre os problemas aprovados, o que está há mais tempo sem ser usado.
-/// </summary>
 public sealed class QuestScheduler(IQuestRepository quests, IUnitOfWork unitOfWork, ILogger<QuestScheduler> logger)
 {
     private static readonly Difficulty[] DailySlots = [Difficulty.Easy, Difficulty.Medium, Difficulty.Hard];

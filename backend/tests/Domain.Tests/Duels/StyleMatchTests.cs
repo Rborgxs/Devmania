@@ -4,7 +4,6 @@ using DevMania.Domain.Enums;
 
 namespace DevMania.Domain.Tests.Duels;
 
-/// <summary>Rodadas do Style no <see cref="DuelMatch"/> (seções 4.3 e 10.5, Apêndice A.9).</summary>
 public class StyleMatchTests
 {
     private static readonly DateTime T0 = new(2026, 12, 17, 15, 0, 0, DateTimeKind.Utc);

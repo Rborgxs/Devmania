@@ -14,10 +14,6 @@ namespace DevMania.Infrastructure;
 
 public static class DependencyInjection
 {
-    /// <param name="isDevelopment">
-    /// Verdadeiro só no Development: sem SMTP configurado o e-mail vai para o log, e o sandbox
-    /// local (sem isolamento) é permitido.
-    /// </param>
     public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration, bool isDevelopment)
     {
         var connectionString = configuration.GetConnectionString("DefaultConnection");
@@ -47,7 +43,7 @@ public static class DependencyInjection
         services.AddScoped<IFixRepository, FixRepository>();
         services.AddScoped<IStyleTemplateRepository, Style.StyleTemplateRepository>();
 
-        // Um Chromium por processo, aberto na primeira tela renderizada (seção 10.5).
+        // Um Chromium por processo, aberto na primeira tela renderizada.
         services.AddSingleton<IStyleRenderer, Style.PlaywrightStyleRenderer>();
         services.AddSingleton<IAdminPolicy, AdminPolicy>();
 

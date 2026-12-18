@@ -19,7 +19,6 @@ public class PracticeTests(DevManiaApiFactory factory)
 
     private const string PassingCode = "function formatName(a, b) { return a + ' ' + b; }";
 
-    /// <summary>Cliente autenticado como um jogador novo (50 de ouro).</summary>
     private async Task<HttpClient> NewPlayerClientAsync()
     {
         var client = factory.CreateClient();

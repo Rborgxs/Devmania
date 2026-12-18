@@ -8,13 +8,8 @@ using DevMania.Domain.Rules;
 
 namespace DevMania.Application.Features.Duels;
 
-/// <summary>Nome e avatar de um jogador na tela do duelo.</summary>
 public sealed record DuelPlayerInfo(string DisplayName, string? AvatarUrl);
 
-/// <summary>
-/// Partida ao vivo em memória (seção 9.4): a máquina de estados, o problema atual, o chat e o que
-/// já foi sorteado. Toda alteração passa pelo <see cref="Gate"/>, um por partida.
-/// </summary>
 public sealed class LiveMatch(DuelMatch match, GameMode mode, string backgroundId, IReadOnlyDictionary<Guid, DuelPlayerInfo> info,
     IReadOnlySet<int> recentProblemIds, IReadOnlyList<int>? placementProblemIds)
 {
@@ -25,35 +20,25 @@ public sealed class LiveMatch(DuelMatch match, GameMode mode, string backgroundI
     public string BackgroundId { get; } = backgroundId;
     public IReadOnlyDictionary<Guid, DuelPlayerInfo> Info { get; } = info;
 
-    /// <summary>Últimos desafios dos dois jogadores: não são sorteados de novo (seção 4.5).</summary>
     public IReadOnlySet<int> RecentProblemIds { get; } = recentProblemIds;
 
-    /// <summary>Na colocação, o problema fixo de cada rodada.</summary>
     public IReadOnlyList<int>? PlacementProblemIds { get; } = placementProblemIds;
 
     public SemaphoreSlim Gate { get; } = new(1, 1);
     public DuelProblem? CurrentProblem { get; set; }
 
-    /// <summary>Fix: projeto, variante e arquivos da rodada atual.</summary>
     public FixChallenge? CurrentFix { get; set; }
 
-    /// <summary>Style: a tela da rodada atual.</summary>
     public StyleChallenge? CurrentStyle { get; set; }
     public List<int> UsedProblemIds { get; } = [];
     public List<ChatMessageDto> Chat { get; } = [];
 
-    /// <summary>1 enquanto há uma rotina validando os envios desta partida.</summary>
     public int Draining;
 
     private readonly List<Func<Task>> afterGate = [];
 
-    /// <summary>
-    /// Trabalho que precisa da trava (como a avaliação do Style) e por isso só é agendado depois que ela
-    /// é solta. Só chame com a trava na mão.
-    /// </summary>
     public void RunAfterGate(Func<Task> work) => afterGate.Add(work);
 
-    /// <summary>Tira o trabalho adiado (com a trava na mão, logo antes de soltá-la).</summary>
     public IReadOnlyList<Func<Task>> TakeAfterGate()
     {
         var work = afterGate.ToList();
@@ -71,23 +56,16 @@ public sealed class LiveMatch(DuelMatch match, GameMode mode, string backgroundI
     }
 }
 
-/// <summary>Rodada do Fix em memória: o projeto (com os testes), a variante e o que o jogador recebe.</summary>
 public sealed record FixChallenge(FixProject Project, FixVariant Variant, IReadOnlyList<FixBug> Bugs, IReadOnlyDictionary<string, string> Files);
 
-/// <summary>
-/// Rodada do Style em memória: a tela (com o PNG da referência) e os pixels da referência, decodificados
-/// uma vez, na primeira avaliação.
-/// </summary>
 public sealed class StyleChallenge(StyleTemplate template)
 {
     public StyleTemplate Template { get; } = template;
     public byte[]? ReferenceRgba { get; set; }
 }
 
-/// <summary>Partidas ao vivo desta instância da API.</summary>
 public sealed class MatchRegistry
 {
-    /// <summary>Por quanto tempo o chat de uma partida encerrada fica guardado para a denúncia pelo pop-up final.</summary>
     public static readonly TimeSpan FinishedChatKept = TimeSpan.FromMinutes(30);
 
     private readonly ConcurrentDictionary<Guid, LiveMatch> matches = new();
@@ -97,7 +75,6 @@ public sealed class MatchRegistry
     public LiveMatch? Get(Guid matchId) => matches.TryGetValue(matchId, out var live) ? live : null;
     public void Remove(Guid matchId) => matches.TryRemove(matchId, out _);
 
-    /// <summary>Guarda o chat de uma partida que acabou (o chat não vai para o banco).</summary>
     public void KeepFinishedChat(Guid matchId, IReadOnlyList<ChatMessageDto> chat, DateTime now)
     {
         foreach (var (id, entry) in finishedChats)
@@ -115,15 +92,12 @@ public sealed class MatchRegistry
         finishedChats.TryGetValue(matchId, out var entry) && entry.Until > now ? entry.Chat : [];
     public IReadOnlyList<LiveMatch> All() => matches.Values.ToList();
 
-    /// <summary>Partida em andamento de um jogador (cada jogador está em no máximo uma).</summary>
     public LiveMatch? ActiveMatchOf(Guid userId) =>
         matches.Values.FirstOrDefault(m => m.Match.IsPlayer(userId) && !m.Match.IsFinished);
 }
 
-/// <summary>Jogador esperando na fila do matchmaking.</summary>
 public sealed record QueueEntry(Guid UserId, GameMode Mode, int Rating, DateTime EnqueuedAt);
 
-/// <summary>Fila do matchmaking em memória.</summary>
 public sealed class MatchmakingQueue
 {
     private readonly ConcurrentDictionary<Guid, QueueEntry> entries = new();
@@ -134,7 +108,6 @@ public sealed class MatchmakingQueue
     public IReadOnlyList<QueueEntry> Snapshot() => entries.Values.OrderBy(e => e.EnqueuedAt).ToList();
 }
 
-/// <summary>Como o problema foi escolhido, para o log quando faltar conteúdo.</summary>
 public enum ProblemPickSource
 {
     SameLeague,
@@ -143,11 +116,6 @@ public enum ProblemPickSource
     RepeatedAnyLeague
 }
 
-/// <summary>
-/// Sorteio do problema de uma rodada (Apêndice A.6): da liga da partida, sem os desafios recentes
-/// dos dois jogadores nem os já usados na partida. Se faltar, tenta a liga mais próxima; se ainda
-/// faltar, libera repetição.
-/// </summary>
 public static class ProblemPicker
 {
     public static (int ProblemId, ProblemPickSource Source)? Pick(
@@ -189,9 +157,6 @@ public static class ProblemPicker
     }
 }
 
-/// <summary>
-/// Falas do mestre na colocação (seção 5.2): um tutorial passo a passo, em textos fixos, sem IA.
-/// </summary>
 public static class PlacementMentorScript
 {
     public static string RoundStarted(int round, Difficulty difficulty) => round switch

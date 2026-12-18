@@ -1,14 +1,5 @@
 #!/usr/bin/env bash
-# Instala no Piston as linguagens que a API usa (Sandbox:Languages no appsettings):
-#   JavaScript → runtime "javascript" (pacote node)
-#   Python     → runtime "python"     (pacote python)
-#   C#         → runtime "csharp.net" (pacote dotnet; o harness é compatível com .NET 5)
-#
-# Uso, na VPS, depois de `docker compose up -d` nesta pasta:
-#   ./install-packages.sh
-# As versões podem ser trocadas por variável de ambiente, por exemplo:
-#   NODE_VERSION=18.15.0 ./install-packages.sh
-# Para ver as versões disponíveis: curl -s http://127.0.0.1:2000/api/v2/packages
+# Instala no Piston node, python e dotnet. Versões por variável: NODE_VERSION=18.15.0 ./install-packages.sh
 set -euo pipefail
 
 PISTON_URL="${PISTON_URL:-http://127.0.0.1:2000}"

@@ -4,11 +4,6 @@ using DevMania.Domain.Rules;
 
 namespace DevMania.Domain.Entities;
 
-/// <summary>
-/// Quest de um dia (tabela Quests): as 3 diárias e o desafio semanal daquele dia, iguais para
-/// todos os jogadores. <see cref="Slot"/> torna única a combinação (data, vaga):
-/// 0 para o semanal e 1, 2, 3 para as diárias fácil, média e difícil.
-/// </summary>
 public class Quest
 {
     public const byte WeeklySlot = 0;
@@ -70,9 +65,5 @@ public class Quest
 
     public int HintPrice() => PracticeRewards.HintPrice(GoldReward());
 
-    /// <summary>
-    /// Só a quest do dia atual pode ser jogada (Apêndice A.1.1). Vale para as diárias e para o
-    /// desafio semanal.
-    /// </summary>
     public bool IsPlayableOn(DateOnly today) => Date == today;
 }

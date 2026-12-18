@@ -5,8 +5,6 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <!-- Comentários XML dos controllers aparecem no Swagger. -->
-    <GenerateDocumentationFile>true</GenerateDocumentationFile>
-    <NoWarn>$(NoWarn);1591</NoWarn>
     <UserSecretsId>20847168-b3d6-43f5-9ce7-31acae89eb02</UserSecretsId>
   </PropertyGroup>
 

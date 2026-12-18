@@ -4,7 +4,6 @@ import { Observable } from 'rxjs';
 import { API_BASE } from './api-error';
 import { InventoryDto, ItemSlot, ItemType, PurchaseResultDto, ShopItemDto } from './shop.models';
 
-/** Loja da Oficina e inventário. As compras passam pelo livro-razão no servidor. */
 @Injectable({ providedIn: 'root' })
 export class ShopApi {
   private readonly http = inject(HttpClient);

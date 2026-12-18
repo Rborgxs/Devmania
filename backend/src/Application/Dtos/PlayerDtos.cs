@@ -14,10 +14,6 @@ public sealed record MasterDto(int Id, string Name, string Title, string Descrip
         master.Traits.Select(t => new MasterTraitDto(t.Icon, t.Label)).ToList());
 }
 
-/// <summary>
-/// Liga do jogador; <see cref="League"/> é nulo até terminar a colocação. <see cref="UnlockedModes"/>
-/// diz quais modos a liga libera (Fix em Safira, Style em Rubi; seção 5.1).
-/// </summary>
 public sealed record PlayerLeagueDto(
     League? League,
     int? Division,
@@ -39,10 +35,6 @@ public sealed record PlayerLeagueDto(
     }
 }
 
-/// <summary>
-/// Ratings por modo e o geral. Nas ligas da base o rating fica oculto (seção 5.1), então os
-/// valores vêm nulos e só <see cref="PlayerMeResponse.League"/> indica isso.
-/// </summary>
 public sealed record PlayerRatingsDto(int? Fit, int? Fix, int? Style, double? Overall);
 
 public sealed record PlayerMeResponse(
@@ -62,7 +54,6 @@ public sealed record PlayerMeResponse(
 
 public sealed record PlayerStreakDto(int Current, int Best);
 
-/// <summary>Campos nulos ficam como estão.</summary>
 public sealed record UpdatePlayerRequest
 {
     [MaxLength(40, ErrorMessage = "O nome de exibição pode ter no máximo 40 caracteres.")]

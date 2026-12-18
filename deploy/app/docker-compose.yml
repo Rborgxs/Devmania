@@ -1,15 +1,5 @@
-# Pilha de um ambiente (homologação ou produção): API, Workers (jobs), front (SSR) e MySQL.
-# Os dois ambientes usam este mesmo arquivo na mesma VPS, cada um com sua pasta, seu .env e seu
-# nome de projeto, e por isso com containers, volumes e banco separados (seção 15.1):
-#
-#   cd ~/devmania/staging    && docker compose -p devmania-staging    up -d
-#   cd ~/devmania/production && docker compose -p devmania-production up -d
-#
-# O .env de cada pasta é gravado pelo pipeline a partir dos secrets do GitHub (deploy.yml);
-# o modelo está em .env.example. Nenhum valor real fica no Git.
-#
-# O Nginx (deploy/edge) e o Piston (sandbox/) ficam fora desta pilha, na rede externa "edge".
-# Aqui, a API e o front entram nela com um apelido por ambiente (staging-api, production-front...).
+# Um ambiente (staging ou production): API, Workers, front e MySQL. Cada ambiente tem sua pasta e
+# seu .env (gravado pelo pipeline):  docker compose -p devmania-staging up -d
 
 # Variáveis da API, usadas também pelo migrate (o migration bundle monta o host da API).
 x-api-environment: &api-environment
@@ -28,7 +18,7 @@ services:
   mysql:
     image: mysql:8.0
     restart: unless-stopped
-    # utf8mb4 para os emojis do chat (seção 15.4).
+ # utf8mb4 para os emojis do chat.
     command:
       - --character-set-server=utf8mb4
       - --collation-server=utf8mb4_0900_ai_ci
@@ -65,10 +55,7 @@ services:
         aliases:
           - ${STACK:?defina STACK (staging ou production)}-api
 
-  # Jobs do Quartz.NET (seção 7.3): o fechamento semanal das ligas e o estoque de variantes do Fix,
-  # que roda os testes no Piston (por isso o Workers também entra na rede "edge", sem porta e sem
-  # apelido). O Workers é um Generic Host: lê DOTNET_ENVIRONMENT, não ASPNETCORE_ENVIRONMENT.
-  # O deploy.sh só o sobe depois do migrate. As tabelas QRTZ_ o próprio Quartz cria na primeira subida.
+  # Jobs do Quartz; entra na rede "edge" para falar com o Piston. Lê DOTNET_ENVIRONMENT.
   workers:
     image: ${WORKERS_IMAGE:?defina WORKERS_IMAGE no .env}
     restart: unless-stopped
@@ -83,7 +70,7 @@ services:
       - internal
       - edge
 
-  # Migrations do EF Core (seção 15.4): o pipeline envia o migration bundle (efbundle) e o
+ # Migrations do EF Core: o pipeline envia o migration bundle (efbundle) e o
   # deploy.sh roda `docker compose run --rm migrate` antes de subir a nova API.
   migrate:
     image: mcr.microsoft.com/dotnet/runtime-deps:10.0

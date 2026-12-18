@@ -1,9 +1,5 @@
 import { RenderMode, ServerRoute } from '@angular/ssr';
 
-/**
- * As páginas da área logada dependem do token, que fica no localStorage do navegador.
- * Por isso são renderizadas só no cliente; o servidor não tem como saber quem está logado.
- */
 const clientOnly = [
   'login',
   'cadastro',

@@ -13,11 +13,6 @@ using Microsoft.Extensions.Options;
 
 namespace DevMania.Api.IntegrationTests.Seed;
 
-/// <summary>
-/// Confere os projetos do Fix (seção 10.4 e Apêndice A.9): o tamanho de cada dificuldade e, com Node
-/// instalado, o projeto original passando em todos os testes pelo harness real, e uma variante gerada
-/// pelo <see cref="FixVariantGenerator"/> de verdade, em que cada linha removida quebra pelo menos um teste.
-/// </summary>
 [Collection(LocalNodeCollection.Name)]
 public class FixSeedTests
 {

@@ -5,11 +5,6 @@ using DevMania.Domain.Enums;
 
 namespace DevMania.Infrastructure.Data.Seed;
 
-/// <summary>
-/// Problemas iniciais da Prática (6 diárias, 2 por dificuldade, e 7 semanais, um por nível), lidos
-/// do arquivo embutido <c>practice-problems.json</c>. Os valores esperados foram conferidos
-/// rodando soluções de referência pelo harness de JavaScript.
-/// </summary>
 public static class PracticeSeed
 {
     private static readonly Lazy<SeedData> Data = new(Load);
@@ -19,7 +14,6 @@ public static class PracticeSeed
     public static IReadOnlyList<QuestProblemStarter> Starters => Data.Value.Starters;
     public static IReadOnlyList<QuestProblemHint> Hints => Data.Value.Hints;
 
-    /// <summary>Id do teste: id do problema × 100 + ordem (o problema 101 tem os testes 10101 a 10106).</summary>
     public static int TestId(int problemId, int order) => problemId * 100 + order;
 
     private sealed record SeedData(

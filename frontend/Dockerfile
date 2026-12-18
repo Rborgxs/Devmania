@@ -1,7 +1,4 @@
-# Imagem do front (Angular com SSR). O contexto do build é a pasta frontend/:
-#   docker build -t devmania-front frontend
-# O servidor Node serve os arquivos estáticos e renderiza as páginas públicas; /api e /hubs
-# chegam à API pelo Nginx, na mesma origem.
+# Front com SSR.  docker build -t devmania-front frontend
 
 FROM node:22-bookworm-slim AS build
 WORKDIR /app

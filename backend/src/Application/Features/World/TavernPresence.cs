@@ -5,22 +5,13 @@ namespace DevMania.Application.Features.World;
 
 public sealed record AvatarAppearanceDto(int? PetItemId, bool PetSad);
 
-/// <summary>Um jogador dentro da Taberna. Posição em tiles do mapa (pode ter fração).</summary>
 public sealed record TavernPlayerDto(Guid UserId, string DisplayName, double X, double Y, string Direction, bool Moving,
     AvatarAppearanceDto Appearance);
 
-/// <summary>Evento PlayerMoved.</summary>
 public sealed record TavernMoveDto(Guid UserId, double X, double Y, string Direction, bool Moving);
 
-/// <summary>
-/// Quem está na Taberna (seções 9.3 e 13.1): a única área multiplayer do mapa. Em memória, numa
-/// instância só (como o MatchRegistry). O jogador é identificado pelo UserId do JWT; cada aba é uma
-/// conexão, e ele só sai quando a última fecha. A posição é presa aos limites do mapa, e cada
-/// jogador manda no máximo <see cref="MaxMovesPerSecond"/> movimentos por segundo (os outros são ignorados).
-/// </summary>
 public sealed class TavernPresence(GameCalendar calendar)
 {
-    /// <summary>Tamanho do mapa da Taberna, em tiles (taberna.json: 20×15).</summary>
     public const double Width = 20;
     public const double Height = 15;
     public const int MaxMovesPerSecond = 10;
@@ -41,7 +32,6 @@ public sealed class TavernPresence(GameCalendar calendar)
 
     public int Count => players.Count;
 
-    /// <summary>Entra (ou abre outra aba). Devolve quem já estava lá, sem o próprio jogador, e se é uma entrada nova.</summary>
     public (IReadOnlyList<TavernPlayerDto> Others, TavernPlayerDto Me, bool Joined) Join(Guid userId, string connectionId, string displayName,
         AvatarAppearanceDto appearance, double x, double y)
     {
@@ -65,7 +55,6 @@ public sealed class TavernPresence(GameCalendar calendar)
         }
     }
 
-    /// <summary>Movimento. Nulo se o jogador não está na Taberna ou mandou rápido demais.</summary>
     public TavernMoveDto? Move(Guid userId, double x, double y, string direction, bool moving)
     {
         if (!Directions.Contains(direction))
@@ -97,7 +86,6 @@ public sealed class TavernPresence(GameCalendar calendar)
         }
     }
 
-    /// <summary>Fechou uma conexão. Devolve o jogador se era a última (ele saiu da Taberna).</summary>
     public Guid? Leave(Guid userId, string connectionId)
     {
         lock (sync)

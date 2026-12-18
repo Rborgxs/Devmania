@@ -1,6 +1,5 @@
 namespace DevMania.Domain.Enums;
 
-/// <summary>Raridade do item. De Épica para cima, o preço é em joias (Apêndice A.8).</summary>
 public enum ItemRarity
 {
     Common = 1,
