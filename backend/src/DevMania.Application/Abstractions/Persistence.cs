@@ -180,4 +180,10 @@ public interface IShopRepository
     Task<IReadOnlyList<EquippedItem>> GetEquippedAsync(Guid userId, CancellationToken cancellationToken);
     void Add(EquippedItem equipped);
     void Remove(EquippedItem equipped);
+
+    /// <summary>Pets do jogador com o estado de cuidado (rastreados, para alterar).</summary>
+    Task<IReadOnlyList<PetState>> GetPetsAsync(Guid userId, CancellationToken cancellationToken);
+
+    Task<PetState?> GetPetAsync(Guid userId, int itemId, CancellationToken cancellationToken);
+    void Add(PetState pet);
 }

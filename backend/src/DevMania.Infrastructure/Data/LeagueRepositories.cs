@@ -115,4 +115,12 @@ public sealed class ShopRepository(DevManiaDbContext db) : IShopRepository
 
     public void Add(EquippedItem equipped) => db.EquippedItems.Add(equipped);
     public void Remove(EquippedItem equipped) => db.EquippedItems.Remove(equipped);
+
+    public async Task<IReadOnlyList<PetState>> GetPetsAsync(Guid userId, CancellationToken cancellationToken) =>
+        await db.PetStates.Where(p => p.UserId == userId).OrderBy(p => p.ItemId).ToListAsync(cancellationToken);
+
+    public Task<PetState?> GetPetAsync(Guid userId, int itemId, CancellationToken cancellationToken) =>
+        db.PetStates.SingleOrDefaultAsync(p => p.UserId == userId && p.ItemId == itemId, cancellationToken);
+
+    public void Add(PetState pet) => db.PetStates.Add(pet);
 }

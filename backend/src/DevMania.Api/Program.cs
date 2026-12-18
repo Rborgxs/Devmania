@@ -157,7 +157,7 @@ builder.Services.AddSwaggerGen(options =>
         Title = "DevMania API",
         Version = "v1",
         Description = "API do DevMania: autenticação, perfil, Prática, colocação e partidas. O duelo ao vivo e a fila usam os hubs " +
-            "SignalR /hubs/duel e /hubs/matchmaking (token na query access_token). Os textos para o jogador estão em português."
+            "SignalR /hubs/duel, /hubs/matchmaking e /hubs/world (token na query access_token). Os textos para o jogador estão em português."
     });
 
     var xml = Path.Combine(AppContext.BaseDirectory, $"{Assembly.GetExecutingAssembly().GetName().Name}.xml");
@@ -215,6 +215,7 @@ if (DevEndpoints.IsEnabled(app.Environment))
 }
 app.MapHub<MatchmakingHub>("/hubs/matchmaking");
 app.MapHub<DuelHub>("/hubs/duel");
+app.MapHub<WorldHub>("/hubs/world");
 app.MapHealthChecks("/health", new HealthCheckOptions
 {
     ResponseWriter = HealthResponseWriter.WriteAsync,

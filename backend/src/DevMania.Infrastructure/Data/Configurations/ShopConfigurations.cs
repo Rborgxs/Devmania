@@ -45,6 +45,24 @@ public sealed class InventoryItemConfiguration : IEntityTypeConfiguration<Invent
     }
 }
 
+/// <summary>Estado de cuidado de cada pet do jogador (seção 13.4). Um por pet do inventário.</summary>
+public sealed class PetStateConfiguration : IEntityTypeConfiguration<PetState>
+{
+    public void Configure(EntityTypeBuilder<PetState> builder)
+    {
+        builder.ToTable("PetStates", t =>
+        {
+            t.HasCheckConstraint("CK_PetStates_Hunger", "`Hunger` BETWEEN 0 AND 100");
+            t.HasCheckConstraint("CK_PetStates_Happiness", "`Happiness` BETWEEN 0 AND 100");
+        });
+
+        builder.HasKey(p => new { p.UserId, p.ItemId });
+
+        // Só tem estado o pet que está no inventário.
+        builder.HasOne<InventoryItem>().WithOne().HasForeignKey<PetState>(p => new { p.UserId, p.ItemId }).OnDelete(DeleteBehavior.Cascade);
+    }
+}
+
 public sealed class EquippedItemConfiguration : IEntityTypeConfiguration<EquippedItem>
 {
     public void Configure(EntityTypeBuilder<EquippedItem> builder)

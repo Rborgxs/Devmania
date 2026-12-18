@@ -10,5 +10,8 @@ public enum LedgerReason
     ItemPurchase = 5,
 
     /// <summary>Crédito manual, só no ambiente Development (teste da loja).</summary>
-    DevGrant = 6
+    DevGrant = 6,
+
+    /// <summary>Alimentar o pet no Veterinário (5 de ouro, Apêndice A.9).</summary>
+    PetFood = 7
 }

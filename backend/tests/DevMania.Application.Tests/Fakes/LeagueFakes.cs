@@ -131,4 +131,14 @@ public sealed class InMemoryShop : IShopRepository
 
     public void Add(EquippedItem equipped) => Equipped.Add(equipped);
     public void Remove(EquippedItem equipped) => Equipped.Remove(equipped);
+
+    public List<PetState> Pets { get; } = [];
+
+    public Task<IReadOnlyList<PetState>> GetPetsAsync(Guid userId, CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<PetState>>(Pets.Where(p => p.UserId == userId).OrderBy(p => p.ItemId).ToList());
+
+    public Task<PetState?> GetPetAsync(Guid userId, int itemId, CancellationToken cancellationToken) =>
+        Task.FromResult(Pets.SingleOrDefault(p => p.UserId == userId && p.ItemId == itemId));
+
+    public void Add(PetState pet) => Pets.Add(pet);
 }

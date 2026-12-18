@@ -1,0 +1,56 @@
+:host {
+  display: block;
+  height: 100%;
+}
+
+.mundo {
+  position: relative;
+  height: calc(100vh - 2rem);
+  min-height: 420px;
+  border: 2px solid var(--color-brown-second);
+  background: var(--color-black);
+  overflow: hidden;
+}
+
+.mundo__game {
+  position: absolute;
+  inset: 0;
+}
+
+.mundo__overlay,
+.mundo__notice,
+.mundo__help {
+  position: absolute;
+  font-family: var(--fonte-std);
+  color: var(--color-yellow-secundary);
+}
+
+.mundo__overlay {
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  background: rgba(0, 0, 0, 0.6);
+}
+
+.mundo__overlay--error {
+  color: var(--color-danger);
+}
+
+.mundo__notice {
+  top: 1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 0.5rem 1rem;
+  background: var(--color-brown-primary);
+  border: 1px solid var(--color-yellow-primary);
+}
+
+.mundo__help {
+  bottom: 0.5rem;
+  left: 0.75rem;
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--color-gray);
+}

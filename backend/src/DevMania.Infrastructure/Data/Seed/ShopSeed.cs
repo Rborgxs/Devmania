@@ -40,7 +40,19 @@ public static class ShopSeed
         Skin(14, "Manto do Mago Sênior", "Aumenta sua sabedoria aparente em code review.", ItemSlot.Torso, ItemRarity.Rare, 180),
         Skin(15, "Túnica do Merge Tranquilo", "Veste-se para produção sem conflitos.", ItemSlot.Torso, ItemRarity.Epic, 40),
         Skin(16, "Colete do Deploy de Sexta", "Para quem tem coragem questionável.", ItemSlot.Torso, ItemRarity.Common, 50),
-        Skin(17, "Vestes do Código Limpo", "Um brilho que só aparece em código bem formatado.", ItemSlot.Torso, ItemRarity.Mythic, 150)
+        Skin(17, "Vestes do Código Limpo", "Um brilho que só aparece em código bem formatado.", ItemSlot.Torso, ItemRarity.Mythic, 150),
+
+        // Os 10 pets da fase 5c (seção 13.4: 15 no total). Comuns a raros em ouro; épicos para cima em joias.
+        Pet(18, "Gato do Terminal", "Dorme em cima do teclado nas horas mais erradas.", ItemRarity.Common, 120),
+        Pet(19, "Sapo Compilador", "Coaxa a cada build que passa.", ItemRarity.Common, 90),
+        Pet(20, "Coelho Ligeiro", "Pula de branch em branch sem conflito.", ItemRarity.Common, 110),
+        Pet(21, "Tartaruga Paciente", "Espera o deploy terminar sem reclamar.", ItemRarity.Uncommon, 180),
+        Pet(22, "Corvo Mensageiro", "Leva seus commits até o servidor mais distante.", ItemRarity.Uncommon, 220),
+        Pet(23, "Morcego Noturno", "Só aparece depois da meia-noite, como os melhores bugs.", ItemRarity.Rare, 300),
+        Pet(24, "Slime de Cache", "Guarda tudo o que você já viu, mesmo o que devia esquecer.", ItemRarity.Rare, 260),
+        Pet(25, "Grifo Guardião", "Protege a branch principal de pushes apressados.", ItemRarity.Epic, 70),
+        Pet(26, "Fênix do Rollback", "Renasce das cinzas de qualquer deploy.", ItemRarity.Legendary, 95),
+        Pet(27, "Unicórnio de Código", "Dizem que só aparece para quem escreve testes.", ItemRarity.Mythic, 180)
     ];
 
     private static Item Skin(int id, string name, string description, ItemSlot slot, ItemRarity rarity, int price) =>

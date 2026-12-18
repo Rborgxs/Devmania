@@ -30,7 +30,8 @@ export const RECONNECT_DELAYS_MS = [0, 2000, 5000, 10000, 10000];
 /** Caminhos dos hubs. Em desenvolvimento o proxy do ng serve repassa /hubs (WebSocket) para a API. */
 export const HUBS = {
   matchmaking: '/hubs/matchmaking',
-  duel: '/hubs/duel'
+  duel: '/hubs/duel',
+  world: '/hubs/world'
 } as const;
 
 /**

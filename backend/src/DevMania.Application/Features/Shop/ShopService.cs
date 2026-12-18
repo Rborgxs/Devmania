@@ -47,6 +47,12 @@ public sealed class ShopService(
                 var (entry, owned) = item.SellTo(profile, calendar.UtcNow);
                 ledger.Add(entry);
                 shop.Add(owned);
+
+                // Pet novo chega com fome e felicidade cheias, na mesma transação da compra (seção 13.4).
+                if (item.Type == ItemType.Pet)
+                {
+                    shop.Add(PetState.Adopt(userId, item.Id, calendar.UtcNow));
+                }
                 await unitOfWork.SaveChangesAsync(ct);
 
                 return new PurchaseResultDto(ShopItemDto.From(item, owned: true, equipped: false),

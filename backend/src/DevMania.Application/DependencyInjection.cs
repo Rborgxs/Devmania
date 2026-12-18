@@ -4,6 +4,8 @@ using DevMania.Application.Features.Duels;
 using DevMania.Application.Features.Fix;
 using DevMania.Application.Features.Style;
 using DevMania.Application.Features.Leagues;
+using DevMania.Application.Features.Pets;
+using DevMania.Application.Features.World;
 using DevMania.Application.Features.Players;
 using DevMania.Application.Features.Practice;
 using DevMania.Application.Features.Shop;
@@ -45,6 +47,10 @@ public static class DependencyInjection
         services.AddScoped<DevWalletService>();
         services.AddScoped<DevLeagueService>();
 
+        // Mundo (fase 5c): Veterinário.
+        services.AddScoped<PetService>();
+        services.AddScoped<AvatarAppearanceService>();
+
         return services;
     }
 
@@ -55,6 +61,9 @@ public static class DependencyInjection
     /// </summary>
     public static IServiceCollection AddLiveDuels(this IServiceCollection services)
     {
+        // Taberna (fase 5c): presença em memória, como as partidas.
+        services.AddSingleton<TavernPresence>();
+
         services.AddSingleton<MatchRegistry>();
         services.AddSingleton<MatchmakingQueue>();
         services.AddSingleton<DuelCoordinator>();

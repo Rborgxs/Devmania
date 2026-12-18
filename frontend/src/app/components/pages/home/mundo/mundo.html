@@ -1,0 +1,15 @@
+<div class="mundo">
+  <div class="mundo__game" #game aria-label="Mapa do mundo"></div>
+
+  @if (loading()) {
+    <p class="mundo__overlay" role="status">Abrindo o mapa…</p>
+  }
+  @if (error(); as message) {
+    <p class="mundo__overlay mundo__overlay--error" role="alert">{{ message }}</p>
+  }
+  @if (notice(); as text) {
+    <p class="mundo__notice" role="status">{{ text }}</p>
+  }
+
+  <p class="mundo__help">Setas ou WASD para andar. Entre pelas portas das construções.</p>
+</div>
