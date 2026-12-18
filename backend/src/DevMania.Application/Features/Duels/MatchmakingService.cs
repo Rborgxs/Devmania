@@ -25,8 +25,8 @@ public sealed class MatchmakingService(
     public const string QueueStatusEvent = "QueueStatus";
     public const string MatchFoundEvent = "MatchFound";
 
-    /// <summary>Modos com duelo implementado (Fix e Style chegam na fase 5).</summary>
-    public static readonly IReadOnlySet<GameMode> AvailableModes = new HashSet<GameMode> { GameMode.Fit };
+    /// <summary>Modos com duelo implementado (o Style entra na etapa 5b).</summary>
+    public static readonly IReadOnlySet<GameMode> AvailableModes = new HashSet<GameMode> { GameMode.Fit, GameMode.Fix };
 
     public async Task EnterAsync(Guid userId, GameMode mode, CancellationToken cancellationToken)
     {
@@ -39,7 +39,7 @@ public sealed class MatchmakingService(
 
         if (!AvailableModes.Contains(mode))
         {
-            throw AppException.Validation("mode_unavailable", "Este modo de duelo ainda não está disponível. Por enquanto, só o Fit.");
+            throw AppException.Validation("mode_unavailable", "Este modo de duelo ainda não está disponível.");
         }
 
         await using var scope = scopes.CreateAsyncScope();

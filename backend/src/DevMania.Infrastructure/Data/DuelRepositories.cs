@@ -70,34 +70,35 @@ public sealed class MatchRepository(DevManiaDbContext db) : IMatchRepository
 
 public sealed class RecentChallengeRepository(DevManiaDbContext db) : IRecentChallengeRepository
 {
-    public async Task<IReadOnlyList<int>> GetRecentProblemIdsAsync(IEnumerable<Guid> userIds, int perUser, CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<int>> GetRecentProblemIdsAsync(IEnumerable<Guid> userIds, int perUser, CancellationToken cancellationToken,
+        GameMode mode = GameMode.Fit)
     {
         var ids = userIds.Distinct().ToList();
-        var rows = await db.RecentChallenges.AsNoTracking()
-            .Where(r => ids.Contains(r.UserId))
-            .Select(r => new { r.UserId, r.DuelProblemId, r.SeenAt, r.Id })
+        var rows = await ForMode(db.RecentChallenges.AsNoTracking().Where(r => ids.Contains(r.UserId)), mode)
+            .Select(r => new { r.UserId, Challenge = mode == GameMode.Fix ? r.FixProjectId!.Value : r.DuelProblemId!.Value, r.SeenAt, r.Id })
             .ToListAsync(cancellationToken);
 
         return rows.GroupBy(r => r.UserId)
             .SelectMany(g => g.OrderByDescending(r => r.SeenAt).ThenByDescending(r => r.Id).Take(perUser))
-            .Select(r => r.DuelProblemId)
+            .Select(r => r.Challenge)
             .Distinct()
             .ToList();
     }
 
     /// <summary>
-    /// Grava os desafios vistos e apaga os mais antigos, tudo no mesmo SaveChanges da transação de
-    /// fechamento. Um problema já registrado é renovado (sai a linha antiga, entra a nova).
+    /// Grava os desafios vistos e apaga os mais antigos do mesmo modo, tudo no mesmo SaveChanges da
+    /// transação de fechamento. Um desafio já registrado é renovado (sai a linha antiga, entra a nova).
     /// </summary>
-    public async Task RecordAsync(Guid userId, IReadOnlyList<int> problemIds, DateTime seenAt, int keep, CancellationToken cancellationToken)
+    public async Task RecordAsync(Guid userId, IReadOnlyList<int> problemIds, DateTime seenAt, int keep, CancellationToken cancellationToken,
+        GameMode mode = GameMode.Fit)
     {
-        var existing = await db.RecentChallenges.Where(r => r.UserId == userId).ToListAsync(cancellationToken);
+        var existing = await ForMode(db.RecentChallenges.Where(r => r.UserId == userId), mode).ToListAsync(cancellationToken);
 
         // Os vistos por último ficam mais recentes: 1 ms de diferença mantém a ordem da partida.
-        var fresh = problemIds.Distinct().Select((id, i) => new RecentChallenge(userId, id, seenAt.AddMilliseconds(i))).ToList();
-        var freshIds = fresh.Select(r => r.DuelProblemId).ToHashSet();
+        var fresh = problemIds.Distinct().Select((id, i) => new RecentChallenge(userId, mode, id, seenAt.AddMilliseconds(i))).ToList();
+        var freshIds = fresh.Select(r => r.ChallengeId).ToHashSet();
 
-        var kept = fresh.Concat(existing.Where(r => !freshIds.Contains(r.DuelProblemId)))
+        var kept = fresh.Concat(existing.Where(r => !freshIds.Contains(r.ChallengeId)))
             .OrderByDescending(r => r.SeenAt)
             .Take(keep)
             .ToHashSet();
@@ -105,6 +106,48 @@ public sealed class RecentChallengeRepository(DevManiaDbContext db) : IRecentCha
         db.RecentChallenges.RemoveRange(existing.Where(r => !kept.Contains(r)));
         db.RecentChallenges.AddRange(fresh.Where(kept.Contains));
     }
+
+    private static IQueryable<RecentChallenge> ForMode(IQueryable<RecentChallenge> query, GameMode mode) =>
+        mode == GameMode.Fix ? query.Where(r => r.FixProjectId != null) : query.Where(r => r.DuelProblemId != null);
+}
+
+/// <summary>Projetos e variantes do Fix.</summary>
+public sealed class FixRepository(DevManiaDbContext db) : IFixRepository
+{
+    public async Task<IReadOnlyList<DuelProblemCandidate>> GetCandidatesAsync(Difficulty difficulty, CancellationToken cancellationToken) =>
+        await db.FixProjects.AsNoTracking()
+            .Where(p => p.Difficulty == difficulty)
+            .Select(p => new DuelProblemCandidate(p.Id, p.League))
+            .ToListAsync(cancellationToken);
+
+    public Task<FixProject?> GetProjectAsync(int id, CancellationToken cancellationToken) =>
+        db.FixProjects.AsNoTracking()
+            .Include(p => p.Files)
+            .Include(p => p.Tests)
+            .AsSplitQuery()
+            .SingleOrDefaultAsync(p => p.Id == id, cancellationToken);
+
+    public async Task<IReadOnlyList<(int ProjectId, Difficulty Difficulty, int Variants)>> GetStockAsync(CancellationToken cancellationToken)
+    {
+        var rows = await db.FixProjects.AsNoTracking()
+            .OrderBy(p => p.Id)
+            .Select(p => new { p.Id, p.Difficulty, Variants = db.FixVariants.Count(v => v.ProjectId == p.Id) })
+            .ToListAsync(cancellationToken);
+
+        return rows.Select(r => (r.Id, r.Difficulty, r.Variants)).ToList();
+    }
+
+    public async Task<IReadOnlyList<int>> GetVariantIdsAsync(int projectId, CancellationToken cancellationToken) =>
+        await db.FixVariants.AsNoTracking()
+            .Where(v => v.ProjectId == projectId)
+            .OrderBy(v => v.Id)
+            .Select(v => v.Id)
+            .ToListAsync(cancellationToken);
+
+    public Task<FixVariant?> GetVariantAsync(int id, CancellationToken cancellationToken) =>
+        db.FixVariants.AsNoTracking().SingleOrDefaultAsync(v => v.Id == id, cancellationToken);
+
+    public void Add(FixVariant variant) => db.FixVariants.Add(variant);
 }
 
 public sealed class PlayerReportRepository(DevManiaDbContext db) : IPlayerReportRepository

@@ -27,6 +27,18 @@ internal static class HarnessOutput
             writer.WriteNumber("timeoutMs", settings.PerTestTimeoutMs);
             writer.WriteNumber("maxValue", settings.MaxValueChars);
             writer.WriteNumber("maxLogs", settings.MaxLogChars);
+            if (request.Files is { } files)
+            {
+                // Modo projeto (Fix): os arquivos vão pelo stdin, junto com os testes.
+                writer.WriteStartObject("files");
+                foreach (var (path, content) in files)
+                {
+                    writer.WriteString(path, content);
+                }
+
+                writer.WriteEndObject();
+            }
+
             writer.WriteStartArray("tests");
             foreach (var test in request.Tests)
             {
@@ -37,6 +49,16 @@ internal static class HarnessOutput
                 writer.WritePropertyName("expected");
                 writer.WriteRawValue(test.ExpectedJson);
                 writer.WriteBoolean("debug", test.Debug);
+                if (test.Module is not null)
+                {
+                    writer.WriteString("module", test.Module);
+                }
+
+                if (test.FunctionName is not null)
+                {
+                    writer.WriteString("fn", test.FunctionName);
+                }
+
                 writer.WriteEndObject();
             }
 

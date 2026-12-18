@@ -1,5 +1,7 @@
 using DevMania.Application.Common;
+using DevMania.Application.Abstractions;
 using DevMania.Application.Features.Duels;
+using DevMania.Application.Features.Fix;
 using DevMania.Application.Features.Leagues;
 using DevMania.Application.Tests.Fakes;
 using DevMania.Domain.Entities;
@@ -27,6 +29,7 @@ public sealed class DuelTestBed
     public InMemorySubmissions Submissions { get; } = new();
     public InMemoryLedger Ledger { get; } = new();
     public InMemoryLeagues Leagues { get; } = new();
+    public InMemoryFixes Fixes { get; } = new();
     public FakeUnitOfWork UnitOfWork { get; } = new();
     public RecordingNotifier Notifier { get; } = new();
     public CodeMarkerSandbox Sandbox { get; } = new();
@@ -38,12 +41,19 @@ public sealed class DuelTestBed
     public DuelCoordinator Coordinator { get; }
     public MatchmakingService Matchmaking { get; }
     public PlacementService Placement { get; }
+    public FixVariantGenerator FixGenerator { get; }
 
     public DuelTestBed()
     {
         var calendar = new GameCalendar(Time);
-        var scopes = new FakeScopeFactory(() => new DuelPersistence(Players, Masters, Matches, Problems, Recent, Reports, Submissions, Ledger,
-            new LeagueService(Leagues, Players, UnitOfWork), UnitOfWork));
+        FixGenerator = new FixVariantGenerator(Fixes, Sandbox, Random, UnitOfWork, calendar, NullLogger<FixVariantGenerator>.Instance);
+        var scopes = new FakeScopeFactory(new Dictionary<Type, Func<object>>
+        {
+            [typeof(DuelPersistence)] = () => new DuelPersistence(Players, Masters, Matches, Problems, Recent, Reports, Submissions, Ledger,
+                new LeagueService(Leagues, Players, UnitOfWork), UnitOfWork),
+            [typeof(IFixRepository)] = () => Fixes,
+            [typeof(FixVariantGenerator)] = () => FixGenerator
+        });
         Coordinator = new DuelCoordinator(Registry, scopes, Notifier, Sandbox, Scheduler, Random, calendar, NullLogger<DuelCoordinator>.Instance);
         Matchmaking = new MatchmakingService(Queue, Registry, Coordinator, scopes, Notifier, calendar, NullLogger<MatchmakingService>.Instance);
         Placement = new PlacementService(Players, Problems, Registry, Coordinator);
@@ -64,7 +74,7 @@ public sealed class DuelTestBed
     public DateTime Now => Time.Now.UtcDateTime;
 
     /// <summary>Jogador com perfil (50 de ouro), ratings em 500 e, se pedido, colocação feita (Pedra 3).</summary>
-    public Guid AddPlayer(string name, bool placed = true, int? fitRating = null)
+    public Guid AddPlayer(string name, bool placed = true, int? fitRating = null, League? league = null)
     {
         var id = Guid.NewGuid();
         var profile = PlayerProfile.Create(id, name, 1, Now);
@@ -82,9 +92,10 @@ public sealed class DuelTestBed
             Players.Ratings.Add(rating);
         }
 
-        var league = PlayerLeague.CreateUnplaced(id);
-        if (placed) league.CompletePlacement(150);
-        Players.Add(league);
+        var playerLeague = PlayerLeague.CreateUnplaced(id);
+        if (placed) playerLeague.CompletePlacement(150);
+        if (league is { } forced) playerLeague.ForceDivision(forced, 4);
+        Players.Add(playerLeague);
         return id;
     }
 
@@ -117,17 +128,65 @@ public sealed class DuelTestBed
         Notifier.All.RemoveAll(s => s.Event == DuelEvents.OpponentReconnected);
     }
 
+    /// <summary>
+    /// Projeto do Fix com 6 linhas que viram bug, cada uma com a marca de um teste
+    /// (o <see cref="CodeMarkerSandbox"/> passa o teste n se a marca "Tn" estiver no código).
+    /// </summary>
+    public static readonly IReadOnlyDictionary<string, string> FixFiles = new Dictionary<string, string>
+    {
+        ["app.js"] = string.Join("\n",
+            "function a() {",
+            "  const x = 1; // T101",
+            "  return x; // T102",
+            "}",
+            "function b() {",
+            "  const y = 2; // T103",
+            "  return y; // T104",
+            "}",
+            "function c() {",
+            "  const z = 3; // T105",
+            "  return z; // T106",
+            "}",
+            "module.exports = { a, b, c };")
+    };
+
+    /// <summary>Dois jogadores de Safira entram na fila do Fix e são pareados; o projeto da rodada já está no ar.</summary>
+    public async Task<(Guid A, Guid B, Guid MatchId)> StartFixAsync()
+    {
+        foreach (var difficulty in new[] { Difficulty.Easy, Difficulty.Medium, Difficulty.Hard })
+        {
+            Fixes.AddProject((int)difficulty, difficulty, League.Safira, FixFiles, 101, 102, 103, 104, 105, 106);
+        }
+
+        var a = AddPlayer("Arthur", league: League.Safira);
+        var b = AddPlayer("Morgana", league: League.Safira);
+        await Matchmaking.EnterAsync(a, GameMode.Fix, CancellationToken.None);
+        await Matchmaking.EnterAsync(b, GameMode.Fix, CancellationToken.None);
+        await Matchmaking.TickAsync(CancellationToken.None);
+        var matchId = Registry.ActiveMatchOf(a)!.Match.Id;
+        await JoinAllAsync(matchId, a, b);
+        return (a, b, matchId);
+    }
+
+    /// <summary>Envio do Fix: os arquivos da rodada com as linhas de <paramref name="restoredLines"/> devolvidas.</summary>
+    public Task SubmitFixAsync(Guid userId, Guid matchId, params string[] restoredLines)
+    {
+        var live = Registry.Get(matchId)!;
+        var files = live.CurrentFix!.Files.ToDictionary(f => f.Key, f => f.Value + "\n" + string.Join("\n", restoredLines));
+        return Coordinator.SubmitAsync(userId, matchId, System.Text.Json.JsonSerializer.Serialize(files), CancellationToken.None);
+    }
+
     public Task SubmitAsync(Guid userId, Guid matchId, bool passes) =>
         Coordinator.SubmitAsync(userId, matchId, passes ? "function f(x) { return x; } // PASS" : "function f(x) { return 0; }", CancellationToken.None);
 
-    private sealed class FakeScopeFactory(Func<DuelPersistence> create) : IServiceScopeFactory
+    private sealed class FakeScopeFactory(IReadOnlyDictionary<Type, Func<object>> services) : IServiceScopeFactory
     {
-        public IServiceScope CreateScope() => new Scope(create);
+        public IServiceScope CreateScope() => new Scope(services);
 
-        private sealed class Scope(Func<DuelPersistence> create) : IServiceScope, IServiceProvider
+        private sealed class Scope(IReadOnlyDictionary<Type, Func<object>> services) : IServiceScope, IServiceProvider
         {
             public IServiceProvider ServiceProvider => this;
-            public object? GetService(Type serviceType) => serviceType == typeof(DuelPersistence) ? create() : null;
+            public object? GetService(Type serviceType) => services.TryGetValue(serviceType, out var create) ? create() : null;
             public void Dispose() { }
         }
     }

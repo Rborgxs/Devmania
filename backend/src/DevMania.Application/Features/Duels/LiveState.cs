@@ -33,6 +33,9 @@ public sealed class LiveMatch(DuelMatch match, GameMode mode, string backgroundI
 
     public SemaphoreSlim Gate { get; } = new(1, 1);
     public DuelProblem? CurrentProblem { get; set; }
+
+    /// <summary>Fix: projeto, variante e arquivos da rodada atual.</summary>
+    public FixChallenge? CurrentFix { get; set; }
     public List<int> UsedProblemIds { get; } = [];
     public List<ChatMessageDto> Chat { get; } = [];
 
@@ -48,6 +51,9 @@ public sealed class LiveMatch(DuelMatch match, GameMode mode, string backgroundI
         }
     }
 }
+
+/// <summary>Rodada do Fix em memória: o projeto (com os testes), a variante e o que o jogador recebe.</summary>
+public sealed record FixChallenge(FixProject Project, FixVariant Variant, IReadOnlyList<FixBug> Bugs, IReadOnlyDictionary<string, string> Files);
 
 /// <summary>Partidas ao vivo desta instância da API.</summary>
 public sealed class MatchRegistry

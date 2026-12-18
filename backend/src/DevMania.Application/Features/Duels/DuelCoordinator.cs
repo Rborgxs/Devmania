@@ -1,6 +1,7 @@
 using DevMania.Application.Abstractions;
 using DevMania.Application.Common;
 using DevMania.Application.Dtos;
+using DevMania.Application.Features.Fix;
 using DevMania.Domain.Common;
 using DevMania.Domain.Duels;
 using DevMania.Domain.Entities;
@@ -8,6 +9,7 @@ using DevMania.Domain.Enums;
 using DevMania.Domain.Rules;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using System.Text.Json;
 
 namespace DevMania.Application.Features.Duels;
 
@@ -36,8 +38,8 @@ public sealed class DuelCoordinator(
 
         var (a, infoA) = await store.LoadParticipantAsync(userA, mode, cancellationToken);
         var (b, infoB) = await store.LoadParticipantAsync(userB, mode, cancellationToken);
-        var match = DuelMatch.CreateRanked(Guid.NewGuid(), a, b);
-        var recent = await store.GetRecentAsync([userA, userB], cancellationToken);
+        var match = DuelMatch.CreateRanked(Guid.NewGuid(), a, b, mode);
+        var recent = await store.GetRecentAsync([userA, userB], mode, cancellationToken);
         var background = match.League.ToString().ToLowerInvariant();
 
         await store.CreateMatchAsync(match, mode, background, [a, b], now, cancellationToken);
@@ -48,7 +50,7 @@ public sealed class DuelCoordinator(
         registry.Add(live);
 
         await WithGateAsync(live, () => ProcessAsync(live, match.Begin(), now, cancellationToken));
-        logger.LogInformation("Duelo {MatchId} criado: {UserA} x {UserB} na liga {League}", match.Id, userA, userB, match.League);
+        logger.LogInformation("Duelo {Mode} {MatchId} criado: {UserA} x {UserB} na liga {League}", mode, match.Id, userA, userB, match.League);
         return match.Id;
     }
 
@@ -88,13 +90,22 @@ public sealed class DuelCoordinator(
         });
     }
 
-    /// <summary>"Testar": o código entra na fila única de validação da partida.</summary>
+    /// <summary>
+    /// "Testar". No Fit, o código entra na fila única de validação da partida. No Fix, o envio é um
+    /// JSON com os arquivos do projeto (caminho → conteúdo) e é validado na hora, sem fila.
+    /// </summary>
     public async Task SubmitAsync(Guid userId, Guid matchId, string code, CancellationToken cancellationToken)
     {
         var live = GetLive(matchId, userId);
         if (code.Length > Submission.MaxCodeLength)
         {
             throw AppException.Validation("code_too_long", "O código passou do tamanho máximo de 50 mil caracteres.");
+        }
+
+        if (live.Mode == GameMode.Fix)
+        {
+            await SubmitFixAsync(live, userId, code, cancellationToken);
+            return;
         }
 
         await WithGateAsync(live, () => ProcessAsync(live, live.Match.Enqueue(userId, code, calendar.UtcNow), calendar.UtcNow, cancellationToken));
@@ -307,6 +318,138 @@ public sealed class DuelCoordinator(
         await WithGateAsync(live, () => ProcessAsync(live, live.Match.CompleteValidation(ticket, passed, now), now, cancellationToken));
     }
 
+    // ---------- Fix ----------
+
+    private async Task SubmitFixAsync(LiveMatch live, Guid userId, string code, CancellationToken cancellationToken)
+    {
+        ValidationTicket? ticket = null;
+        FixChallenge? challenge = null;
+        await WithGateAsync(live, async () =>
+        {
+            challenge = live.CurrentFix ?? throw new DomainException("A rodada ainda está começando.", "round_not_ready");
+            ParseProjectFiles(code, challenge);
+            var (started, events) = live.Match.StartFixValidation(userId, code, calendar.UtcNow);
+            ticket = started;
+            await ProcessAsync(live, events, calendar.UtcNow, cancellationToken);
+        });
+
+        validationScheduler.Schedule(live.Match.Id, () => ValidateFixAsync(live, ticket!, challenge!, CancellationToken.None));
+    }
+
+    /// <summary>Os arquivos enviados no Fix: os mesmos caminhos do projeto, nem mais nem menos.</summary>
+    private static IReadOnlyDictionary<string, string> ParseProjectFiles(string code, FixChallenge challenge)
+    {
+        Dictionary<string, string>? files;
+        try
+        {
+            files = JsonSerializer.Deserialize<Dictionary<string, string>>(code);
+        }
+        catch (JsonException)
+        {
+            files = null;
+        }
+
+        if (files is null || files.Count != challenge.Files.Count || files.Keys.Any(k => !challenge.Files.ContainsKey(k)))
+        {
+            throw AppException.Validation("invalid_project", "Envie todos os arquivos do projeto, com os mesmos nomes.");
+        }
+
+        return files;
+    }
+
+    private async Task ValidateFixAsync(LiveMatch live, ValidationTicket ticket, FixChallenge challenge, CancellationToken cancellationToken)
+    {
+        var files = ParseProjectFiles(ticket.Code, challenge);
+        var tests = challenge.Project.Tests.OrderBy(t => t.Order).ToList();
+
+        SandboxResult result;
+        try
+        {
+            result = await sandbox.RunAsync(FixVariantGenerator.BuildRequest(files, tests), cancellationToken);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            logger.LogError(ex, "Falha no sandbox ao validar o Fix da partida {MatchId}", live.Match.Id);
+            result = SandboxResult.Unavailable("Falha no sandbox.");
+        }
+
+        // Os testes do projeto ficam no servidor: o jogador vê só quais passaram, como os ocultos do Fit.
+        var completed = result.Status == SandboxStatus.Completed;
+        var mapped = TestResultMapper.Map(tests.Select(t => new TestCaseInfo(t.Id, t.Order, true, t.InputJson, t.ExpectedJson)).ToList(), result);
+        var passedIds = completed
+            ? tests.Where(t => result.Tests.FirstOrDefault(r => r.Id == t.Id) is { Passed: true }).Select(t => t.Id).ToHashSet()
+            : [];
+        var allPassed = completed && mapped.Count > 0 && mapped.All(t => t.Passed);
+        var solved = completed ? FixVariant.CountSolved(challenge.Bugs, passedIds) : 0;
+        var total = challenge.Bugs.Count;
+
+        var message = result.Status switch
+        {
+            SandboxStatus.Unavailable => "O avaliador de código está fora do ar. Seu envio não contou; tente de novo.",
+            SandboxStatus.CompileError => TestResultMapper.CompileMessage(result),
+            _ when allPassed => "Todos os testes passaram: projeto corrigido!",
+            _ => $"{solved} de {total} bugs corrigidos ({passedIds.Count} de {mapped.Count} testes passando)."
+        };
+
+        var now = calendar.UtcNow;
+        await notifier.ToPlayerAsync(ticket.PlayerId, DuelEvents.ValidationResult,
+            new DuelValidationResultDto(allPassed, result.Status == SandboxStatus.CompileError, message, passedIds.Count, mapped.Count, mapped));
+
+        if (result.Status == SandboxStatus.Unavailable)
+        {
+            // Não conta: devolve a vez sem mudar o progresso.
+            await WithGateAsync(live, () => ProcessAsync(live,
+                live.Match.CompleteFixValidation(ticket, live.Match.FixSolved(ticket.PlayerId), total, false, now), now, cancellationToken));
+            return;
+        }
+
+        await using (var scope = scopes.CreateAsyncScope())
+        {
+            await scope.ServiceProvider.GetRequiredService<DuelPersistence>().RecordSubmissionAsync(ticket.PlayerId, live.Match.Id, ticket.Code,
+                passedIds.Count, mapped.Count, TestResultMapper.FirstError(result, mapped),
+                (long)(now - live.Match.RoundStartedAt).TotalMilliseconds, now, cancellationToken);
+        }
+
+        await WithGateAsync(live, () => ProcessAsync(live, live.Match.CompleteFixValidation(ticket, solved, total, allPassed, now), now, cancellationToken));
+    }
+
+    private async Task<FixChallenge> PickFixAsync(LiveMatch live, ProblemNeeded needed, CancellationToken cancellationToken)
+    {
+        await using var scope = scopes.CreateAsyncScope();
+        var fixes = scope.ServiceProvider.GetRequiredService<IFixRepository>();
+
+        var excluded = live.RecentProblemIds.Concat(live.UsedProblemIds).ToHashSet();
+        var candidates = await fixes.GetCandidatesAsync(needed.Difficulty, cancellationToken);
+        var pick = ProblemPicker.Pick(candidates, live.Match.League, excluded, random)
+            ?? throw new AppException(AppErrorKind.Unavailable, "no_fix_projects", "Não há projetos do Fix cadastrados para esta dificuldade.");
+
+        var project = await fixes.GetProjectAsync(pick.ProblemId, cancellationToken)
+            ?? throw new InvalidOperationException($"Projeto do Fix {pick.ProblemId} não encontrado.");
+
+        var variantIds = await fixes.GetVariantIdsAsync(project.Id, cancellationToken);
+        FixVariant? variant = null;
+        if (variantIds.Count > 0)
+        {
+            var index = Math.Min(variantIds.Count - 1, (int)(random.NextDouble() * variantIds.Count));
+            variant = await fixes.GetVariantAsync(variantIds[index], cancellationToken);
+        }
+
+        // Estoque vazio (o job ainda não rodou): gera agora, com a partida esperando alguns segundos.
+        if (variant is null)
+        {
+            logger.LogWarning("Sem variante pronta do projeto {ProjectId}; gerando na hora", project.Id);
+            variant = await scope.ServiceProvider.GetRequiredService<FixVariantGenerator>().GenerateAsync(project.Id, cancellationToken)
+                ?? throw new AppException(AppErrorKind.Unavailable, "fix_variant_failed", "Não foi possível preparar o projeto do Fix. Tente de novo.");
+        }
+
+        var bugs = variant.Bugs();
+        return new FixChallenge(project, variant, bugs, variant.ApplyTo(project.FileMap()));
+    }
+
+    private static FixRoundViewDto FixView(FixChallenge challenge) => new(challenge.Variant.Id, challenge.Project.Title,
+        challenge.Project.Description, challenge.Project.Difficulty,
+        challenge.Files.Select(f => new FixFileDto(f.Key, f.Value)).ToList(), challenge.Bugs.Count, challenge.Project.Tests.Count);
+
     // ---------- Reinício da API ----------
 
     /// <summary>
@@ -344,10 +487,10 @@ public sealed class DuelCoordinator(
                 }
 
                 var roundsWon = saved.Players.ToDictionary(p => p.UserId, p => p.RoundsWon);
-                var match = DuelMatch.Restore(saved.Id, saved.Kind, participants, roundsWon, saved.CurrentRound, now);
-                var recent = await store.GetRecentAsync(saved.Players.Select(p => p.UserId), cancellationToken);
+                var match = DuelMatch.Restore(saved.Id, saved.Kind, participants, roundsWon, saved.CurrentRound, now, saved.Mode);
+                var recent = await store.GetRecentAsync(saved.Players.Select(p => p.UserId), saved.Mode, cancellationToken);
                 var live = new LiveMatch(match, saved.Mode, saved.BackgroundId, info, recent.ToHashSet(), placementProblems);
-                live.UsedProblemIds.AddRange(saved.Rounds.Select(r => r.DuelProblemId));
+                live.UsedProblemIds.AddRange(saved.Rounds.Where(r => r.DuelProblemId is not null).Select(r => r.DuelProblemId!.Value));
                 registry.Add(live);
 
                 await WithGateAsync(live, () => ProcessAsync(live,
@@ -382,10 +525,23 @@ public sealed class DuelCoordinator(
             switch (e)
             {
                 case ProblemNeeded needed:
-                    var problem = await PickProblemAsync(live, needed, cancellationToken);
-                    live.CurrentProblem = problem;
-                    live.UsedProblemIds.Add(problem.Id);
-                    foreach (var next in live.Match.StartRound(problem.Id, now, needed.Reason))
+                    int challengeId;
+                    if (live.Mode == GameMode.Fix)
+                    {
+                        var fix = await PickFixAsync(live, needed, cancellationToken);
+                        live.CurrentFix = fix;
+                        live.UsedProblemIds.Add(fix.Project.Id);
+                        challengeId = fix.Variant.Id;
+                    }
+                    else
+                    {
+                        var problem = await PickProblemAsync(live, needed, cancellationToken);
+                        live.CurrentProblem = problem;
+                        live.UsedProblemIds.Add(problem.Id);
+                        challengeId = problem.Id;
+                    }
+
+                    foreach (var next in live.Match.StartRound(challengeId, now, needed.Reason))
                     {
                         pending.Enqueue(next);
                     }
@@ -393,9 +549,11 @@ public sealed class DuelCoordinator(
                     break;
 
                 case RoundStarted started:
-                    await WithStoreAsync(s => s.RecordRoundStartedAsync(matchId, started, cancellationToken));
-                    await notifier.ToMatchAsync(matchId, DuelEvents.RoundStarted, new RoundStartedDto(started.Round, ProblemView(live.CurrentProblem!),
-                        started.StartedAt, started.Deadline, calendar.UtcNow, started.Reason.ToString(), live.Match.Score()));
+                    await WithStoreAsync(s => s.RecordRoundStartedAsync(matchId, live.Mode, started, cancellationToken));
+                    await notifier.ToMatchAsync(matchId, DuelEvents.RoundStarted, new RoundStartedDto(started.Round,
+                        live.Mode == GameMode.Fix ? null : ProblemView(live.CurrentProblem!),
+                        started.StartedAt, started.Deadline, calendar.UtcNow, started.Reason.ToString(), live.Match.Score(),
+                        live.Mode == GameMode.Fix ? FixView(live.CurrentFix!) : null));
                     if (placement && started.Reason == ProblemChangeReason.NewRound)
                     {
                         await MentorAsync(human, PlacementMentorScript.RoundStarted(started.Round, started.Difficulty));
@@ -418,6 +576,10 @@ public sealed class DuelCoordinator(
                         await MentorAsync(human, PlacementMentorScript.ValidationFailed);
                     }
 
+                    break;
+
+                case FixProgressChanged progress:
+                    await notifier.ToMatchAsync(matchId, DuelEvents.FixProgress, new FixProgressDto(progress.PlayerId, progress.Solved, progress.Total));
                     break;
 
                 case ValidationDiscarded discarded:
@@ -582,18 +744,20 @@ public sealed class DuelCoordinator(
             var participant = match.Participant(id);
             var info = live.Info[id];
             return new DuelPlayerDto(id, info.DisplayName, info.AvatarUrl, participant.IsBot, match.IsConnected(id), match.RoundsWon(id),
-                DuelRules.MaxSkipsPerPlayer - match.SkipsUsed(id), match.QueuePosition(id));
+                DuelRules.MaxSkipsPerPlayer - match.SkipsUsed(id), match.QueuePosition(id), match.FixSolved(id));
         }).ToList();
 
         return new MatchStateDto(match.Id, match.Kind, match.League, live.BackgroundId, you, match.Round, DuelRules.MaxRounds, players,
-            live.CurrentProblem is null ? null : ProblemView(live.CurrentProblem),
+            live.Mode == GameMode.Fix || live.CurrentProblem is null ? null : ProblemView(live.CurrentProblem),
             match.AwaitingProblem ? null : match.RoundStartedAt,
             match.AwaitingProblem ? null : match.RoundDeadline,
             calendar.UtcNow,
             match.SkipRequestedBy is { } by ? new SkipRequestDto(by, match.SkipExpiresAt!.Value) : null,
             match.Draft(you),
             live.Chat.ToList(),
-            match.IsFinished);
+            match.IsFinished,
+            live.Mode,
+            live.Mode == GameMode.Fix && live.CurrentFix is not null ? FixView(live.CurrentFix) : null);
     }
 
     private static DuelProblemViewDto ProblemView(DuelProblem problem) => new(problem.Id, problem.Title, problem.Description,
@@ -609,6 +773,7 @@ public static class DuelEvents
     public const string ValidationResult = nameof(ValidationResult);
     public const string ValidationFinished = nameof(ValidationFinished);
     public const string ValidationDiscarded = nameof(ValidationDiscarded);
+    public const string FixProgress = nameof(FixProgress);
     public const string RoundWon = nameof(RoundWon);
     public const string RoundUnsolved = nameof(RoundUnsolved);
     public const string BotFinished = nameof(BotFinished);

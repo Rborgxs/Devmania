@@ -26,6 +26,7 @@ export class DuelProblemPanel {
   readonly unreadMentor = signal(0);
 
   readonly difficulty = computed(() => difficultyLabel(this.session.problem()?.difficulty));
+  readonly fixDifficulty = computed(() => difficultyLabel(this.session.fix()?.difficulty));
   readonly master = computed(() => this.auth.player()?.master ?? null);
   readonly masterAvatar = computed(() => avatarSrc(this.master()?.imageUrl));
 

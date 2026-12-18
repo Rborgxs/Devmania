@@ -245,7 +245,7 @@ public class DuelCoordinatorTests
         var started = bed.Notifier.Payloads<RoundStartedDto>(DuelEvents.RoundStarted).Last();
         Assert.Equal("TimeUp", started.Reason);
         Assert.Equal(1, started.Round);
-        Assert.NotEqual(first, started.Problem.Id);
+        Assert.NotEqual(first, started.Problem!.Id);
         Assert.Equal(Difficulty.Easy, started.Problem.Difficulty);
         Assert.Equal(bed.Now.AddMinutes(10), started.Deadline);
         Assert.Equal(1, bed.Matches.Matches.Single().Rounds.Single().ProblemChanges);
@@ -392,11 +392,19 @@ public class MatchmakingServiceTests
     }
 
     [Fact]
-    public async Task OnlyFitIsAvailable()
+    public async Task StyleIsNotAvailableYet()
+    {
+        var player = bed.AddPlayer("Arthur");
+        var ex = await Assert.ThrowsAsync<AppException>(() => bed.Matchmaking.EnterAsync(player, GameMode.Style, CancellationToken.None));
+        Assert.Equal("mode_unavailable", ex.Code);
+    }
+
+    [Fact]
+    public async Task Fix_IsLockedBelowSafira()
     {
         var player = bed.AddPlayer("Arthur");
         var ex = await Assert.ThrowsAsync<AppException>(() => bed.Matchmaking.EnterAsync(player, GameMode.Fix, CancellationToken.None));
-        Assert.Equal("mode_unavailable", ex.Code);
+        Assert.Equal("mode_locked", ex.Code);
     }
 
     [Fact]

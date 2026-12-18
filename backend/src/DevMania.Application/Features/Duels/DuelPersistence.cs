@@ -48,7 +48,11 @@ public sealed class DuelPersistence(
         players.GetLeagueAsync(userId, cancellationToken);
 
     public Task<IReadOnlyList<int>> GetRecentAsync(IEnumerable<Guid> userIds, CancellationToken cancellationToken) =>
-        recent.GetRecentProblemIdsAsync(userIds, DuelRules.RecentChallengesKept, cancellationToken);
+        GetRecentAsync(userIds, GameMode.Fit, cancellationToken);
+
+    /// <summary>Últimos desafios do modo: problemas no Fit, projetos no Fix.</summary>
+    public Task<IReadOnlyList<int>> GetRecentAsync(IEnumerable<Guid> userIds, GameMode mode, CancellationToken cancellationToken) =>
+        recent.GetRecentProblemIdsAsync(userIds, DuelRules.RecentChallengesKept, cancellationToken, mode);
 
     public Task<IReadOnlyList<DuelProblemCandidate>> GetCandidatesAsync(Difficulty difficulty, CancellationToken cancellationToken) =>
         problems.GetRankedCandidatesAsync(difficulty, cancellationToken);
@@ -80,7 +84,11 @@ public sealed class DuelPersistence(
     }
 
     /// <summary>Rodada nova cria a linha; troca de problema (tempo, pulo, reinício) atualiza a mesma linha.</summary>
-    public async Task RecordRoundStartedAsync(Guid matchId, RoundStarted started, CancellationToken cancellationToken)
+    public Task RecordRoundStartedAsync(Guid matchId, RoundStarted started, CancellationToken cancellationToken) =>
+        RecordRoundStartedAsync(matchId, GameMode.Fit, started, cancellationToken);
+
+    /// <summary>Rodada nova ou troca de desafio: problema (Fit) ou variante de projeto (Fix).</summary>
+    public async Task RecordRoundStartedAsync(Guid matchId, GameMode mode, RoundStarted started, CancellationToken cancellationToken)
     {
         var match = await matches.GetAsync(matchId, cancellationToken);
         if (match is null) return;
@@ -88,11 +96,11 @@ public sealed class DuelPersistence(
         var round = match.Rounds.FirstOrDefault(r => r.Number == started.Round);
         if (round is null)
         {
-            match.Rounds.Add(new MatchRound(matchId, started.Round, started.ProblemId, started.Difficulty, started.StartedAt));
+            match.Rounds.Add(new MatchRound(matchId, started.Round, mode, started.ProblemId, started.Difficulty, started.StartedAt));
         }
         else
         {
-            round.ChangeProblem(started.ProblemId, started.StartedAt);
+            round.ChangeProblem(mode, started.ProblemId, started.StartedAt);
         }
 
         match.AdvanceTo(started.Round);
@@ -160,7 +168,7 @@ public sealed class DuelPersistence(
 
             foreach (var player in match.Players)
             {
-                await recent.RecordAsync(player.UserId, live.UsedProblemIds, now, DuelRules.RecentChallengesKept, ct);
+                await recent.RecordAsync(player.UserId, live.UsedProblemIds, now, DuelRules.RecentChallengesKept, ct, live.Mode);
             }
 
             match.Finish(outcome.Reason, outcome.WinnerId, now);

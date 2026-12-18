@@ -25,7 +25,7 @@ Uma VPS Linux com Docker roda os dois ambientes (seção 15.3 da arquitetura):
 | `sandbox/` | Piston compartilhado | Uma vez, à mão |
 | `deploy/app/` | API, Workers, front e MySQL de um ambiente | A cada push, pelo pipeline (`.github/workflows/deploy.yml`) |
 
-O Workers roda os jobs do Quartz.NET, como o fechamento semanal das ligas (domingo à 0h em São Paulo). Ele fica só na rede interna, sem porta, e guarda os agendamentos nas tabelas `QRTZ_` do MySQL do ambiente, que o próprio Quartz cria na primeira subida.
+O Workers roda os jobs do Quartz.NET: o fechamento semanal das ligas (domingo à 0h em São Paulo) e o estoque de variantes do Fix, que roda os testes no Piston (por isso ele também entra na rede `edge`). Não tem porta exposta e guarda os agendamentos nas tabelas `QRTZ_` do MySQL do ambiente, que o próprio Quartz cria na primeira subida.
 
 ## 1. Preparar a VPS (uma vez)
 

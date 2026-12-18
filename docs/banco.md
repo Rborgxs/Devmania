@@ -1,6 +1,6 @@
 # DevMania: modelo de dados
 
-Banco **MySQL 8** (charset `utf8mb4`), modelado com **EF Core 10** (code-first) e o provedor oficial da Oracle. As tabelas abaixo são as das fases 1, 2 e 4, criadas pelas migrations `Inicial` e `Fase4LigasEconomia` (`backend/src/DevMania.Infrastructure/Data/Migrations`). As tabelas de duelo da fase 3 (migration `Fase3Duelos`) seguem a seção 11.2 do [documento de arquitetura](arquitetura.md), que também tem o modelo completo das próximas fases.
+Banco **MySQL 8** (charset `utf8mb4`), modelado com **EF Core 10** (code-first) e o provedor oficial da Oracle. As tabelas abaixo são as das fases 1, 2, 4 e do Fix (fase 5a), criadas pelas migrations `Inicial`, `Fase4LigasEconomia` e `Fase5aFix` (`backend/src/DevMania.Infrastructure/Data/Migrations`). As tabelas de duelo da fase 3 (migration `Fase3Duelos`) seguem a seção 11.2 do [documento de arquitetura](arquitetura.md), que também tem o modelo completo das próximas fases.
 
 ## 1. Diagrama
 
@@ -56,6 +56,12 @@ erDiagram
 | `LeagueWeeks` | Id, StartsAt (único), EndsAt, Status, ClosedAt | Semana de domingo 0h a domingo 0h (São Paulo), em UTC. Índice (Status, EndsAt) para o job achar as semanas vencidas |
 | `LeagueGroups` | Id, WeekId (FK), League, Division, MemberCount, CreatedAt, ClosedAt, **Version** | Até 30 membros (o Cristal é um grupo global sem limite). `Version` impede duas entradas na última vaga |
 | `LeagueGroupMembers` | Id, WeekId (FK), UserId (FK), GroupId (FK, nulo), League, Division, Bits (decimal 7,1), MatchesCounted, MatchesPlayed, CreatedAt, JoinedAt, FinalPosition, Outcome, OverallRatingAtClose | Uma linha por jogador e semana (índice único). Nasce na 1ª partida; ganha grupo na 5ª |
+| `FixProjects` | Id, Title, Description, Difficulty, League | Projeto correto do Fix. Índice (Difficulty, League) para o sorteio |
+| `FixProjectFiles` | ProjectId + Path (PK), Content | Arquivos do projeto, com o caminho relativo (`src/combate.js`) |
+| `FixProjectTests` | Id, ProjectId, Order, Module, FunctionName, InputJson, ExpectedJson | Cada teste chama uma função exportada pelo módulo. Nunca saem do servidor |
+| `FixVariants` | Id, ProjectId, Difficulty, BugsJson, CreatedAt | Linhas removidas e os testes que cada uma quebra. Gerado pelo `FixVariantJob` (3 por projeto) |
+| `MatchRounds` | MatchId + Number (PK), DuelProblemId ou FixVariantId, Difficulty, ProblemChanges, StartedAt, EndedAt, WinnerId | `CHECK`: exatamente um desafio por rodada (problema no Fit, variante no Fix) |
+| `RecentChallenges` | Id, UserId, DuelProblemId ou FixProjectId, SeenAt | Os 3 últimos desafios de cada jogador, **por modo**. `CHECK`: exatamente um preenchido |
 
 ### 2.3 Economia
 
@@ -114,8 +120,9 @@ erDiagram
 | Código inicial | 39 (3 linguagens por problema) | idem |
 | Dicas | 39 (3 por problema) | idem |
 | Itens da loja | 17 (12 skins e 5 pets) | `Data/Seed/ShopSeed.cs` |
+| Projetos do Fix | 9 (3 por dificuldade), com 7 a 11 testes cada | `Data/Seed/fix-projects.json` |
 
-Os valores esperados dos testes foram conferidos rodando soluções de referência pelo próprio harness do sandbox.
+Os valores esperados dos testes foram conferidos rodando soluções de referência pelo próprio harness do sandbox. Nos projetos do Fix, o teste de integração `FixSeedTests` roda cada projeto original pelo harness real e gera uma variante com o gerador de verdade.
 
 ## 5. Tabelas do Quartz.NET
 

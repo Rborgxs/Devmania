@@ -8801,6 +8801,1120 @@ namespace DevMania.Infrastructure.Data.Migrations
                     b.ToTable("EquippedItems", (string)null);
                 });
 
+            modelBuilder.Entity("DevMania.Domain.Entities.FixProject", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("Difficulty")
+                        .HasColumnType("int");
+
+                    b.Property<int>("League")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("varchar(120)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Difficulty", "League");
+
+                    b.ToTable("FixProjects", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Description = "O inventário guarda a quantidade de cada item. Faltam linhas em quem adiciona, remove, soma e acha o item mais comum.",
+                            Difficulty = 1,
+                            League = 3,
+                            Title = "Inventário do aventureiro"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Description = "Cálculo do dano de um golpe com defesa, elemento, fraqueza e crítico. Alguns passos da conta sumiram.",
+                            Difficulty = 1,
+                            League = 3,
+                            Title = "Calculadora de dano"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Description = "O placar soma os pontos de cada jogador e monta o ranking. Linhas importantes foram apagadas.",
+                            Difficulty = 1,
+                            League = 3,
+                            Title = "Placar do torneio"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Description = "O carrinho da loja usa a tabela de preços para somar, aplicar desconto por volume e cupom.",
+                            Difficulty = 2,
+                            League = 3,
+                            Title = "Loja do ferreiro"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Description = "As missões concluídas rendem ouro conforme a dificuldade e o nível do herói. A conta da recompensa e a lista de missões estão quebradas.",
+                            Difficulty = 2,
+                            League = 3,
+                            Title = "Missões da guilda"
+                        },
+                        new
+                        {
+                            Id = 6,
+                            Description = "A grade da masmorra diz onde dá para andar, e a busca em largura acha o menor caminho. Partes da grade e da busca sumiram.",
+                            Difficulty = 2,
+                            League = 3,
+                            Title = "Mapa da masmorra"
+                        },
+                        new
+                        {
+                            Id = 7,
+                            Description = "O herói enfrenta um monstro em turnos, com dados previsíveis por semente. Faltam linhas nos dados, no personagem e no combate.",
+                            Difficulty = 3,
+                            League = 3,
+                            Title = "Sistema de batalha"
+                        },
+                        new
+                        {
+                            Id = 8,
+                            Description = "Contas, transferências e o extrato do banco. Linhas sumiram das três partes do sistema.",
+                            Difficulty = 3,
+                            League = 3,
+                            Title = "Banco do reino"
+                        },
+                        new
+                        {
+                            Id = 9,
+                            Description = "A agenda do quartel encaixa treinos sem conflito de horário e acha o próximo horário livre. Faltam linhas nas datas, nas regras e na agenda.",
+                            Difficulty = 3,
+                            League = 3,
+                            Title = "Agenda de treinos"
+                        });
+                });
+
+            modelBuilder.Entity("DevMania.Domain.Entities.FixProjectFile", b =>
+                {
+                    b.Property<int>("ProjectId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Path")
+                        .HasMaxLength(120)
+                        .HasColumnType("varchar(120)");
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("ProjectId", "Path");
+
+                    b.ToTable("FixProjectFiles", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            ProjectId = 1,
+                            Path = "inventario.js",
+                            Content = "// Inventário: um objeto { nomeDoItem: quantidade }.\nfunction adicionarItem(inventario, item, quantidade) {\n  const novo = Object.assign({}, inventario);\n  const atual = novo[item] || 0;\n  novo[item] = atual + quantidade;\n  return novo;\n}\n\nfunction removerItem(inventario, item, quantidade) {\n  const novo = Object.assign({}, inventario);\n  const restante = (novo[item] || 0) - quantidade;\n  delete novo[item];\n  if (restante > 0) novo[item] = restante;\n  return novo;\n}\n\nfunction totalItens(inventario) {\n  let total = 0;\n  for (const qtd of Object.values(inventario)) total += qtd;\n  return total;\n}\n\nfunction itemMaisComum(inventario) {\n  let melhor = null;\n  let maior = 0;\n  for (const [item, qtd] of Object.entries(inventario)) {\n    if (qtd > maior) melhor = item;\n    if (qtd > maior) maior = qtd;\n  }\n  return melhor;\n}\n\nmodule.exports = { adicionarItem, removerItem, totalItens, itemMaisComum };\n"
+                        },
+                        new
+                        {
+                            ProjectId = 2,
+                            Path = "dano.js",
+                            Content = "// Dano de um golpe. Todos os resultados são inteiros.\nconst MULTIPLICADOR_ELEMENTO = { fogo: 1.5, gelo: 1.2, neutro: 1 };\n\nfunction danoBase(ataque, defesa) {\n  const bruto = ataque - defesa / 2;\n  return Math.max(1, Math.floor(bruto));\n}\n\nfunction multiplicador(elemento, fraqueza) {\n  const base = MULTIPLICADOR_ELEMENTO[elemento] || 1;\n  if (elemento === fraqueza) return base * 2;\n  return base;\n}\n\nfunction danoFinal(ataque, defesa, elemento, fraqueza, critico) {\n  let dano = danoBase(ataque, defesa);\n  dano = dano * multiplicador(elemento, fraqueza);\n  if (critico) dano = dano * 1.5;\n  return Math.round(dano);\n}\n\nfunction golpesParaDerrotar(vida, danoPorGolpe) {\n  if (danoPorGolpe <= 0) return -1;\n  return Math.ceil(vida / danoPorGolpe);\n}\n\nmodule.exports = { danoBase, multiplicador, danoFinal, golpesParaDerrotar };\n"
+                        },
+                        new
+                        {
+                            ProjectId = 3,
+                            Path = "placar.js",
+                            Content = "// Placar: lista de [jogador, pontos].\nfunction registrar(placar, jogador, pontos) {\n  const copia = placar.map((linha) => linha.slice());\n  const linha = copia.find((l) => l[0] === jogador);\n  if (!linha) copia.push([jogador, 0]);\n  const alvo = copia.find((l) => l[0] === jogador);\n  alvo[1] += pontos;\n  return copia;\n}\n\nfunction ranking(placar) {\n  const copia = placar.slice();\n  copia.sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));\n  return copia;\n}\n\nfunction lider(placar) {\n  if (placar.length === 0) return null;\n  const ordenado = ranking(placar);\n  return ordenado[0][0];\n}\n\nfunction pontosDe(placar, jogador) {\n  const linha = placar.find((l) => l[0] === jogador);\n  return linha ? linha[1] : 0;\n}\n\nmodule.exports = { registrar, ranking, lider, pontosDe };\n"
+                        },
+                        new
+                        {
+                            ProjectId = 4,
+                            Path = "carrinho.js",
+                            Content = "const { precoDe, comDesconto } = require('./precos');\n\nfunction subtotal(itens) {\n  let total = 0;\n  for (const [nome, quantidade] of itens) total += precoDe(nome) * quantidade;\n  return total;\n}\n\nfunction descontoPorVolume(quantidadeTotal) {\n  if (quantidadeTotal >= 10) return 15;\n  if (quantidadeTotal >= 5) return 10;\n  return 0;\n}\n\nfunction total(itens, cupom) {\n  const quantidade = itens.reduce((soma, item) => soma + item[1], 0);\n  let valor = comDesconto(subtotal(itens), descontoPorVolume(quantidade));\n  if (cupom === 'FORJA10') valor = valor - 10;\n  return Math.max(0, valor);\n}\n\nmodule.exports = { subtotal, descontoPorVolume, total };\n"
+                        },
+                        new
+                        {
+                            ProjectId = 4,
+                            Path = "precos.js",
+                            Content = "// Tabela de preços do ferreiro, em ouro.\nconst TABELA = { espada: 120, escudo: 80, elmo: 60, botas: 40 };\n\nfunction precoDe(item) {\n  const preco = TABELA[item];\n  return preco === undefined ? 0 : preco;\n}\n\nfunction comDesconto(preco, porcento) {\n  const desconto = Math.floor((preco * porcento) / 100);\n  return preco - desconto;\n}\n\nmodule.exports = { precoDe, comDesconto };\n"
+                        },
+                        new
+                        {
+                            ProjectId = 5,
+                            Path = "missoes.js",
+                            Content = "const { recompensa } = require('./recompensas');\n\n// Missão: [titulo, dificuldade, concluida].\nfunction concluir(missoes, titulo) {\n  const copia = missoes.map((m) => m.slice());\n  const alvo = copia.find((m) => m[0] === titulo);\n  if (alvo) alvo[2] = true;\n  return copia;\n}\n\nfunction pendentes(missoes) {\n  const abertas = missoes.filter((m) => !m[2]);\n  return abertas.map((m) => m[0]);\n}\n\nfunction ouroGanho(missoes, nivelDoHeroi) {\n  let total = 0;\n  for (const missao of missoes) if (missao[2]) total += recompensa(missao[1], nivelDoHeroi);\n  return total;\n}\n\nmodule.exports = { concluir, pendentes, ouroGanho };\n"
+                        },
+                        new
+                        {
+                            ProjectId = 5,
+                            Path = "recompensas.js",
+                            Content = "// Ouro de uma missão pela dificuldade e pelo nível do herói.\nconst BASE = { facil: 10, media: 25, dificil: 60 };\n\nfunction recompensa(dificuldade, nivelDoHeroi) {\n  const base = BASE[dificuldade] || 0;\n  const bonusNivel = Math.floor(nivelDoHeroi / 5) * 5;\n  const penalidade = nivelDoHeroi >= 20 && dificuldade === 'facil' ? base / 2 : 0;\n  return base + bonusNivel - penalidade;\n}\n\nfunction melhorMissao(dificuldades, nivelDoHeroi) {\n  let melhor = null;\n  let maior = -1;\n  for (const d of dificuldades) {\n    const valor = recompensa(d, nivelDoHeroi);\n    if (valor > maior) melhor = d;\n    if (valor > maior) maior = valor;\n  }\n  return melhor;\n}\n\nmodule.exports = { recompensa, melhorMissao };\n"
+                        },
+                        new
+                        {
+                            ProjectId = 6,
+                            Path = "caminho.js",
+                            Content = "const { livre, vizinhos } = require('./grade');\n\n// Menor número de passos de inicio até fim, ou -1 se não houver caminho.\nfunction menorCaminho(grade, inicio, fim) {\n  if (!livre(grade, inicio[0], inicio[1])) return -1;\n  const fila = [[inicio[0], inicio[1], 0]];\n  const visitados = new Set([String(inicio)]);\n  while (fila.length > 0) {\n    const [linha, coluna, distancia] = fila.shift();\n    if (linha === fim[0] && coluna === fim[1]) return distancia;\n    for (const vizinho of vizinhos(grade, linha, coluna)) {\n      const chave = String(vizinho);\n      if (visitados.has(chave)) continue;\n      visitados.add(chave);\n      fila.push([vizinho[0], vizinho[1], distancia + 1]);\n    }\n  }\n  return -1;\n}\n\nmodule.exports = { menorCaminho };\n"
+                        },
+                        new
+                        {
+                            ProjectId = 6,
+                            Path = "grade.js",
+                            Content = "// Grade: lista de textos; '#' é parede e '.' é chão.\nfunction dentro(grade, linha, coluna) {\n  if (linha < 0 || coluna < 0) return false;\n  if (linha >= grade.length) return false;\n  return coluna < grade[linha].length;\n}\n\nfunction livre(grade, linha, coluna) {\n  if (!dentro(grade, linha, coluna)) return false;\n  return grade[linha][coluna] !== '#';\n}\n\nfunction vizinhos(grade, linha, coluna) {\n  const passos = [[-1, 0], [1, 0], [0, -1], [0, 1]];\n  const resultado = [];\n  for (const [dl, dc] of passos) if (livre(grade, linha + dl, coluna + dc)) resultado.push([linha + dl, coluna + dc]);\n  return resultado;\n}\n\nmodule.exports = { dentro, livre, vizinhos };\n"
+                        },
+                        new
+                        {
+                            ProjectId = 7,
+                            Path = "src/combate.js",
+                            Content = "const { receberDano, estaVivo } = require('./personagem');\nconst { criarDado } = require('./util/dados');\n\nfunction calcularDano(atacante, defensor, rolagem) {\n  const base = atacante[3] - defensor[4];\n  const dano = Math.max(1, base + rolagem);\n  return rolagem === 6 ? dano * 2 : dano;\n}\n\nfunction turno(atacante, defensor, rolar) {\n  const rolagem = rolar(6);\n  const dano = calcularDano(atacante, defensor, rolagem);\n  return receberDano(defensor, dano);\n}\n\nfunction batalhar(heroi, monstro, semente) {\n  const rolar = criarDado(semente);\n  let a = heroi;\n  let b = monstro;\n  let rodadas = 0;\n  while (estaVivo(a) && estaVivo(b) && rodadas < 100) {\n    b = turno(a, b, rolar);\n    if (estaVivo(b)) a = turno(b, a, rolar);\n    rodadas++;\n  }\n  return [estaVivo(a) ? a[0] : b[0], rodadas];\n}\n\nmodule.exports = { calcularDano, turno, batalhar };\n"
+                        },
+                        new
+                        {
+                            ProjectId = 7,
+                            Path = "src/personagem.js",
+                            Content = "// Personagem: [nome, vida, vidaMaxima, ataque, defesa].\nfunction receberDano(personagem, dano) {\n  const copia = personagem.slice();\n  copia[1] = Math.max(0, copia[1] - dano);\n  return copia;\n}\n\nfunction curar(personagem, quantidade) {\n  const copia = personagem.slice();\n  copia[1] = Math.min(copia[2], copia[1] + quantidade);\n  return copia;\n}\n\nfunction estaVivo(personagem) {\n  return personagem[1] > 0;\n}\n\nmodule.exports = { receberDano, curar, estaVivo };\n"
+                        },
+                        new
+                        {
+                            ProjectId = 7,
+                            Path = "src/util/dados.js",
+                            Content = "// Dado previsível (gerador linear congruente): a mesma semente dá sempre os mesmos números.\nfunction criarDado(semente) {\n  let estado = semente;\n  return function rolar(lados) {\n    estado = (estado * 1103515245 + 12345) % 2147483648;\n    return (estado % lados) + 1;\n  };\n}\n\nfunction rolagens(semente, lados, vezes) {\n  const rolar = criarDado(semente);\n  const resultado = [];\n  for (let i = 0; i < vezes; i++) resultado.push(rolar(lados));\n  return resultado;\n}\n\nmodule.exports = { criarDado, rolagens };\n"
+                        },
+                        new
+                        {
+                            ProjectId = 8,
+                            Path = "src/conta.js",
+                            Content = "// Conta: [titular, saldo, historico], com o histórico em [tipo, valor].\nfunction depositar(conta, valor) {\n  const historico = conta[2].concat([['deposito', valor]]);\n  const saldo = conta[1] + valor;\n  return [conta[0], saldo, historico];\n}\n\nfunction sacar(conta, valor) {\n  const historico = conta[2].concat([['saque', valor]]);\n  const saldo = conta[1] - valor;\n  return [conta[0], saldo, historico];\n}\n\nfunction podeSacar(conta, valor) {\n  return valor > 0 && valor <= conta[1];\n}\n\nmodule.exports = { depositar, sacar, podeSacar };\n"
+                        },
+                        new
+                        {
+                            ProjectId = 8,
+                            Path = "src/relatorios/extrato.js",
+                            Content = "function totalPorTipo(conta, tipo) {\n  let total = 0;\n  for (const [t, valor] of conta[2]) if (t === tipo) total += valor;\n  return total;\n}\n\nfunction resumo(conta) {\n  const entradas = totalPorTipo(conta, 'deposito');\n  const saidas = totalPorTipo(conta, 'saque');\n  return [conta[0], entradas, saidas, conta[1]];\n}\n\nfunction juros(saldo, taxaPorMes, meses) {\n  let valor = saldo;\n  for (let i = 0; i < meses; i++) valor = Math.floor((valor * (100 + taxaPorMes)) / 100);\n  return valor;\n}\n\nmodule.exports = { totalPorTipo, resumo, juros };\n"
+                        },
+                        new
+                        {
+                            ProjectId = 8,
+                            Path = "src/transacoes.js",
+                            Content = "const { depositar, sacar, podeSacar } = require('./conta');\n\nfunction aplicar(conta, operacoes) {\n  let atual = conta;\n  for (const [tipo, valor] of operacoes) atual = tipo === 'deposito' ? depositar(atual, valor) : sacar(atual, valor);\n  return atual;\n}\n\nfunction transferir(origem, destino, valor) {\n  if (!podeSacar(origem, valor)) return [origem, destino];\n  const novaOrigem = sacar(origem, valor);\n  const novoDestino = depositar(destino, valor);\n  return [novaOrigem, novoDestino];\n}\n\nmodule.exports = { aplicar, transferir };\n"
+                        },
+                        new
+                        {
+                            ProjectId = 9,
+                            Path = "src/agenda.js",
+                            Content = "const { paraMinutos, paraHorario } = require('./datas');\nconst { conflitam } = require('./regras/conflitos');\n\nfunction podeAgendar(agenda, treino) {\n  return agenda.every((outro) => !conflitam(outro, treino));\n}\n\nfunction agendar(agenda, treino) {\n  if (!podeAgendar(agenda, treino)) return agenda;\n  const nova = agenda.concat([treino]);\n  nova.sort((a, b) => paraMinutos(a[1]) - paraMinutos(b[1]));\n  return nova;\n}\n\nfunction proximoHorarioLivre(agenda, duracao, aPartirDe) {\n  let inicio = paraMinutos(aPartirDe);\n  while (inicio + duracao <= 24 * 60) {\n    const candidato = ['?', paraHorario(inicio), duracao];\n    if (podeAgendar(agenda, candidato)) return paraHorario(inicio);\n    inicio += 15;\n  }\n  return null;\n}\n\nfunction minutosTreinados(agenda) {\n  return agenda.reduce((total, treino) => total + treino[2], 0);\n}\n\nmodule.exports = { podeAgendar, agendar, proximoHorarioLivre, minutosTreinados };\n"
+                        },
+                        new
+                        {
+                            ProjectId = 9,
+                            Path = "src/datas.js",
+                            Content = "// Horários no formato \"HH:MM\".\nfunction paraMinutos(horario) {\n  const partes = horario.split(':').map(Number);\n  return partes[0] * 60 + partes[1];\n}\n\nfunction paraHorario(totalMinutos) {\n  const horas = Math.floor(totalMinutos / 60);\n  const minutos = totalMinutos % 60;\n  return String(horas).padStart(2, '0') + ':' + String(minutos).padStart(2, '0');\n}\n\nmodule.exports = { paraMinutos, paraHorario };\n"
+                        },
+                        new
+                        {
+                            ProjectId = 9,
+                            Path = "src/regras/conflitos.js",
+                            Content = "const { paraMinutos } = require('../datas');\n\n// Treino: [nome, inicio \"HH:MM\", duracao em minutos].\nfunction intervalo(treino) {\n  const inicio = paraMinutos(treino[1]);\n  return [inicio, inicio + treino[2]];\n}\n\nfunction conflitam(a, b) {\n  const [ia, fa] = intervalo(a);\n  const [ib, fb] = intervalo(b);\n  return ia < fb && ib < fa;\n}\n\nmodule.exports = { intervalo, conflitam };\n"
+                        });
+                });
+
+            modelBuilder.Entity("DevMania.Domain.Entities.FixProjectTest", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ExpectedJson")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("FunctionName")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("varchar(80)");
+
+                    b.Property<string>("InputJson")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Module")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("varchar(120)");
+
+                    b.Property<int>("Order")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ProjectId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProjectId", "Order")
+                        .IsUnique();
+
+                    b.ToTable("FixProjectTests", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 101,
+                            ExpectedJson = "{\n            \"poção\": 2\n          }",
+                            FunctionName = "adicionarItem",
+                            InputJson = "[\n            {},\n            \"poção\",\n            2\n          ]",
+                            Module = "inventario.js",
+                            Order = 1,
+                            ProjectId = 1
+                        },
+                        new
+                        {
+                            Id = 102,
+                            ExpectedJson = "{\n            \"poção\": 5,\n            \"corda\": 3\n          }",
+                            FunctionName = "adicionarItem",
+                            InputJson = "[\n            {\n              \"poção\": 1,\n              \"corda\": 3\n            },\n            \"poção\",\n            4\n          ]",
+                            Module = "inventario.js",
+                            Order = 2,
+                            ProjectId = 1
+                        },
+                        new
+                        {
+                            Id = 103,
+                            ExpectedJson = "{\n            \"flecha\": 6\n          }",
+                            FunctionName = "removerItem",
+                            InputJson = "[\n            {\n              \"flecha\": 10\n            },\n            \"flecha\",\n            4\n          ]",
+                            Module = "inventario.js",
+                            Order = 3,
+                            ProjectId = 1
+                        },
+                        new
+                        {
+                            Id = 104,
+                            ExpectedJson = "{\n            \"arco\": 1\n          }",
+                            FunctionName = "removerItem",
+                            InputJson = "[\n            {\n              \"flecha\": 3,\n              \"arco\": 1\n            },\n            \"flecha\",\n            3\n          ]",
+                            Module = "inventario.js",
+                            Order = 4,
+                            ProjectId = 1
+                        },
+                        new
+                        {
+                            Id = 105,
+                            ExpectedJson = "10",
+                            FunctionName = "totalItens",
+                            InputJson = "[\n            {\n              \"flecha\": 3,\n              \"arco\": 1,\n              \"poção\": 6\n            }\n          ]",
+                            Module = "inventario.js",
+                            Order = 5,
+                            ProjectId = 1
+                        },
+                        new
+                        {
+                            Id = 106,
+                            ExpectedJson = "0",
+                            FunctionName = "totalItens",
+                            InputJson = "[\n            {}\n          ]",
+                            Module = "inventario.js",
+                            Order = 6,
+                            ProjectId = 1
+                        },
+                        new
+                        {
+                            Id = 107,
+                            ExpectedJson = "\"poção\"",
+                            FunctionName = "itemMaisComum",
+                            InputJson = "[\n            {\n              \"flecha\": 3,\n              \"arco\": 1,\n              \"poção\": 6\n            }\n          ]",
+                            Module = "inventario.js",
+                            Order = 7,
+                            ProjectId = 1
+                        },
+                        new
+                        {
+                            Id = 108,
+                            ExpectedJson = "null",
+                            FunctionName = "itemMaisComum",
+                            InputJson = "[\n            {}\n          ]",
+                            Module = "inventario.js",
+                            Order = 8,
+                            ProjectId = 1
+                        },
+                        new
+                        {
+                            Id = 201,
+                            ExpectedJson = "25",
+                            FunctionName = "danoBase",
+                            InputJson = "[\n            30,\n            10\n          ]",
+                            Module = "dano.js",
+                            Order = 1,
+                            ProjectId = 2
+                        },
+                        new
+                        {
+                            Id = 202,
+                            ExpectedJson = "1",
+                            FunctionName = "danoBase",
+                            InputJson = "[\n            5,\n            40\n          ]",
+                            Module = "dano.js",
+                            Order = 2,
+                            ProjectId = 2
+                        },
+                        new
+                        {
+                            Id = 203,
+                            ExpectedJson = "1.5",
+                            FunctionName = "multiplicador",
+                            InputJson = "[\n            \"fogo\",\n            \"gelo\"\n          ]",
+                            Module = "dano.js",
+                            Order = 3,
+                            ProjectId = 2
+                        },
+                        new
+                        {
+                            Id = 204,
+                            ExpectedJson = "2.4",
+                            FunctionName = "multiplicador",
+                            InputJson = "[\n            \"gelo\",\n            \"gelo\"\n          ]",
+                            Module = "dano.js",
+                            Order = 4,
+                            ProjectId = 2
+                        },
+                        new
+                        {
+                            Id = 205,
+                            ExpectedJson = "38",
+                            FunctionName = "danoFinal",
+                            InputJson = "[\n            30,\n            10,\n            \"fogo\",\n            \"gelo\",\n            false\n          ]",
+                            Module = "dano.js",
+                            Order = 5,
+                            ProjectId = 2
+                        },
+                        new
+                        {
+                            Id = 206,
+                            ExpectedJson = "90",
+                            FunctionName = "danoFinal",
+                            InputJson = "[\n            30,\n            10,\n            \"gelo\",\n            \"gelo\",\n            true\n          ]",
+                            Module = "dano.js",
+                            Order = 6,
+                            ProjectId = 2
+                        },
+                        new
+                        {
+                            Id = 207,
+                            ExpectedJson = "4",
+                            FunctionName = "golpesParaDerrotar",
+                            InputJson = "[\n            100,\n            30\n          ]",
+                            Module = "dano.js",
+                            Order = 7,
+                            ProjectId = 2
+                        },
+                        new
+                        {
+                            Id = 208,
+                            ExpectedJson = "-1",
+                            FunctionName = "golpesParaDerrotar",
+                            InputJson = "[\n            100,\n            0\n          ]",
+                            Module = "dano.js",
+                            Order = 8,
+                            ProjectId = 2
+                        },
+                        new
+                        {
+                            Id = 301,
+                            ExpectedJson = "[\n            [\n              \"Ana\",\n              10\n            ]\n          ]",
+                            FunctionName = "registrar",
+                            InputJson = "[\n            [],\n            \"Ana\",\n            10\n          ]",
+                            Module = "placar.js",
+                            Order = 1,
+                            ProjectId = 3
+                        },
+                        new
+                        {
+                            Id = 302,
+                            ExpectedJson = "[\n            [\n              \"Ana\",\n              10\n            ],\n            [\n              \"Bia\",\n              11\n            ]\n          ]",
+                            FunctionName = "registrar",
+                            InputJson = "[\n            [\n              [\n                \"Ana\",\n                10\n              ],\n              [\n                \"Bia\",\n                4\n              ]\n            ],\n            \"Bia\",\n            7\n          ]",
+                            Module = "placar.js",
+                            Order = 2,
+                            ProjectId = 3
+                        },
+                        new
+                        {
+                            Id = 303,
+                            ExpectedJson = "[\n            [\n              \"Ana\",\n              10\n            ],\n            [\n              \"Bia\",\n              5\n            ],\n            [\n              \"Caio\",\n              5\n            ]\n          ]",
+                            FunctionName = "ranking",
+                            InputJson = "[\n            [\n              [\n                \"Caio\",\n                5\n              ],\n              [\n                \"Ana\",\n                10\n              ],\n              [\n                \"Bia\",\n                5\n              ]\n            ]\n          ]",
+                            Module = "placar.js",
+                            Order = 3,
+                            ProjectId = 3
+                        },
+                        new
+                        {
+                            Id = 304,
+                            ExpectedJson = "\"Ana\"",
+                            FunctionName = "lider",
+                            InputJson = "[\n            [\n              [\n                \"Caio\",\n                5\n              ],\n              [\n                \"Ana\",\n                10\n              ],\n              [\n                \"Bia\",\n                5\n              ]\n            ]\n          ]",
+                            Module = "placar.js",
+                            Order = 4,
+                            ProjectId = 3
+                        },
+                        new
+                        {
+                            Id = 305,
+                            ExpectedJson = "null",
+                            FunctionName = "lider",
+                            InputJson = "[\n            []\n          ]",
+                            Module = "placar.js",
+                            Order = 5,
+                            ProjectId = 3
+                        },
+                        new
+                        {
+                            Id = 306,
+                            ExpectedJson = "10",
+                            FunctionName = "pontosDe",
+                            InputJson = "[\n            [\n              [\n                \"Ana\",\n                10\n              ]\n            ],\n            \"Ana\"\n          ]",
+                            Module = "placar.js",
+                            Order = 6,
+                            ProjectId = 3
+                        },
+                        new
+                        {
+                            Id = 307,
+                            ExpectedJson = "0",
+                            FunctionName = "pontosDe",
+                            InputJson = "[\n            [\n              [\n                \"Ana\",\n                10\n              ]\n            ],\n            \"Zé\"\n          ]",
+                            Module = "placar.js",
+                            Order = 7,
+                            ProjectId = 3
+                        },
+                        new
+                        {
+                            Id = 401,
+                            ExpectedJson = "120",
+                            FunctionName = "precoDe",
+                            InputJson = "[\n            \"espada\"\n          ]",
+                            Module = "precos.js",
+                            Order = 1,
+                            ProjectId = 4
+                        },
+                        new
+                        {
+                            Id = 402,
+                            ExpectedJson = "0",
+                            FunctionName = "precoDe",
+                            InputJson = "[\n            \"martelo\"\n          ]",
+                            Module = "precos.js",
+                            Order = 2,
+                            ProjectId = 4
+                        },
+                        new
+                        {
+                            Id = 403,
+                            ExpectedJson = "180",
+                            FunctionName = "comDesconto",
+                            InputJson = "[\n            200,\n            10\n          ]",
+                            Module = "precos.js",
+                            Order = 3,
+                            ProjectId = 4
+                        },
+                        new
+                        {
+                            Id = 404,
+                            ExpectedJson = "200",
+                            FunctionName = "subtotal",
+                            InputJson = "[\n            [\n              [\n                \"espada\",\n                1\n              ],\n              [\n                \"botas\",\n                2\n              ]\n            ]\n          ]",
+                            Module = "carrinho.js",
+                            Order = 4,
+                            ProjectId = 4
+                        },
+                        new
+                        {
+                            Id = 405,
+                            ExpectedJson = "15",
+                            FunctionName = "descontoPorVolume",
+                            InputJson = "[\n            12\n          ]",
+                            Module = "carrinho.js",
+                            Order = 5,
+                            ProjectId = 4
+                        },
+                        new
+                        {
+                            Id = 406,
+                            ExpectedJson = "10",
+                            FunctionName = "descontoPorVolume",
+                            InputJson = "[\n            6\n          ]",
+                            Module = "carrinho.js",
+                            Order = 6,
+                            ProjectId = 4
+                        },
+                        new
+                        {
+                            Id = 407,
+                            ExpectedJson = "0",
+                            FunctionName = "descontoPorVolume",
+                            InputJson = "[\n            2\n          ]",
+                            Module = "carrinho.js",
+                            Order = 7,
+                            ProjectId = 4
+                        },
+                        new
+                        {
+                            Id = 408,
+                            ExpectedJson = "270",
+                            FunctionName = "total",
+                            InputJson = "[\n            [\n              [\n                \"elmo\",\n                5\n              ]\n            ],\n            \"\"\n          ]",
+                            Module = "carrinho.js",
+                            Order = 8,
+                            ProjectId = 4
+                        },
+                        new
+                        {
+                            Id = 409,
+                            ExpectedJson = "110",
+                            FunctionName = "total",
+                            InputJson = "[\n            [\n              [\n                \"espada\",\n                1\n              ]\n            ],\n            \"FORJA10\"\n          ]",
+                            Module = "carrinho.js",
+                            Order = 9,
+                            ProjectId = 4
+                        },
+                        new
+                        {
+                            Id = 410,
+                            ExpectedJson = "466",
+                            FunctionName = "total",
+                            InputJson = "[\n            [\n              [\n                \"botas\",\n                10\n              ],\n              [\n                \"escudo\",\n                2\n              ]\n            ],\n            \"FORJA10\"\n          ]",
+                            Module = "carrinho.js",
+                            Order = 10,
+                            ProjectId = 4
+                        },
+                        new
+                        {
+                            Id = 501,
+                            ExpectedJson = "30",
+                            FunctionName = "recompensa",
+                            InputJson = "[\n            \"media\",\n            7\n          ]",
+                            Module = "recompensas.js",
+                            Order = 1,
+                            ProjectId = 5
+                        },
+                        new
+                        {
+                            Id = 502,
+                            ExpectedJson = "25",
+                            FunctionName = "recompensa",
+                            InputJson = "[\n            \"facil\",\n            22\n          ]",
+                            Module = "recompensas.js",
+                            Order = 2,
+                            ProjectId = 5
+                        },
+                        new
+                        {
+                            Id = 503,
+                            ExpectedJson = "0",
+                            FunctionName = "recompensa",
+                            InputJson = "[\n            \"lendaria\",\n            3\n          ]",
+                            Module = "recompensas.js",
+                            Order = 3,
+                            ProjectId = 5
+                        },
+                        new
+                        {
+                            Id = 504,
+                            ExpectedJson = "\"dificil\"",
+                            FunctionName = "melhorMissao",
+                            InputJson = "[\n            [\n              \"facil\",\n              \"dificil\",\n              \"media\"\n            ],\n            10\n          ]",
+                            Module = "recompensas.js",
+                            Order = 4,
+                            ProjectId = 5
+                        },
+                        new
+                        {
+                            Id = 505,
+                            ExpectedJson = "null",
+                            FunctionName = "melhorMissao",
+                            InputJson = "[\n            [],\n            10\n          ]",
+                            Module = "recompensas.js",
+                            Order = 5,
+                            ProjectId = 5
+                        },
+                        new
+                        {
+                            Id = 506,
+                            ExpectedJson = "[\n            [\n              \"Lobos\",\n              \"facil\",\n              true\n            ],\n            [\n              \"Dragão\",\n              \"dificil\",\n              false\n            ]\n          ]",
+                            FunctionName = "concluir",
+                            InputJson = "[\n            [\n              [\n                \"Lobos\",\n                \"facil\",\n                false\n              ],\n              [\n                \"Dragão\",\n                \"dificil\",\n                false\n              ]\n            ],\n            \"Lobos\"\n          ]",
+                            Module = "missoes.js",
+                            Order = 6,
+                            ProjectId = 5
+                        },
+                        new
+                        {
+                            Id = 507,
+                            ExpectedJson = "[\n            \"Dragão\"\n          ]",
+                            FunctionName = "pendentes",
+                            InputJson = "[\n            [\n              [\n                \"Lobos\",\n                \"facil\",\n                true\n              ],\n              [\n                \"Dragão\",\n                \"dificil\",\n                false\n              ]\n            ]\n          ]",
+                            Module = "missoes.js",
+                            Order = 7,
+                            ProjectId = 5
+                        },
+                        new
+                        {
+                            Id = 508,
+                            ExpectedJson = "90",
+                            FunctionName = "ouroGanho",
+                            InputJson = "[\n            [\n              [\n                \"Lobos\",\n                \"facil\",\n                true\n              ],\n              [\n                \"Dragão\",\n                \"dificil\",\n                true\n              ],\n              [\n                \"Ratos\",\n                \"facil\",\n                false\n              ]\n            ],\n            12\n          ]",
+                            Module = "missoes.js",
+                            Order = 8,
+                            ProjectId = 5
+                        },
+                        new
+                        {
+                            Id = 509,
+                            ExpectedJson = "0",
+                            FunctionName = "ouroGanho",
+                            InputJson = "[\n            [\n              [\n                \"Ratos\",\n                \"facil\",\n                false\n              ]\n            ],\n            12\n          ]",
+                            Module = "missoes.js",
+                            Order = 9,
+                            ProjectId = 5
+                        },
+                        new
+                        {
+                            Id = 601,
+                            ExpectedJson = "true",
+                            FunctionName = "dentro",
+                            InputJson = "[\n            [\n              \"...\",\n              \"...\"\n            ],\n            1,\n            2\n          ]",
+                            Module = "grade.js",
+                            Order = 1,
+                            ProjectId = 6
+                        },
+                        new
+                        {
+                            Id = 602,
+                            ExpectedJson = "false",
+                            FunctionName = "dentro",
+                            InputJson = "[\n            [\n              \"...\",\n              \"...\"\n            ],\n            2,\n            0\n          ]",
+                            Module = "grade.js",
+                            Order = 2,
+                            ProjectId = 6
+                        },
+                        new
+                        {
+                            Id = 603,
+                            ExpectedJson = "false",
+                            FunctionName = "livre",
+                            InputJson = "[\n            [\n              \".#.\",\n              \"...\"\n            ],\n            0,\n            1\n          ]",
+                            Module = "grade.js",
+                            Order = 3,
+                            ProjectId = 6
+                        },
+                        new
+                        {
+                            Id = 604,
+                            ExpectedJson = "[\n            [\n              2,\n              1\n            ],\n            [\n              1,\n              0\n            ],\n            [\n              1,\n              2\n            ]\n          ]",
+                            FunctionName = "vizinhos",
+                            InputJson = "[\n            [\n              \".#.\",\n              \"...\",\n              \"...\"\n            ],\n            1,\n            1\n          ]",
+                            Module = "grade.js",
+                            Order = 4,
+                            ProjectId = 6
+                        },
+                        new
+                        {
+                            Id = 605,
+                            ExpectedJson = "5",
+                            FunctionName = "menorCaminho",
+                            InputJson = "[\n            [\n              \"....\",\n              \".##.\",\n              \"....\"\n            ],\n            [\n              0,\n              0\n            ],\n            [\n              2,\n              3\n            ]\n          ]",
+                            Module = "caminho.js",
+                            Order = 5,
+                            ProjectId = 6
+                        },
+                        new
+                        {
+                            Id = 606,
+                            ExpectedJson = "-1",
+                            FunctionName = "menorCaminho",
+                            InputJson = "[\n            [\n              \".#.\",\n              \"##.\",\n              \"...\"\n            ],\n            [\n              0,\n              0\n            ],\n            [\n              2,\n              2\n            ]\n          ]",
+                            Module = "caminho.js",
+                            Order = 6,
+                            ProjectId = 6
+                        },
+                        new
+                        {
+                            Id = 607,
+                            ExpectedJson = "-1",
+                            FunctionName = "menorCaminho",
+                            InputJson = "[\n            [\n              \"#..\"\n            ],\n            [\n              0,\n              0\n            ],\n            [\n              0,\n              2\n            ]\n          ]",
+                            Module = "caminho.js",
+                            Order = 7,
+                            ProjectId = 6
+                        },
+                        new
+                        {
+                            Id = 608,
+                            ExpectedJson = "0",
+                            FunctionName = "menorCaminho",
+                            InputJson = "[\n            [\n              \"..\",\n              \"..\"\n            ],\n            [\n              1,\n              1\n            ],\n            [\n              1,\n              1\n            ]\n          ]",
+                            Module = "caminho.js",
+                            Order = 8,
+                            ProjectId = 6
+                        },
+                        new
+                        {
+                            Id = 701,
+                            ExpectedJson = "[\n            4,\n            5,\n            1,\n            5,\n            3\n          ]",
+                            FunctionName = "rolagens",
+                            InputJson = "[\n            42,\n            6,\n            5\n          ]",
+                            Module = "src/util/dados.js",
+                            Order = 1,
+                            ProjectId = 7
+                        },
+                        new
+                        {
+                            Id = 702,
+                            ExpectedJson = "[\n            17,\n            1,\n            1\n          ]",
+                            FunctionName = "rolagens",
+                            InputJson = "[\n            7,\n            20,\n            3\n          ]",
+                            Module = "src/util/dados.js",
+                            Order = 2,
+                            ProjectId = 7
+                        },
+                        new
+                        {
+                            Id = 703,
+                            ExpectedJson = "[\n            \"Lia\",\n            18,\n            30,\n            8,\n            3\n          ]",
+                            FunctionName = "receberDano",
+                            InputJson = "[\n            [\n              \"Lia\",\n              30,\n              30,\n              8,\n              3\n            ],\n            12\n          ]",
+                            Module = "src/personagem.js",
+                            Order = 3,
+                            ProjectId = 7
+                        },
+                        new
+                        {
+                            Id = 704,
+                            ExpectedJson = "[\n            \"Lia\",\n            0,\n            30,\n            8,\n            3\n          ]",
+                            FunctionName = "receberDano",
+                            InputJson = "[\n            [\n              \"Lia\",\n              5,\n              30,\n              8,\n              3\n            ],\n            12\n          ]",
+                            Module = "src/personagem.js",
+                            Order = 4,
+                            ProjectId = 7
+                        },
+                        new
+                        {
+                            Id = 705,
+                            ExpectedJson = "[\n            \"Lia\",\n            30,\n            30,\n            8,\n            3\n          ]",
+                            FunctionName = "curar",
+                            InputJson = "[\n            [\n              \"Lia\",\n              10,\n              30,\n              8,\n              3\n            ],\n            50\n          ]",
+                            Module = "src/personagem.js",
+                            Order = 5,
+                            ProjectId = 7
+                        },
+                        new
+                        {
+                            Id = 706,
+                            ExpectedJson = "false",
+                            FunctionName = "estaVivo",
+                            InputJson = "[\n            [\n              \"Lia\",\n              0,\n              30,\n              8,\n              3\n            ]\n          ]",
+                            Module = "src/personagem.js",
+                            Order = 6,
+                            ProjectId = 7
+                        },
+                        new
+                        {
+                            Id = 707,
+                            ExpectedJson = "7",
+                            FunctionName = "calcularDano",
+                            InputJson = "[\n            [\n              \"Lia\",\n              30,\n              30,\n              8,\n              3\n            ],\n            [\n              \"Orc\",\n              40,\n              40,\n              6,\n              5\n            ],\n            4\n          ]",
+                            Module = "src/combate.js",
+                            Order = 7,
+                            ProjectId = 7
+                        },
+                        new
+                        {
+                            Id = 708,
+                            ExpectedJson = "18",
+                            FunctionName = "calcularDano",
+                            InputJson = "[\n            [\n              \"Lia\",\n              30,\n              30,\n              8,\n              3\n            ],\n            [\n              \"Orc\",\n              40,\n              40,\n              6,\n              5\n            ],\n            6\n          ]",
+                            Module = "src/combate.js",
+                            Order = 8,
+                            ProjectId = 7
+                        },
+                        new
+                        {
+                            Id = 709,
+                            ExpectedJson = "1",
+                            FunctionName = "calcularDano",
+                            InputJson = "[\n            [\n              \"Lia\",\n              30,\n              30,\n              2,\n              3\n            ],\n            [\n              \"Golem\",\n              90,\n              90,\n              9,\n              9\n            ],\n            1\n          ]",
+                            Module = "src/combate.js",
+                            Order = 9,
+                            ProjectId = 7
+                        },
+                        new
+                        {
+                            Id = 710,
+                            ExpectedJson = "[\n            \"Orc\",\n            5\n          ]",
+                            FunctionName = "batalhar",
+                            InputJson = "[\n            [\n              \"Lia\",\n              30,\n              30,\n              8,\n              3\n            ],\n            [\n              \"Orc\",\n              40,\n              40,\n              6,\n              5\n            ],\n            42\n          ]",
+                            Module = "src/combate.js",
+                            Order = 10,
+                            ProjectId = 7
+                        },
+                        new
+                        {
+                            Id = 711,
+                            ExpectedJson = "[\n            \"Golem\",\n            4\n          ]",
+                            FunctionName = "batalhar",
+                            InputJson = "[\n            [\n              \"Lia\",\n              30,\n              30,\n              8,\n              3\n            ],\n            [\n              \"Golem\",\n              90,\n              90,\n              9,\n              9\n            ],\n            7\n          ]",
+                            Module = "src/combate.js",
+                            Order = 11,
+                            ProjectId = 7
+                        },
+                        new
+                        {
+                            Id = 801,
+                            ExpectedJson = "[\n            \"Rui\",\n            150,\n            [\n              [\n                \"deposito\",\n                50\n              ]\n            ]\n          ]",
+                            FunctionName = "depositar",
+                            InputJson = "[\n            [\n              \"Rui\",\n              100,\n              []\n            ],\n            50\n          ]",
+                            Module = "src/conta.js",
+                            Order = 1,
+                            ProjectId = 8
+                        },
+                        new
+                        {
+                            Id = 802,
+                            ExpectedJson = "[\n            \"Rui\",\n            70,\n            [\n              [\n                \"deposito\",\n                100\n              ],\n              [\n                \"saque\",\n                30\n              ]\n            ]\n          ]",
+                            FunctionName = "sacar",
+                            InputJson = "[\n            [\n              \"Rui\",\n              100,\n              [\n                [\n                  \"deposito\",\n                  100\n                ]\n              ]\n            ],\n            30\n          ]",
+                            Module = "src/conta.js",
+                            Order = 2,
+                            ProjectId = 8
+                        },
+                        new
+                        {
+                            Id = 803,
+                            ExpectedJson = "false",
+                            FunctionName = "podeSacar",
+                            InputJson = "[\n            [\n              \"Rui\",\n              100,\n              []\n            ],\n            150\n          ]",
+                            Module = "src/conta.js",
+                            Order = 3,
+                            ProjectId = 8
+                        },
+                        new
+                        {
+                            Id = 804,
+                            ExpectedJson = "true",
+                            FunctionName = "podeSacar",
+                            InputJson = "[\n            [\n              \"Rui\",\n              100,\n              []\n            ],\n            100\n          ]",
+                            Module = "src/conta.js",
+                            Order = 4,
+                            ProjectId = 8
+                        },
+                        new
+                        {
+                            Id = 805,
+                            ExpectedJson = "[\n            \"Rui\",\n            55,\n            [\n              [\n                \"deposito\",\n                80\n              ],\n              [\n                \"saque\",\n                30\n              ],\n              [\n                \"deposito\",\n                5\n              ]\n            ]\n          ]",
+                            FunctionName = "aplicar",
+                            InputJson = "[\n            [\n              \"Rui\",\n              0,\n              []\n            ],\n            [\n              [\n                \"deposito\",\n                80\n              ],\n              [\n                \"saque\",\n                30\n              ],\n              [\n                \"deposito\",\n                5\n              ]\n            ]\n          ]",
+                            Module = "src/transacoes.js",
+                            Order = 5,
+                            ProjectId = 8
+                        },
+                        new
+                        {
+                            Id = 806,
+                            ExpectedJson = "[\n            [\n              \"Rui\",\n              40,\n              [\n                [\n                  \"saque\",\n                  60\n                ]\n              ]\n            ],\n            [\n              \"Eva\",\n              70,\n              [\n                [\n                  \"deposito\",\n                  60\n                ]\n              ]\n            ]\n          ]",
+                            FunctionName = "transferir",
+                            InputJson = "[\n            [\n              \"Rui\",\n              100,\n              []\n            ],\n            [\n              \"Eva\",\n              10,\n              []\n            ],\n            60\n          ]",
+                            Module = "src/transacoes.js",
+                            Order = 6,
+                            ProjectId = 8
+                        },
+                        new
+                        {
+                            Id = 807,
+                            ExpectedJson = "[\n            [\n              \"Rui\",\n              100,\n              []\n            ],\n            [\n              \"Eva\",\n              10,\n              []\n            ]\n          ]",
+                            FunctionName = "transferir",
+                            InputJson = "[\n            [\n              \"Rui\",\n              100,\n              []\n            ],\n            [\n              \"Eva\",\n              10,\n              []\n            ],\n            500\n          ]",
+                            Module = "src/transacoes.js",
+                            Order = 7,
+                            ProjectId = 8
+                        },
+                        new
+                        {
+                            Id = 808,
+                            ExpectedJson = "[\n            \"Eva\",\n            85,\n            30,\n            55\n          ]",
+                            FunctionName = "resumo",
+                            InputJson = "[\n            [\n              \"Eva\",\n              55,\n              [\n                [\n                  \"deposito\",\n                  80\n                ],\n                [\n                  \"saque\",\n                  30\n                ],\n                [\n                  \"deposito\",\n                  5\n                ]\n              ]\n            ]\n          ]",
+                            Module = "src/relatorios/extrato.js",
+                            Order = 8,
+                            ProjectId = 8
+                        },
+                        new
+                        {
+                            Id = 809,
+                            ExpectedJson = "30",
+                            FunctionName = "totalPorTipo",
+                            InputJson = "[\n            [\n              \"Eva\",\n              55,\n              [\n                [\n                  \"deposito\",\n                  80\n                ],\n                [\n                  \"saque\",\n                  30\n                ]\n              ]\n            ],\n            \"saque\"\n          ]",
+                            Module = "src/relatorios/extrato.js",
+                            Order = 9,
+                            ProjectId = 8
+                        },
+                        new
+                        {
+                            Id = 810,
+                            ExpectedJson = "1331",
+                            FunctionName = "juros",
+                            InputJson = "[\n            1000,\n            10,\n            3\n          ]",
+                            Module = "src/relatorios/extrato.js",
+                            Order = 10,
+                            ProjectId = 8
+                        },
+                        new
+                        {
+                            Id = 811,
+                            ExpectedJson = "1000",
+                            FunctionName = "juros",
+                            InputJson = "[\n            1000,\n            10,\n            0\n          ]",
+                            Module = "src/relatorios/extrato.js",
+                            Order = 11,
+                            ProjectId = 8
+                        },
+                        new
+                        {
+                            Id = 901,
+                            ExpectedJson = "465",
+                            FunctionName = "paraMinutos",
+                            InputJson = "[\n            \"07:45\"\n          ]",
+                            Module = "src/datas.js",
+                            Order = 1,
+                            ProjectId = 9
+                        },
+                        new
+                        {
+                            Id = 902,
+                            ExpectedJson = "\"09:05\"",
+                            FunctionName = "paraHorario",
+                            InputJson = "[\n            545\n          ]",
+                            Module = "src/datas.js",
+                            Order = 2,
+                            ProjectId = 9
+                        },
+                        new
+                        {
+                            Id = 903,
+                            ExpectedJson = "[\n            510,\n            555\n          ]",
+                            FunctionName = "intervalo",
+                            InputJson = "[\n            [\n              \"Espada\",\n              \"08:30\",\n              45\n            ]\n          ]",
+                            Module = "src/regras/conflitos.js",
+                            Order = 3,
+                            ProjectId = 9
+                        },
+                        new
+                        {
+                            Id = 904,
+                            ExpectedJson = "true",
+                            FunctionName = "conflitam",
+                            InputJson = "[\n            [\n              \"Espada\",\n              \"08:00\",\n              60\n            ],\n            [\n              \"Arco\",\n              \"08:30\",\n              30\n            ]\n          ]",
+                            Module = "src/regras/conflitos.js",
+                            Order = 4,
+                            ProjectId = 9
+                        },
+                        new
+                        {
+                            Id = 905,
+                            ExpectedJson = "false",
+                            FunctionName = "conflitam",
+                            InputJson = "[\n            [\n              \"Espada\",\n              \"08:00\",\n              60\n            ],\n            [\n              \"Arco\",\n              \"09:00\",\n              30\n            ]\n          ]",
+                            Module = "src/regras/conflitos.js",
+                            Order = 5,
+                            ProjectId = 9
+                        },
+                        new
+                        {
+                            Id = 906,
+                            ExpectedJson = "[\n            [\n              \"Arco\",\n              \"07:00\",\n              60\n            ],\n            [\n              \"Espada\",\n              \"09:00\",\n              60\n            ]\n          ]",
+                            FunctionName = "agendar",
+                            InputJson = "[\n            [\n              [\n                \"Espada\",\n                \"09:00\",\n                60\n              ]\n            ],\n            [\n              \"Arco\",\n              \"07:00\",\n              60\n            ]\n          ]",
+                            Module = "src/agenda.js",
+                            Order = 6,
+                            ProjectId = 9
+                        },
+                        new
+                        {
+                            Id = 907,
+                            ExpectedJson = "[\n            [\n              \"Espada\",\n              \"09:00\",\n              60\n            ]\n          ]",
+                            FunctionName = "agendar",
+                            InputJson = "[\n            [\n              [\n                \"Espada\",\n                \"09:00\",\n                60\n              ]\n            ],\n            [\n              \"Arco\",\n              \"09:30\",\n              30\n            ]\n          ]",
+                            Module = "src/agenda.js",
+                            Order = 7,
+                            ProjectId = 9
+                        },
+                        new
+                        {
+                            Id = 908,
+                            ExpectedJson = "\"09:30\"",
+                            FunctionName = "proximoHorarioLivre",
+                            InputJson = "[\n            [\n              [\n                \"Espada\",\n                \"08:00\",\n                60\n              ],\n              [\n                \"Arco\",\n                \"09:00\",\n                30\n              ]\n            ],\n            45,\n            \"08:15\"\n          ]",
+                            Module = "src/agenda.js",
+                            Order = 8,
+                            ProjectId = 9
+                        },
+                        new
+                        {
+                            Id = 909,
+                            ExpectedJson = "null",
+                            FunctionName = "proximoHorarioLivre",
+                            InputJson = "[\n            [\n              [\n                \"Vigília\",\n                \"00:00\",\n                1440\n              ]\n            ],\n            30,\n            \"06:00\"\n          ]",
+                            Module = "src/agenda.js",
+                            Order = 9,
+                            ProjectId = 9
+                        },
+                        new
+                        {
+                            Id = 910,
+                            ExpectedJson = "90",
+                            FunctionName = "minutosTreinados",
+                            InputJson = "[\n            [\n              [\n                \"Espada\",\n                \"08:00\",\n                60\n              ],\n              [\n                \"Arco\",\n                \"09:00\",\n                30\n              ]\n            ]\n          ]",
+                            Module = "src/agenda.js",
+                            Order = 10,
+                            ProjectId = 9
+                        });
+                });
+
+            modelBuilder.Entity("DevMania.Domain.Entities.FixVariant", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    b.Property<string>("BugsJson")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("Difficulty")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ProjectId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProjectId");
+
+                    b.ToTable("FixVariants", (string)null);
+                });
+
             modelBuilder.Entity("DevMania.Domain.Entities.GameModeSetting", b =>
                 {
                     b.Property<int>("Mode")
@@ -9499,11 +10613,14 @@ namespace DevMania.Infrastructure.Data.Migrations
                     b.Property<int>("Difficulty")
                         .HasColumnType("int");
 
-                    b.Property<int>("DuelProblemId")
+                    b.Property<int?>("DuelProblemId")
                         .HasColumnType("int");
 
                     b.Property<DateTime?>("EndedAt")
                         .HasColumnType("datetime(6)");
+
+                    b.Property<int?>("FixVariantId")
+                        .HasColumnType("int");
 
                     b.Property<int>("ProblemChanges")
                         .HasColumnType("int");
@@ -9518,8 +10635,12 @@ namespace DevMania.Infrastructure.Data.Migrations
 
                     b.HasIndex("DuelProblemId");
 
+                    b.HasIndex("FixVariantId");
+
                     b.ToTable("MatchRounds", null, t =>
                         {
+                            t.HasCheckConstraint("CK_MatchRounds_Challenge", "(`DuelProblemId` IS NOT NULL) + (`FixVariantId` IS NOT NULL) = 1");
+
                             t.HasCheckConstraint("CK_MatchRounds_Number", "`Number` BETWEEN 1 AND 3");
 
                             t.HasCheckConstraint("CK_MatchRounds_ProblemChanges", "`ProblemChanges` >= 0");
@@ -11341,7 +12462,10 @@ namespace DevMania.Infrastructure.Data.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("bigint");
 
-                    b.Property<int>("DuelProblemId")
+                    b.Property<int?>("DuelProblemId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("FixProjectId")
                         .HasColumnType("int");
 
                     b.Property<DateTime>("SeenAt")
@@ -11354,9 +12478,14 @@ namespace DevMania.Infrastructure.Data.Migrations
 
                     b.HasIndex("DuelProblemId");
 
+                    b.HasIndex("FixProjectId");
+
                     b.HasIndex("UserId", "SeenAt");
 
-                    b.ToTable("RecentChallenges", (string)null);
+                    b.ToTable("RecentChallenges", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_RecentChallenges_Challenge", "(`DuelProblemId` IS NOT NULL) + (`FixProjectId` IS NOT NULL) = 1");
+                        });
                 });
 
             modelBuilder.Entity("DevMania.Domain.Entities.Submission", b =>
@@ -11729,6 +12858,33 @@ namespace DevMania.Infrastructure.Data.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("DevMania.Domain.Entities.FixProjectFile", b =>
+                {
+                    b.HasOne("DevMania.Domain.Entities.FixProject", null)
+                        .WithMany("Files")
+                        .HasForeignKey("ProjectId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("DevMania.Domain.Entities.FixProjectTest", b =>
+                {
+                    b.HasOne("DevMania.Domain.Entities.FixProject", null)
+                        .WithMany("Tests")
+                        .HasForeignKey("ProjectId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("DevMania.Domain.Entities.FixVariant", b =>
+                {
+                    b.HasOne("DevMania.Domain.Entities.FixProject", null)
+                        .WithMany()
+                        .HasForeignKey("ProjectId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("DevMania.Domain.Entities.InventoryItem", b =>
                 {
                     b.HasOne("DevMania.Domain.Entities.Item", null)
@@ -11804,8 +12960,12 @@ namespace DevMania.Infrastructure.Data.Migrations
                     b.HasOne("DevMania.Domain.Entities.DuelProblem", null)
                         .WithMany()
                         .HasForeignKey("DuelProblemId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("DevMania.Domain.Entities.FixVariant", null)
+                        .WithMany()
+                        .HasForeignKey("FixVariantId")
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("DevMania.Domain.Entities.Match", null)
                         .WithMany("Rounds")
@@ -11965,8 +13125,12 @@ namespace DevMania.Infrastructure.Data.Migrations
                     b.HasOne("DevMania.Domain.Entities.DuelProblem", null)
                         .WithMany()
                         .HasForeignKey("DuelProblemId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.HasOne("DevMania.Domain.Entities.FixProject", null)
+                        .WithMany()
+                        .HasForeignKey("FixProjectId")
+                        .OnDelete(DeleteBehavior.Cascade);
 
                     b.HasOne("DevMania.Infrastructure.Identity.ApplicationUser", null)
                         .WithMany()
@@ -12047,6 +13211,13 @@ namespace DevMania.Infrastructure.Data.Migrations
 
             modelBuilder.Entity("DevMania.Domain.Entities.DuelProblem", b =>
                 {
+                    b.Navigation("Tests");
+                });
+
+            modelBuilder.Entity("DevMania.Domain.Entities.FixProject", b =>
+                {
+                    b.Navigation("Files");
+
                     b.Navigation("Tests");
                 });
 

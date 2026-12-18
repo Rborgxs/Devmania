@@ -59,24 +59,26 @@ public sealed class InMemoryRecentChallenges : IRecentChallengeRepository
 {
     public List<RecentChallenge> All { get; } = [];
 
-    public Task<IReadOnlyList<int>> GetRecentProblemIdsAsync(IEnumerable<Guid> userIds, int perUser, CancellationToken cancellationToken)
+    public Task<IReadOnlyList<int>> GetRecentProblemIdsAsync(IEnumerable<Guid> userIds, int perUser, CancellationToken cancellationToken,
+        GameMode mode = GameMode.Fit)
     {
         var ids = userIds.ToHashSet();
-        return Task.FromResult<IReadOnlyList<int>>(All.Where(r => ids.Contains(r.UserId))
+        return Task.FromResult<IReadOnlyList<int>>(All.Where(r => ids.Contains(r.UserId) && r.Mode == mode)
             .GroupBy(r => r.UserId)
             .SelectMany(g => g.OrderByDescending(r => r.SeenAt).Take(perUser))
-            .Select(r => r.DuelProblemId).Distinct().ToList());
+            .Select(r => r.ChallengeId).Distinct().ToList());
     }
 
-    public Task RecordAsync(Guid userId, IReadOnlyList<int> problemIds, DateTime seenAt, int keep, CancellationToken cancellationToken)
+    public Task RecordAsync(Guid userId, IReadOnlyList<int> problemIds, DateTime seenAt, int keep, CancellationToken cancellationToken,
+        GameMode mode = GameMode.Fit)
     {
         var offset = 0;
         foreach (var id in problemIds)
         {
-            All.Add(new RecentChallenge(userId, id, seenAt.AddTicks(offset++)));
+            All.Add(new RecentChallenge(userId, mode, id, seenAt.AddTicks(offset++)));
         }
 
-        var stale = All.Where(r => r.UserId == userId).OrderByDescending(r => r.SeenAt).Skip(keep).ToList();
+        var stale = All.Where(r => r.UserId == userId && r.Mode == mode).OrderByDescending(r => r.SeenAt).Skip(keep).ToList();
         All.RemoveAll(stale.Contains);
         return Task.CompletedTask;
     }
@@ -142,7 +144,11 @@ public sealed class ManualValidationScheduler : IValidationScheduler
     }
 }
 
-/// <summary>Sandbox falso do duelo: passa se o código contém "PASS"; "SYNTAX" vira erro de sintaxe.</summary>
+/// <summary>
+/// Sandbox falso do duelo: passa se o código contém "PASS"; "SYNTAX" vira erro de sintaxe.
+/// Projeto (Fix): o teste de id N passa se algum arquivo ainda contém a marca "TN" (a linha com a
+/// marca foi removida = o teste quebra), e "SYNTAX" em qualquer arquivo vira erro de sintaxe.
+/// </summary>
 public sealed class CodeMarkerSandbox : ISandboxClient
 {
     public List<SandboxRequest> Requests { get; } = [];
@@ -152,6 +158,21 @@ public sealed class CodeMarkerSandbox : ISandboxClient
     public Task<SandboxResult> RunAsync(SandboxRequest request, CancellationToken cancellationToken)
     {
         Requests.Add(request);
+        if (request.Files is { } files)
+        {
+            var all = string.Join("\n", files.Values);
+            if (all.Contains("SYNTAX"))
+            {
+                return Task.FromResult(new SandboxResult(SandboxStatus.CompileError, [], "SyntaxError (app.js, linha 1)"));
+            }
+
+            return Task.FromResult(new SandboxResult(SandboxStatus.Completed, request.Tests.Select(t =>
+            {
+                var passed = System.Text.RegularExpressions.Regex.IsMatch(all, $@"\bT{t.Id}\b");
+                return new SandboxTestResult(t.Id, passed, 1, passed ? ErrorType.None : ErrorType.WrongAnswer, null, null, []);
+            }).ToList(), null));
+        }
+
         if (request.Code.Contains("SYNTAX"))
         {
             return Task.FromResult(new SandboxResult(SandboxStatus.CompileError, [], "SyntaxError (linha 1)"));
@@ -163,4 +184,52 @@ public sealed class CodeMarkerSandbox : ISandboxClient
     }
 
     public Task<bool> IsHealthyAsync(CancellationToken cancellationToken) => Task.FromResult(true);
+}
+
+/// <summary>Projetos e variantes do Fix em memória. O id da variante é dado na gravação, como o banco faria.</summary>
+public sealed class InMemoryFixes : IFixRepository
+{
+    public List<FixProject> Projects { get; } = [];
+    public List<FixVariant> Variants { get; } = [];
+
+    public Task<IReadOnlyList<DuelProblemCandidate>> GetCandidatesAsync(Difficulty difficulty, CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<DuelProblemCandidate>>(Projects.Where(p => p.Difficulty == difficulty)
+            .Select(p => new DuelProblemCandidate(p.Id, p.League)).ToList());
+
+    public Task<FixProject?> GetProjectAsync(int id, CancellationToken cancellationToken) =>
+        Task.FromResult(Projects.SingleOrDefault(p => p.Id == id));
+
+    public Task<IReadOnlyList<(int ProjectId, Difficulty Difficulty, int Variants)>> GetStockAsync(CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<(int, Difficulty, int)>>(Projects.Select(p => (p.Id, p.Difficulty, Variants.Count(v => v.ProjectId == p.Id))).ToList());
+
+    public Task<IReadOnlyList<int>> GetVariantIdsAsync(int projectId, CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<int>>(Variants.Where(v => v.ProjectId == projectId).Select(v => v.Id).ToList());
+
+    public Task<FixVariant?> GetVariantAsync(int id, CancellationToken cancellationToken) =>
+        Task.FromResult(Variants.SingleOrDefault(v => v.Id == id));
+
+    public void Add(FixVariant variant)
+    {
+        typeof(FixVariant).GetProperty(nameof(FixVariant.Id))!.SetValue(variant, Variants.Count + 1);
+        Variants.Add(variant);
+    }
+
+    /// <summary>Projeto de teste: cada linha marcada com "Tn" é a única que faz o teste n passar.</summary>
+    public FixProject AddProject(int id, Difficulty difficulty, League league, IReadOnlyDictionary<string, string> files, params int[] testIds)
+    {
+        var project = new FixProject(id, $"Projeto {id}", "Conserte o projeto.", difficulty, league);
+        foreach (var (path, content) in files)
+        {
+            project.Files.Add(new FixProjectFile(id, path, content));
+        }
+
+        var order = 1;
+        foreach (var testId in testIds)
+        {
+            project.Tests.Add(new FixProjectTest(testId, id, order++, files.Keys.First(), "f", "[]", "1"));
+        }
+
+        Projects.Add(project);
+        return project;
+    }
 }

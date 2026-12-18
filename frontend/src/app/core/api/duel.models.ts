@@ -44,6 +44,8 @@ export interface DuelPlayerDto {
   roundsWon: number;
   skipsLeft: number;
   queuePosition: number | null;
+  /** Fix: bugs corrigidos no último envio validado da rodada. */
+  fixSolved: number;
 }
 
 /** Problema da rodada. Só os exemplos aparecem; os testes nunca saem do servidor. */
@@ -56,6 +58,30 @@ export interface DuelProblemView {
   examples: ExampleDto[];
   difficulty: Difficulty;
   testCount: number;
+}
+
+/** Arquivo do projeto do Fix, já sem as linhas removidas. */
+export interface FixFileDto {
+  path: string;
+  content: string;
+}
+
+/** Projeto da rodada do Fix: os testes ficam no servidor; o jogador vê o resultado de cada envio. */
+export interface FixRoundView {
+  variantId: number;
+  title: string;
+  description: string;
+  difficulty: Difficulty;
+  files: FixFileDto[];
+  totalBugs: number;
+  testCount: number;
+}
+
+/** Evento FixProgress: bugs corrigidos por um jogador (a barra de progresso dos dois). */
+export interface FixProgressEvent {
+  playerId: string;
+  solved: number;
+  total: number;
 }
 
 export interface SkipRequestDto {
@@ -88,11 +114,16 @@ export interface MatchStateDto {
   draft: string;
   chat: ChatMessageDto[];
   finished: boolean;
+  mode: GameMode;
+  /** Fix: o projeto da rodada (no Fit vem `problem`). */
+  fix: FixRoundView | null;
 }
 
 export interface RoundStartedDto {
   round: number;
-  problem: DuelProblemView;
+  /** No Fit vem `problem`; no Fix vem `fix`. */
+  problem: DuelProblemView | null;
+  fix?: FixRoundView | null;
   startedAt: string;
   deadline: string;
   serverTime: string;
@@ -224,6 +255,7 @@ export const DuelEvent = {
   ValidationResult: 'ValidationResult',
   ValidationFinished: 'ValidationFinished',
   ValidationDiscarded: 'ValidationDiscarded',
+  FixProgress: 'FixProgress',
   RoundWon: 'RoundWon',
   RoundUnsolved: 'RoundUnsolved',
   BotFinished: 'BotFinished',

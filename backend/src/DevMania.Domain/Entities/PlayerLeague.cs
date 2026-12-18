@@ -32,6 +32,18 @@ public class PlayerLeague
     }
 
     /// <summary>
+    /// Coloca o jogador numa divisão direto, sem colocação nem virada de semana. Só para a rota de
+    /// teste do Development (<c>/dev/players/league</c>), que libera Fix e Style localmente.
+    /// </summary>
+    public void ForceDivision(League league, int division)
+    {
+        LeagueRules.EnsureValid(league, division);
+        League = league;
+        Division = division;
+        PlacementDone = true;
+    }
+
+    /// <summary>
     /// Aplica o destino do fechamento da semana (seção 5.4): sobe ou desce uma divisão;
     /// <see cref="WeeklyOutcome.Stays"/> e <see cref="WeeklyOutcome.NotRanked"/> não mudam nada.
     /// Madeira 4 nunca desce (não há zona de rebaixamento em Madeira).

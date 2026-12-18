@@ -1,7 +1,7 @@
 <div class="duel-problem-panel">
   <div class="duel-problem-panel__tabs" role="tablist">
     <button type="button" role="tab" class="duel-problem-panel__tab" [class.duel-problem-panel__tab--active]="tab() === 'problem'"
-      [attr.aria-selected]="tab() === 'problem'" (click)="open('problem')">Problema</button>
+      [attr.aria-selected]="tab() === 'problem'" (click)="open('problem')">{{ session.isFix() ? 'Projeto' : 'Problema' }}</button>
     @if (session.isPlacement()) {
       <button type="button" role="tab" class="duel-problem-panel__tab" [class.duel-problem-panel__tab--active]="tab() === 'mentor'"
         [attr.aria-selected]="tab() === 'mentor'" (click)="open('mentor')">
@@ -18,7 +18,21 @@
 
   @switch (tab()) {
     @case ('problem') {
-      @if (session.problem(); as problem) {
+      @if (session.fix(); as fix) {
+        <span class="duel-problem-panel__label">{{ fixDifficulty() }} · {{ fix.totalBugs }} bugs · {{ fix.files.length }} {{ fix.files.length === 1 ? 'arquivo' : 'arquivos' }}</span>
+        <h2 class="duel-problem-panel__title">{{ fix.title }}</h2>
+        <p class="duel-problem-panel__description">{{ fix.description }}</p>
+
+        <section class="duel-problem-panel__section">
+          <h3 class="duel-problem-panel__heading">Como vencer</h3>
+          <p class="duel-problem-panel__description">
+            {{ fix.totalBugs }} linhas foram removidas do projeto. Cada envio roda os {{ fix.testCount }} testes no servidor;
+            a barra mostra quantos bugs já estão corrigidos. Vence a rodada quem fizer todos os testes passarem primeiro.
+          </p>
+        </section>
+
+        <p class="duel-problem-panel__note">Vale qualquer correção que faça os testes passarem, não só a linha original.</p>
+      } @else if (session.problem(); as problem) {
         <span class="duel-problem-panel__label">{{ difficulty() }} · {{ problem.testCount }} testes</span>
         <h2 class="duel-problem-panel__title">{{ problem.title }}</h2>
         <p class="duel-problem-panel__description">{{ problem.description }}</p>

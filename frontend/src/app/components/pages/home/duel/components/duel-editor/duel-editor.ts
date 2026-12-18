@@ -29,11 +29,24 @@ export class DuelEditor {
 
   readonly opponentName = computed(() => this.session.opponent()?.displayName ?? 'Adversário');
 
+  /** Fix: bugs corrigidos de cada um (o adversário aparece só como número, seção 9.2). */
+  readonly progressBars = computed(() => {
+    const total = this.session.fixTotal();
+    const percent = (solved: number) => (total > 0 ? Math.round((solved / total) * 100) : 0);
+    const me = this.session.me()?.fixSolved ?? 0;
+    const opponent = this.session.opponent()?.fixSolved ?? 0;
+    return [
+      { label: 'Você', solved: me, total, percent: percent(me), mine: true },
+      { label: this.opponentName(), solved: opponent, total, percent: percent(opponent), mine: false }
+    ];
+  });
+
   /** Linha de estado da fila de validação única da partida. */
   readonly queueLine = computed(() => {
     const validating = this.session.validating();
     const mine = this.session.mySubmission();
-    if (mine.kind === 'validating') return 'Seu código está sendo testado…';
+    if (mine.kind === 'validating') return this.session.isFix() ? 'Seu projeto está sendo testado…' : 'Seu código está sendo testado…';
+    if (this.session.isFix()) return null;
     if (mine.kind === 'queued') {
       return validating && validating !== this.session.you()
         ? `Na fila (posição ${mine.position}). ${this.opponentName()} está sendo testado agora.`

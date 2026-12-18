@@ -65,8 +65,9 @@ services:
         aliases:
           - ${STACK:?defina STACK (staging ou production)}-api
 
-  # Jobs do Quartz.NET (seção 7.3), como o fechamento semanal das ligas. Só na rede interna, sem
-  # porta. O Workers é um Generic Host: lê DOTNET_ENVIRONMENT, não ASPNETCORE_ENVIRONMENT.
+  # Jobs do Quartz.NET (seção 7.3): o fechamento semanal das ligas e o estoque de variantes do Fix,
+  # que roda os testes no Piston (por isso o Workers também entra na rede "edge", sem porta e sem
+  # apelido). O Workers é um Generic Host: lê DOTNET_ENVIRONMENT, não ASPNETCORE_ENVIRONMENT.
   # O deploy.sh só o sobe depois do migrate. As tabelas QRTZ_ o próprio Quartz cria na primeira subida.
   workers:
     image: ${WORKERS_IMAGE:?defina WORKERS_IMAGE no .env}
@@ -77,8 +78,10 @@ services:
     environment:
       <<: *api-environment
       DOTNET_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT}
+      Sandbox__BaseUrl: http://piston:2000
     networks:
       - internal
+      - edge
 
   # Migrations do EF Core (seção 15.4): o pipeline envia o migration bundle (efbundle) e o
   # deploy.sh roda `docker compose run --rm migrate` antes de subir a nova API.

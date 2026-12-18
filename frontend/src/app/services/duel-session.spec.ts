@@ -3,7 +3,7 @@ import { DuelSession, DuelVisualEvent } from './duel-session';
 import { WalletService } from './wallet';
 import { REALTIME_CHANNEL_FACTORY } from '../core/realtime/realtime-channel';
 import { FakeRealtimeChannel } from '../testing/fake-realtime-channel';
-import { DuelProblemView, MatchRewardDto, MatchStateDto } from '../core/api/duel.models';
+import { DuelProblemView, FixRoundView, MatchRewardDto, MatchStateDto } from '../core/api/duel.models';
 
 const ME = '11111111-1111-1111-1111-111111111111';
 const OPP = '22222222-2222-2222-2222-222222222222';
@@ -23,6 +23,21 @@ function problem(id: number, starter = `function solve${id}() {}`): DuelProblemV
   };
 }
 
+function project(variantId = 7): FixRoundView {
+  return {
+    variantId,
+    title: 'Loja do ferreiro',
+    description: 'Conserte o carrinho.',
+    difficulty: 'Medium',
+    files: [
+      { path: 'precos.js', content: 'const a = 1;' },
+      { path: 'carrinho.js', content: 'const b = 2;' }
+    ],
+    totalBugs: 3,
+    testCount: 10
+  };
+}
+
 function iso(ms: number): string {
   return new Date(ms).toISOString();
 }
@@ -37,8 +52,8 @@ function state(overrides: Partial<MatchStateDto> = {}): MatchStateDto {
     round: 1,
     maxRounds: 3,
     players: [
-      { userId: ME, displayName: 'Eu', avatarUrl: null, isBot: false, connected: true, roundsWon: 0, skipsLeft: 2, queuePosition: null },
-      { userId: OPP, displayName: 'Rival', avatarUrl: null, isBot: false, connected: true, roundsWon: 0, skipsLeft: 2, queuePosition: null }
+      { userId: ME, displayName: 'Eu', avatarUrl: null, isBot: false, connected: true, roundsWon: 0, skipsLeft: 2, queuePosition: null, fixSolved: 0 },
+      { userId: OPP, displayName: 'Rival', avatarUrl: null, isBot: false, connected: true, roundsWon: 0, skipsLeft: 2, queuePosition: null, fixSolved: 0 }
     ],
     problem: problem(1),
     roundStartedAt: iso(NOW),
@@ -48,6 +63,8 @@ function state(overrides: Partial<MatchStateDto> = {}): MatchStateDto {
     draft: '',
     chat: [],
     finished: false,
+    mode: 'Fit',
+    fix: null,
     ...overrides
   };
 }
@@ -311,5 +328,73 @@ describe('DuelSession', () => {
     await connect();
     await session.forfeit();
     expect(channel.calls('Forfeit')[0].args).toEqual([MATCH]);
+  });
+
+  describe('Fix', () => {
+    const fixState = (overrides: Partial<MatchStateDto> = {}) =>
+      state({ mode: 'Fix', problem: null, fix: project(), league: 'Safira', ...overrides });
+
+    it('opens the first file and sends the whole project as JSON', async () => {
+      await connect(fixState());
+
+      expect(session.isFix()).toBe(true);
+      expect(session.isLive()).toBe(true);
+      expect(session.filePaths()).toEqual(['carrinho.js', 'precos.js']);
+      expect(session.activeFile()).toBe('carrinho.js');
+      expect(session.editorValue()).toBe('const b = 2;');
+
+      session.updateCode('const b = 3;');
+      expect(JSON.parse(session.code())).toEqual({ 'precos.js': 'const a = 1;', 'carrinho.js': 'const b = 3;' });
+    });
+
+    it('switches files and reloads the editor', async () => {
+      await connect(fixState());
+      const version = session.codeVersion();
+
+      session.selectFile('precos.js');
+
+      expect(session.editorValue()).toBe('const a = 1;');
+      expect(session.codeVersion()).toBe(version + 1);
+    });
+
+    it('restores the saved draft when it has the same files', async () => {
+      const draft = JSON.stringify({ 'precos.js': 'editado', 'carrinho.js': 'const b = 2;' });
+      await connect(fixState({ draft }));
+
+      session.selectFile('precos.js');
+      expect(session.editorValue()).toBe('editado');
+    });
+
+    it('ignores a draft from another project', async () => {
+      await connect(fixState({ draft: JSON.stringify({ 'outro.js': 'x' }) }));
+      expect(JSON.parse(session.code())).toEqual({ 'precos.js': 'const a = 1;', 'carrinho.js': 'const b = 2;' });
+    });
+
+    it('submits without a queue and shows each player progress', async () => {
+      await connect(fixState());
+      channel.respond('Submit', () => undefined);
+
+      await session.submit();
+      expect(session.mySubmission().kind).toBe('validating');
+      expect(channel.calls('Submit')[0].args).toEqual([MATCH, session.code()]);
+
+      channel.emit('FixProgress', { playerId: OPP, solved: 2, total: 3 });
+      expect(session.opponent()?.fixSolved).toBe(2);
+      expect(session.me()?.fixSolved).toBe(0);
+    });
+
+    it('a new round loads the new project and resets the progress', async () => {
+      await connect(fixState());
+      channel.emit('FixProgress', { playerId: ME, solved: 1, total: 3 });
+
+      channel.emit('RoundStarted', {
+        round: 2, problem: null, fix: { ...project(8), files: [{ path: 'novo.js', content: 'x' }] },
+        startedAt: iso(NOW), deadline: iso(NOW + 600_000), serverTime: iso(NOW), reason: 'NewRound', score: { [ME]: 1, [OPP]: 0 }
+      });
+
+      expect(session.fix()?.variantId).toBe(8);
+      expect(session.filePaths()).toEqual(['novo.js']);
+      expect(session.me()?.fixSolved).toBe(0);
+    });
   });
 });

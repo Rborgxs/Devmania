@@ -20,9 +20,23 @@ public sealed class LocalNodeCollection
     public const string Name = "local-node";
 }
 
+/// <summary>[Theory] que é pulado quando a máquina não tem Node.js no PATH.</summary>
+public sealed class NodeTheoryAttribute : TheoryAttribute
+{
+    public NodeTheoryAttribute()
+    {
+        if (!NodeFactAttribute.IsNodeAvailable)
+        {
+            Skip = "Node.js não encontrado no PATH.";
+        }
+    }
+}
+
 /// <summary>[Fact] que é pulado quando a máquina não tem Node.js no PATH.</summary>
 public sealed class NodeFactAttribute : FactAttribute
 {
+    public static bool IsNodeAvailable => NodeAvailable.Value;
+
     private static readonly Lazy<bool> NodeAvailable = new(() =>
     {
         try

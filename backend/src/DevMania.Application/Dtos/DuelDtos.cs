@@ -13,11 +13,26 @@ public sealed record MatchFoundDto(Guid MatchId, MatchKind Kind);
 
 // ---------- Estado do duelo ----------
 
-public sealed record DuelPlayerDto(Guid UserId, string DisplayName, string? AvatarUrl, bool IsBot, bool Connected, int RoundsWon, int SkipsLeft, int? QueuePosition);
+/// <param name="FixSolved">Fix: bugs corrigidos no último envio validado da rodada (o adversário vê só este número).</param>
+public sealed record DuelPlayerDto(Guid UserId, string DisplayName, string? AvatarUrl, bool IsBot, bool Connected, int RoundsWon, int SkipsLeft,
+    int? QueuePosition, int FixSolved = 0);
 
 /// <summary>Problema da rodada. Duelos são sempre em JavaScript; só os exemplos aparecem, nunca os testes.</summary>
 public sealed record DuelProblemViewDto(int Id, string Title, string Description, string FunctionName, string StarterCode,
     IReadOnlyList<ExampleDto> Examples, Difficulty Difficulty, int TestCount);
+
+/// <summary>Arquivo do projeto do Fix, já sem as linhas removidas.</summary>
+public sealed record FixFileDto(string Path, string Content);
+
+/// <summary>
+/// Projeto da rodada do Fix (seção 4.2): os arquivos com as linhas removidas e quantos bugs há. Os
+/// testes não saem do servidor; o jogador vê o resultado de cada envio.
+/// </summary>
+public sealed record FixRoundViewDto(int VariantId, string Title, string Description, Difficulty Difficulty, IReadOnlyList<FixFileDto> Files,
+    int TotalBugs, int TestCount);
+
+/// <summary>Evento FixProgress: bugs corrigidos por um jogador (a barra de progresso dos dois).</summary>
+public sealed record FixProgressDto(Guid PlayerId, int Solved, int Total);
 
 public sealed record SkipRequestDto(Guid RequestedBy, DateTime ExpiresAt);
 
@@ -43,11 +58,14 @@ public sealed record MatchStateDto(
     SkipRequestDto? SkipRequest,
     string Draft,
     IReadOnlyList<ChatMessageDto> Chat,
-    bool Finished);
+    bool Finished,
+    GameMode Mode = GameMode.Fit,
+    FixRoundViewDto? Fix = null);
 
 /// <summary>Evento RoundStarted (rodada nova ou troca de problema, sempre com o cronômetro cheio).</summary>
-public sealed record RoundStartedDto(int Round, DuelProblemViewDto Problem, DateTime StartedAt, DateTime Deadline, DateTime ServerTime,
-    string Reason, IReadOnlyDictionary<Guid, int> Score);
+/// <remarks>No Fit vem <see cref="Problem"/>; no Fix vem <see cref="Fix"/>.</remarks>
+public sealed record RoundStartedDto(int Round, DuelProblemViewDto? Problem, DateTime StartedAt, DateTime Deadline, DateTime ServerTime,
+    string Reason, IReadOnlyDictionary<Guid, int> Score, FixRoundViewDto? Fix = null);
 
 /// <summary>Evento ValidationResult, só para quem enviou: os testes ocultos vêm mascarados.</summary>
 public sealed record DuelValidationResultDto(bool Passed, bool CompileError, string? Message, int PassedTests, int TotalTests, IReadOnlyList<TestResultDto> Tests);

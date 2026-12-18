@@ -128,7 +128,7 @@ Passo a passo:
 
 Para testar a queda de conexão, feche uma das abas e abra de novo a partida (`/duelo/<id>`) em menos de 30 segundos: o estado e o rascunho voltam.
 
-### 7. Workers (job semanal das ligas)
+### 7. Workers (jobs do Quartz.NET)
 
 O Workers usa os mesmos user-secrets da API (a connection string é configurada uma vez só):
 
@@ -137,18 +137,21 @@ cd backend
 dotnet run --project src/DevMania.Workers
 ```
 
-Ao iniciar, ele roda o fechamento uma vez (para pegar uma virada perdida) e agenda o próximo para domingo à 0h (São Paulo). O log mostra "Virada das ligas: N semana(s) fechada(s)…". O agendamento fica nas tabelas `QRTZ_`, que o próprio Quartz cria na primeira subida.
+Ao iniciar, ele roda o fechamento das ligas uma vez (para pegar uma virada perdida) e agenda o próximo para domingo à 0h (São Paulo); o log mostra "Virada das ligas: N semana(s) fechada(s)…". Também gera as variantes do Fix (3 por projeto), ao iniciar e a cada hora, usando o sandbox local; o log mostra "Estoque do Fix conferido". Se o Workers não estiver rodando, a partida do Fix gera a variante na hora. O agendamento fica nas tabelas `QRTZ_`, que o próprio Quartz cria na primeira subida.
 
-### 8. Virada de semana e saldo de teste (só no Development)
+### 8. Rotas de teste (só no Development)
 
-Para não esperar o domingo, a API tem duas rotas de teste, que não existem em homologação e produção (também estão na pasta "Dev" da coleção do Postman):
+Para não esperar o domingo nem subir de liga de verdade, a API tem rotas de teste, que não existem em homologação e produção (também estão na pasta "Dev" da coleção do Postman):
 
 | Rota 🔒 | O que faz |
 |---|---|
 | `POST /api/v1/dev/leagues/close-week` | A semana atual termina agora e passa pelo mesmo fechamento do job: promoção, rebaixamento, fora do ranking e semana nova com bits zerados. Devolve o relatório |
 | `POST /api/v1/dev/wallet/grant` | Credita ouro ou joias no jogador logado (`{ "currency": "Gold", "amount": 500 }`), para testar a loja |
+| `POST /api/v1/dev/players/league` | Coloca o jogador logado numa divisão (`{ "league": "Safira", "division": 4 }`), para liberar o Fix (Safira) e o Style (Rubi) |
 
 Para ver alguém subir: jogue 5 duelos com cada conta (o jogador entra no grupo na 5ª partida), chame a virada e abra Arena → "Ranking da semana".
+
+Para testar o Fix: coloque as duas contas em Safira com `/dev/players/league`, recarregue a Arena, escolha **Fix** e clique em Duelar nas duas janelas.
 
 ### 9. Testes
 
@@ -221,7 +224,7 @@ Todas as rotas têm o prefixo `/api/v1`, menos o `/health`. As marcadas com 🔒
 | GET 🔒 | `/inventory` | Itens do jogador e o equipamento por slot |
 | PUT 🔒 | `/inventory/equipment/{slot}` | Equipa um item do inventário (`{ "itemId": 3 }`) |
 | DELETE 🔒 | `/inventory/equipment/{slot}` | Esvazia o slot |
-| POST 🔒 | `/dev/leagues/close-week`, `/dev/wallet/grant` | Só no Development (seção 8 acima) |
+| POST 🔒 | `/dev/leagues/close-week`, `/dev/wallet/grant`, `/dev/players/league` | Só no Development (seção 8 acima) |
 | GET | `/health` | Estado da API, do MySQL e do sandbox |
 
 ### Hubs do SignalR
@@ -231,7 +234,9 @@ Os hubs ficam fora do prefixo `/api/v1` e recebem o JWT pela query string `acces
 | Hub | Métodos (cliente → servidor) | Eventos (servidor → cliente) |
 |---|---|---|
 | `/hubs/matchmaking` | `EnterQueue(mode)`, `LeaveQueue()` | `QueueStatus` (a cada 5 s), `MatchFound` |
-| `/hubs/duel` | `JoinMatch`, `Submit`, `SaveDraft`, `RequestSkip`, `AnswerSkip`, `Forfeit`, `SendChat`, `Report` | `RoundStarted`, `ValidationQueued`, `ValidationStarted`, `ValidationResult`, `RoundWon`, `SkipRequested`, `SkipAnswered`, `SkipExpired`, `OpponentDisconnected`, `OpponentReconnected`, `ChatMessage`, `MentorMessage`, `MatchEnded`, entre outros |
+| `/hubs/duel` | `JoinMatch`, `Submit`, `SaveDraft`, `RequestSkip`, `AnswerSkip`, `Forfeit`, `SendChat`, `Report` | `RoundStarted`, `ValidationQueued`, `ValidationStarted`, `ValidationResult`, `FixProgress` (Fix), `RoundWon`, `SkipRequested`, `SkipAnswered`, `SkipExpired`, `OpponentDisconnected`, `OpponentReconnected`, `ChatMessage`, `MentorMessage`, `MatchEnded`, entre outros |
+
+No Fix, `Submit` recebe um JSON com os arquivos do projeto (caminho → conteúdo), e o `RoundStarted` traz `fix` (arquivos sem as linhas removidas e o total de bugs) no lugar de `problem`.
 
 As regras do jogo violadas voltam como `HubException` com a mensagem em português.
 

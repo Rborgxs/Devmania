@@ -7,6 +7,9 @@ import {
   DuelPlayerDto,
   DuelProblemView,
   DuelValidationResultDto,
+  FixProgressEvent,
+  FixRoundView,
+  GameMode,
   MatchKind,
   MatchRewardDto,
   MatchStateDto,
@@ -78,6 +81,7 @@ export class DuelSession implements OnDestroy {
   // ---------- Estado da partida ----------
   readonly matchId = signal<string | null>(null);
   readonly kind = signal<MatchKind>('Ranked');
+  readonly mode = signal<GameMode>('Fit');
   readonly league = signal<League>('Madeira');
   readonly backgroundId = signal('madeira');
   readonly you = signal<string | null>(null);
@@ -85,6 +89,8 @@ export class DuelSession implements OnDestroy {
   readonly maxRounds = signal(3);
   readonly players = signal<DuelPlayerDto[]>([]);
   readonly problem = signal<DuelProblemView | null>(null);
+  /** Fix: o projeto da rodada, com os arquivos sem as linhas removidas. */
+  readonly fix = signal<FixRoundView | null>(null);
   readonly roundStartedAt = signal<number | null>(null);
   readonly roundDeadline = signal<number | null>(null);
   readonly skipRequest = signal<SkipRequestDto | null>(null);
@@ -109,7 +115,12 @@ export class DuelSession implements OnDestroy {
   readonly notices = signal<Notice[]>([]);
 
   // ---------- Editor ----------
+  /** O que é enviado e salvo como rascunho. No Fix, o JSON dos arquivos (caminho → conteúdo). */
   readonly code = signal('');
+  /** Fix: os arquivos do projeto como o jogador está editando. */
+  readonly files = signal<Record<string, string>>({});
+  /** Fix: arquivo aberto no editor. */
+  readonly activeFile = signal<string | null>(null);
   /** Muda quando o servidor troca o código (problema novo ou volta da queda): o editor recarrega. */
   readonly codeVersion = signal(0);
 
@@ -124,6 +135,16 @@ export class DuelSession implements OnDestroy {
   readonly me = computed(() => this.players().find(p => p.userId === this.you()) ?? null);
   readonly opponent = computed(() => this.players().find(p => p.userId !== this.you()) ?? null);
   readonly isPlacement = computed(() => this.kind() === 'Placement');
+  readonly isFix = computed(() => this.mode() === 'Fix');
+  readonly fixTotal = computed(() => this.fix()?.totalBugs ?? 0);
+  readonly filePaths = computed(() => Object.keys(this.files()).sort());
+
+  /** Texto mostrado no editor: o código (Fit) ou o arquivo aberto (Fix). */
+  readonly editorValue = computed(() => {
+    if (!this.isFix()) return this.code();
+    const active = this.activeFile();
+    return active ? (this.files()[active] ?? '') : '';
+  });
   readonly serverNowMs = computed(() => this.nowMs() + this.offsetMs);
 
   readonly remainingMs = computed(() => {
@@ -167,7 +188,9 @@ export class DuelSession implements OnDestroy {
     return request !== null && request.requestedBy !== this.you();
   });
 
-  readonly isLive = computed(() => this.connection() === 'connected' && !this.finished() && this.problem() !== null);
+  readonly isLive = computed(
+    () => this.connection() === 'connected' && !this.finished() && (this.problem() !== null || this.fix() !== null)
+  );
 
   private client: DuelClient | null = null;
   private clockTimer: ReturnType<typeof setInterval> | null = null;
@@ -206,11 +229,31 @@ export class DuelSession implements OnDestroy {
   }
 
   updateCode(code: string): void {
-    this.code.set(code);
+    if (!this.isFix()) {
+      this.code.set(code);
+      return;
+    }
+    const active = this.activeFile();
+    if (!active) return;
+    this.files.update(files => ({ ...files, [active]: code }));
+    this.code.set(JSON.stringify(this.files()));
+  }
+
+  /** Fix: abre outro arquivo do projeto no editor. */
+  selectFile(path: string): void {
+    if (!(path in this.files()) || path === this.activeFile()) return;
+    this.activeFile.set(path);
+    this.codeVersion.update(v => v + 1);
   }
 
   async submit(): Promise<void> {
     if (!this.canSubmit()) return;
+    if (this.isFix()) {
+      // No Fix não há fila: o envio é testado na hora.
+      this.mySubmission.set({ kind: 'validating' });
+      await this.act(c => c.submit(this.matchId()!, this.code()), () => this.mySubmission.set({ kind: 'idle' }));
+      return;
+    }
     // O envio já fica como "na fila" até o evento confirmar a posição.
     this.mySubmission.set({ kind: 'queued', position: this.waiting().length + 1 });
     await this.act(c => c.submit(this.matchId()!, this.code()), () => this.mySubmission.set({ kind: 'idle' }));
@@ -274,7 +317,9 @@ export class DuelSession implements OnDestroy {
     this.round.set(state.round);
     this.maxRounds.set(state.maxRounds);
     this.players.set(state.players);
+    this.mode.set(state.mode ?? 'Fit');
     this.problem.set(state.problem);
+    this.fix.set(state.fix ?? null);
     this.roundStartedAt.set(state.roundStartedAt ? Date.parse(state.roundStartedAt) : null);
     this.roundDeadline.set(state.roundDeadline ? Date.parse(state.roundDeadline) : null);
     this.skipRequest.set(state.skipRequest);
@@ -293,9 +338,33 @@ export class DuelSession implements OnDestroy {
     const mine = state.players.find(p => p.userId === state.you);
     this.mySubmission.set(mine?.queuePosition ? { kind: 'queued', position: mine.queuePosition } : { kind: 'idle' });
 
+    if (state.fix) {
+      this.loadProject(state.fix, state.draft);
+      this.lastSavedDraft = this.code();
+      return;
+    }
+
     const code = state.draft || state.problem?.starterCode || '';
     this.replaceCode(code);
     this.lastSavedDraft = code;
+  }
+
+  /** Fix: arquivos da rodada; o rascunho salvo vale se tiver exatamente os mesmos arquivos. */
+  private loadProject(fix: FixRoundView, draft: string | null): void {
+    const original = Object.fromEntries(fix.files.map(f => [f.path, f.content]));
+    let files = original;
+    if (draft) {
+      try {
+        const saved = JSON.parse(draft) as Record<string, string>;
+        const sameFiles = Object.keys(saved).length === fix.files.length && fix.files.every(f => typeof saved[f.path] === 'string');
+        if (sameFiles) files = saved;
+      } catch {
+        // Rascunho de outra rodada ou corrompido: começa dos arquivos originais.
+      }
+    }
+    this.files.set(files);
+    this.activeFile.set(fix.files.map(f => f.path).sort()[0] ?? null);
+    this.replaceCode(JSON.stringify(files));
   }
 
   private registerHandlers(client: DuelClient): void {
@@ -305,6 +374,7 @@ export class DuelSession implements OnDestroy {
     client.on<ValidationFinishedEvent>(DuelEvent.ValidationFinished, e => this.onValidationFinished(e));
     client.on<DuelValidationResultDto>(DuelEvent.ValidationResult, e => this.onValidationResult(e));
     client.on<ValidationDiscardedEvent>(DuelEvent.ValidationDiscarded, e => this.onValidationDiscarded(e));
+    client.on<FixProgressEvent>(DuelEvent.FixProgress, e => this.onFixProgress(e));
     client.on<RoundWonEvent>(DuelEvent.RoundWon, e => this.onRoundWon(e));
     client.on<RoundEvent>(DuelEvent.RoundUnsolved, () => this.notify('warning', 'O tempo acabou e o desafio não foi resolvido.'));
     client.on<RoundEvent>(DuelEvent.BotFinished, () => this.notify('info', 'A Sombra de Treino terminou o desafio. Continue: seus pontos não mudam por isso.'));
@@ -330,6 +400,7 @@ export class DuelSession implements OnDestroy {
     this.measureOffset(e.serverTime);
     this.round.set(e.round);
     this.problem.set(e.problem);
+    this.fix.set(e.fix ?? null);
     this.roundStartedAt.set(Date.parse(e.startedAt));
     this.roundDeadline.set(Date.parse(e.deadline));
     this.skipRequest.set(null);
@@ -337,7 +408,12 @@ export class DuelSession implements OnDestroy {
     this.validating.set(null);
     this.mySubmission.set({ kind: 'idle' });
     this.applyScore(e.score);
-    this.replaceCode(e.problem.starterCode);
+    this.players.update(list => list.map(p => ({ ...p, fixSolved: 0 })));
+    if (e.fix) {
+      this.loadProject(e.fix, null);
+    } else {
+      this.replaceCode(e.problem?.starterCode ?? '');
+    }
 
     if (e.reason === 'NewRound') {
       this.visualEvents.next({ type: 'clash', round: e.round });
@@ -346,8 +422,8 @@ export class DuelSession implements OnDestroy {
       this.notify(
         'info',
         e.reason === 'TimeUp'
-          ? 'Ninguém resolveu a tempo: novo problema da mesma dificuldade, com o cronômetro cheio.'
-          : 'Pulo aceito: novo problema da mesma dificuldade, com o cronômetro cheio.'
+          ? `Ninguém resolveu a tempo: novo ${e.fix ? 'projeto' : 'problema'} da mesma dificuldade, com o cronômetro cheio.`
+          : `Pulo aceito: novo ${e.fix ? 'projeto' : 'problema'} da mesma dificuldade, com o cronômetro cheio.`
       );
     }
   }
@@ -372,7 +448,7 @@ export class DuelSession implements OnDestroy {
 
   onValidationFinished(e: ValidationFinishedEvent): void {
     if (this.validating() === e.playerId) this.validating.set(null);
-    if (e.playerId !== this.you() && !e.passed) {
+    if (e.playerId !== this.you() && !e.passed && !this.isFix()) {
       this.notify('info', 'O código do adversário falhou. A vez passa para a fila.');
     }
   }
@@ -385,6 +461,11 @@ export class DuelSession implements OnDestroy {
   onValidationDiscarded(e: ValidationDiscardedEvent): void {
     this.waiting.update(list => list.filter(id => id !== this.you()));
     this.mySubmission.set({ kind: 'discarded', message: e.message });
+  }
+
+  /** Fix: a barra de progresso de quem enviou (o adversário só fica sabendo o número). */
+  onFixProgress(e: FixProgressEvent): void {
+    this.players.update(list => list.map(p => (p.userId === e.playerId ? { ...p, fixSolved: e.solved } : p)));
   }
 
   onRoundWon(e: RoundWonEvent): void {

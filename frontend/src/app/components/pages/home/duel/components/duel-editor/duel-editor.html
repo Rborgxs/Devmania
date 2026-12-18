@@ -2,7 +2,11 @@
   <div class="duel-editor__code-area">
     <div class="duel-editor__toolbar">
       <span class="duel-editor__function-name">
-        @if (session.problem(); as problem) { JavaScript · {{ problem.functionName }}(…) }
+        @if (session.isFix()) {
+          JavaScript · {{ session.activeFile() }}
+        } @else if (session.problem(); as problem) {
+          JavaScript · {{ problem.functionName }}(…)
+        }
       </span>
       <div class="duel-editor__actions">
         @if (session.kind() === 'Ranked') {
@@ -21,9 +25,36 @@
       </div>
     </div>
 
+    @if (session.isFix()) {
+      <div class="duel-editor__fix">
+        <div class="duel-editor__files" role="tablist" aria-label="Arquivos do projeto">
+          @for (path of session.filePaths(); track path) {
+            <button type="button" role="tab" class="duel-editor__file"
+              [class.duel-editor__file--active]="path === session.activeFile()"
+              [attr.aria-selected]="path === session.activeFile()" (click)="session.selectFile(path)">
+              {{ path }}
+            </button>
+          }
+        </div>
+        <div class="duel-editor__progress" aria-label="Bugs corrigidos">
+          @for (bar of progressBars(); track bar.label) {
+            <div class="duel-editor__progress-row">
+              <span class="duel-editor__progress-label">{{ bar.label }}</span>
+              <div class="duel-editor__progress-track"
+                role="progressbar" [attr.aria-valuenow]="bar.solved" aria-valuemin="0" [attr.aria-valuemax]="bar.total">
+                <div class="duel-editor__progress-fill" [class.duel-editor__progress-fill--opponent]="!bar.mine"
+                  [style.width.%]="bar.percent"></div>
+              </div>
+              <span class="duel-editor__progress-count">{{ bar.solved }}/{{ bar.total }}</span>
+            </div>
+          }
+        </div>
+      </div>
+    }
+
     <div class="duel-editor__textarea-wrapper">
       <app-monaco-editor
-        [value]="session.code()"
+        [value]="session.editorValue()"
         [version]="session.codeVersion()"
         [readOnly]="session.finished()"
         ariaLabel="Editor de código do duelo (JavaScript)"
@@ -55,7 +86,13 @@
       } @else if (discardedMessage()) {
         <p class="duel-editor__console-line duel-editor__console-line--info">{{ discardedMessage() }}</p>
       } @else if (!queueLine()) {
-        <p class="duel-editor__console-empty">Clique em Testar: seu código entra na fila única da partida e é testado no servidor.</p>
+        <p class="duel-editor__console-empty">
+          @if (session.isFix()) {
+            Linhas foram removidas do projeto. Clique em Testar: todos os testes rodam no servidor, e vence quem fizer todos passarem primeiro.
+          } @else {
+            Clique em Testar: seu código entra na fila única da partida e é testado no servidor.
+          }
+        </p>
       }
     </div>
   </div>

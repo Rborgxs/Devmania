@@ -20,6 +20,11 @@ public sealed record ValidationTicket(Guid PlayerId, string Code, int Round, int
 /// (<see cref="Enqueue"/>) → um por vez é validado (<see cref="BeginNextValidation"/> /
 /// <see cref="CompleteValidation"/>) → o primeiro que passa vence a rodada. <see cref="Tick"/>
 /// cuida dos prazos: tempo da rodada, pedido de pulo e reconexão.
+/// <para>
+/// No Fix (seção 4.2, Apêndice A.9) não há fila compartilhada: cada jogador tem no máximo um envio
+/// em validação (<see cref="StartFixValidation"/>), o progresso é o número de bugs corrigidos e a
+/// rodada é de quem fizer todos os testes passarem primeiro.
+/// </para>
 /// </remarks>
 public sealed class DuelMatch
 {
@@ -27,6 +32,7 @@ public sealed class DuelMatch
     private readonly List<Guid> queue = [];
     private readonly List<Difficulty> solvedDifficulties = [];
     private readonly IReadOnlyList<Difficulty>? placementPlan;
+    private readonly Dictionary<Guid, ValidationTicket> fixValidating = [];
 
     private sealed class PlayerState(DuelParticipant participant)
     {
@@ -36,12 +42,17 @@ public sealed class DuelMatch
         public string? PendingCode { get; set; }
         public string Draft { get; set; } = string.Empty;
         public DateTime? DisconnectedAt { get; set; }
+
+        /// <summary>Fix: bugs corrigidos no último envio validado desta rodada.</summary>
+        public int FixSolved { get; set; }
     }
 
-    private DuelMatch(Guid id, MatchKind kind, League league, IEnumerable<DuelParticipant> participants, IReadOnlyList<Difficulty>? placementPlan)
+    private DuelMatch(Guid id, MatchKind kind, GameMode mode, League league, IEnumerable<DuelParticipant> participants,
+        IReadOnlyList<Difficulty>? placementPlan)
     {
         Id = id;
         Kind = kind;
+        Mode = mode;
         League = league;
         players = participants.ToDictionary(p => p.UserId, p => new PlayerState(p));
         this.placementPlan = placementPlan;
@@ -50,6 +61,7 @@ public sealed class DuelMatch
 
     public Guid Id { get; }
     public MatchKind Kind { get; }
+    public GameMode Mode { get; }
 
     /// <summary>Liga da partida (média do rating), que define os problemas e a dificuldade das rodadas.</summary>
     public League League { get; }
@@ -72,7 +84,7 @@ public sealed class DuelMatch
     public bool IsFinished => Outcome is not null;
     public DateTime? BotFinishesAt { get; private set; }
 
-    public static DuelMatch CreateRanked(Guid id, DuelParticipant a, DuelParticipant b)
+    public static DuelMatch CreateRanked(Guid id, DuelParticipant a, DuelParticipant b, GameMode mode = GameMode.Fit)
     {
         if (a.UserId == b.UserId)
         {
@@ -84,7 +96,7 @@ public sealed class DuelMatch
             throw new ArgumentException("Não entra bot no ranqueado (seção 5.5).");
         }
 
-        return new DuelMatch(id, MatchKind.Ranked, DuelRules.MatchLeague(a.Rating, b.Rating), [a, b], null);
+        return new DuelMatch(id, MatchKind.Ranked, mode, DuelRules.MatchLeague(mode, a.Rating, b.Rating), [a, b], null);
     }
 
     /// <summary>Colocação: o jogador contra o PlacementBot, 3 rodadas na ordem fácil, média e difícil.</summary>
@@ -95,7 +107,7 @@ public sealed class DuelMatch
             throw new ArgumentException("A colocação é um jogador contra o PlacementBot.");
         }
 
-        return new DuelMatch(id, MatchKind.Placement, League.Madeira, [player, bot],
+        return new DuelMatch(id, MatchKind.Placement, GameMode.Fit, League.Madeira, [player, bot],
             [Difficulty.Easy, Difficulty.Medium, Difficulty.Hard]);
     }
 
@@ -108,6 +120,7 @@ public sealed class DuelMatch
     public string Draft(Guid playerId) => Get(playerId).Draft;
     public bool IsConnected(Guid playerId) => Get(playerId).DisconnectedAt is null;
     public bool IsPlayer(Guid userId) => players.ContainsKey(userId);
+    public int FixSolved(Guid playerId) => Get(playerId).FixSolved;
     public IReadOnlyList<Difficulty> SolvedDifficulties => solvedDifficulties;
 
     public IReadOnlyDictionary<Guid, int> Score() => players.ToDictionary(p => p.Key, p => p.Value.RoundsWon);
@@ -115,7 +128,7 @@ public sealed class DuelMatch
     /// <summary>Posição do jogador na fila (0 = sendo validado, 1+ = esperando, nulo = fora da fila).</summary>
     public int? QueuePosition(Guid playerId)
     {
-        if (Validating?.PlayerId == playerId) return 0;
+        if (Validating?.PlayerId == playerId || fixValidating.ContainsKey(playerId)) return 0;
         var index = queue.IndexOf(playerId);
         return index < 0 ? null : index + 1;
     }
@@ -152,14 +165,16 @@ public sealed class DuelMatch
         ProblemId = problemId;
         CurrentDifficulty = DifficultyFor(Round);
         RoundStartedAt = now;
-        RoundDeadline = now + DuelRules.RoundTime;
+        RoundDeadline = now + (Kind == MatchKind.Placement ? DuelRules.RoundTime : DuelRules.RoundTimeFor(Mode, League));
         RoundToken++;
+        fixValidating.Clear();
         AwaitingProblem = false;
         SkipRequestedBy = null;
         SkipExpiresAt = null;
         foreach (var player in players.Values)
         {
             player.Draft = string.Empty;
+            player.FixSolved = 0;
         }
 
         BotFinishesAt = Kind == MatchKind.Placement ? now + PlacementBotTime(CurrentDifficulty) : null;
@@ -179,6 +194,11 @@ public sealed class DuelMatch
     /// <summary>"Testar": o código entra na fila única da partida. Cada jogador tem no máximo um envio na fila.</summary>
     public IReadOnlyList<DuelEvent> Enqueue(Guid playerId, string code, DateTime now)
     {
+        if (Mode != GameMode.Fit)
+        {
+            throw new InvalidOperationException("A fila única é só do Fit; no Fix use StartFixValidation.");
+        }
+
         EnsurePlaying();
         var player = Get(playerId);
         if (player.Participant.IsBot)
@@ -248,6 +268,70 @@ public sealed class DuelMatch
         }
 
         return WinRound(ticket.PlayerId, now);
+    }
+
+    /// <summary>
+    /// Fix: "Testar" começa a validar o envio do jogador na hora, sem esperar o adversário. Cada
+    /// jogador tem no máximo um envio em validação.
+    /// </summary>
+    public (ValidationTicket Ticket, IReadOnlyList<DuelEvent> Events) StartFixValidation(Guid playerId, string code, DateTime now)
+    {
+        if (Mode != GameMode.Fix)
+        {
+            throw new InvalidOperationException("Validação independente é só do Fix.");
+        }
+
+        EnsurePlaying();
+        var player = Get(playerId);
+        if (fixValidating.ContainsKey(playerId))
+        {
+            throw new DomainException("Seu envio ainda está sendo testado. Aguarde o resultado.", "already_queued");
+        }
+
+        if (string.IsNullOrWhiteSpace(code))
+        {
+            throw new DomainException("Escreva o código antes de testar.", "empty_code");
+        }
+
+        if (now >= RoundDeadline)
+        {
+            throw new DomainException("O tempo desta rodada acabou. Aguarde o próximo projeto.", "round_time_up");
+        }
+
+        player.Draft = code;
+        var ticket = new ValidationTicket(playerId, code, Round, ProblemId!.Value, RoundToken);
+        fixValidating[playerId] = ticket;
+        return (ticket, [new ValidationStarted(playerId)]);
+    }
+
+    /// <summary>
+    /// Fix: resultado do envio. Atualiza o progresso do jogador (o adversário vê só o número) e, se
+    /// todos os testes passaram, dá a rodada a ele. Resultado de um projeto já trocado é descartado.
+    /// </summary>
+    public IReadOnlyList<DuelEvent> CompleteFixValidation(ValidationTicket ticket, int solved, int total, bool allPassed, DateTime now)
+    {
+        if (!fixValidating.TryGetValue(ticket.PlayerId, out var current) || current != ticket)
+        {
+            return IsFinished ? [] : [new ValidationDiscarded(ticket.PlayerId)];
+        }
+
+        fixValidating.Remove(ticket.PlayerId);
+        if (IsFinished || ticket.RoundToken != RoundToken)
+        {
+            return [new ValidationDiscarded(ticket.PlayerId)];
+        }
+
+        var player = Get(ticket.PlayerId);
+        player.FixSolved = Math.Clamp(solved, 0, total);
+        var events = new List<DuelEvent> { new FixProgressChanged(ticket.PlayerId, player.FixSolved, total) };
+        if (!allPassed)
+        {
+            events.Add(new ValidationFailed(ticket.PlayerId));
+            return events;
+        }
+
+        events.AddRange(WinRound(ticket.PlayerId, now));
+        return events;
     }
 
     public void SaveDraft(Guid playerId, string code)
@@ -386,7 +470,7 @@ public sealed class DuelMatch
             events.Add(new BotFinished(Round));
         }
 
-        if (now >= RoundDeadline && Validating is null)
+        if (now >= RoundDeadline && Validating is null && fixValidating.Count == 0)
         {
             if (Kind == MatchKind.Placement)
             {
@@ -409,11 +493,11 @@ public sealed class DuelMatch
     /// novo com cronômetro cheio, e os dois jogadores com 30 s para reconectar.
     /// </summary>
     public static DuelMatch Restore(Guid id, MatchKind kind, IReadOnlyList<DuelParticipant> participants,
-        IReadOnlyDictionary<Guid, int> roundsWon, int round, DateTime now)
+        IReadOnlyDictionary<Guid, int> roundsWon, int round, DateTime now, GameMode mode = GameMode.Fit)
     {
         var match = kind == MatchKind.Placement
             ? CreatePlacement(id, participants.First(p => !p.IsBot), participants.First(p => p.IsBot))
-            : CreateRanked(id, participants[0], participants[1]);
+            : CreateRanked(id, participants[0], participants[1], mode);
 
         foreach (var (playerId, won) in roundsWon)
         {
@@ -503,6 +587,7 @@ public sealed class DuelMatch
         Outcome = outcome;
         queue.Clear();
         Validating = null;
+        fixValidating.Clear();
         SkipRequestedBy = null;
         SkipExpiresAt = null;
         AwaitingProblem = false;

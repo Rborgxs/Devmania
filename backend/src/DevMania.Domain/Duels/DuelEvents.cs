@@ -30,6 +30,9 @@ public sealed record ValidationStarted(Guid PlayerId) : DuelEvent;
 /// <summary>O envio falhou; a vez passa para o próximo da fila.</summary>
 public sealed record ValidationFailed(Guid PlayerId) : DuelEvent;
 
+/// <summary>Fix: progresso do jogador depois de um envio (bugs com todos os testes passando).</summary>
+public sealed record FixProgressChanged(Guid PlayerId, int Solved, int Total) : DuelEvent;
+
 /// <summary>Envio descartado: a rodada acabou ou o problema mudou enquanto ele esperava.</summary>
 public sealed record ValidationDiscarded(Guid PlayerId) : DuelEvent;
 

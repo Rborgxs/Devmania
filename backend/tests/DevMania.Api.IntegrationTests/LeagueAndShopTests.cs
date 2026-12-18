@@ -97,6 +97,26 @@ public class LeagueAndShopTests(DevManiaApiFactory factory)
         Assert.Equal(100, global!.Capacity);
     }
 
+    // ---------- Liga de teste (fase 5a) ----------
+
+    [MySqlFact]
+    public async Task DevLeague_PutsThePlayerInSafira_AndUnlocksFix()
+    {
+        var client = await NewPlayerClientAsync();
+
+        var response = await client.PostAsJsonAsync("/api/v1/dev/players/league", new { league = "Safira", division = 4 });
+
+        response.EnsureSuccessStatusCode();
+        var result = (await response.Content.ReadFromJsonAsync<DevMania.Application.Features.Players.DevLeagueDto>(Json))!;
+        Assert.Equal((League.Safira, 4), (result.League, result.Division));
+        Assert.Contains(GameMode.Fix, result.UnlockedModes);
+        Assert.DoesNotContain(GameMode.Style, result.UnlockedModes);
+
+        var invalid = await client.PostAsJsonAsync("/api/v1/dev/players/league", new { league = "Cristal", division = 2 });
+        Assert.Equal(HttpStatusCode.BadRequest, invalid.StatusCode);
+        Assert.Equal("invalid_division", await CodeOf(invalid));
+    }
+
     // ---------- Loja ----------
 
     [MySqlFact]

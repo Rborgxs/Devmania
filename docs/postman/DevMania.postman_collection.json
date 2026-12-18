@@ -1223,6 +1223,47 @@
               }
             }
           ]
+        },
+        {
+          "name": "Liga de teste (Safira)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"league\": \"Safira\",\n  \"division\": 4\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/dev/players/league",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "dev",
+                "players",
+                "league"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Fix liberado', () => pm.expect(pm.response.json().unlockedModes).to.include('Fix'));"
+                ]
+              }
+            }
+          ]
         }
       ]
     }

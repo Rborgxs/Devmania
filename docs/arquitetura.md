@@ -1266,7 +1266,7 @@ As fases não têm datas: cada uma pode ocupar uma ou mais sprints do Scrum, com
 
 ## Apêndice A: decisões de implementação
 
-Decisões tomadas em 16/12/2026, ao começar as fases 1 e 2 (A.1 a A.5), na fase 3 (A.6 e A.7) e na fase 4 (A.8). Elas completam ou ajustam o texto acima.
+Decisões tomadas em 16/12/2026, ao começar as fases 1 e 2 (A.1 a A.5), na fase 3 (A.6 e A.7), na fase 4 (A.8) e na fase 5 (A.9). Elas completam ou ajustam o texto acima.
 
 ### A.1 Regras de jogo
 
@@ -1304,6 +1304,10 @@ Decisões tomadas em 16/12/2026, ao começar as fases 1 e 2 (A.1 a A.5), na fase
 | `LeagueGroupMembers` ganha `WeekId`, `GroupId` nulo, `League`, `Division`, `MatchesPlayed`, `Outcome` e `OverallRatingAtClose`; `Bits` é decimal | A linha nasce na 1ª partida da semana, antes de existir grupo (A.8); `MatchesPlayed` conta o mínimo de 5 e `MatchesCounted` as 20 que somam bits |
 | `Items` ganha `Name`, `Description` e `IsActive`; um só preço (`PriceGold` ou `PriceJewel`, CHECK) | A moeda vem da raridade (A.8) |
 | `LedgerReason.DevGrant` | Crédito de teste, só no Development (A.8) |
+| Nova tabela `FixProjectTests` (ProjectId, Order, Module, FunctionName, InputJson, ExpectedJson) | O Fix testa funções exportadas pelos módulos do projeto (A.9) |
+| `FixProjects` ganha `Difficulty` e `League` (no lugar de `MinLeague`) | A dificuldade vem do tamanho do projeto; a liga orienta o sorteio, como nos problemas de duelo |
+| `FixVariants` guarda um só `BugsJson` ([{ path, line, text, testIds }]) no lugar de `RemovedLinesJson` e `BugTestMapJson` | Linha removida e testes que ela quebra ficam juntos |
+| `MatchRounds.DuelProblemId` e `RecentChallenges.DuelProblemId` viram nulos; entram `MatchRounds.FixVariantId` e `RecentChallenges.FixProjectId` (CHECK: exatamente um preenchido) | Cada coluna mantém sua chave estrangeira; o modo vem da coluna preenchida |
 
 ### A.4 Estrutura e ferramentas
 
@@ -1372,3 +1376,22 @@ Decisões de 17/12/2026 que completam as seções 5.1, 5.4, 6 e 11.5, como estã
 | 13 | Slots | `Weapon`, `Head`, `Torso`, `Back`, `Feet` e `Pet`, um item por slot (`EquippedItems` única por UserId e Slot). Armaduras e roupas dividem o `Torso`. A arte (`AssetUrl`) chega com o avatar em camadas, na fase 5. |
 | 14 | Rotas | A loja ficou em `GET /shop/items`, `POST /shop/items/{id}/purchase`, `GET /inventory` e `PUT`/`DELETE /inventory/equipment/{slot}`, no lugar de `/items` e `/equipment/{slot}` da seção 12. |
 | 15 | Ferramentas de teste | Só no Development e no ambiente Testing: `POST /api/v1/dev/leagues/close-week` (a semana atual termina agora e passa pelo mesmo fechamento do job) e `POST /api/v1/dev/wallet/grant` (crédito de ouro ou joias com o motivo `DevGrant`). Em Staging e Production as rotas não existem. |
+
+### A.9 Fix, Style e mundo (fase 5)
+
+Decisões de 17/12/2026, ao começar a fase 5. Ela é entregue em três etapas, cada uma com build, testes e commit: **5a Fix**, **5b Style** e **5c Mundo** (mapa, Taberna, avatar e pets).
+
+| # | Ponto | Decisão |
+|---|---|---|
+| 1 | Formato | Fix e Style são **MD3**, como o Fit: dificuldade de cada rodada pela liga da partida (A.6.2), placar, pulo, desistência, queda, rating e bits iguais. |
+| 2 | Liga da partida | A regra do A.6.1, com **piso** na liga que libera o modo: o Fix nunca fica abaixo de Safira, nem o Style abaixo de Rubi. Todo mundo começa com 500 em cada modo; sem o piso, o primeiro Fix e o primeiro Style seriam de Madeira (e o Style não tem tempo abaixo de Rubi). |
+| 3 | Tamanho do Fix | Fácil: 1 arquivo, **2 bugs**. Médio: 2 arquivos, **3 bugs**. Difícil: 3 ou mais arquivos em pastas, **5 bugs**. |
+| 4 | Linhas elegíveis | Além do que a seção 10.4 exclui (vazias, comentários, chaves soltas, imports), ficam de fora as linhas que abrem ou fecham bloco e as continuações de expressão (`FixLineRules`). O gerador também descarta a linha cuja remoção quebra a sintaxe do arquivo: o bug vira "nada compila" em vez de uma linha a corrigir. |
+| 5 | Linhas removidas | Saem do arquivo de vez (sem linha em branco no lugar). |
+| 6 | Testes do projeto | Cada teste chama uma função exportada (`module.exports`) por um módulo do projeto. O harness de JavaScript ganhou o modo projeto: os arquivos vão pelo stdin e viram módulos com um `require` mínimo, dentro do mesmo `vm` e do mesmo limite de tempo. Os testes não saem do servidor: o jogador vê só quais passaram. |
+| 7 | Rodada do Fix | Sem fila compartilhada: cada jogador tem no máximo um envio em validação, testado na hora. Cada envio roda todos os testes. O progresso é o número de bugs com todos os seus testes passando; o adversário recebe só esse número (evento `FixProgress`). Vence a rodada quem fizer **todos** os testes passarem primeiro. 10 minutos; ninguém terminou, troca o projeto com o tempo cheio. |
+| 8 | Estoque de variantes | O `FixVariantJob` (Workers) mantém **3 variantes por projeto**, ao iniciar e a cada hora. Sem variante pronta, a partida gera uma na hora. Os desafios recentes do Fix guardam o **projeto**, não a variante, separados dos do Fit. |
+| 9 | Style: fim da rodada | Os dois enviaram: vence a maior nota (0 a 100); empate vai para quem enviou primeiro. Só um enviou até o fim do tempo: ele vence se a nota contra a referência for **≥ 50**; abaixo disso, a tela é trocada. Ninguém enviou: a tela é trocada com o tempo cheio. |
+| 10 | Pets | 15 pets no catálogo, com cuidado. Fome e felicidade de 0 a 100, começam em 100 e caem **2 pontos por hora** (calculado na leitura, sem job). **Alimentar**: +40 de fome, 5 de ouro. **Brincar**: +30 de felicidade, grátis, uma vez por hora. O pet nunca morre; abaixo de 30 fica triste no mapa. Sem efeito no jogo. |
+| 11 | Navegação | A barra lateral fica com **Home (Masmorra), Arena, Mapa e Ajustes**. Academia, Taberna, Oficina e Veterinário abrem pelas portas do mapa; as Ligas, pelo link da Arena. Biblioteca e Casa mostram "em breve". |
+| 12 | Ferramenta de teste | `POST /api/v1/dev/players/league` (só Development e Testing) coloca o jogador logado direto numa divisão, para testar Fix e Style sem subir de liga. |

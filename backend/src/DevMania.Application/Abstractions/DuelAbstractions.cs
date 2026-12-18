@@ -38,13 +38,36 @@ public interface IMatchRepository
     Task<IReadOnlyList<Match>> GetHistoryAsync(Guid userId, int take, CancellationToken cancellationToken);
 }
 
+/// <summary>Desafios vistos por último, separados por modo: problemas no Fit, projetos no Fix.</summary>
 public interface IRecentChallengeRepository
 {
-    /// <summary>Ids dos últimos desafios de cada jogador (os 3 mais recentes de cada um).</summary>
-    Task<IReadOnlyList<int>> GetRecentProblemIdsAsync(IEnumerable<Guid> userIds, int perUser, CancellationToken cancellationToken);
+    /// <summary>Ids dos últimos desafios do modo de cada jogador (os 3 mais recentes de cada um).</summary>
+    Task<IReadOnlyList<int>> GetRecentProblemIdsAsync(IEnumerable<Guid> userIds, int perUser, CancellationToken cancellationToken,
+        GameMode mode = GameMode.Fit);
 
-    /// <summary>Registra os desafios vistos e mantém só os <paramref name="keep"/> mais recentes do jogador.</summary>
-    Task RecordAsync(Guid userId, IReadOnlyList<int> problemIds, DateTime seenAt, int keep, CancellationToken cancellationToken);
+    /// <summary>Registra os desafios vistos e mantém só os <paramref name="keep"/> mais recentes do jogador no modo.</summary>
+    Task RecordAsync(Guid userId, IReadOnlyList<int> problemIds, DateTime seenAt, int keep, CancellationToken cancellationToken,
+        GameMode mode = GameMode.Fit);
+}
+
+/// <summary>Projetos e variantes do Fix (seções 4.2 e 10.4).</summary>
+public interface IFixRepository
+{
+    /// <summary>Projetos de uma dificuldade, com a liga, para o sorteio.</summary>
+    Task<IReadOnlyList<DuelProblemCandidate>> GetCandidatesAsync(Difficulty difficulty, CancellationToken cancellationToken);
+
+    /// <summary>Projeto com arquivos e testes.</summary>
+    Task<FixProject?> GetProjectAsync(int id, CancellationToken cancellationToken);
+
+    /// <summary>Todos os projetos (só id e dificuldade) e quantas variantes cada um já tem.</summary>
+    Task<IReadOnlyList<(int ProjectId, Difficulty Difficulty, int Variants)>> GetStockAsync(CancellationToken cancellationToken);
+
+    /// <summary>Ids das variantes prontas de um projeto.</summary>
+    Task<IReadOnlyList<int>> GetVariantIdsAsync(int projectId, CancellationToken cancellationToken);
+
+    Task<FixVariant?> GetVariantAsync(int id, CancellationToken cancellationToken);
+
+    void Add(FixVariant variant);
 }
 
 public interface IPlayerReportRepository

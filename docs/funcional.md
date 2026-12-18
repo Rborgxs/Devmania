@@ -4,13 +4,14 @@
 
 O DevMania é um RPG em pixel art para programadores **estudarem, praticarem com problemas reais e competirem**. O jogador cria um personagem, escolhe um mestre que o guia e resolve desafios de programação para ganhar ouro, subir de liga e personalizar o seu mundo.
 
-Esta versão entrega as **fases 1 a 4** do roadmap:
+Esta versão entrega as **fases 1 a 4** do roadmap e a primeira etapa da fase 5:
 - a conta do jogador (cadastro com verificação de e-mail, login e perfil);
 - a **Prática**: quests diárias, desafio semanal, dicas pagas, terminal e verificação do código num sandbox isolado;
 - os **duelos do modo Fit** em tempo real e a **colocação** que define a liga inicial;
-- as **ligas semanais** (bits, grupos de 30, promoção e rebaixamento) e a **loja** da Oficina, com inventário e equipamento.
+- as **ligas semanais** (bits, grupos de 30, promoção e rebaixamento) e a **loja** da Oficina, com inventário e equipamento;
+- os **duelos do modo Fix** (corrigir projetos com linhas removidas), a partir de Safira.
 
-Modos Fix e Style, mundo, joias pagas e social são as fases seguintes. As regras deles estão no [documento de arquitetura](arquitetura.md).
+O Style, o mundo (mapa, Taberna, avatar e pets), as joias pagas e o social são as etapas seguintes. As regras deles estão no [documento de arquitetura](arquitetura.md).
 
 ## 2. Funcionalidades desta versão
 
@@ -164,6 +165,14 @@ Os duelos são em tempo real (SignalR) e **sempre em JavaScript**. O servidor é
 - Chat da partida com até **200 caracteres** por mensagem e um conjunto fixo de emojis.
 - Denúncia por ofensa, trapaça, abandono ou outro motivo, com comentário opcional (até 500 caracteres). Fica disponível durante e depois da partida, e não existe contra o bot.
 
+**Fix (desde Safira):**
+- Também é **melhor de 3**, com as mesmas regras de pulo, desistência, queda, ouro, rating e bits (×1,2). A liga da partida segue a média do rating do Fix, mas **nunca abaixo de Safira**.
+- Cada rodada é um **projeto em JavaScript** do qual linhas foram removidas: fácil com 1 arquivo e **2 bugs**, médio com 2 arquivos e **3 bugs**, difícil com 3 ou mais arquivos em pastas e **5 bugs**. Os dois recebem o mesmo projeto.
+- **Testar** roda todos os testes do projeto na hora, sem fila: cada jogador tem no máximo um envio sendo testado. Os testes não aparecem; o jogador vê quantos passaram.
+- Uma **barra de progresso** mostra quantos bugs cada um já corrigiu (um bug conta quando todos os testes que ele quebra passam). O adversário vê só o número.
+- Vence a rodada quem fizer **todos os testes** passarem primeiro. Vale qualquer correção, não só a linha original.
+- **10 minutos** por projeto; se ninguém terminar, o projeto é trocado com o tempo cheio.
+
 ### 3.8 Ligas semanais
 
 A liga é o placar da semana. A semana vai de **domingo 0h a domingo 0h** (horário de São Paulo), e cada partida ranqueada conta para ela.
@@ -196,7 +205,7 @@ A liga é o placar da semana. A semana vai de **domingo 0h a domingo 0h** (horá
 - Quem jogou **menos de 5** partidas fica **fora do ranking** e permanece na mesma divisão.
 - Os bits voltam a **zero** na semana nova.
 
-**O que cada liga libera:** Fit desde Madeira; Fix a partir de Safira; Style a partir de Rubi; torneios a partir de Safira. (Fix, Style e torneios aparecem bloqueados até as fases seguintes.)
+**O que cada liga libera:** Fit desde Madeira; Fix a partir de Safira; Style a partir de Rubi; torneios a partir de Safira. (Style e torneios aparecem bloqueados até as etapas seguintes.)
 
 ### 3.9 Loja e inventário
 
@@ -223,7 +232,7 @@ Estas regras estão no Domain, cobertas por testes:
 
 - Login com Google e GitHub (os botões avisam que chega em breve).
 - Chat livre com o mestre e discussão da comunidade (a aba do mestre mostra só as dicas).
-- Modos Fix e Style, duelo casual e torneios.
+- Modo Style, duelo casual e torneios.
 - Baús da Arena.
 - Histórico de partidas na tela (a API já tem `GET /matches/history`).
 - Mapa, avatar em camadas, guildas e compra de joias com Mercado Pago.

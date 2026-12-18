@@ -48,6 +48,22 @@ public static class DuelRules
     }
 
     /// <summary>
+    /// Liga da partida de um modo (Apêndice A.9): a mesma regra pela média do rating, com piso na
+    /// liga que libera o modo (Fix nunca abaixo de Safira, Style nunca abaixo de Rubi). Todo mundo
+    /// começa com 500 em cada modo; sem o piso, o primeiro Fix e o primeiro Style seriam de Madeira.
+    /// </summary>
+    public static League MatchLeague(GameMode mode, int ratingA, int ratingB)
+    {
+        var byRating = MatchLeague(ratingA, ratingB);
+        var floor = LeagueRules.UnlocksAt(mode);
+        return byRating < floor ? floor : byRating;
+    }
+
+    /// <summary>Tempo de cada problema: 10 minutos no Fit e no Fix; no Style, pela liga da partida (seção 4.3).</summary>
+    public static TimeSpan RoundTimeFor(GameMode mode, League league) =>
+        TimeSpan.FromMinutes(GameModeRules.RoundTimeMinutes(mode, league));
+
+    /// <summary>
     /// Dificuldade de cada rodada do MD3 pela liga da partida. As ligas altas jogam mais vezes no
     /// difícil, e a rodada 3 é sempre a mais difícil da partida.
     /// </summary>

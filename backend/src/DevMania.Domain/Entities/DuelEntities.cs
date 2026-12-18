@@ -216,7 +216,10 @@ public class MatchPlayer
     }
 }
 
-/// <summary>Rodada da partida (tabela MatchRounds). Guarda o último problema da rodada e quantas trocas houve.</summary>
+/// <summary>
+/// Rodada da partida (tabela MatchRounds). Guarda o último desafio da rodada e quantas trocas houve.
+/// O desafio é um problema (Fit) ou uma variante de projeto (Fix): exatamente uma coluna preenchida.
+/// </summary>
 public class MatchRound
 {
     private MatchRound()
@@ -224,28 +227,46 @@ public class MatchRound
     }
 
     public MatchRound(Guid matchId, int number, int duelProblemId, Difficulty difficulty, DateTime startedAt)
+        : this(matchId, number, GameMode.Fit, duelProblemId, difficulty, startedAt)
+    {
+    }
+
+    public MatchRound(Guid matchId, int number, GameMode mode, int challengeId, Difficulty difficulty, DateTime startedAt)
     {
         MatchId = matchId;
         Number = number;
-        DuelProblemId = duelProblemId;
+        SetChallenge(mode, challengeId);
         Difficulty = difficulty;
         StartedAt = startedAt;
     }
 
     public Guid MatchId { get; private set; }
     public int Number { get; private set; }
-    public int DuelProblemId { get; private set; }
+    public int? DuelProblemId { get; private set; }
+    public int? FixVariantId { get; private set; }
     public Difficulty Difficulty { get; private set; }
     public int ProblemChanges { get; private set; }
     public DateTime StartedAt { get; private set; }
     public DateTime? EndedAt { get; private set; }
     public Guid? WinnerId { get; private set; }
 
-    public void ChangeProblem(int duelProblemId, DateTime now)
+    public void ChangeProblem(int duelProblemId, DateTime now) => ChangeProblem(GameMode.Fit, duelProblemId, now);
+
+    public void ChangeProblem(GameMode mode, int challengeId, DateTime now)
     {
-        DuelProblemId = duelProblemId;
+        SetChallenge(mode, challengeId);
         StartedAt = now;
         ProblemChanges++;
+    }
+
+    private void SetChallenge(GameMode mode, int challengeId)
+    {
+        DuelProblemId = mode == GameMode.Fit ? challengeId : null;
+        FixVariantId = mode == GameMode.Fix ? challengeId : null;
+        if (DuelProblemId is null && FixVariantId is null)
+        {
+            throw new ArgumentOutOfRangeException(nameof(mode), mode, "Modo ainda sem desafio na rodada.");
+        }
     }
 
     public void Close(Guid? winnerId, DateTime now)
@@ -263,16 +284,33 @@ public class RecentChallenge
     }
 
     public RecentChallenge(Guid userId, int duelProblemId, DateTime seenAt)
+        : this(userId, GameMode.Fit, duelProblemId, seenAt)
+    {
+    }
+
+    /// <summary>No Fix, o desafio guardado é o projeto (não a variante): o jogador não recebe o mesmo projeto de novo.</summary>
+    public RecentChallenge(Guid userId, GameMode mode, int challengeId, DateTime seenAt)
     {
         UserId = userId;
-        DuelProblemId = duelProblemId;
+        DuelProblemId = mode == GameMode.Fit ? challengeId : null;
+        FixProjectId = mode == GameMode.Fix ? challengeId : null;
+        if (DuelProblemId is null && FixProjectId is null)
+        {
+            throw new ArgumentOutOfRangeException(nameof(mode), mode, "Modo ainda sem desafios recentes.");
+        }
+
         SeenAt = seenAt;
     }
 
     public long Id { get; private set; }
     public Guid UserId { get; private set; }
-    public int DuelProblemId { get; private set; }
+    public int? DuelProblemId { get; private set; }
+    public int? FixProjectId { get; private set; }
     public DateTime SeenAt { get; private set; }
+
+    public GameMode Mode => FixProjectId is not null ? GameMode.Fix : GameMode.Fit;
+
+    public int ChallengeId => DuelProblemId ?? FixProjectId ?? 0;
 }
 
 /// <summary>Denúncia de um jogador (tabela PlayerReports), com as últimas mensagens do chat como evidência.</summary>

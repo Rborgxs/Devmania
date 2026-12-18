@@ -3,6 +3,7 @@ using DevMania.Api.Security;
 using DevMania.Application.Common;
 using DevMania.Application.Dtos;
 using DevMania.Application.Features.Leagues;
+using DevMania.Application.Features.Players;
 using DevMania.Application.Features.Shop;
 
 namespace DevMania.Api.Dev;
@@ -41,6 +42,21 @@ public static class DevEndpoints
             .WithDescription("Lança um crédito (motivo DevGrant) no livro-razão do jogador logado, para testar a loja.")
             .Produces<WalletDto>();
 
+        group.MapPost("/players/league", async (DevLeagueRequest request, ClaimsPrincipal user, DevLeagueService leagues,
+                CancellationToken cancellationToken) =>
+            {
+                var league = request.League
+                    ?? throw AppException.Validation("invalid_league", "Escolha a liga: Madeira, Pedra, Safira, Rubi, Ametista, Diamante ou Cristal.");
+                return TypedResults.Ok(await leagues.SetAsync(user.GetUserId(), league, request.Division ?? 1, cancellationToken));
+            })
+            .WithSummary("Definir a liga do jogador")
+            .WithDescription("Coloca o jogador logado direto numa divisão (e marca a colocação como feita), para testar o Fix " +
+                "(desde Safira) e o Style (desde Rubi) sem subir de liga.")
+            .Produces<DevLeagueDto>();
+
         return app;
     }
 }
+
+/// <summary>Liga e divisão para a rota de teste (divisão 1 se omitida).</summary>
+public sealed record DevLeagueRequest(DevMania.Domain.Enums.League? League, int? Division);

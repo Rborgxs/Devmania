@@ -7,10 +7,17 @@ namespace DevMania.Application.Abstractions;
 /// <param name="InputJson">Lista JSON com os argumentos da função.</param>
 /// <param name="ExpectedJson">Valor JSON esperado como retorno.</param>
 /// <param name="Debug">Se verdadeiro, o resultado traz o valor retornado e os logs (só testes públicos).</param>
-public sealed record SandboxTest(int Id, string InputJson, string ExpectedJson, bool Debug);
+/// <param name="Module">Projeto (Fix): caminho do arquivo cuja exportação é testada, como "src/carrinho.js".</param>
+/// <param name="FunctionName">Projeto (Fix): função exportada pelo módulo; sem ela, vale a do pedido.</param>
+public sealed record SandboxTest(int Id, string InputJson, string ExpectedJson, bool Debug, string? Module = null, string? FunctionName = null);
 
 /// <summary>Pedido ao sandbox (seção 10.1).</summary>
-public sealed record SandboxRequest(ProgrammingLanguage Language, string Code, string FunctionName, IReadOnlyList<SandboxTest> Tests);
+/// <param name="Files">
+/// Projeto com vários arquivos (Fix): caminho → conteúdo. Com ele, cada teste chama a função
+/// exportada pelo seu <see cref="SandboxTest.Module"/>, e <paramref name="Code"/> não é usado.
+/// </param>
+public sealed record SandboxRequest(ProgrammingLanguage Language, string Code, string FunctionName, IReadOnlyList<SandboxTest> Tests,
+    IReadOnlyDictionary<string, string>? Files = null);
 
 public enum SandboxStatus
 {

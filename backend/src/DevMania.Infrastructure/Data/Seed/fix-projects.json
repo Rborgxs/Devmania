@@ -1,0 +1,1487 @@
+{
+  "projects": [
+    {
+      "id": 1,
+      "title": "Inventário do aventureiro",
+      "description": "O inventário guarda a quantidade de cada item. Faltam linhas em quem adiciona, remove, soma e acha o item mais comum.",
+      "difficulty": "Easy",
+      "league": "Safira",
+      "files": {
+        "inventario.js": "// Inventário: um objeto { nomeDoItem: quantidade }.\nfunction adicionarItem(inventario, item, quantidade) {\n  const novo = Object.assign({}, inventario);\n  const atual = novo[item] || 0;\n  novo[item] = atual + quantidade;\n  return novo;\n}\n\nfunction removerItem(inventario, item, quantidade) {\n  const novo = Object.assign({}, inventario);\n  const restante = (novo[item] || 0) - quantidade;\n  delete novo[item];\n  if (restante > 0) novo[item] = restante;\n  return novo;\n}\n\nfunction totalItens(inventario) {\n  let total = 0;\n  for (const qtd of Object.values(inventario)) total += qtd;\n  return total;\n}\n\nfunction itemMaisComum(inventario) {\n  let melhor = null;\n  let maior = 0;\n  for (const [item, qtd] of Object.entries(inventario)) {\n    if (qtd > maior) melhor = item;\n    if (qtd > maior) maior = qtd;\n  }\n  return melhor;\n}\n\nmodule.exports = { adicionarItem, removerItem, totalItens, itemMaisComum };\n"
+      },
+      "tests": [
+        {
+          "module": "inventario.js",
+          "fn": "adicionarItem",
+          "input": [
+            {},
+            "poção",
+            2
+          ],
+          "expected": {
+            "poção": 2
+          }
+        },
+        {
+          "module": "inventario.js",
+          "fn": "adicionarItem",
+          "input": [
+            {
+              "poção": 1,
+              "corda": 3
+            },
+            "poção",
+            4
+          ],
+          "expected": {
+            "poção": 5,
+            "corda": 3
+          }
+        },
+        {
+          "module": "inventario.js",
+          "fn": "removerItem",
+          "input": [
+            {
+              "flecha": 10
+            },
+            "flecha",
+            4
+          ],
+          "expected": {
+            "flecha": 6
+          }
+        },
+        {
+          "module": "inventario.js",
+          "fn": "removerItem",
+          "input": [
+            {
+              "flecha": 3,
+              "arco": 1
+            },
+            "flecha",
+            3
+          ],
+          "expected": {
+            "arco": 1
+          }
+        },
+        {
+          "module": "inventario.js",
+          "fn": "totalItens",
+          "input": [
+            {
+              "flecha": 3,
+              "arco": 1,
+              "poção": 6
+            }
+          ],
+          "expected": 10
+        },
+        {
+          "module": "inventario.js",
+          "fn": "totalItens",
+          "input": [
+            {}
+          ],
+          "expected": 0
+        },
+        {
+          "module": "inventario.js",
+          "fn": "itemMaisComum",
+          "input": [
+            {
+              "flecha": 3,
+              "arco": 1,
+              "poção": 6
+            }
+          ],
+          "expected": "poção"
+        },
+        {
+          "module": "inventario.js",
+          "fn": "itemMaisComum",
+          "input": [
+            {}
+          ],
+          "expected": null
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Calculadora de dano",
+      "description": "Cálculo do dano de um golpe com defesa, elemento, fraqueza e crítico. Alguns passos da conta sumiram.",
+      "difficulty": "Easy",
+      "league": "Safira",
+      "files": {
+        "dano.js": "// Dano de um golpe. Todos os resultados são inteiros.\nconst MULTIPLICADOR_ELEMENTO = { fogo: 1.5, gelo: 1.2, neutro: 1 };\n\nfunction danoBase(ataque, defesa) {\n  const bruto = ataque - defesa / 2;\n  return Math.max(1, Math.floor(bruto));\n}\n\nfunction multiplicador(elemento, fraqueza) {\n  const base = MULTIPLICADOR_ELEMENTO[elemento] || 1;\n  if (elemento === fraqueza) return base * 2;\n  return base;\n}\n\nfunction danoFinal(ataque, defesa, elemento, fraqueza, critico) {\n  let dano = danoBase(ataque, defesa);\n  dano = dano * multiplicador(elemento, fraqueza);\n  if (critico) dano = dano * 1.5;\n  return Math.round(dano);\n}\n\nfunction golpesParaDerrotar(vida, danoPorGolpe) {\n  if (danoPorGolpe <= 0) return -1;\n  return Math.ceil(vida / danoPorGolpe);\n}\n\nmodule.exports = { danoBase, multiplicador, danoFinal, golpesParaDerrotar };\n"
+      },
+      "tests": [
+        {
+          "module": "dano.js",
+          "fn": "danoBase",
+          "input": [
+            30,
+            10
+          ],
+          "expected": 25
+        },
+        {
+          "module": "dano.js",
+          "fn": "danoBase",
+          "input": [
+            5,
+            40
+          ],
+          "expected": 1
+        },
+        {
+          "module": "dano.js",
+          "fn": "multiplicador",
+          "input": [
+            "fogo",
+            "gelo"
+          ],
+          "expected": 1.5
+        },
+        {
+          "module": "dano.js",
+          "fn": "multiplicador",
+          "input": [
+            "gelo",
+            "gelo"
+          ],
+          "expected": 2.4
+        },
+        {
+          "module": "dano.js",
+          "fn": "danoFinal",
+          "input": [
+            30,
+            10,
+            "fogo",
+            "gelo",
+            false
+          ],
+          "expected": 38
+        },
+        {
+          "module": "dano.js",
+          "fn": "danoFinal",
+          "input": [
+            30,
+            10,
+            "gelo",
+            "gelo",
+            true
+          ],
+          "expected": 90
+        },
+        {
+          "module": "dano.js",
+          "fn": "golpesParaDerrotar",
+          "input": [
+            100,
+            30
+          ],
+          "expected": 4
+        },
+        {
+          "module": "dano.js",
+          "fn": "golpesParaDerrotar",
+          "input": [
+            100,
+            0
+          ],
+          "expected": -1
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Placar do torneio",
+      "description": "O placar soma os pontos de cada jogador e monta o ranking. Linhas importantes foram apagadas.",
+      "difficulty": "Easy",
+      "league": "Safira",
+      "files": {
+        "placar.js": "// Placar: lista de [jogador, pontos].\nfunction registrar(placar, jogador, pontos) {\n  const copia = placar.map((linha) => linha.slice());\n  const linha = copia.find((l) => l[0] === jogador);\n  if (!linha) copia.push([jogador, 0]);\n  const alvo = copia.find((l) => l[0] === jogador);\n  alvo[1] += pontos;\n  return copia;\n}\n\nfunction ranking(placar) {\n  const copia = placar.slice();\n  copia.sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));\n  return copia;\n}\n\nfunction lider(placar) {\n  if (placar.length === 0) return null;\n  const ordenado = ranking(placar);\n  return ordenado[0][0];\n}\n\nfunction pontosDe(placar, jogador) {\n  const linha = placar.find((l) => l[0] === jogador);\n  return linha ? linha[1] : 0;\n}\n\nmodule.exports = { registrar, ranking, lider, pontosDe };\n"
+      },
+      "tests": [
+        {
+          "module": "placar.js",
+          "fn": "registrar",
+          "input": [
+            [],
+            "Ana",
+            10
+          ],
+          "expected": [
+            [
+              "Ana",
+              10
+            ]
+          ]
+        },
+        {
+          "module": "placar.js",
+          "fn": "registrar",
+          "input": [
+            [
+              [
+                "Ana",
+                10
+              ],
+              [
+                "Bia",
+                4
+              ]
+            ],
+            "Bia",
+            7
+          ],
+          "expected": [
+            [
+              "Ana",
+              10
+            ],
+            [
+              "Bia",
+              11
+            ]
+          ]
+        },
+        {
+          "module": "placar.js",
+          "fn": "ranking",
+          "input": [
+            [
+              [
+                "Caio",
+                5
+              ],
+              [
+                "Ana",
+                10
+              ],
+              [
+                "Bia",
+                5
+              ]
+            ]
+          ],
+          "expected": [
+            [
+              "Ana",
+              10
+            ],
+            [
+              "Bia",
+              5
+            ],
+            [
+              "Caio",
+              5
+            ]
+          ]
+        },
+        {
+          "module": "placar.js",
+          "fn": "lider",
+          "input": [
+            [
+              [
+                "Caio",
+                5
+              ],
+              [
+                "Ana",
+                10
+              ],
+              [
+                "Bia",
+                5
+              ]
+            ]
+          ],
+          "expected": "Ana"
+        },
+        {
+          "module": "placar.js",
+          "fn": "lider",
+          "input": [
+            []
+          ],
+          "expected": null
+        },
+        {
+          "module": "placar.js",
+          "fn": "pontosDe",
+          "input": [
+            [
+              [
+                "Ana",
+                10
+              ]
+            ],
+            "Ana"
+          ],
+          "expected": 10
+        },
+        {
+          "module": "placar.js",
+          "fn": "pontosDe",
+          "input": [
+            [
+              [
+                "Ana",
+                10
+              ]
+            ],
+            "Zé"
+          ],
+          "expected": 0
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Loja do ferreiro",
+      "description": "O carrinho da loja usa a tabela de preços para somar, aplicar desconto por volume e cupom.",
+      "difficulty": "Medium",
+      "league": "Safira",
+      "files": {
+        "precos.js": "// Tabela de preços do ferreiro, em ouro.\nconst TABELA = { espada: 120, escudo: 80, elmo: 60, botas: 40 };\n\nfunction precoDe(item) {\n  const preco = TABELA[item];\n  return preco === undefined ? 0 : preco;\n}\n\nfunction comDesconto(preco, porcento) {\n  const desconto = Math.floor((preco * porcento) / 100);\n  return preco - desconto;\n}\n\nmodule.exports = { precoDe, comDesconto };\n",
+        "carrinho.js": "const { precoDe, comDesconto } = require('./precos');\n\nfunction subtotal(itens) {\n  let total = 0;\n  for (const [nome, quantidade] of itens) total += precoDe(nome) * quantidade;\n  return total;\n}\n\nfunction descontoPorVolume(quantidadeTotal) {\n  if (quantidadeTotal >= 10) return 15;\n  if (quantidadeTotal >= 5) return 10;\n  return 0;\n}\n\nfunction total(itens, cupom) {\n  const quantidade = itens.reduce((soma, item) => soma + item[1], 0);\n  let valor = comDesconto(subtotal(itens), descontoPorVolume(quantidade));\n  if (cupom === 'FORJA10') valor = valor - 10;\n  return Math.max(0, valor);\n}\n\nmodule.exports = { subtotal, descontoPorVolume, total };\n"
+      },
+      "tests": [
+        {
+          "module": "precos.js",
+          "fn": "precoDe",
+          "input": [
+            "espada"
+          ],
+          "expected": 120
+        },
+        {
+          "module": "precos.js",
+          "fn": "precoDe",
+          "input": [
+            "martelo"
+          ],
+          "expected": 0
+        },
+        {
+          "module": "precos.js",
+          "fn": "comDesconto",
+          "input": [
+            200,
+            10
+          ],
+          "expected": 180
+        },
+        {
+          "module": "carrinho.js",
+          "fn": "subtotal",
+          "input": [
+            [
+              [
+                "espada",
+                1
+              ],
+              [
+                "botas",
+                2
+              ]
+            ]
+          ],
+          "expected": 200
+        },
+        {
+          "module": "carrinho.js",
+          "fn": "descontoPorVolume",
+          "input": [
+            12
+          ],
+          "expected": 15
+        },
+        {
+          "module": "carrinho.js",
+          "fn": "descontoPorVolume",
+          "input": [
+            6
+          ],
+          "expected": 10
+        },
+        {
+          "module": "carrinho.js",
+          "fn": "descontoPorVolume",
+          "input": [
+            2
+          ],
+          "expected": 0
+        },
+        {
+          "module": "carrinho.js",
+          "fn": "total",
+          "input": [
+            [
+              [
+                "elmo",
+                5
+              ]
+            ],
+            ""
+          ],
+          "expected": 270
+        },
+        {
+          "module": "carrinho.js",
+          "fn": "total",
+          "input": [
+            [
+              [
+                "espada",
+                1
+              ]
+            ],
+            "FORJA10"
+          ],
+          "expected": 110
+        },
+        {
+          "module": "carrinho.js",
+          "fn": "total",
+          "input": [
+            [
+              [
+                "botas",
+                10
+              ],
+              [
+                "escudo",
+                2
+              ]
+            ],
+            "FORJA10"
+          ],
+          "expected": 466
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Missões da guilda",
+      "description": "As missões concluídas rendem ouro conforme a dificuldade e o nível do herói. A conta da recompensa e a lista de missões estão quebradas.",
+      "difficulty": "Medium",
+      "league": "Safira",
+      "files": {
+        "recompensas.js": "// Ouro de uma missão pela dificuldade e pelo nível do herói.\nconst BASE = { facil: 10, media: 25, dificil: 60 };\n\nfunction recompensa(dificuldade, nivelDoHeroi) {\n  const base = BASE[dificuldade] || 0;\n  const bonusNivel = Math.floor(nivelDoHeroi / 5) * 5;\n  const penalidade = nivelDoHeroi >= 20 && dificuldade === 'facil' ? base / 2 : 0;\n  return base + bonusNivel - penalidade;\n}\n\nfunction melhorMissao(dificuldades, nivelDoHeroi) {\n  let melhor = null;\n  let maior = -1;\n  for (const d of dificuldades) {\n    const valor = recompensa(d, nivelDoHeroi);\n    if (valor > maior) melhor = d;\n    if (valor > maior) maior = valor;\n  }\n  return melhor;\n}\n\nmodule.exports = { recompensa, melhorMissao };\n",
+        "missoes.js": "const { recompensa } = require('./recompensas');\n\n// Missão: [titulo, dificuldade, concluida].\nfunction concluir(missoes, titulo) {\n  const copia = missoes.map((m) => m.slice());\n  const alvo = copia.find((m) => m[0] === titulo);\n  if (alvo) alvo[2] = true;\n  return copia;\n}\n\nfunction pendentes(missoes) {\n  const abertas = missoes.filter((m) => !m[2]);\n  return abertas.map((m) => m[0]);\n}\n\nfunction ouroGanho(missoes, nivelDoHeroi) {\n  let total = 0;\n  for (const missao of missoes) if (missao[2]) total += recompensa(missao[1], nivelDoHeroi);\n  return total;\n}\n\nmodule.exports = { concluir, pendentes, ouroGanho };\n"
+      },
+      "tests": [
+        {
+          "module": "recompensas.js",
+          "fn": "recompensa",
+          "input": [
+            "media",
+            7
+          ],
+          "expected": 30
+        },
+        {
+          "module": "recompensas.js",
+          "fn": "recompensa",
+          "input": [
+            "facil",
+            22
+          ],
+          "expected": 25
+        },
+        {
+          "module": "recompensas.js",
+          "fn": "recompensa",
+          "input": [
+            "lendaria",
+            3
+          ],
+          "expected": 0
+        },
+        {
+          "module": "recompensas.js",
+          "fn": "melhorMissao",
+          "input": [
+            [
+              "facil",
+              "dificil",
+              "media"
+            ],
+            10
+          ],
+          "expected": "dificil"
+        },
+        {
+          "module": "recompensas.js",
+          "fn": "melhorMissao",
+          "input": [
+            [],
+            10
+          ],
+          "expected": null
+        },
+        {
+          "module": "missoes.js",
+          "fn": "concluir",
+          "input": [
+            [
+              [
+                "Lobos",
+                "facil",
+                false
+              ],
+              [
+                "Dragão",
+                "dificil",
+                false
+              ]
+            ],
+            "Lobos"
+          ],
+          "expected": [
+            [
+              "Lobos",
+              "facil",
+              true
+            ],
+            [
+              "Dragão",
+              "dificil",
+              false
+            ]
+          ]
+        },
+        {
+          "module": "missoes.js",
+          "fn": "pendentes",
+          "input": [
+            [
+              [
+                "Lobos",
+                "facil",
+                true
+              ],
+              [
+                "Dragão",
+                "dificil",
+                false
+              ]
+            ]
+          ],
+          "expected": [
+            "Dragão"
+          ]
+        },
+        {
+          "module": "missoes.js",
+          "fn": "ouroGanho",
+          "input": [
+            [
+              [
+                "Lobos",
+                "facil",
+                true
+              ],
+              [
+                "Dragão",
+                "dificil",
+                true
+              ],
+              [
+                "Ratos",
+                "facil",
+                false
+              ]
+            ],
+            12
+          ],
+          "expected": 90
+        },
+        {
+          "module": "missoes.js",
+          "fn": "ouroGanho",
+          "input": [
+            [
+              [
+                "Ratos",
+                "facil",
+                false
+              ]
+            ],
+            12
+          ],
+          "expected": 0
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Mapa da masmorra",
+      "description": "A grade da masmorra diz onde dá para andar, e a busca em largura acha o menor caminho. Partes da grade e da busca sumiram.",
+      "difficulty": "Medium",
+      "league": "Safira",
+      "files": {
+        "grade.js": "// Grade: lista de textos; '#' é parede e '.' é chão.\nfunction dentro(grade, linha, coluna) {\n  if (linha < 0 || coluna < 0) return false;\n  if (linha >= grade.length) return false;\n  return coluna < grade[linha].length;\n}\n\nfunction livre(grade, linha, coluna) {\n  if (!dentro(grade, linha, coluna)) return false;\n  return grade[linha][coluna] !== '#';\n}\n\nfunction vizinhos(grade, linha, coluna) {\n  const passos = [[-1, 0], [1, 0], [0, -1], [0, 1]];\n  const resultado = [];\n  for (const [dl, dc] of passos) if (livre(grade, linha + dl, coluna + dc)) resultado.push([linha + dl, coluna + dc]);\n  return resultado;\n}\n\nmodule.exports = { dentro, livre, vizinhos };\n",
+        "caminho.js": "const { livre, vizinhos } = require('./grade');\n\n// Menor número de passos de inicio até fim, ou -1 se não houver caminho.\nfunction menorCaminho(grade, inicio, fim) {\n  if (!livre(grade, inicio[0], inicio[1])) return -1;\n  const fila = [[inicio[0], inicio[1], 0]];\n  const visitados = new Set([String(inicio)]);\n  while (fila.length > 0) {\n    const [linha, coluna, distancia] = fila.shift();\n    if (linha === fim[0] && coluna === fim[1]) return distancia;\n    for (const vizinho of vizinhos(grade, linha, coluna)) {\n      const chave = String(vizinho);\n      if (visitados.has(chave)) continue;\n      visitados.add(chave);\n      fila.push([vizinho[0], vizinho[1], distancia + 1]);\n    }\n  }\n  return -1;\n}\n\nmodule.exports = { menorCaminho };\n"
+      },
+      "tests": [
+        {
+          "module": "grade.js",
+          "fn": "dentro",
+          "input": [
+            [
+              "...",
+              "..."
+            ],
+            1,
+            2
+          ],
+          "expected": true
+        },
+        {
+          "module": "grade.js",
+          "fn": "dentro",
+          "input": [
+            [
+              "...",
+              "..."
+            ],
+            2,
+            0
+          ],
+          "expected": false
+        },
+        {
+          "module": "grade.js",
+          "fn": "livre",
+          "input": [
+            [
+              ".#.",
+              "..."
+            ],
+            0,
+            1
+          ],
+          "expected": false
+        },
+        {
+          "module": "grade.js",
+          "fn": "vizinhos",
+          "input": [
+            [
+              ".#.",
+              "...",
+              "..."
+            ],
+            1,
+            1
+          ],
+          "expected": [
+            [
+              2,
+              1
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              2
+            ]
+          ]
+        },
+        {
+          "module": "caminho.js",
+          "fn": "menorCaminho",
+          "input": [
+            [
+              "....",
+              ".##.",
+              "...."
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "expected": 5
+        },
+        {
+          "module": "caminho.js",
+          "fn": "menorCaminho",
+          "input": [
+            [
+              ".#.",
+              "##.",
+              "..."
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              2,
+              2
+            ]
+          ],
+          "expected": -1
+        },
+        {
+          "module": "caminho.js",
+          "fn": "menorCaminho",
+          "input": [
+            [
+              "#.."
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              2
+            ]
+          ],
+          "expected": -1
+        },
+        {
+          "module": "caminho.js",
+          "fn": "menorCaminho",
+          "input": [
+            [
+              "..",
+              ".."
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "expected": 0
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "title": "Sistema de batalha",
+      "description": "O herói enfrenta um monstro em turnos, com dados previsíveis por semente. Faltam linhas nos dados, no personagem e no combate.",
+      "difficulty": "Hard",
+      "league": "Safira",
+      "files": {
+        "src/util/dados.js": "// Dado previsível (gerador linear congruente): a mesma semente dá sempre os mesmos números.\nfunction criarDado(semente) {\n  let estado = semente;\n  return function rolar(lados) {\n    estado = (estado * 1103515245 + 12345) % 2147483648;\n    return (estado % lados) + 1;\n  };\n}\n\nfunction rolagens(semente, lados, vezes) {\n  const rolar = criarDado(semente);\n  const resultado = [];\n  for (let i = 0; i < vezes; i++) resultado.push(rolar(lados));\n  return resultado;\n}\n\nmodule.exports = { criarDado, rolagens };\n",
+        "src/personagem.js": "// Personagem: [nome, vida, vidaMaxima, ataque, defesa].\nfunction receberDano(personagem, dano) {\n  const copia = personagem.slice();\n  copia[1] = Math.max(0, copia[1] - dano);\n  return copia;\n}\n\nfunction curar(personagem, quantidade) {\n  const copia = personagem.slice();\n  copia[1] = Math.min(copia[2], copia[1] + quantidade);\n  return copia;\n}\n\nfunction estaVivo(personagem) {\n  return personagem[1] > 0;\n}\n\nmodule.exports = { receberDano, curar, estaVivo };\n",
+        "src/combate.js": "const { receberDano, estaVivo } = require('./personagem');\nconst { criarDado } = require('./util/dados');\n\nfunction calcularDano(atacante, defensor, rolagem) {\n  const base = atacante[3] - defensor[4];\n  const dano = Math.max(1, base + rolagem);\n  return rolagem === 6 ? dano * 2 : dano;\n}\n\nfunction turno(atacante, defensor, rolar) {\n  const rolagem = rolar(6);\n  const dano = calcularDano(atacante, defensor, rolagem);\n  return receberDano(defensor, dano);\n}\n\nfunction batalhar(heroi, monstro, semente) {\n  const rolar = criarDado(semente);\n  let a = heroi;\n  let b = monstro;\n  let rodadas = 0;\n  while (estaVivo(a) && estaVivo(b) && rodadas < 100) {\n    b = turno(a, b, rolar);\n    if (estaVivo(b)) a = turno(b, a, rolar);\n    rodadas++;\n  }\n  return [estaVivo(a) ? a[0] : b[0], rodadas];\n}\n\nmodule.exports = { calcularDano, turno, batalhar };\n"
+      },
+      "tests": [
+        {
+          "module": "src/util/dados.js",
+          "fn": "rolagens",
+          "input": [
+            42,
+            6,
+            5
+          ],
+          "expected": [
+            4,
+            5,
+            1,
+            5,
+            3
+          ]
+        },
+        {
+          "module": "src/util/dados.js",
+          "fn": "rolagens",
+          "input": [
+            7,
+            20,
+            3
+          ],
+          "expected": [
+            17,
+            1,
+            1
+          ]
+        },
+        {
+          "module": "src/personagem.js",
+          "fn": "receberDano",
+          "input": [
+            [
+              "Lia",
+              30,
+              30,
+              8,
+              3
+            ],
+            12
+          ],
+          "expected": [
+            "Lia",
+            18,
+            30,
+            8,
+            3
+          ]
+        },
+        {
+          "module": "src/personagem.js",
+          "fn": "receberDano",
+          "input": [
+            [
+              "Lia",
+              5,
+              30,
+              8,
+              3
+            ],
+            12
+          ],
+          "expected": [
+            "Lia",
+            0,
+            30,
+            8,
+            3
+          ]
+        },
+        {
+          "module": "src/personagem.js",
+          "fn": "curar",
+          "input": [
+            [
+              "Lia",
+              10,
+              30,
+              8,
+              3
+            ],
+            50
+          ],
+          "expected": [
+            "Lia",
+            30,
+            30,
+            8,
+            3
+          ]
+        },
+        {
+          "module": "src/personagem.js",
+          "fn": "estaVivo",
+          "input": [
+            [
+              "Lia",
+              0,
+              30,
+              8,
+              3
+            ]
+          ],
+          "expected": false
+        },
+        {
+          "module": "src/combate.js",
+          "fn": "calcularDano",
+          "input": [
+            [
+              "Lia",
+              30,
+              30,
+              8,
+              3
+            ],
+            [
+              "Orc",
+              40,
+              40,
+              6,
+              5
+            ],
+            4
+          ],
+          "expected": 7
+        },
+        {
+          "module": "src/combate.js",
+          "fn": "calcularDano",
+          "input": [
+            [
+              "Lia",
+              30,
+              30,
+              8,
+              3
+            ],
+            [
+              "Orc",
+              40,
+              40,
+              6,
+              5
+            ],
+            6
+          ],
+          "expected": 18
+        },
+        {
+          "module": "src/combate.js",
+          "fn": "calcularDano",
+          "input": [
+            [
+              "Lia",
+              30,
+              30,
+              2,
+              3
+            ],
+            [
+              "Golem",
+              90,
+              90,
+              9,
+              9
+            ],
+            1
+          ],
+          "expected": 1
+        },
+        {
+          "module": "src/combate.js",
+          "fn": "batalhar",
+          "input": [
+            [
+              "Lia",
+              30,
+              30,
+              8,
+              3
+            ],
+            [
+              "Orc",
+              40,
+              40,
+              6,
+              5
+            ],
+            42
+          ],
+          "expected": [
+            "Orc",
+            5
+          ]
+        },
+        {
+          "module": "src/combate.js",
+          "fn": "batalhar",
+          "input": [
+            [
+              "Lia",
+              30,
+              30,
+              8,
+              3
+            ],
+            [
+              "Golem",
+              90,
+              90,
+              9,
+              9
+            ],
+            7
+          ],
+          "expected": [
+            "Golem",
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "title": "Banco do reino",
+      "description": "Contas, transferências e o extrato do banco. Linhas sumiram das três partes do sistema.",
+      "difficulty": "Hard",
+      "league": "Safira",
+      "files": {
+        "src/conta.js": "// Conta: [titular, saldo, historico], com o histórico em [tipo, valor].\nfunction depositar(conta, valor) {\n  const historico = conta[2].concat([['deposito', valor]]);\n  const saldo = conta[1] + valor;\n  return [conta[0], saldo, historico];\n}\n\nfunction sacar(conta, valor) {\n  const historico = conta[2].concat([['saque', valor]]);\n  const saldo = conta[1] - valor;\n  return [conta[0], saldo, historico];\n}\n\nfunction podeSacar(conta, valor) {\n  return valor > 0 && valor <= conta[1];\n}\n\nmodule.exports = { depositar, sacar, podeSacar };\n",
+        "src/transacoes.js": "const { depositar, sacar, podeSacar } = require('./conta');\n\nfunction aplicar(conta, operacoes) {\n  let atual = conta;\n  for (const [tipo, valor] of operacoes) atual = tipo === 'deposito' ? depositar(atual, valor) : sacar(atual, valor);\n  return atual;\n}\n\nfunction transferir(origem, destino, valor) {\n  if (!podeSacar(origem, valor)) return [origem, destino];\n  const novaOrigem = sacar(origem, valor);\n  const novoDestino = depositar(destino, valor);\n  return [novaOrigem, novoDestino];\n}\n\nmodule.exports = { aplicar, transferir };\n",
+        "src/relatorios/extrato.js": "function totalPorTipo(conta, tipo) {\n  let total = 0;\n  for (const [t, valor] of conta[2]) if (t === tipo) total += valor;\n  return total;\n}\n\nfunction resumo(conta) {\n  const entradas = totalPorTipo(conta, 'deposito');\n  const saidas = totalPorTipo(conta, 'saque');\n  return [conta[0], entradas, saidas, conta[1]];\n}\n\nfunction juros(saldo, taxaPorMes, meses) {\n  let valor = saldo;\n  for (let i = 0; i < meses; i++) valor = Math.floor((valor * (100 + taxaPorMes)) / 100);\n  return valor;\n}\n\nmodule.exports = { totalPorTipo, resumo, juros };\n"
+      },
+      "tests": [
+        {
+          "module": "src/conta.js",
+          "fn": "depositar",
+          "input": [
+            [
+              "Rui",
+              100,
+              []
+            ],
+            50
+          ],
+          "expected": [
+            "Rui",
+            150,
+            [
+              [
+                "deposito",
+                50
+              ]
+            ]
+          ]
+        },
+        {
+          "module": "src/conta.js",
+          "fn": "sacar",
+          "input": [
+            [
+              "Rui",
+              100,
+              [
+                [
+                  "deposito",
+                  100
+                ]
+              ]
+            ],
+            30
+          ],
+          "expected": [
+            "Rui",
+            70,
+            [
+              [
+                "deposito",
+                100
+              ],
+              [
+                "saque",
+                30
+              ]
+            ]
+          ]
+        },
+        {
+          "module": "src/conta.js",
+          "fn": "podeSacar",
+          "input": [
+            [
+              "Rui",
+              100,
+              []
+            ],
+            150
+          ],
+          "expected": false
+        },
+        {
+          "module": "src/conta.js",
+          "fn": "podeSacar",
+          "input": [
+            [
+              "Rui",
+              100,
+              []
+            ],
+            100
+          ],
+          "expected": true
+        },
+        {
+          "module": "src/transacoes.js",
+          "fn": "aplicar",
+          "input": [
+            [
+              "Rui",
+              0,
+              []
+            ],
+            [
+              [
+                "deposito",
+                80
+              ],
+              [
+                "saque",
+                30
+              ],
+              [
+                "deposito",
+                5
+              ]
+            ]
+          ],
+          "expected": [
+            "Rui",
+            55,
+            [
+              [
+                "deposito",
+                80
+              ],
+              [
+                "saque",
+                30
+              ],
+              [
+                "deposito",
+                5
+              ]
+            ]
+          ]
+        },
+        {
+          "module": "src/transacoes.js",
+          "fn": "transferir",
+          "input": [
+            [
+              "Rui",
+              100,
+              []
+            ],
+            [
+              "Eva",
+              10,
+              []
+            ],
+            60
+          ],
+          "expected": [
+            [
+              "Rui",
+              40,
+              [
+                [
+                  "saque",
+                  60
+                ]
+              ]
+            ],
+            [
+              "Eva",
+              70,
+              [
+                [
+                  "deposito",
+                  60
+                ]
+              ]
+            ]
+          ]
+        },
+        {
+          "module": "src/transacoes.js",
+          "fn": "transferir",
+          "input": [
+            [
+              "Rui",
+              100,
+              []
+            ],
+            [
+              "Eva",
+              10,
+              []
+            ],
+            500
+          ],
+          "expected": [
+            [
+              "Rui",
+              100,
+              []
+            ],
+            [
+              "Eva",
+              10,
+              []
+            ]
+          ]
+        },
+        {
+          "module": "src/relatorios/extrato.js",
+          "fn": "resumo",
+          "input": [
+            [
+              "Eva",
+              55,
+              [
+                [
+                  "deposito",
+                  80
+                ],
+                [
+                  "saque",
+                  30
+                ],
+                [
+                  "deposito",
+                  5
+                ]
+              ]
+            ]
+          ],
+          "expected": [
+            "Eva",
+            85,
+            30,
+            55
+          ]
+        },
+        {
+          "module": "src/relatorios/extrato.js",
+          "fn": "totalPorTipo",
+          "input": [
+            [
+              "Eva",
+              55,
+              [
+                [
+                  "deposito",
+                  80
+                ],
+                [
+                  "saque",
+                  30
+                ]
+              ]
+            ],
+            "saque"
+          ],
+          "expected": 30
+        },
+        {
+          "module": "src/relatorios/extrato.js",
+          "fn": "juros",
+          "input": [
+            1000,
+            10,
+            3
+          ],
+          "expected": 1331
+        },
+        {
+          "module": "src/relatorios/extrato.js",
+          "fn": "juros",
+          "input": [
+            1000,
+            10,
+            0
+          ],
+          "expected": 1000
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "title": "Agenda de treinos",
+      "description": "A agenda do quartel encaixa treinos sem conflito de horário e acha o próximo horário livre. Faltam linhas nas datas, nas regras e na agenda.",
+      "difficulty": "Hard",
+      "league": "Safira",
+      "files": {
+        "src/datas.js": "// Horários no formato \"HH:MM\".\nfunction paraMinutos(horario) {\n  const partes = horario.split(':').map(Number);\n  return partes[0] * 60 + partes[1];\n}\n\nfunction paraHorario(totalMinutos) {\n  const horas = Math.floor(totalMinutos / 60);\n  const minutos = totalMinutos % 60;\n  return String(horas).padStart(2, '0') + ':' + String(minutos).padStart(2, '0');\n}\n\nmodule.exports = { paraMinutos, paraHorario };\n",
+        "src/regras/conflitos.js": "const { paraMinutos } = require('../datas');\n\n// Treino: [nome, inicio \"HH:MM\", duracao em minutos].\nfunction intervalo(treino) {\n  const inicio = paraMinutos(treino[1]);\n  return [inicio, inicio + treino[2]];\n}\n\nfunction conflitam(a, b) {\n  const [ia, fa] = intervalo(a);\n  const [ib, fb] = intervalo(b);\n  return ia < fb && ib < fa;\n}\n\nmodule.exports = { intervalo, conflitam };\n",
+        "src/agenda.js": "const { paraMinutos, paraHorario } = require('./datas');\nconst { conflitam } = require('./regras/conflitos');\n\nfunction podeAgendar(agenda, treino) {\n  return agenda.every((outro) => !conflitam(outro, treino));\n}\n\nfunction agendar(agenda, treino) {\n  if (!podeAgendar(agenda, treino)) return agenda;\n  const nova = agenda.concat([treino]);\n  nova.sort((a, b) => paraMinutos(a[1]) - paraMinutos(b[1]));\n  return nova;\n}\n\nfunction proximoHorarioLivre(agenda, duracao, aPartirDe) {\n  let inicio = paraMinutos(aPartirDe);\n  while (inicio + duracao <= 24 * 60) {\n    const candidato = ['?', paraHorario(inicio), duracao];\n    if (podeAgendar(agenda, candidato)) return paraHorario(inicio);\n    inicio += 15;\n  }\n  return null;\n}\n\nfunction minutosTreinados(agenda) {\n  return agenda.reduce((total, treino) => total + treino[2], 0);\n}\n\nmodule.exports = { podeAgendar, agendar, proximoHorarioLivre, minutosTreinados };\n"
+      },
+      "tests": [
+        {
+          "module": "src/datas.js",
+          "fn": "paraMinutos",
+          "input": [
+            "07:45"
+          ],
+          "expected": 465
+        },
+        {
+          "module": "src/datas.js",
+          "fn": "paraHorario",
+          "input": [
+            545
+          ],
+          "expected": "09:05"
+        },
+        {
+          "module": "src/regras/conflitos.js",
+          "fn": "intervalo",
+          "input": [
+            [
+              "Espada",
+              "08:30",
+              45
+            ]
+          ],
+          "expected": [
+            510,
+            555
+          ]
+        },
+        {
+          "module": "src/regras/conflitos.js",
+          "fn": "conflitam",
+          "input": [
+            [
+              "Espada",
+              "08:00",
+              60
+            ],
+            [
+              "Arco",
+              "08:30",
+              30
+            ]
+          ],
+          "expected": true
+        },
+        {
+          "module": "src/regras/conflitos.js",
+          "fn": "conflitam",
+          "input": [
+            [
+              "Espada",
+              "08:00",
+              60
+            ],
+            [
+              "Arco",
+              "09:00",
+              30
+            ]
+          ],
+          "expected": false
+        },
+        {
+          "module": "src/agenda.js",
+          "fn": "agendar",
+          "input": [
+            [
+              [
+                "Espada",
+                "09:00",
+                60
+              ]
+            ],
+            [
+              "Arco",
+              "07:00",
+              60
+            ]
+          ],
+          "expected": [
+            [
+              "Arco",
+              "07:00",
+              60
+            ],
+            [
+              "Espada",
+              "09:00",
+              60
+            ]
+          ]
+        },
+        {
+          "module": "src/agenda.js",
+          "fn": "agendar",
+          "input": [
+            [
+              [
+                "Espada",
+                "09:00",
+                60
+              ]
+            ],
+            [
+              "Arco",
+              "09:30",
+              30
+            ]
+          ],
+          "expected": [
+            [
+              "Espada",
+              "09:00",
+              60
+            ]
+          ]
+        },
+        {
+          "module": "src/agenda.js",
+          "fn": "proximoHorarioLivre",
+          "input": [
+            [
+              [
+                "Espada",
+                "08:00",
+                60
+              ],
+              [
+                "Arco",
+                "09:00",
+                30
+              ]
+            ],
+            45,
+            "08:15"
+          ],
+          "expected": "09:30"
+        },
+        {
+          "module": "src/agenda.js",
+          "fn": "proximoHorarioLivre",
+          "input": [
+            [
+              [
+                "Vigília",
+                "00:00",
+                1440
+              ]
+            ],
+            30,
+            "06:00"
+          ],
+          "expected": null
+        },
+        {
+          "module": "src/agenda.js",
+          "fn": "minutosTreinados",
+          "input": [
+            [
+              [
+                "Espada",
+                "08:00",
+                60
+              ],
+              [
+                "Arco",
+                "09:00",
+                30
+              ]
+            ]
+          ],
+          "expected": 90
+        }
+      ]
+    }
+  ]
+}

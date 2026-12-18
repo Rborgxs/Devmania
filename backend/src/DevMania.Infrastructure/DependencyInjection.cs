@@ -43,6 +43,7 @@ public static class DependencyInjection
         services.AddScoped<IPlayerReportRepository, PlayerReportRepository>();
         services.AddScoped<ILeagueRepository, LeagueRepository>();
         services.AddScoped<IShopRepository, ShopRepository>();
+        services.AddScoped<IFixRepository, FixRepository>();
         services.AddSingleton<IAdminPolicy, AdminPolicy>();
 
         services

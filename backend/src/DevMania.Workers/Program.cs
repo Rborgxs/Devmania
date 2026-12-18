@@ -50,6 +50,24 @@ builder.AddQuartz(quartz =>
         .ForJob(WeeklyLeagueJob.Key)
         .WithIdentity("weekly-league-close-startup", "leagues")
         .StartNow());
+
+    // Fix: estoque de variantes prontas, ao iniciar e a cada hora (seção 10.4).
+    quartz.AddJob<FixVariantJob>(job => job
+        .WithIdentity(FixVariantJob.Key)
+        .StoreDurably()
+        .WithDescription("Gera variantes do Fix até cada projeto ter 3 prontas."));
+
+    quartz.AddTrigger(trigger => trigger
+        .ForJob(FixVariantJob.Key)
+        .WithIdentity("fix-variant-stock-hourly", "fix")
+        .WithCronSchedule("0 0 * ? * *", cron => cron
+            .InTimeZone(gameTimeZone)
+            .WithMisfireInstruction(CronTriggerMisfireInstruction.DoNothing)));
+
+    quartz.AddTrigger(trigger => trigger
+        .ForJob(FixVariantJob.Key)
+        .WithIdentity("fix-variant-stock-startup", "fix")
+        .StartNow());
 });
 
 builder.AddQuartzHostedService(options => options.WaitForJobsToComplete = true);

@@ -44,6 +44,10 @@ public class DevManiaDbContext(DbContextOptions<DevManiaDbContext> options)
     public DbSet<Item> Items => Set<Item>();
     public DbSet<InventoryItem> Inventory => Set<InventoryItem>();
     public DbSet<EquippedItem> EquippedItems => Set<EquippedItem>();
+    public DbSet<FixProject> FixProjects => Set<FixProject>();
+    public DbSet<FixProjectFile> FixProjectFiles => Set<FixProjectFile>();
+    public DbSet<FixProjectTest> FixProjectTests => Set<FixProjectTest>();
+    public DbSet<FixVariant> FixVariants => Set<FixVariant>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

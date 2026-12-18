@@ -150,3 +150,76 @@
   font-size: 0.75rem;
   word-break: break-all;
 }
+
+/* ---------- Fix: arquivos do projeto e barras de progresso ---------- */
+.duel-editor__fix {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.4rem 0.2rem;
+}
+
+.duel-editor__files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.duel-editor__file {
+  font-family: var(--fonte-std);
+  font-size: 0.75rem;
+  padding: 0.25rem 0.6rem;
+  border: 1px solid var(--color-brown-second);
+  background: transparent;
+  color: var(--color-gray);
+  cursor: pointer;
+}
+
+.duel-editor__file--active {
+  background: var(--color-brown-second);
+  color: var(--color-yellow-secundary);
+}
+
+.duel-editor__progress {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 220px;
+}
+
+.duel-editor__progress-row {
+  display: grid;
+  grid-template-columns: 5.5rem 1fr 2.5rem;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: var(--fonte-std);
+  font-size: 0.72rem;
+  color: var(--color-gray);
+}
+
+.duel-editor__progress-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.duel-editor__progress-track {
+  height: 8px;
+  background: var(--color-black);
+  border: 1px solid var(--color-brown-second);
+}
+
+.duel-editor__progress-fill {
+  height: 100%;
+  background: var(--color-success);
+  transition: width 0.3s ease;
+}
+
+.duel-editor__progress-fill--opponent {
+  background: var(--color-danger);
+}
+
+.duel-editor__progress-count {
+  text-align: right;
+}
