@@ -50,6 +50,9 @@ public class DevManiaDbContext(DbContextOptions<DevManiaDbContext> options)
     public DbSet<FixVariant> FixVariants => Set<FixVariant>();
     public DbSet<StyleTemplate> StyleTemplates => Set<StyleTemplate>();
     public DbSet<PetState> PetStates => Set<PetState>();
+    public DbSet<PlayerStreak> PlayerStreaks => Set<PlayerStreak>();
+    public DbSet<InboxMessage> InboxMessages => Set<InboxMessage>();
+    public DbSet<Friendship> Friendships => Set<Friendship>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

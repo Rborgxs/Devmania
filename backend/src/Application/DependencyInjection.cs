@@ -9,6 +9,7 @@ using DevMania.Application.Features.World;
 using DevMania.Application.Features.Players;
 using DevMania.Application.Features.Practice;
 using DevMania.Application.Features.Shop;
+using DevMania.Application.Features.Social;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
@@ -50,6 +51,11 @@ public static class DependencyInjection
         // Mundo (fase 5c): Veterinário.
         services.AddScoped<PetService>();
         services.AddScoped<AvatarAppearanceService>();
+
+        services.AddScoped<StreakService>();
+        services.AddScoped<InboxService>();
+        services.AddScoped<FriendService>();
+        services.AddScoped<PetCareReminderService>();
 
         return services;
     }

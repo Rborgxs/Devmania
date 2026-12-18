@@ -73,6 +73,12 @@ public sealed class IdentityService(UserManager<ApplicationUser> userManager, Ti
         return user is null ? null : ToAccount(user);
     }
 
+    public async Task<UserAccount?> FindByUserNameAsync(string userName, CancellationToken cancellationToken)
+    {
+        var user = await userManager.FindByNameAsync(userName);
+        return user is null ? null : ToAccount(user);
+    }
+
     private static UserAccount ToAccount(ApplicationUser user) => new(user.Id, user.UserName!, user.Email!);
 
     private static string FieldFor(string code) => code switch

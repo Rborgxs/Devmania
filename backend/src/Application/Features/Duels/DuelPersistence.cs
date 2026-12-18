@@ -3,6 +3,7 @@ using DevMania.Application.Abstractions;
 using DevMania.Application.Common;
 using DevMania.Application.Dtos;
 using DevMania.Application.Features.Leagues;
+using DevMania.Application.Features.Social;
 using DevMania.Domain.Duels;
 using DevMania.Domain.Entities;
 using DevMania.Domain.Enums;
@@ -24,6 +25,7 @@ public sealed class DuelPersistence(
     ISubmissionRepository submissions,
     ILedgerRepository ledger,
     LeagueService leagueService,
+    StreakService streaks,
     IUnitOfWork unitOfWork)
 {
     public const string BotName = "Sombra de Treino";
@@ -219,12 +221,16 @@ public sealed class DuelPersistence(
                 ledger.Add(profile.Post(Currency.Gold, result.Gold, LedgerReason.DuelReward, "Match", match.Id.ToString(), now));
             }
 
-            // Quem desiste na 1ª rodada não tem a partida contada (Apêndice A.8): nem bits, nem o mínimo de 5.
+            // Desistência na 1ª rodada não conta para a semana nem para a ofensiva.
             var opponentId = match.Players.Single(p => p.UserId != player.UserId).UserId;
             var weekly = result.AffectsRating
                 ? await leagueService.RecordRankedMatchAsync(player.UserId, match.Mode, result.Won, duel.RoundsWon(player.UserId),
                     duel.RoundsWon(opponentId), now, cancellationToken)
                 : WeeklyMatchResult.None;
+            if (result.AffectsRating)
+            {
+                await streaks.RecordActivityAsync(player.UserId, cancellationToken);
+            }
 
             var forfeited = !isWinner && outcome.Reason is MatchEndReason.Forfeit or MatchEndReason.Disconnected;
             player.UpdateProgress(duel.RoundsWon(player.UserId), duel.SkipsUsed(player.UserId));

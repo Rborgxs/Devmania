@@ -1,0 +1,9 @@
+namespace DevMania.Domain.Enums;
+
+public enum InboxKind
+{
+    Welcome = 1,
+    WeekResult = 2,
+    PetCare = 3,
+    FriendInvite = 4
+}

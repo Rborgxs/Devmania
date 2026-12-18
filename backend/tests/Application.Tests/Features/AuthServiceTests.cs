@@ -19,6 +19,7 @@ public class AuthServiceTests
     private readonly InMemoryPlayers players = new();
     private readonly InMemoryLedger ledger = new();
     private readonly InMemoryMasters masters = new();
+    private readonly InMemorySocial social = new();
     private readonly FakeUnitOfWork unitOfWork = new();
     private readonly CapturingEmailSender email = new();
     private readonly FixedRandom random = new(code: "482915");
@@ -27,9 +28,9 @@ public class AuthServiceTests
     public AuthServiceTests()
     {
         var calendar = new GameCalendar(time);
-        var playerService = new PlayerService(identity, players, masters, unitOfWork);
+        var playerService = new PlayerService(identity, players, masters, social, unitOfWork, calendar);
         auth = new AuthService(identity, codes, players, ledger, masters, unitOfWork, new FakeJwtTokenService(),
-            email, random, calendar, playerService, NullLogger<AuthService>.Instance);
+            email, random, calendar, playerService, social, NullLogger<AuthService>.Instance);
     }
 
     private Task SendCode(string address = Email) =>
@@ -45,6 +46,18 @@ public class AuthServiceTests
             DisplayName = "Arthur Pendragon",
             MasterId = masterId
         }, CancellationToken.None);
+
+    [Fact]
+    public async Task Register_SendsTheWelcome_FromTheChosenMaster()
+    {
+        await SendCode();
+        var response = await Register();
+
+        var message = Assert.Single(social.Messages);
+        Assert.Equal((InboxKind.Welcome, (DateTime?)null), (message.Kind, message.ReadAt));
+        Assert.Contains("Arthur Pendragon", message.Title);
+        Assert.StartsWith("Ronald", message.Body);
+    }
 
     [Fact]
     public async Task SendEmailCode_SendsCodeAndStoresOnlyTheHash()

@@ -20,6 +20,7 @@ public sealed class WeeklyCloseService(
     ILeagueRepository leagues,
     IPlayerRepository players,
     LeagueService leagueService,
+    ISocialRepository social,
     IUnitOfWork unitOfWork,
     ILogger<WeeklyCloseService> logger)
 {
@@ -96,6 +97,9 @@ public sealed class WeeklyCloseService(
             foreach (var member in pending)
             {
                 member.SkipRanking();
+                social.Add(InboxMessage.Create(member.UserId, InboxKind.WeekResult, "Semana encerrada: fora do ranking",
+                    $"Você jogou {member.MatchesPlayed} de {LeagueRules.MinimumMatchesPerWeek} duelos e continua em {Label(member.League, member.Division)}.",
+                    now));
             }
 
             week.Close(now);
@@ -121,7 +125,7 @@ public sealed class WeeklyCloseService(
 
         var members = (await leagues.GetGroupMembersAsync(groupId, cancellationToken)).Where(m => m.Outcome is null).ToList();
         var tally = await RankAsync(members, group.League,
-            (position, size) => LeagueRules.EvaluateWeek(group.League, position, size), cancellationToken);
+            (position, size) => LeagueRules.EvaluateWeek(group.League, position, size), now, cancellationToken);
 
         group.Close(now);
         await unitOfWork.SaveChangesAsync(cancellationToken);
@@ -141,7 +145,7 @@ public sealed class WeeklyCloseService(
         var members = (await leagues.GetGroupedMembersInLeagueAsync(weekId, League.Cristal, cancellationToken))
             .Where(m => m.Outcome is null)
             .ToList();
-        var tally = await RankAsync(members, League.Cristal, (position, _) => LeagueRules.EvaluateCristal(position), cancellationToken);
+        var tally = await RankAsync(members, League.Cristal, (position, _) => LeagueRules.EvaluateCristal(position), now, cancellationToken);
 
         foreach (var group in groups)
         {
@@ -153,7 +157,7 @@ public sealed class WeeklyCloseService(
     }
 
     private async Task<Tally> RankAsync(IReadOnlyList<LeagueGroupMember> members, League league, Func<int, int, WeeklyOutcome> evaluate,
-        CancellationToken cancellationToken)
+        DateTime now, CancellationToken cancellationToken)
     {
         if (members.Count == 0)
         {
@@ -181,6 +185,7 @@ public sealed class WeeklyCloseService(
                 && playerLeague.League == member.League && playerLeague.Division == member.Division)
             {
                 playerLeague.ApplyWeeklyOutcome(outcome);
+                social.Add(WeekResult(entry.UserId, index + 1, outcome, playerLeague, now));
             }
             else
             {
@@ -199,6 +204,20 @@ public sealed class WeeklyCloseService(
 
         return tally;
     }
+
+    private static InboxMessage WeekResult(Guid userId, int position, WeeklyOutcome outcome, PlayerLeague league, DateTime now)
+    {
+        var label = Label(league.League!.Value, league.Division!.Value);
+        var title = outcome switch
+        {
+            WeeklyOutcome.Promoted => $"Você subiu para {label}!",
+            WeeklyOutcome.Relegated => $"Você desceu para {label}",
+            _ => $"Você continua em {label}"
+        };
+        return InboxMessage.Create(userId, InboxKind.WeekResult, title, $"Você terminou a semana em {position}º lugar.", now);
+    }
+
+    private static string Label(League league, int division) => league == League.Cristal ? "Cristal" : $"{league} {division}";
 
     private readonly record struct Tally(int Groups, int Promoted, int Stayed, int Relegated)
     {

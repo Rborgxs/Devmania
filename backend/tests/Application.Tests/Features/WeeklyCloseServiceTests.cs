@@ -31,6 +31,12 @@ public sealed class WeeklyCloseServiceTests
 
         Assert.All(bed.Leagues.Groups, g => Assert.NotNull(g.ClosedAt));
         Assert.Equal(LeagueWeekStatus.Closed, bed.Leagues.Weeks[0].Status);
+
+        Assert.Equal(30, bed.Social.Messages.Count(m => m.Kind == InboxKind.WeekResult));
+        Assert.Equal("Você subiu para Pedra 1!", bed.Social.Messages.Single(m => m.UserId == ids[0]).Title);
+        Assert.Equal("Você continua em Pedra 2", bed.Social.Messages.Single(m => m.UserId == ids[10]).Title);
+        Assert.Equal("Você desceu para Pedra 3", bed.Social.Messages.Single(m => m.UserId == ids[29]).Title);
+        Assert.Contains("30º lugar", bed.Social.Messages.Single(m => m.UserId == ids[29]).Body);
     }
 
     [Fact]
@@ -77,6 +83,8 @@ public sealed class WeeklyCloseServiceTests
         Assert.Equal((League.Pedra, 2), bed.DivisionOf(casual));
         var row = bed.Leagues.Members.Single(m => m.UserId == casual);
         Assert.Equal((WeeklyOutcome.NotRanked, (int?)null, false), (row.Outcome!.Value, row.FinalPosition, row.HasGroup));
+        var notice = bed.Social.Messages.Single(m => m.UserId == casual);
+        Assert.Equal(("Semana encerrada: fora do ranking", "Você jogou 3 de 5 duelos e continua em Pedra 2."), (notice.Title, notice.Body));
 
         // O grupo de 4 fecha sem ele: Pedra sobe round(8 × 4/30) = 1.
         Assert.Equal((League.Pedra, 1), bed.DivisionOf(ids[0]));

@@ -226,6 +226,10 @@ public class DuelCoordinatorTests
         Assert.Equal(((decimal)quitterBits, quitterCounted), (quitter.Bits, quitter.BitsCounted));
         Assert.Equal(quitterCounted, bed.Leagues.Members.Any(m => m.UserId == a));
 
+        // A ofensiva segue a mesma regra da semana.
+        Assert.Equal(quitterCounted, bed.Social.Streaks.Any(s => s.UserId == a));
+        Assert.Equal(1, bed.Social.Streaks.Single(s => s.UserId == b).Current);
+
         var saved = bed.Matches.Matches.Single();
         Assert.Equal(round, saved.CurrentRound);
         Assert.True(saved.Players.Single(p => p.UserId == a).Forfeited);

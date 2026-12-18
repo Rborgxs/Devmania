@@ -1,6 +1,7 @@
 using DevMania.Application.Abstractions;
 using DevMania.Application.Common;
 using DevMania.Application.Dtos;
+using DevMania.Application.Features.Social;
 using DevMania.Domain.Entities;
 using DevMania.Domain.Enums;
 using DevMania.Domain.Rules;
@@ -24,6 +25,7 @@ public sealed class PracticeService(
     IUnitOfWork unitOfWork,
     IRandomSource random,
     GameCalendar calendar,
+    StreakService streaks,
     ILogger<PracticeService> logger)
 {
     public async Task<TodayResponse> GetTodayAsync(Guid userId, CancellationToken cancellationToken)
@@ -191,6 +193,7 @@ public sealed class PracticeService(
                     && PracticeRewards.GrantsFreeTraining(quest.Kind, quest.Difficulty, duration, random.NextDouble());
 
                 progress.Add(new QuestCompletion(userId, questId, now, (long)duration.TotalMilliseconds, unlocks.Count, gold, freeTraining));
+                await streaks.RecordActivityAsync(userId, ct);
                 await unitOfWork.SaveChangesAsync(ct);
 
                 return new RewardDto(gold, profile.GoldBalance, (long)duration.TotalSeconds, unlocks.Count,

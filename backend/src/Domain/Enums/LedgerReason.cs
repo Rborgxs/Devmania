@@ -13,5 +13,7 @@ public enum LedgerReason
     DevGrant = 6,
 
     /// <summary>Alimentar o pet no Veterinário (5 de ouro, Apêndice A.9).</summary>
-    PetFood = 7
+    PetFood = 7,
+
+    StreakReward = 8
 }

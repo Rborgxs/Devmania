@@ -56,7 +56,11 @@ public sealed record PlayerMeResponse(
     int Gold,
     int Jewels,
     PlayerLeagueDto League,
-    PlayerRatingsDto Ratings);
+    PlayerRatingsDto Ratings,
+    PlayerStreakDto? Streak = null,
+    int UnreadInbox = 0);
+
+public sealed record PlayerStreakDto(int Current, int Best);
 
 /// <summary>Campos nulos ficam como estão.</summary>
 public sealed record UpdatePlayerRequest

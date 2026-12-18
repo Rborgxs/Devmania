@@ -187,3 +187,25 @@ public interface IShopRepository
     Task<PetState?> GetPetAsync(Guid userId, int itemId, CancellationToken cancellationToken);
     void Add(PetState pet);
 }
+
+// Ofensiva, inbox e amigos.
+public interface ISocialRepository
+{
+    Task<PlayerStreak?> GetStreakAsync(Guid userId, CancellationToken cancellationToken);
+    void Add(PlayerStreak streak);
+
+    Task<IReadOnlyList<InboxMessage>> GetInboxAsync(Guid userId, int take, CancellationToken cancellationToken);
+    Task<int> CountUnreadAsync(Guid userId, CancellationToken cancellationToken);
+    Task<InboxMessage?> GetMessageAsync(Guid userId, Guid messageId, CancellationToken cancellationToken);
+    Task<IReadOnlyList<InboxMessage>> GetUnreadAsync(Guid userId, CancellationToken cancellationToken);
+    void Add(InboxMessage message);
+
+    Task<Friendship?> GetFriendshipAsync(Guid id, CancellationToken cancellationToken);
+    Task<Friendship?> FindFriendshipAsync(Guid a, Guid b, CancellationToken cancellationToken);
+    Task<IReadOnlyList<Friendship>> GetFriendshipsAsync(Guid userId, CancellationToken cancellationToken);
+    void Add(Friendship friendship);
+    void Remove(Friendship friendship);
+
+    // Todos os pets, rastreados: o lembrete de cuidado passa por eles.
+    Task<IReadOnlyList<PetState>> GetAllPetsAsync(CancellationToken cancellationToken);
+}

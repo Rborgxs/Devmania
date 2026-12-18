@@ -4,6 +4,7 @@ using DevMania.Application.Features.Duels;
 using DevMania.Application.Features.Fix;
 using DevMania.Application.Features.Style;
 using DevMania.Application.Features.Leagues;
+using DevMania.Application.Features.Social;
 using DevMania.Application.Tests.Fakes;
 using DevMania.Domain.Entities;
 using DevMania.Domain.Enums;
@@ -33,6 +34,7 @@ public sealed class DuelTestBed
     public InMemoryFixes Fixes { get; } = new();
     public InMemoryStyleTemplates StyleTemplates { get; } = new();
     public FakeStyleRenderer StyleRenderer { get; } = new();
+    public InMemorySocial Social { get; } = new();
     public FakeUnitOfWork UnitOfWork { get; } = new();
     public RecordingNotifier Notifier { get; } = new();
     public CodeMarkerSandbox Sandbox { get; } = new();
@@ -53,7 +55,7 @@ public sealed class DuelTestBed
         var scopes = new FakeScopeFactory(new Dictionary<Type, Func<object>>
         {
             [typeof(DuelPersistence)] = () => new DuelPersistence(Players, Masters, Matches, Problems, Recent, Reports, Submissions, Ledger,
-                new LeagueService(Leagues, Players, UnitOfWork), UnitOfWork),
+                new LeagueService(Leagues, Players, UnitOfWork), new StreakService(Social, Players, Ledger, calendar), UnitOfWork),
             [typeof(IFixRepository)] = () => Fixes,
             [typeof(FixVariantGenerator)] = () => FixGenerator,
             [typeof(IStyleRenderer)] = () => StyleRenderer,

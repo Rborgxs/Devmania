@@ -86,6 +86,24 @@ builder.AddQuartz(quartz =>
         .ForJob(StyleReferenceJob.Key)
         .WithIdentity("style-reference-startup", "style")
         .StartNow());
+
+    // Pets tristes recebem um aviso no inbox, no máximo um por dia.
+    quartz.AddJob<PetCareReminderJob>(job => job
+        .WithIdentity(PetCareReminderJob.Key)
+        .StoreDurably()
+        .WithDescription("Avisa no inbox quem tem pet com fome ou triste."));
+
+    quartz.AddTrigger(trigger => trigger
+        .ForJob(PetCareReminderJob.Key)
+        .WithIdentity("pet-care-reminder-hourly", "pets")
+        .WithCronSchedule("0 15 * ? * *", cron => cron
+            .InTimeZone(gameTimeZone)
+            .WithMisfireInstruction(CronTriggerMisfireInstruction.DoNothing)));
+
+    quartz.AddTrigger(trigger => trigger
+        .ForJob(PetCareReminderJob.Key)
+        .WithIdentity("pet-care-reminder-startup", "pets")
+        .StartNow());
 });
 
 builder.AddQuartzHostedService(options => options.WaitForJobsToComplete = true);

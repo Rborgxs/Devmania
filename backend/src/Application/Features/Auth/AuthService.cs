@@ -5,6 +5,7 @@ using DevMania.Application.Common;
 using DevMania.Application.Dtos;
 using DevMania.Application.Features.Players;
 using DevMania.Domain.Entities;
+using DevMania.Domain.Enums;
 using Microsoft.Extensions.Logging;
 
 namespace DevMania.Application.Features.Auth;
@@ -25,6 +26,7 @@ public sealed partial class AuthService(
     IRandomSource random,
     GameCalendar calendar,
     PlayerService playerService,
+    ISocialRepository social,
     ILogger<AuthService> logger)
 {
     /// <summary>Intervalo mínimo entre dois pedidos de código para o mesmo e-mail.</summary>
@@ -60,6 +62,15 @@ public sealed partial class AuthService(
             logger.LogError(ex, "Falha ao enviar o código de verificação para {Email}", email);
             throw new AppException(AppErrorKind.Unavailable, "email_unavailable", "Não foi possível enviar o e-mail agora. Tente de novo em instantes.");
         }
+    }
+
+    private async Task<InboxMessage> WelcomeAsync(Guid userId, string displayName, int? masterId, DateTime now, CancellationToken ct)
+    {
+        var master = masterId is { } id ? await masters.GetAsync(id, ct) : null;
+        var from = master?.Name ?? "O reino";
+        return InboxMessage.Create(userId, InboxKind.Welcome, $"Bem-vindo ao DevMania, {displayName}!",
+            $"{from} aqui. Comece pelas quests da Masmorra, faça a colocação na Arena e explore o Mapa. " +
+            "Volte todo dia: a ofensiva rende ouro a cada 7 dias seguidos.", now);
     }
 
     /// <summary>Confere o código sem consumi-lo (etapa de verificação do cadastro).</summary>
@@ -107,6 +118,7 @@ public sealed partial class AuthService(
             ledger.Add(profile.GrantSignupBonus(now));
             players.AddRatings(PlayerModeRating.CreateInitial(created.UserId));
             players.Add(PlayerLeague.CreateUnplaced(created.UserId));
+            social.Add(await WelcomeAsync(created.UserId, request.DisplayName, request.MasterId, now, ct));
 
             var verification = await verificationCodes.GetLatestAsync(email, ct);
             verification?.Consume(now);

@@ -32,6 +32,14 @@ public class PetState
     /// <summary>Última brincadeira (uma por hora).</summary>
     public DateTime? LastPlayedAt { get; private set; }
 
+    public DateTime? LastCareNoticeAt { get; private set; }
+
+    // Um aviso de pet triste por dia, no máximo.
+    public bool NeedsCareNotice(DateTime nowUtc, DateOnly today, Func<DateTime, DateOnly> toGameDate) =>
+        IsSad(nowUtc) && (LastCareNoticeAt is not { } last || toGameDate(last) < today);
+
+    public void CareNoticeSent(DateTime nowUtc) => LastCareNoticeAt = nowUtc;
+
     /// <summary>Pet recém-comprado: fome e felicidade cheias.</summary>
     public static PetState Adopt(Guid userId, int itemId, DateTime nowUtc) => new()
     {

@@ -27,6 +27,8 @@ public interface IIdentityService
     Task<CredentialCheckResult> CheckCredentialsAsync(string login, string password, CancellationToken cancellationToken);
 
     Task<UserAccount?> FindByIdAsync(Guid userId, CancellationToken cancellationToken);
+
+    Task<UserAccount?> FindByUserNameAsync(string userName, CancellationToken cancellationToken);
 }
 
 public sealed record AccessToken(string Token, DateTime ExpiresAt);

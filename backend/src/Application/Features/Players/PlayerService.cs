@@ -11,7 +11,9 @@ public sealed class PlayerService(
     IIdentityService identity,
     IPlayerRepository players,
     IMasterRepository masters,
-    IUnitOfWork unitOfWork)
+    ISocialRepository social,
+    IUnitOfWork unitOfWork,
+    GameCalendar calendar)
 {
     public async Task<PlayerMeResponse> GetMeAsync(Guid userId, CancellationToken cancellationToken)
     {
@@ -48,7 +50,15 @@ public sealed class PlayerService(
             profile.GoldBalance,
             profile.JewelBalance,
             leagueDto,
-            ratingsDto);
+            ratingsDto,
+            await StreakAsync(userId, cancellationToken),
+            await social.CountUnreadAsync(userId, cancellationToken));
+    }
+
+    private async Task<PlayerStreakDto> StreakAsync(Guid userId, CancellationToken cancellationToken)
+    {
+        var streak = await social.GetStreakAsync(userId, cancellationToken);
+        return streak is null ? new PlayerStreakDto(0, 0) : new PlayerStreakDto(streak.CurrentOn(calendar.Today), streak.Best);
     }
 
     public async Task<PlayerMeResponse> UpdateMeAsync(Guid userId, UpdatePlayerRequest request, CancellationToken cancellationToken)

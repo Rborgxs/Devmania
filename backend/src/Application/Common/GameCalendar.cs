@@ -14,6 +14,8 @@ public sealed class GameCalendar(TimeProvider timeProvider)
 
     public DateOnly Today => DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(UtcNow, GameTimeZone));
 
+    public DateOnly GameDate(DateTime utc) => DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(utc, GameTimeZone));
+
     /// <summary>Domingo da semana que contém <paramref name="date"/>.</summary>
     public static DateOnly WeekStart(DateOnly date) => date.AddDays(-(int)date.DayOfWeek);
 

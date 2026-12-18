@@ -174,6 +174,9 @@ public sealed class FakeIdentityService : IIdentityService
 
     public Task<UserAccount?> FindByIdAsync(Guid userId, CancellationToken cancellationToken) =>
         Task.FromResult(accounts.SingleOrDefault(a => a.User.Id == userId)?.User);
+
+    public Task<UserAccount?> FindByUserNameAsync(string userName, CancellationToken cancellationToken) =>
+        Task.FromResult(accounts.SingleOrDefault(a => string.Equals(a.User.UserName, userName, StringComparison.OrdinalIgnoreCase))?.User);
 }
 
 public sealed class FakeJwtTokenService : IJwtTokenService

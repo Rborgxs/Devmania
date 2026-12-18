@@ -9915,6 +9915,44 @@ namespace DevMania.Infrastructure.Data.Migrations
                     b.ToTable("FixVariants", (string)null);
                 });
 
+            modelBuilder.Entity("DevMania.Domain.Entities.Friendship", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("char(36)");
+
+                    b.Property<Guid>("AddresseeId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<Guid>("RequesterId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<DateTime?>("RespondedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("UserHigh")
+                        .HasColumnType("char(36)");
+
+                    b.Property<Guid>("UserLow")
+                        .HasColumnType("char(36)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AddresseeId");
+
+                    b.HasIndex("RequesterId");
+
+                    b.HasIndex("UserLow", "UserHigh")
+                        .IsUnique();
+
+                    b.ToTable("Friendships", (string)null);
+                });
+
             modelBuilder.Entity("DevMania.Domain.Entities.GameModeSetting", b =>
                 {
                     b.Property<int>("Mode")
@@ -9949,6 +9987,43 @@ namespace DevMania.Infrastructure.Data.Migrations
                             Mode = 3,
                             BitsMultiplier = 1.1m
                         });
+                });
+
+            modelBuilder.Entity("DevMania.Domain.Entities.InboxMessage", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("char(36)");
+
+                    b.Property<string>("Body")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("varchar(1000)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("Kind")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("ReadAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<Guid?>("RefId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("varchar(120)");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("char(36)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId", "CreatedAt");
+
+                    b.ToTable("InboxMessages", (string)null);
                 });
 
             modelBuilder.Entity("DevMania.Domain.Entities.InventoryItem", b =>
@@ -10792,6 +10867,9 @@ namespace DevMania.Infrastructure.Data.Migrations
                     b.Property<DateTime>("HungerAt")
                         .HasColumnType("datetime(6)");
 
+                    b.Property<DateTime?>("LastCareNoticeAt")
+                        .HasColumnType("datetime(6)");
+
                     b.Property<DateTime>("LastCaredAt")
                         .HasColumnType("datetime(6)");
 
@@ -10999,6 +11077,25 @@ namespace DevMania.Infrastructure.Data.Migrations
                         {
                             t.HasCheckConstraint("CK_PlayerReports_NotSelf", "`ReporterId` <> `ReportedId`");
                         });
+                });
+
+            modelBuilder.Entity("DevMania.Domain.Entities.PlayerStreak", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<int>("Best")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Current")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("LastActiveDate")
+                        .HasColumnType("date");
+
+                    b.HasKey("UserId");
+
+                    b.ToTable("PlayerStreaks", (string)null);
                 });
 
             modelBuilder.Entity("DevMania.Domain.Entities.Quest", b =>
@@ -13275,6 +13372,30 @@ namespace DevMania.Infrastructure.Data.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("DevMania.Domain.Entities.Friendship", b =>
+                {
+                    b.HasOne("DevMania.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("AddresseeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("DevMania.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("RequesterId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("DevMania.Domain.Entities.InboxMessage", b =>
+                {
+                    b.HasOne("DevMania.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("DevMania.Domain.Entities.InventoryItem", b =>
                 {
                     b.HasOne("DevMania.Domain.Entities.Item", null)
@@ -13437,6 +13558,15 @@ namespace DevMania.Infrastructure.Data.Migrations
                     b.HasOne("DevMania.Infrastructure.Identity.ApplicationUser", null)
                         .WithMany()
                         .HasForeignKey("ReporterId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("DevMania.Domain.Entities.PlayerStreak", b =>
+                {
+                    b.HasOne("DevMania.Infrastructure.Identity.ApplicationUser", null)
+                        .WithOne()
+                        .HasForeignKey("DevMania.Domain.Entities.PlayerStreak", "UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });

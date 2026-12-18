@@ -2,6 +2,7 @@ using DevMania.Application.Abstractions;
 using DevMania.Application.Common;
 using DevMania.Application.Dtos;
 using DevMania.Application.Features.Practice;
+using DevMania.Application.Features.Social;
 using DevMania.Application.Tests.Fakes;
 using DevMania.Domain.Common;
 using DevMania.Domain.Entities;
@@ -23,6 +24,7 @@ public class PracticeServiceTests
     private readonly InMemoryPlayers players = new();
     private readonly InMemoryLedger ledger = new();
     private readonly ScriptedSandbox sandbox = new();
+    private readonly InMemorySocial social = new();
     private readonly FakeUnitOfWork unitOfWork = new();
     private readonly FixedRandom random = new(value: 0.0);
     private readonly PracticeService practice;
@@ -33,7 +35,7 @@ public class PracticeServiceTests
         var calendar = new GameCalendar(time);
         var scheduler = new QuestScheduler(quests, unitOfWork, NullLogger<QuestScheduler>.Instance);
         practice = new PracticeService(scheduler, quests, progress, submissions, players, ledger, sandbox, unitOfWork,
-            random, calendar, NullLogger<PracticeService>.Instance);
+            random, calendar, new StreakService(social, players, ledger, calendar), NullLogger<PracticeService>.Instance);
 
         quests.Problems.AddRange(
         [
@@ -202,6 +204,18 @@ public class PracticeServiceTests
         Assert.Equal(60, Gold);
         Assert.Single(progress.Completions);
         Assert.Equal(2, submissions.All.Count(s => s.Kind == SubmissionKind.Submit));
+    }
+
+    [Fact]
+    public async Task Submit_FirstSolve_CountsForTheStreak_OncePerDay()
+    {
+        var quest = await EasyQuestAsync();
+        await practice.StartAsync(userId, quest.Id, CancellationToken.None);
+        await practice.SubmitAsync(userId, quest.Id, Code(), CancellationToken.None);
+        await practice.SubmitAsync(userId, quest.Id, Code(), CancellationToken.None);
+
+        var streak = Assert.Single(social.Streaks);
+        Assert.Equal((userId, 1, (DateOnly?)Today), (streak.UserId, streak.Current, streak.LastActiveDate));
     }
 
     [Fact]

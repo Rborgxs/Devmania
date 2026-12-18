@@ -19,6 +19,7 @@ public sealed class LeagueTestBed
     public FakeTimeProvider Time { get; } = new(Start);
     public InMemoryPlayers Players { get; } = new();
     public InMemoryLeagues Leagues { get; } = new();
+    public InMemorySocial Social { get; } = new();
     public FakeUnitOfWork UnitOfWork { get; } = new();
 
     public LeagueService Service { get; }
@@ -27,7 +28,7 @@ public sealed class LeagueTestBed
     public LeagueTestBed()
     {
         Service = new LeagueService(Leagues, Players, UnitOfWork);
-        Close = new WeeklyCloseService(Leagues, Players, Service, UnitOfWork, NullLogger<WeeklyCloseService>.Instance);
+        Close = new WeeklyCloseService(Leagues, Players, Service, Social, UnitOfWork, NullLogger<WeeklyCloseService>.Instance);
     }
 
     public DateTime Now => Time.Now.UtcDateTime;
