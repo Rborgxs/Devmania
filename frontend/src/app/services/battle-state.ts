@@ -1,6 +1,5 @@
 import { Injectable, PLATFORM_ID, computed, inject, signal } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
-import { MentorChatMessage } from '../models/mentor-chat';
 import { PracticeApi } from '../core/api/practice-api';
 import {
   HintDto,
@@ -14,6 +13,13 @@ import {
 import { toApiError } from '../core/api/api-error';
 import { WalletService } from './wallet';
 import { AuthService } from './auth';
+
+export interface MentorChatMessage {
+  id: string;
+  sender: 'user' | 'mentor';
+  text: string;
+  timestamp: string;
+}
 
 export type InfoTab = 'objetivo' | 'testes' | 'resultados' | 'mentor';
 export type SubmitPhase = 'idle' | 'processing' | 'victory' | 'reward';

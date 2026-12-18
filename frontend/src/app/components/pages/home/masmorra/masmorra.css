@@ -314,10 +314,6 @@
   background: url('/assets/icons/coin_icon.png') no-repeat center / contain;
 }
 
-.quest-card__xp-icon {
-  background: url('/assets/icons/quest/xp.png') no-repeat center / contain;
-}
-
 .quest-card__title {
   font-family: var(--fonte-title);
   color: var(--color-yellow-primary);
@@ -617,7 +613,7 @@
   flex-shrink: 0;
   display: inline-block;
   image-rendering: pixelated;
-  background: url('/assets/icons/history_icon.png') no-repeat center / contain;
+  background: url('/assets/icons/clock_icon.png') no-repeat center / contain;
 }
 
 .history-modal__status[data-status='concluido'] { color: var(--color-success); }

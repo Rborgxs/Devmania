@@ -19,7 +19,9 @@ const player: PlayerMe = {
   gold: 50,
   jewels: 0,
   league: { league: null, division: null, placementDone: false, ratingVisible: false, unlockedModes: [], canJoinTournaments: false },
-  ratings: { fit: null, fix: null, style: null, overall: null }
+  ratings: { fit: null, fix: null, style: null, overall: null },
+  streak: null,
+  unreadInbox: 0
 };
 
 function authResponse(hoursValid = 8): AuthResponse {

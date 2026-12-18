@@ -1,6 +1,5 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { StatsPanel } from './stats-panel/stats-panel';
 import { PracticeApi } from '../../../../core/api/practice-api';
 import { Difficulty, QuestSummary, TodayResponse, WeekDay, WeekDayStatus } from '../../../../core/api/api.models';
 import { toApiError } from '../../../../core/api/api-error';
@@ -38,7 +37,7 @@ const STATUS_LABEL: Record<WeekDayStatus, string> = {
 @Component({
   selector: 'app-masmorra',
   standalone: true,
-  imports: [RouterLink, StatsPanel],
+  imports: [RouterLink],
   host: { id: 'masmorra' },
   templateUrl: './masmorra.html',
   styleUrl: './masmorra.css'

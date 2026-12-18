@@ -1,0 +1,30 @@
+import { HttpClient } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { Observable } from 'rxjs';
+import { API_BASE } from './api-error';
+import { FriendsDto } from './social.models';
+
+@Injectable({ providedIn: 'root' })
+export class FriendsApi {
+  private readonly http = inject(HttpClient);
+
+  list(): Observable<FriendsDto> {
+    return this.http.get<FriendsDto>(`${API_BASE}/friends`);
+  }
+
+  invite(userName: string): Observable<FriendsDto> {
+    return this.http.post<FriendsDto>(`${API_BASE}/friends`, { userName });
+  }
+
+  accept(friendshipId: string): Observable<FriendsDto> {
+    return this.http.post<FriendsDto>(`${API_BASE}/friends/${friendshipId}/accept`, null);
+  }
+
+  decline(friendshipId: string): Observable<FriendsDto> {
+    return this.http.post<FriendsDto>(`${API_BASE}/friends/${friendshipId}/decline`, null);
+  }
+
+  remove(friendshipId: string): Observable<FriendsDto> {
+    return this.http.delete<FriendsDto>(`${API_BASE}/friends/${friendshipId}`);
+  }
+}

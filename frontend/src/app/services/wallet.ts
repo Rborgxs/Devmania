@@ -20,14 +20,4 @@ export class WalletService {
   hasEnough(amount: number, currency: 'Gold' | 'Jewel' = 'Gold'): boolean {
     return (currency === 'Gold' ? this.coins() : this.jewels()) >= amount;
   }
-
-  /**
-   * Usado só pelas telas que ainda têm dados de exemplo (Academia, mentor). As compras de verdade
-   * passam pela API, que devolve o saldo novo via {@link setBalance}.
-   */
-  spend(amount: number): void {
-    if (this.hasEnough(amount)) {
-      this.coins.update(c => c - amount);
-    }
-  }
 }

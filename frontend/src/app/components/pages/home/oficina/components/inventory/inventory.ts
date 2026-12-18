@@ -1,6 +1,6 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { ShopService } from '../../../../../../services/shop';
-import { RARITY_INFO } from '../../../../../../models/shop-item';
+import { RARITY_INFO } from '../../../../../../services/shop';
 import { ItemRarity } from '../../../../../../core/api/shop.models';
 
 /** Inventário da Oficina: os itens por slot, com o equipado de cada um. */

@@ -4,18 +4,6 @@
   gap: 1.5rem;
 }
 
-.account-panel__section {
-  display: flex;
-  flex-direction: column;
-  gap: 0.85rem;
-}
-
-.account-panel__section-title {
-  font-family: var(--fonte-title);
-  color: var(--color-yellow-secundary);
-  font-size: 0.95rem;
-}
-
 .account-panel__grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -49,88 +37,63 @@
   font-size: 0.85rem;
 }
 
-.account-panel__linked-list {
+.account-panel__form {
   display: flex;
   flex-direction: column;
-  gap: 0.6rem;
+  gap: 1rem;
 }
 
-.linked-account {
+.account-input {
   display: flex;
-  align-items: center;
-  gap: 0.85rem;
-  padding: 0.85rem;
-  background: var(--color-black);
-  border-radius: 8px;
-  transition: transform 0.2s ease-out, box-shadow 0.25s ease-out;
+  flex-direction: column;
+  gap: 0.3rem;
 }
 
-.linked-account:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.4);
-}
-
-.linked-account__icon {
-  width: 28px;
-  height: 28px;
-}
-
-.linked-account__label {
-  font-family: var(--fonte-std);
-  color: var(--color-yellow-secundary);
-  font-size: 0.88rem;
-  flex: 1;
-}
-
-.linked-account__status {
-  font-family: var(--fonte-std);
-  font-size: 0.78rem;
-  color: var(--color-gray);
-}
-
-.linked-account__status--connected {
-  color: var(--color-success);
-}
-
-.linked-account__action-btn {
-  padding: 0.5rem 1rem;
-  border: 2px solid var(--color-yellow-primary);
-  background: var(--color-yellow-primary);
-  color: var(--color-brown-primary);
-  font-family: var(--fonte-title);
-  font-size: 0.75rem;
+.account-input__control {
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--color-brown-second);
   border-radius: 6px;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: transform 0.15s ease-out, filter 0.15s ease-out;
+  background: var(--color-black);
+  color: var(--color-yellow-secundary);
+  font-family: var(--fonte-std);
+  font-size: 0.85rem;
+  resize: vertical;
 }
 
-.linked-account__action-btn:hover {
-  transform: translateY(-2px);
-  filter: brightness(1.08);
+.account-input__control:focus {
+  outline: none;
+  border-color: var(--color-yellow-primary);
 }
 
-.linked-account__action-btn--disconnect {
-  background: none;
-  border-color: var(--color-danger);
-  color: var(--color-danger);
+.account-panel__actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
 }
 
-.linked-account__action-btn--disconnect:hover {
-  background: var(--color-danger);
+.account-panel__button {
+  padding: 0.5rem 1.2rem;
+  border: 1px solid var(--color-yellow-primary);
+  border-radius: 6px;
+  background: var(--color-yellow-primary);
   color: var(--color-black);
-  filter: none;
+  font-family: var(--fonte-std);
+  cursor: pointer;
 }
 
-/* ===========================
-   RESPONSIVO MOBILE
-=========================== */
-@media (max-width: 560px) {
+.account-panel__button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.account-panel__button--ghost {
+  background: transparent;
+  color: var(--color-danger-light);
+  border-color: var(--color-danger-light);
+}
+
+@media (max-width: 600px) {
   .account-panel__grid {
     grid-template-columns: 1fr;
-  }
-
-  .linked-account {
-    flex-wrap: wrap;
   }
 }

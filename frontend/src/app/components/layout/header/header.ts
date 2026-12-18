@@ -1,5 +1,6 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { WalletService } from '../../../services/wallet';
+import { SocialService } from '../../../services/social';
 
 @Component({
   selector: 'app-header',
@@ -10,9 +11,6 @@ import { WalletService } from '../../../services/wallet';
   styleUrl: './header.css'
 })
 export class Header {
-  /** Saldo de ouro vindo da API (livro-razão). */
   readonly coins = inject(WalletService).coins;
-
-  // A sequência de dias ainda não existe na API; segue como dado de exemplo.
-  streak = signal(5);
+  readonly social = inject(SocialService);
 }

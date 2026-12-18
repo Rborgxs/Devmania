@@ -1,9 +1,26 @@
 import { Injectable, signal, computed, inject } from '@angular/core';
 import { Observable, tap } from 'rxjs';
-import { SignupStep, SignupData } from '../models/signup';
 import { AuthApi } from '../core/api/auth-api';
 import { AuthResponse } from '../core/api/api.models';
 import { AuthService } from './auth';
+
+export type SignupStep =
+  | 'welcome'
+  | 'verification'
+  | 'password'
+  | 'master'
+  | 'confirmation';
+
+export interface SignupData {
+  authProvider: 'google' | 'github' | null;
+  email: string;
+  verificationCode: string;
+  password: string;
+  /** Id numérico do mestre na API (GET /api/v1/masters). */
+  masterId: number | null;
+  name: string;
+  username: string;
+}
 
 const STEP_ORDER: SignupStep[] = [
   'welcome', 'verification', 'password', 'master', 'confirmation'

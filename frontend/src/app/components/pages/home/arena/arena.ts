@@ -1,13 +1,11 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { ArenaSidebar } from './components/arena-sidebar/arena-sidebar';
-import { ChestPanel } from './components/chest-panel/chest-panel';
 import { ModeSelector } from './components/mode-selector/mode-selector';
 import { ArenaProfileBlock } from './components/arena-profile-block/arena-profile-block';
 import { DuelModeModal, DuelQueueType } from './components/duel-mode-modal/duel-mode-modal';
 import { DuelSearchModal } from './components/duel-search-modal/duel-search-modal';
 import { AuthService } from '../../../../services/auth';
-import { BattleMode } from '../../../../models/elo';
+import { BattleMode } from '../../../../services/arena-state';
 import { GameMode } from '../../../../core/api/duel.models';
 
 /** Modo da tela (rótulos antigos do front) para o modo da API. */
@@ -16,7 +14,7 @@ const API_MODE: Record<BattleMode, GameMode> = { feat: 'Fit', fix: 'Fix', style:
 @Component({
   selector: 'app-arena',
   standalone: true,
-  imports: [ArenaSidebar, ChestPanel, ModeSelector, ArenaProfileBlock, DuelModeModal, DuelSearchModal],
+  imports: [ModeSelector, ArenaProfileBlock, DuelModeModal, DuelSearchModal],
   host: { id: 'arena' },
   templateUrl: './arena.html',
   styleUrl: './arena.css'

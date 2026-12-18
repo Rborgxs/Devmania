@@ -1,10 +1,10 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { ShopItemCard } from './shop-item-card';
-import { ShopItem } from '../../../../../../../models/shop-item';
+import { ShopItemDto } from '../../../../../../../core/api/shop.models';
 
 // O catálogo vem da API (o ShopService começa vazio): o card recebe um item fixo no formato do DTO.
-const ITEM: ShopItem = {
+const ITEM: ShopItemDto = {
   id: 4,
   name: 'Arco da Precisão',
   description: 'Acerta o alvo com exatidão de tipo.',

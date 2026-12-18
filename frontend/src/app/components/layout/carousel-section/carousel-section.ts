@@ -57,10 +57,10 @@ readonly slides: CarouselSlide[] = [
     frontImage: 'assets/icons/card_senior_front.png',
     backImage: 'assets/icons/card_senior_back.png',
     title: 'Dev Sênior',
-    description: 'Domina a arte do código? Lidere torneios, compartilhe conhecimento na Guilda e conquiste o topo das ligas mais disputadas da Devmania.',
+    description: 'Domina a arte do código? Encare o Fix e o Style, desafie seus amigos e conquiste o topo das ligas mais disputadas do DevMania.',
     features: [
       'Torneios e recompensas para se divertir',
-      'Participação ativa nas guildas e chats',
+      'Amigos, Taberna e ofensiva diária',
       'Insígnias exclusivas por linguagem dominada'
     ]
   }

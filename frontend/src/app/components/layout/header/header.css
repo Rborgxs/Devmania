@@ -49,6 +49,16 @@
   transition: background 0.2s ease-out;
 }
 
+.header__badge {
+  min-width: 1.2rem;
+  padding: 0 0.3rem;
+  border-radius: 999px;
+  background: var(--color-danger);
+  color: var(--color-white);
+  font-size: 0.7rem;
+  text-align: center;
+}
+
 .header__pill:hover {
   background: var(--color-purple);
 }

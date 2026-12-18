@@ -58,6 +58,13 @@ export interface PlayerMe {
   jewels: number;
   league: PlayerLeagueDto;
   ratings: PlayerRatingsDto;
+  streak: PlayerStreakDto | null;
+  unreadInbox: number;
+}
+
+export interface PlayerStreakDto {
+  current: number;
+  best: number;
 }
 
 export interface AuthResponse {

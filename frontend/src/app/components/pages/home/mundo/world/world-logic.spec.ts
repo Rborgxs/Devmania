@@ -42,7 +42,7 @@ describe('world-logic', () => {
   it('knows where each door goes', () => {
     expect(doorTarget('oficina')).toEqual({ kind: 'route', path: '/oficina' });
     expect(doorTarget('veterinario')).toEqual({ kind: 'route', path: '/veterinario' });
-    expect(doorTarget('mural')).toEqual({ kind: 'route', path: '/taberna' });
+    expect(doorTarget('academia')).toEqual({ kind: 'soon', label: 'Academia' });
     expect(doorTarget('taberna')).toEqual({ kind: 'scene', scene: 'Tavern' });
     expect(doorTarget('mundo')).toEqual({ kind: 'scene', scene: 'World' });
     expect(doorTarget('casa')).toEqual({ kind: 'soon', label: 'Casa' });

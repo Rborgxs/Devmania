@@ -58,7 +58,7 @@
 }
 
 .about__social-icon--linkedin {
-  background: url('/assets/icons/social-linkedin.png') no-repeat center / contain;
+  background: url('/assets/icons/linkedin_icon.png') no-repeat center / contain;
 }
 
 .about__socials a:hover .about__social-icon {

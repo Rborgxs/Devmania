@@ -1,52 +1,64 @@
 <div class="account-panel">
-  <section class="account-panel__section">
-    <h3 class="account-panel__section-title">Dados da Conta</h3>
-
+  @if (player(); as p) {
     <div class="account-panel__grid">
       <div class="account-field">
-        <span class="account-field__label">Nome de Exibição</span>
-        <span class="account-field__value">{{ settingsService.account().displayName }}</span>
-      </div>
-      <div class="account-field">
-        <span class="account-field__label">Nome de Usuário</span>
-        <span class="account-field__value">{{ settingsService.account().username }}</span>
+        <span class="account-field__label">Nome de usuário</span>
+        <span class="account-field__value">{{ p.userName }}</span>
       </div>
       <div class="account-field">
         <span class="account-field__label">E-mail</span>
-        <span class="account-field__value">{{ settingsService.account().email }}</span>
-      </div>
-      <div class="account-field">
-        <span class="account-field__label">Data de Criação</span>
-        <span class="account-field__value">{{ settingsService.account().createdAt }}</span>
-      </div>
-      <div class="account-field">
-        <span class="account-field__label">ID da Conta</span>
-        <span class="account-field__value">{{ settingsService.account().accountId }}</span>
+        <span class="account-field__value">{{ p.email }}</span>
       </div>
     </div>
-  </section>
 
-  <section class="account-panel__section">
-    <h3 class="account-panel__section-title">Contas Vinculadas</h3>
+    <form class="account-panel__form" (ngSubmit)="save()">
+      <label class="account-input">
+        <span class="account-field__label">Nome de exibição</span>
+        <input class="account-input__control" name="displayName" maxlength="40" required
+          [ngModel]="displayName()" (ngModelChange)="displayName.set($event)">
+      </label>
 
-    <div class="account-panel__linked-list">
-      @for (linked of settingsService.linkedAccounts(); track linked.provider) {
-        <div class="linked-account">
-          <img class="linked-account__icon" [src]="providerIcons[linked.provider]" [alt]="linked.label">
-          <span class="linked-account__label">{{ linked.label }}</span>
-          <span class="linked-account__status" [class.linked-account__status--connected]="linked.connected">
-            {{ linked.connected ? '✅ Vinculado' : '❌ Não vinculado' }}
-          </span>
-          <button
-            class="linked-account__action-btn"
-            [class.linked-account__action-btn--disconnect]="linked.connected"
-            type="button"
-            (click)="settingsService.toggleLinkedAccount(linked.provider)"
-          >
-            {{ linked.connected ? 'Desvincular' : 'Conectar' }}
-          </button>
-        </div>
+      <label class="account-input">
+        <span class="account-field__label">Bio</span>
+        <textarea class="account-input__control" name="bio" rows="3" maxlength="280"
+          [ngModel]="bio()" (ngModelChange)="bio.set($event)"></textarea>
+      </label>
+
+      <div class="account-panel__grid">
+        <label class="account-input">
+          <span class="account-field__label">Linguagem preferida</span>
+          <select class="account-input__control" name="language" [ngModel]="language()" (ngModelChange)="language.set($event)">
+            @for (option of languages; track option.id) {
+              <option [ngValue]="option.id">{{ option.label }}</option>
+            }
+          </select>
+        </label>
+
+        <label class="account-input">
+          <span class="account-field__label">Mestre</span>
+          <select class="account-input__control" name="master" [ngModel]="masterId()" (ngModelChange)="masterId.set($event)">
+            @if (masterId() === null) {
+              <option [ngValue]="null">Escolha um mestre</option>
+            }
+            @for (master of masters(); track master.id) {
+              <option [ngValue]="master.id">{{ master.name }}, {{ master.title }}</option>
+            }
+          </select>
+        </label>
+      </div>
+
+      @if (feedback(); as f) {
+        <p class="form-feedback" [class.form-feedback--error]="!f.ok" role="status">{{ f.text }}</p>
       }
-    </div>
-  </section>
+
+      <div class="account-panel__actions">
+        <button class="account-panel__button" type="submit" [disabled]="!dirty() || saving()">
+          {{ saving() ? 'Salvando...' : 'Salvar' }}
+        </button>
+        <button class="account-panel__button account-panel__button--ghost" type="button" (click)="logout()">Sair</button>
+      </div>
+    </form>
+  } @else {
+    <p class="form-feedback" role="status">Carregando a conta...</p>
+  }
 </div>

@@ -1,5 +1,5 @@
 import { Component, signal, output, inject, input, computed } from '@angular/core';
-import { BattleMode } from '../../../../../../models/elo';
+import { BattleMode } from '../../../../../../services/arena-state';
 import { ArenaStateService } from '../../../../../../services/arena-state';
 import { AuthService } from '../../../../../../services/auth';
 

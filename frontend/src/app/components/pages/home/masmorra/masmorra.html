@@ -143,8 +143,6 @@
     </div>
   }
 
-  <app-stats-panel></app-stats-panel>
-
   @if (historyModalOpen()) {
     <div class="history-modal__overlay" (click)="closeHistory()">
       <div class="history-modal" (click)="$event.stopPropagation()">

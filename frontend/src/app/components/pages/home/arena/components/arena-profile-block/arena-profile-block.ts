@@ -1,21 +1,16 @@
 import { Component, inject, computed } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { EloService } from '../../../../../../services/elo';
-import { ArenaStateService } from '../../../../../../services/arena-state';
 import { AuthService } from '../../../../../../services/auth';
-import { EloProgressBar } from '../elo-progress-bar/elo-progress-bar';
 
 @Component({
   selector: 'app-arena-profile-block',
   standalone: true,
-  imports: [EloProgressBar, RouterLink],
+  imports: [RouterLink],
   host: { id: 'arena-profile-block' },
   templateUrl: './arena-profile-block.html',
   styleUrl: './arena-profile-block.css'
 })
 export class ArenaProfileBlock {
-  private readonly eloService = inject(EloService);
-  private readonly arenaState = inject(ArenaStateService);
   private readonly auth = inject(AuthService);
 
   readonly displayName = computed(() => this.auth.player()?.displayName ?? 'Aventureiro');
@@ -39,14 +34,5 @@ export class ArenaProfileBlock {
   readonly fitRating = computed(() => {
     const player = this.auth.player();
     return player?.league.ratingVisible ? player.ratings.fit : null;
-  });
-
-  selectedMode = this.arenaState.selectedMode;
-
-  progress = computed(() => this.eloService.getProgress(this.selectedMode()));
-
-  modeLabel = computed(() => {
-    const labels = { feat: 'Feat', fix: 'Fix', style: 'Style' } as const;
-    return labels[this.selectedMode()];
   });
 }

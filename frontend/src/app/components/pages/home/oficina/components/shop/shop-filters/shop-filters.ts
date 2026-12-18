@@ -1,6 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { ShopService } from '../../../../../../../services/shop';
-import { OwnershipFilter } from '../../../../../../../models/shop-item';
+import { OwnershipFilter } from '../../../../../../../services/shop';
 import { ItemRarity } from '../../../../../../../core/api/shop.models';
 import { WalletService } from '../../../../../../../services/wallet';
 

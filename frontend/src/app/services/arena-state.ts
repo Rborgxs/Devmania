@@ -1,5 +1,6 @@
 import { Injectable, signal } from '@angular/core';
-import { BattleMode } from '../models/elo';
+
+export type BattleMode = 'feat' | 'fix' | 'style';
 
 @Injectable({ providedIn: 'root' })
 export class ArenaStateService {

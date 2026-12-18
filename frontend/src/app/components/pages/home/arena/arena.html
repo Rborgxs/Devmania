@@ -6,19 +6,13 @@
     </p>
   </header>
 
-  <div class="arena__body">
-    <div class="arena__main">
-      <app-mode-selector
-        [placementDone]="placementDone()"
-        (duelRequested)="onDuelRequested($event)"
-      ></app-mode-selector>
+  <div class="arena__main">
+    <app-mode-selector
+      [placementDone]="placementDone()"
+      (duelRequested)="onDuelRequested($event)"
+    ></app-mode-selector>
 
-      <app-arena-profile-block></app-arena-profile-block>
-
-      <app-chest-panel></app-chest-panel>
-    </div>
-
-    <app-arena-sidebar></app-arena-sidebar>
+    <app-arena-profile-block></app-arena-profile-block>
   </div>
 
   @if (isModeModalOpen()) {

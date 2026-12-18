@@ -44,12 +44,6 @@ export const routes: Routes = [
       import('./components/pages/placement/placement').then(m => m.Placement)
   },
   {
-    path: 'solucoes-comunidade',
-    canActivate: [authGuard],
-    loadComponent: () =>
-      import('./components/pages/community-solutions/community-solutions').then(m => m.CommunitySolutions)
-  },
-  {
     path: '',
     component: MainLayout,
     canActivate: [authGuard],
@@ -58,21 +52,6 @@ export const routes: Routes = [
         path: 'masmorra',
         loadComponent: () =>
           import('./components/pages/home/masmorra/masmorra').then(m => m.Masmorra)
-      },
-      {
-        path: 'academia',
-        loadComponent: () =>
-          import('./components/pages/home/academia/academia').then(m => m.Academia)
-      },
-      {
-        path: 'academia/modulo/:moduleId',
-        loadComponent: () =>
-          import('./components/pages/module-page/module-page').then(m => m.ModulePage)
-      },
-      {
-        path: 'academia/licao/:lessonId',
-        loadComponent: () =>
-          import('./components/pages/lesson-page/lesson-page').then(m => m.LessonPage)
       },
       {
         path: 'arena',
@@ -93,11 +72,6 @@ export const routes: Routes = [
         path: 'veterinario',
         loadComponent: () =>
           import('./components/pages/home/veterinario/veterinario').then(m => m.Veterinario)
-      },
-      {
-        path: 'taberna',
-        loadComponent: () =>
-          import('./components/pages/home/taberna/taberna').then(m => m.Taberna)
       },
       {
         path: 'oficina',

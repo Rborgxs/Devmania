@@ -34,7 +34,7 @@
   width: 40px;
   height: 40px;
   flex-shrink: 0;
-  background: url('/assets/icons/sidebar/brand.png') no-repeat center / contain;
+  background: url('/assets/logo_simbolo_devmania.png') no-repeat center / contain;
   image-rendering: pixelated;
 }
 

@@ -1,5 +1,6 @@
 import { Injectable, signal } from '@angular/core';
-import { OficinaTab } from '../models/oficina';
+
+export type OficinaTab = 'avatar' | 'loja' | 'inventario';
 
 @Injectable({ providedIn: 'root' })
 export class OficinaStateService {

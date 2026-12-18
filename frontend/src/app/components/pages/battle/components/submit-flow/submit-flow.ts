@@ -37,9 +37,4 @@ export class SubmitFlow {
     this.battleState.setSubmitPhase('idle');
     this.router.navigateByUrl('/masmorra');
   }
-
-  goToCommunitySolutions(): void {
-    this.battleState.setSubmitPhase('idle');
-    this.router.navigateByUrl('/solucoes-comunidade');
-  }
 }

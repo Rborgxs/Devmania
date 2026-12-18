@@ -1,0 +1,211 @@
+.inbox__overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  justify-content: flex-start;
+  align-items: flex-start;
+  padding: 70px 1.5rem 1.5rem;
+  background: rgba(0, 0, 0, 0.45);
+}
+
+.inbox {
+  width: min(420px, 100%);
+  max-height: calc(100vh - 100px);
+  display: flex;
+  flex-direction: column;
+  background: var(--color-brown-primary);
+  border: 2px solid var(--color-brown-second);
+  border-radius: 8px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+}
+
+.inbox__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.6rem 0.75rem;
+  border-bottom: 1px solid var(--color-brown-second);
+}
+
+.inbox__tabs {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.inbox__tab {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.8rem;
+  border: 1px solid var(--color-brown-second);
+  border-radius: 6px;
+  background: var(--color-black);
+  color: var(--color-gray);
+  font-family: var(--fonte-std);
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.inbox__tab--active {
+  color: var(--color-yellow-primary);
+  border-color: var(--color-yellow-primary);
+}
+
+.inbox__badge {
+  min-width: 1.2rem;
+  padding: 0 0.3rem;
+  border-radius: 999px;
+  background: var(--color-danger);
+  color: var(--color-white);
+  font-size: 0.7rem;
+  text-align: center;
+}
+
+.inbox__close {
+  border: none;
+  background: none;
+  color: var(--color-gray);
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.inbox__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0.75rem;
+  overflow-y: auto;
+}
+
+.inbox__link {
+  align-self: flex-end;
+  border: none;
+  background: none;
+  color: var(--color-yellow-secundary);
+  font-family: var(--fonte-std);
+  font-size: 0.75rem;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.inbox__empty {
+  color: var(--color-gray);
+  font-family: var(--fonte-std);
+  font-size: 0.85rem;
+  text-align: center;
+  padding: 1rem 0;
+}
+
+.inbox__section {
+  margin-top: 0.4rem;
+  font-family: var(--fonte-title);
+  color: var(--color-yellow-secundary);
+  font-size: 0.8rem;
+}
+
+.inbox__button {
+  padding: 0.3rem 0.7rem;
+  border: 1px solid var(--color-yellow-primary);
+  border-radius: 6px;
+  background: var(--color-yellow-primary);
+  color: var(--color-black);
+  font-family: var(--fonte-std);
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+.inbox__button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.inbox__button--ghost {
+  background: transparent;
+  color: var(--color-yellow-secundary);
+  border-color: var(--color-brown-second);
+}
+
+.inbox__invite {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.inbox__input {
+  flex: 1;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--color-brown-second);
+  border-radius: 6px;
+  background: var(--color-black);
+  color: var(--color-yellow-secundary);
+  font-family: var(--fonte-std);
+}
+
+.message {
+  display: flex;
+  gap: 0.6rem;
+  padding: 0.6rem;
+  border-radius: 6px;
+  background: var(--color-black);
+  border-left: 3px solid transparent;
+  cursor: pointer;
+}
+
+.message--unread {
+  border-left-color: var(--color-yellow-primary);
+}
+
+.message__icon {
+  font-size: 1.2rem;
+}
+
+.message__content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.message__title {
+  font-family: var(--fonte-std);
+  color: var(--color-yellow-secundary);
+  font-size: 0.85rem;
+}
+
+.message--unread .message__title {
+  color: var(--color-yellow-primary);
+}
+
+.message__body {
+  color: var(--color-gray);
+  font-size: 0.78rem;
+  line-height: 1.35;
+}
+
+.message__date {
+  color: var(--color-gray);
+  font-size: 0.68rem;
+  opacity: 0.8;
+}
+
+.message__actions {
+  display: flex;
+  gap: 0.4rem;
+  margin-top: 0.3rem;
+}
+
+.friend {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.6rem;
+  border-radius: 6px;
+  background: var(--color-black);
+}
+
+.friend__name {
+  flex: 1;
+  color: var(--color-yellow-secundary);
+  font-family: var(--fonte-std);
+  font-size: 0.85rem;
+}

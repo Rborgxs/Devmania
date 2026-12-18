@@ -1,7 +1,12 @@
 import { Injectable, inject, signal } from '@angular/core';
-import { TerminalLine } from '../models/terminal';
 import { PracticeApi } from '../core/api/practice-api';
 import { toApiError } from '../core/api/api-error';
+
+export interface TerminalLine {
+  id: string;
+  type: 'command' | 'output';
+  text: string;
+}
 
 const WELCOME: TerminalLine = {
   id: 'boas-vindas',

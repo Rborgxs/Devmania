@@ -1,5 +1,5 @@
 import { Component, input, output } from '@angular/core';
-import { OficinaTab } from '../../../../../../models/oficina';
+import { OficinaTab } from '../../../../../../services/oficina-state';
 
 interface TabOption {
   id: OficinaTab;
@@ -21,7 +21,6 @@ export class OficinaTabs {
   tabs: TabOption[] = [
     { id: 'avatar', label: 'Avatar', icon: '🧙' },
     { id: 'loja', label: 'Loja', icon: '🛒' },
-    { id: 'inventario', label: 'Inventário', icon: '🎒' },
-    { id: 'perfil', label: 'Perfil', icon: '👤' }
+    { id: 'inventario', label: 'Inventário', icon: '🎒' }
   ];
 }

@@ -1,6 +1,6 @@
 import { Component, computed, inject, input } from '@angular/core';
-import { ShopItem, RARITY_INFO, SLOT_INFO, priceLabel } from '../../../../../../../models/shop-item';
-import { ShopService } from '../../../../../../../services/shop';
+import { RARITY_INFO, SLOT_INFO, ShopService, priceLabel } from '../../../../../../../services/shop';
+import { ShopItemDto } from '../../../../../../../core/api/shop.models';
 
 @Component({
   selector: 'app-shop-item-card',
@@ -10,7 +10,7 @@ import { ShopService } from '../../../../../../../services/shop';
   styleUrl: './shop-item-card.css'
 })
 export class ShopItemCard {
-  item = input.required<ShopItem>();
+  item = input.required<ShopItemDto>();
 
   shopService = inject(ShopService);
 

@@ -1,0 +1,94 @@
+@if (social.open()) {
+  <div class="inbox__overlay" (click)="social.close()">
+    <section class="inbox" role="dialog" aria-label="Inbox" (click)="$event.stopPropagation()">
+      <header class="inbox__header">
+        <nav class="inbox__tabs">
+          <button type="button" class="inbox__tab" [class.inbox__tab--active]="social.tab() === 'mensagens'" (click)="social.tab.set('mensagens')">
+            Mensagens
+            @if (social.unread() > 0) {
+              <span class="inbox__badge">{{ social.unread() }}</span>
+            }
+          </button>
+          <button type="button" class="inbox__tab" [class.inbox__tab--active]="social.tab() === 'amigos'" (click)="social.tab.set('amigos')">
+            Amigos
+            @if (social.friends().incoming.length > 0) {
+              <span class="inbox__badge">{{ social.friends().incoming.length }}</span>
+            }
+          </button>
+        </nav>
+        <button type="button" class="inbox__close" (click)="social.close()" aria-label="Fechar">✕</button>
+      </header>
+
+      @if (social.error(); as error) {
+        <p class="form-feedback form-feedback--error" role="alert">{{ error }}</p>
+      }
+
+      @if (social.tab() === 'mensagens') {
+        <div class="inbox__body">
+          @if (social.unread() > 0) {
+            <button type="button" class="inbox__link" (click)="social.markAllRead()">Marcar todas como lidas</button>
+          }
+
+          @for (message of social.messages(); track message.id) {
+            <article class="message" [class.message--unread]="!message.read" (click)="social.markRead(message)">
+              <span class="message__icon" aria-hidden="true">{{ icon(message.kind) }}</span>
+              <div class="message__content">
+                <h3 class="message__title">{{ message.title }}</h3>
+                <p class="message__body">{{ message.body }}</p>
+                <time class="message__date">{{ message.createdAt | date: 'dd/MM HH:mm' }}</time>
+
+                @if (pendingInvite(message)) {
+                  <div class="message__actions">
+                    <button type="button" class="inbox__button" (click)="social.accept(message.refId!); $event.stopPropagation()">Aceitar</button>
+                    <button type="button" class="inbox__button inbox__button--ghost" (click)="social.decline(message.refId!); $event.stopPropagation()">Recusar</button>
+                  </div>
+                }
+              </div>
+            </article>
+          } @empty {
+            <p class="inbox__empty">{{ social.loading() ? 'Abrindo o inbox...' : 'Nenhuma mensagem por aqui.' }}</p>
+          }
+        </div>
+      } @else {
+        <div class="inbox__body">
+          <form class="inbox__invite" (ngSubmit)="invite()">
+            <input class="inbox__input" name="userName" placeholder="Nome de usuário" autocomplete="off"
+              [ngModel]="userName()" (ngModelChange)="userName.set($event)">
+            <button type="submit" class="inbox__button" [disabled]="!userName().trim()">Convidar</button>
+          </form>
+
+          @if (social.friends().incoming.length > 0) {
+            <h3 class="inbox__section">Convites recebidos</h3>
+            @for (friend of social.friends().incoming; track friend.friendshipId) {
+              <div class="friend">
+                <span class="friend__name">{{ friend.displayName }}</span>
+                <button type="button" class="inbox__button" (click)="social.accept(friend.friendshipId)">Aceitar</button>
+                <button type="button" class="inbox__button inbox__button--ghost" (click)="social.decline(friend.friendshipId)">Recusar</button>
+              </div>
+            }
+          }
+
+          <h3 class="inbox__section">Amigos</h3>
+          @for (friend of social.friends().friends; track friend.friendshipId) {
+            <div class="friend">
+              <span class="friend__name">{{ friend.displayName }}</span>
+              <button type="button" class="inbox__button inbox__button--ghost" (click)="social.remove(friend.friendshipId)">Desfazer</button>
+            </div>
+          } @empty {
+            <p class="inbox__empty">Convide alguém pelo nome de usuário.</p>
+          }
+
+          @if (social.friends().outgoing.length > 0) {
+            <h3 class="inbox__section">Convites enviados</h3>
+            @for (friend of social.friends().outgoing; track friend.friendshipId) {
+              <div class="friend">
+                <span class="friend__name">{{ friend.displayName }}</span>
+                <button type="button" class="inbox__button inbox__button--ghost" (click)="social.remove(friend.friendshipId)">Cancelar</button>
+              </div>
+            }
+          }
+        </div>
+      }
+    </section>
+  </div>
+}

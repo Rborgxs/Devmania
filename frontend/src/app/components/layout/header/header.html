@@ -1,8 +1,11 @@
 <header class="header">
   <div class="header__left">
-    <button class="header__pill" type="button">
+    <button class="header__pill" type="button" (click)="social.show()">
       <span class="header__icon header__icon--inbox"></span>
       Inbox
+      @if (social.unread() > 0) {
+        <span class="header__badge">{{ social.unread() }}</span>
+      }
     </button>
   </div>
 
@@ -13,7 +16,7 @@
   <div class="header__right">
     <div class="header__resource" title="Ofensiva diária">
       <span class="header__icon header__icon--streak"></span>
-      <span class="header__resource-value">{{ streak() }}</span>
+      <span class="header__resource-value">{{ social.streak() }}</span>
     </div>
 
     <div class="header__resource" title="Moedas">

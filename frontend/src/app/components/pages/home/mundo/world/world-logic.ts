@@ -107,19 +107,16 @@ export type DoorTarget =
 
 export function doorTarget(destino: string): DoorTarget | null {
   switch (destino) {
-    case 'academia':
-      return { kind: 'route', path: '/academia' };
     case 'oficina':
       return { kind: 'route', path: '/oficina' };
     case 'veterinario':
       return { kind: 'route', path: '/veterinario' };
-    case 'mural':
-      // Dentro da Taberna, o mural abre a tela do chat e das guildas.
-      return { kind: 'route', path: '/taberna' };
     case 'taberna':
       return { kind: 'scene', scene: 'Tavern' };
     case 'mundo':
       return { kind: 'scene', scene: 'World' };
+    case 'academia':
+      return { kind: 'soon', label: 'Academia' };
     case 'biblioteca':
       return { kind: 'soon', label: 'Biblioteca' };
     case 'casa':

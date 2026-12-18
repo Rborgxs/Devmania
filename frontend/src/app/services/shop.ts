@@ -2,8 +2,37 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { ShopApi } from '../core/api/shop-api';
 import { toApiError } from '../core/api/api-error';
 import { InventoryDto, ItemRarity, ItemSlot, ShopItemDto } from '../core/api/shop.models';
-import { OwnershipFilter, RARITIES, RARITY_INFO, SLOTS, SLOT_INFO } from '../models/shop-item';
 import { WalletService } from './wallet';
+
+export type OwnershipFilter = 'todos' | 'possuidos' | 'nao-possuidos';
+
+export const SLOT_INFO: Record<ItemSlot, { label: string; icon: string }> = {
+  Weapon: { label: 'Armas', icon: '⚔️' },
+  Head: { label: 'Cabeça', icon: '🪖' },
+  Torso: { label: 'Corpo', icon: '🛡️' },
+  Back: { label: 'Costas', icon: '🧣' },
+  Feet: { label: 'Pés', icon: '🥾' },
+  Pet: { label: 'Pets', icon: '🐉' }
+};
+
+export const SLOTS: ItemSlot[] = ['Weapon', 'Head', 'Torso', 'Back', 'Feet', 'Pet'];
+
+/** Rótulo e a classe de cor (data-rarity) de cada raridade. */
+export const RARITY_INFO: Record<ItemRarity, { label: string; slug: string }> = {
+  Common: { label: 'Comum', slug: 'comum' },
+  Uncommon: { label: 'Incomum', slug: 'incomum' },
+  Rare: { label: 'Rara', slug: 'rara' },
+  Epic: { label: 'Épica', slug: 'epica' },
+  Legendary: { label: 'Lendária', slug: 'lendaria' },
+  Mythic: { label: 'Mítica', slug: 'mitica' }
+};
+
+export const RARITIES: ItemRarity[] = ['Common', 'Uncommon', 'Rare', 'Epic', 'Legendary', 'Mythic'];
+
+/** "450 de ouro" ou "45 joias". */
+export function priceLabel(item: Pick<ShopItemDto, 'price' | 'currency'>): string {
+  return item.currency === 'Gold' ? `${item.price} de ouro` : `${item.price} ${item.price === 1 ? 'joia' : 'joias'}`;
+}
 
 /**
  * Loja e inventário da Oficina sobre a API. O servidor decide preço, saldo e posse; aqui ficam
