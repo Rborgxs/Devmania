@@ -8,7 +8,7 @@
  *   seguindo o personagem e portas que avisam o Angular. Na Taberna, os outros jogadores aparecem pelo
  *   WorldHub.
  */
-import Phaser from 'phaser';
+import * as Phaser from 'phaser';
 import { ItemSlot } from '../../../../../core/api/shop.models';
 import { AvatarAppearanceDto, TavernPlayerDto, WorldDirection } from '../../../../../core/api/world.models';
 import { WorldClient } from '../../../../../core/realtime/world-client';

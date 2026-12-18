@@ -1310,6 +1310,7 @@ Decisões tomadas em 16/12/2026, ao começar as fases 1 e 2 (A.1 a A.5), na fase
 | `MatchRounds.DuelProblemId` e `RecentChallenges.DuelProblemId` viram nulos; entram `MatchRounds.FixVariantId` e `RecentChallenges.FixProjectId` (CHECK: exatamente um preenchido) | Cada coluna mantém sua chave estrangeira; o modo vem da coluna preenchida |
 | `StyleTemplates` ganha `Title`, `Description` e `ViewportHeight`; a imagem fica no próprio banco (`ReferenceImage`, `mediumblob`) no lugar de `ReferenceImageUrl` | Sem armazenamento de arquivos; a API serve o PNG em `GET /style-templates/{id}/image` |
 | `MatchRounds.StyleTemplateId` e `RecentChallenges.StyleTemplateId` (no mesmo CHECK de exatamente um desafio) | A rodada e os recentes do Style |
+| `PetStates` (UserId + ItemId, Hunger, Happiness, HungerAt, HappinessAt, LastCaredAt, LastPlayedAt), ligada ao inventário | Fome e felicidade são gravadas com o instante do valor, e o atual é calculado na leitura (A.9) |
 
 ### A.4 Estrutura e ferramentas
 
@@ -1401,4 +1402,8 @@ Decisões de 17/12/2026, ao começar a fase 5. Ela é entregue em três etapas, 
 | 9 | Style: fim da rodada | Os dois enviaram: vence a maior nota (0 a 100); empate vai para quem enviou primeiro. Só um enviou até o fim do tempo: ele vence se a nota contra a referência for **≥ 50**; abaixo disso, a tela é trocada. Ninguém enviou: a tela é trocada com o tempo cheio. |
 | 10 | Pets | 15 pets no catálogo, com cuidado. Fome e felicidade de 0 a 100, começam em 100 e caem **2 pontos por hora** (calculado na leitura, sem job). **Alimentar**: +40 de fome, 5 de ouro. **Brincar**: +30 de felicidade, grátis, uma vez por hora. O pet nunca morre; abaixo de 30 fica triste no mapa. Sem efeito no jogo. |
 | 11 | Navegação | A barra lateral fica com **Home (Masmorra), Arena, Mapa e Ajustes**. Academia, Taberna, Oficina e Veterinário abrem pelas portas do mapa; as Ligas, pelo link da Arena. Biblioteca e Casa mostram "em breve". |
+| 10a | Pets: queda | A queda conta por hora inteira desde o último marco; cuidar avança o marco só pelas horas já cobradas, para cuidar várias vezes não atrasar a queda. Pet comprado antes desta fase é "adotado" (fome e felicidade cheias) na primeira leitura. Alimentar lança `PetFood` no livro-razão. |
+| 10b | Pets: catálogo | Os 10 pets novos (ids 18 a 27): três comuns, dois incomuns e dois raros em ouro; um épico, um lendário e um mítico em joias. |
+| 11a | Mapa | Phaser 3 (3.90), carregado sob demanda só na rota `/mundo`. O movimento é calculado na grade isométrica, e a colisão consulta a camada `colisao` (a física Arcade não trata mapas isométricos). Paredes e objetos `elevados` viram sprites ordenados pela altura. Arte que falta vira provisória no mesmo formato (`docs/assets.md`). |
+| 11b | Taberna | `WorldHub` (`/hubs/world`): `JoinTavern`, `Move` (no máximo 10 por segundo, posição presa ao mapa de 20×15 tiles) e `LeaveTavern`; eventos `PlayerJoined`, `PlayerMoved` e `PlayerLeft`. Presença em memória, uma instância; várias abas do mesmo jogador contam como uma entrada. |
 | 12 | Ferramenta de teste | `POST /api/v1/dev/players/league` (só Development e Testing) coloca o jogador logado direto numa divisão, para testar Fix e Style sem subir de liga. |

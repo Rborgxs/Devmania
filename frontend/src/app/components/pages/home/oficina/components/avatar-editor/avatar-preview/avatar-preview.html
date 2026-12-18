@@ -1,7 +1,7 @@
 <div class="avatar-preview">
   <div class="avatar-preview__pedestal"></div>
-  <img class="avatar-preview__mainavatar" src="assets/icons/mainavatar.png" alt="">
-  @if (avatarService.currentSpriteUrl()) {
-    <img class="avatar-preview__sprite" [src]="avatarService.currentSpriteUrl()" alt="Seu avatar">
+  <app-sprite-portrait class="avatar-preview__avatar" [layers]="layers()" label="Seu avatar"></app-sprite-portrait>
+  @if (pet(); as pet) {
+    <app-sprite-portrait class="avatar-preview__pet" [layers]="pet" label="Seu pet"></app-sprite-portrait>
   }
 </div>

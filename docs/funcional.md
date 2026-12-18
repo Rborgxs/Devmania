@@ -4,15 +4,16 @@
 
 O DevMania é um RPG em pixel art para programadores **estudarem, praticarem com problemas reais e competirem**. O jogador cria um personagem, escolhe um mestre que o guia e resolve desafios de programação para ganhar ouro, subir de liga e personalizar o seu mundo.
 
-Esta versão entrega as **fases 1 a 4** do roadmap e os dois modos de duelo da fase 5:
+Esta versão entrega as **fases 1 a 5** do roadmap:
 - a conta do jogador (cadastro com verificação de e-mail, login e perfil);
 - a **Prática**: quests diárias, desafio semanal, dicas pagas, terminal e verificação do código num sandbox isolado;
 - os **duelos do modo Fit** em tempo real e a **colocação** que define a liga inicial;
 - as **ligas semanais** (bits, grupos de 30, promoção e rebaixamento) e a **loja** da Oficina, com inventário e equipamento;
 - os **duelos do modo Fix** (corrigir projetos com linhas removidas), a partir de Safira;
-- os **duelos do modo Style** (copiar uma tela em HTML e CSS), a partir de Rubi.
+- os **duelos do modo Style** (copiar uma tela em HTML e CSS), a partir de Rubi;
+- o **mapa do mundo**, com a Taberna multiplayer, o avatar em camadas e os **15 pets** com cuidado no Veterinário.
 
-O mundo (mapa, Taberna, avatar e pets), as joias pagas e o social são as etapas seguintes. As regras deles estão no [documento de arquitetura](arquitetura.md).
+Joias pagas, torneios, guildas e o mestre por regras são a fase 6. As regras deles estão no [documento de arquitetura](arquitetura.md).
 
 ## 2. Funcionalidades desta versão
 
@@ -160,7 +161,7 @@ Os duelos são em tempo real (SignalR) e **sempre em JavaScript**. O servidor é
 
 **Recompensas e rating:**
 - **Vitória: 30 de ouro. Derrota: 10 de ouro.** Tudo passa pelo livro-razão.
-- O rating do Fit muda pelo Elo (seção 3.10). Nas ligas da base (Madeira e Pedra) o rating **não aparece** para o jogador.
+- O rating do Fit muda pelo Elo (seção 3.11). Nas ligas da base (Madeira e Pedra) o rating **não aparece** para o jogador.
 
 **Chat e denúncia:**
 - Chat da partida com até **200 caracteres** por mensagem e um conjunto fixo de emojis.
@@ -216,7 +217,15 @@ A liga é o placar da semana. A semana vai de **domingo 0h a domingo 0h** (horá
 
 **O que cada liga libera:** Fit desde Madeira; Fix a partir de Safira; Style a partir de Rubi; torneios a partir de Safira. (Os torneios aparecem bloqueados até a fase 6.)
 
-### 3.9 Loja e inventário
+### 3.9 Mundo, Taberna e pets
+
+- A barra lateral tem **Home (Masmorra), Arena, Mapa e Ajustes**. Academia, Taberna, Oficina e Veterinário abrem pelas **portas do mapa**; as Ligas, pelo link da Arena.
+- No **mapa** (`/mundo`), o jogador anda com as setas ou WASD, com colisão nas paredes e o pet seguindo atrás. Entrar numa porta abre a tela da construção; Biblioteca e Casa avisam "em breve". Voltar ao mapa põe o jogador onde ele estava.
+- A **Taberna** é a única área multiplayer: quem está lá vê os outros jogadores andando, com o nome, as roupas equipadas e o pet. O mural da Taberna abre o chat, as guildas e os amigos.
+- **Pets:** 15 no catálogo, comprados na Oficina. Fome e felicidade vão de 0 a 100, começam em 100 e caem **2 por hora**. No Veterinário: **Alimentar** dá +40 de fome por **5 de ouro**; **Brincar** dá +30 de felicidade, grátis, **uma vez por hora**. Abaixo de 30, o pet fica triste (no mapa, aparece mais escuro). Ele nunca morre e não muda nada nos duelos.
+- A aba **Avatar** da Oficina mostra o avatar com as peças equipadas e o pet.
+
+### 3.10 Loja e inventário
 
 - O catálogo da Oficina tem armas, elmos, armaduras, roupas, capas, botas e pets.
 - **Comum, Incomum e Rara** custam **ouro**; **Épica, Lendária e Mítica** custam **joias**.
@@ -224,7 +233,7 @@ A liga é o placar da semana. A semana vai de **domingo 0h a domingo 0h** (horá
 - **Equipamento:** um item por slot (arma, cabeça, tronco, costas, pés e pet). Equipar troca o que estava no slot; o slot também pode ficar vazio. Armaduras e roupas dividem o tronco.
 - A arte dos itens no avatar chega na fase 5.
 
-### 3.10 Regras de cálculo
+### 3.11 Regras de cálculo
 
 Estas regras estão no Domain, cobertas por testes:
 
@@ -244,5 +253,5 @@ Estas regras estão no Domain, cobertas por testes:
 - Duelo casual e torneios.
 - Baús da Arena.
 - Histórico de partidas na tela (a API já tem `GET /matches/history`).
-- Mapa, avatar em camadas, guildas e compra de joias com Mercado Pago.
+- Biblioteca, Casa, guildas e compra de joias com Mercado Pago.
 - Na Arena, baús e barra de elo ainda usam dados de exemplo; Academia e Taberna também. Na Oficina, as abas Avatar e Perfil.

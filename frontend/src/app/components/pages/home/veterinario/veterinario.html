@@ -1,0 +1,44 @@
+<div class="vet">
+  <header class="vet__header">
+    <h1 class="vet__title">Veterinário</h1>
+    <p class="vet__subtitle">Fome e felicidade caem 2 pontos por hora. Abaixo de 30, o pet fica triste.</p>
+  </header>
+
+  @if (message(); as message) {
+    <p class="vet__message" [attr.data-tone]="message.tone" role="status">{{ message.text }}</p>
+  }
+
+  @if (pets(); as pets) {
+    @if (pets.length === 0) {
+      <div class="vet__empty">
+        <p>Você ainda não tem pets.</p>
+        <a class="vet__btn" routerLink="/oficina">Comprar na Oficina</a>
+      </div>
+    } @else {
+      <ul class="vet__list">
+        @for (pet of pets; track pet.itemId) {
+          <li class="vet__pet" [class.vet__pet--sad]="pet.sad">
+            <app-sprite-portrait [layers]="[{ kind: 'pet', itemId: pet.itemId }]" [label]="pet.name"></app-sprite-portrait>
+            <div class="vet__info">
+              <h2 class="vet__name">{{ pet.name }} @if (pet.equipped) { <span class="vet__tag">Equipado</span> }</h2>
+              <span class="vet__rarity">{{ rarity[pet.rarity] }}{{ pet.sad ? ' · Triste' : '' }}</span>
+              <div class="vet__bar" role="meter" aria-label="Fome" aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="pet.hunger">
+                <span>Fome</span><div class="vet__track"><div class="vet__fill vet__fill--hunger" [style.width.%]="pet.hunger"></div></div><b>{{ pet.hunger }}</b>
+              </div>
+              <div class="vet__bar" role="meter" aria-label="Felicidade" aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="pet.happiness">
+                <span>Felicidade</span><div class="vet__track"><div class="vet__fill vet__fill--happy" [style.width.%]="pet.happiness"></div></div><b>{{ pet.happiness }}</b>
+              </div>
+              <div class="vet__actions">
+                <button type="button" class="vet__btn" [disabled]="busy() !== null || pet.hunger >= 100" (click)="care(pet, 'Feed')">Alimentar (5 de ouro)</button>
+                <button type="button" class="vet__btn vet__btn--ghost" [disabled]="busy() !== null || !canPlay(pet)" (click)="care(pet, 'Play')">{{ playLabel(pet) }}</button>
+              </div>
+            </div>
+          </li>
+        }
+      </ul>
+      <a class="vet__link" routerLink="/oficina">Comprar mais pets na Oficina</a>
+    }
+  } @else if (!message()) {
+    <p class="vet__subtitle" role="status">Chamando seus pets…</p>
+  }
+</div>

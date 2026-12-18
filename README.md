@@ -13,6 +13,7 @@ O **DevMania** é um RPG em pixel art para programadores estudarem, praticarem c
 - Arquitetura completa: [docs/arquitetura.md](docs/arquitetura.md)
 - Regras de negócio: [docs/funcional.md](docs/funcional.md)
 - Modelo de dados: [docs/banco.md](docs/banco.md)
+- Arte do mundo (formato e tamanho de cada arquivo): [docs/assets.md](docs/assets.md)
 - Coleção do Postman: [docs/postman/](docs/postman/)
 
 ---
@@ -236,6 +237,8 @@ Todas as rotas têm o prefixo `/api/v1`, menos o `/health`. As marcadas com 🔒
 | PUT 🔒 | `/inventory/equipment/{slot}` | Equipa um item do inventário (`{ "itemId": 3 }`) |
 | DELETE 🔒 | `/inventory/equipment/{slot}` | Esvazia o slot |
 | GET 🔒 | `/style-templates/{id}/image` | PNG da tela de referência do Style |
+| GET 🔒 | `/pets` | Pets do jogador, com fome e felicidade de agora |
+| POST 🔒 | `/pets/{itemId}/care` | Cuida do pet: `{ "action": "Feed" }` (5 de ouro) ou `{ "action": "Play" }` (uma vez por hora) |
 | POST 🔒 | `/dev/leagues/close-week`, `/dev/wallet/grant`, `/dev/players/league` | Só no Development (seção 8 acima) |
 | GET | `/health` | Estado da API, do MySQL e do sandbox |
 
@@ -246,6 +249,7 @@ Os hubs ficam fora do prefixo `/api/v1` e recebem o JWT pela query string `acces
 | Hub | Métodos (cliente → servidor) | Eventos (servidor → cliente) |
 |---|---|---|
 | `/hubs/matchmaking` | `EnterQueue(mode)`, `LeaveQueue()` | `QueueStatus` (a cada 5 s), `MatchFound` |
+| `/hubs/world` | `JoinTavern(x, y)`, `Move(x, y, direção, andando)`, `LeaveTavern()` | `PlayerJoined`, `PlayerMoved`, `PlayerLeft` (só a Taberna é multiplayer) |
 | `/hubs/duel` | `JoinMatch`, `Submit`, `SaveDraft`, `RequestSkip`, `AnswerSkip`, `Forfeit`, `SendChat`, `Report` | `RoundStarted`, `ValidationQueued`, `ValidationStarted`, `ValidationResult`, `FixProgress` (Fix), `StyleSubmitted`, `StyleEvaluating`, `StyleScores`, `SpectateSnapshot` (Style), `RoundWon`, `SkipRequested`, `SkipAnswered`, `SkipExpired`, `OpponentDisconnected`, `OpponentReconnected`, `ChatMessage`, `MentorMessage`, `MatchEnded`, entre outros |
 
 No Fix, `Submit` recebe um JSON com os arquivos do projeto (caminho → conteúdo), e o `RoundStarted` traz `fix` (arquivos sem as linhas removidas e o total de bugs) no lugar de `problem`. No Style, `Submit` é a entrega final do HTML, e o `RoundStarted` traz `style` (tamanho e URL da imagem de referência).

@@ -17,17 +17,17 @@ export class Sidebar {
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
 
+  /**
+   * Só Home, Arena, Mapa e Ajustes (Apêndice A.9): Academia, Taberna, Oficina e Veterinário abrem
+   * pelas portas do mapa, e as Ligas pelo link da Arena.
+   */
   mainItems: NavItem[] = [
     { label: 'Masmorra', icon: 'main_icon_sidebar', route: '/masmorra' },
     { label: 'Arena', icon: 'arena_icon_sidebar', route: '/arena' },
-    { label: 'Academia', icon: 'academia_icon_sidebar', route: '/academia' },
-    { label: 'Taberna', icon: 'taberna_icon_sidebar', route: '/taberna' }
+    { label: 'Mapa', icon: 'mapa_icon_sidebar', route: '/mundo' }
   ];
 
-  bottomItems: NavItem[] = [
-    { label: 'Oficina', icon: 'oficina_icon_sidebar', route: '/oficina' },
-    { label: 'Configurações', icon: 'settings_icon_sidebar', route: '/configuracoes' }
-  ];
+  bottomItems: NavItem[] = [{ label: 'Configurações', icon: 'settings_icon_sidebar', route: '/configuracoes' }];
 
   logout(): void {
     this.authService.logout();

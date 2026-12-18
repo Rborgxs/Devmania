@@ -1,6 +1,6 @@
 # DevMania: modelo de dados
 
-Banco **MySQL 8** (charset `utf8mb4`), modelado com **EF Core 10** (code-first) e o provedor oficial da Oracle. As tabelas abaixo são as das fases 1, 2, 4 e do Fix (fase 5a), criadas pelas migrations `Inicial`, `Fase4LigasEconomia`, `Fase5aFix` e `Fase5bStyle` (`backend/src/DevMania.Infrastructure/Data/Migrations`). As tabelas de duelo da fase 3 (migration `Fase3Duelos`) seguem a seção 11.2 do [documento de arquitetura](arquitetura.md), que também tem o modelo completo das próximas fases.
+Banco **MySQL 8** (charset `utf8mb4`), modelado com **EF Core 10** (code-first) e o provedor oficial da Oracle. As tabelas abaixo são as das fases 1, 2, 4 e do Fix (fase 5a), criadas pelas migrations `Inicial`, `Fase4LigasEconomia`, `Fase5aFix`, `Fase5bStyle` e `Fase5cMundo` (`backend/src/DevMania.Infrastructure/Data/Migrations`). As tabelas de duelo da fase 3 (migration `Fase3Duelos`) seguem a seção 11.2 do [documento de arquitetura](arquitetura.md), que também tem o modelo completo das próximas fases.
 
 ## 1. Diagrama
 
@@ -71,6 +71,7 @@ erDiagram
 | `LedgerEntries` | Id, UserId, Currency, Amount, Reason, RefType, RefId, BalanceAfter, CreatedAt | Livro-razão imutável. Motivos: `SignupBonus`, `QuestReward`, `HintPurchase`, `DuelReward`, `ItemPurchase` e `DevGrant` (só no Development) |
 | `Items` | Id, Name, Description, Type (Skin, Pet), Slot, Rarity, PriceGold, PriceJewel, AssetUrl, LayerOrder, IsActive | Um preço só: ouro até Rara, joias de Épica para cima |
 | `Inventory` | UserId + ItemId (PK), AcquiredAt | A chave impede o mesmo item duas vezes |
+| `PetStates` | UserId + ItemId (PK, FK para `Inventory`), Hunger, Happiness, HungerAt, HappinessAt, LastCaredAt, LastPlayedAt | Fome e felicidade gravadas com o instante; o valor atual cai 2 por hora, calculado na leitura. `CHECK` de 0 a 100 |
 | `EquippedItems` | UserId + Slot (PK), ItemId | Um item por slot; FK (UserId, ItemId) para `Inventory`: só se equipa o que se tem |
 
 ### 2.4 Prática
@@ -120,7 +121,7 @@ erDiagram
 | Testes | 78 (3 públicos e 3 ocultos por problema) | idem |
 | Código inicial | 39 (3 linguagens por problema) | idem |
 | Dicas | 39 (3 por problema) | idem |
-| Itens da loja | 17 (12 skins e 5 pets) | `Data/Seed/ShopSeed.cs` |
+| Itens da loja | 27 (12 skins e 15 pets) | `Data/Seed/ShopSeed.cs` |
 | Projetos do Fix | 9 (3 por dificuldade), com 7 a 11 testes cada | `Data/Seed/fix-projects.json` |
 | Telas do Style | 16 (Rubi e Ametista: 3 médias e 3 difíceis cada; Diamante e Cristal: 2 difíceis cada) | `Data/Seed/style-templates.json` |
 

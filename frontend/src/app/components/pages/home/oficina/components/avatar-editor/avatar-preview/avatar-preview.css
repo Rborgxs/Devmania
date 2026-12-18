@@ -53,3 +53,17 @@
     transform: translateY(-8px);
   }
 }
+
+.avatar-preview__avatar {
+  position: relative;
+  z-index: 1;
+  --portrait-size: 192px;
+}
+
+.avatar-preview__pet {
+  position: absolute;
+  right: 12%;
+  bottom: 18%;
+  z-index: 1;
+  --portrait-size: 72px;
+}

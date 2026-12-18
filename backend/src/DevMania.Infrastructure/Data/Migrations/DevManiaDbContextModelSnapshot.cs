@@ -10222,6 +10222,126 @@ namespace DevMania.Infrastructure.Data.Migrations
                             Rarity = 6,
                             Slot = 3,
                             Type = 1
+                        },
+                        new
+                        {
+                            Id = 18,
+                            Description = "Dorme em cima do teclado nas horas mais erradas.",
+                            IsActive = true,
+                            LayerOrder = 0,
+                            Name = "Gato do Terminal",
+                            PriceGold = 120,
+                            Rarity = 1,
+                            Slot = 6,
+                            Type = 2
+                        },
+                        new
+                        {
+                            Id = 19,
+                            Description = "Coaxa a cada build que passa.",
+                            IsActive = true,
+                            LayerOrder = 0,
+                            Name = "Sapo Compilador",
+                            PriceGold = 90,
+                            Rarity = 1,
+                            Slot = 6,
+                            Type = 2
+                        },
+                        new
+                        {
+                            Id = 20,
+                            Description = "Pula de branch em branch sem conflito.",
+                            IsActive = true,
+                            LayerOrder = 0,
+                            Name = "Coelho Ligeiro",
+                            PriceGold = 110,
+                            Rarity = 1,
+                            Slot = 6,
+                            Type = 2
+                        },
+                        new
+                        {
+                            Id = 21,
+                            Description = "Espera o deploy terminar sem reclamar.",
+                            IsActive = true,
+                            LayerOrder = 0,
+                            Name = "Tartaruga Paciente",
+                            PriceGold = 180,
+                            Rarity = 2,
+                            Slot = 6,
+                            Type = 2
+                        },
+                        new
+                        {
+                            Id = 22,
+                            Description = "Leva seus commits até o servidor mais distante.",
+                            IsActive = true,
+                            LayerOrder = 0,
+                            Name = "Corvo Mensageiro",
+                            PriceGold = 220,
+                            Rarity = 2,
+                            Slot = 6,
+                            Type = 2
+                        },
+                        new
+                        {
+                            Id = 23,
+                            Description = "Só aparece depois da meia-noite, como os melhores bugs.",
+                            IsActive = true,
+                            LayerOrder = 0,
+                            Name = "Morcego Noturno",
+                            PriceGold = 300,
+                            Rarity = 3,
+                            Slot = 6,
+                            Type = 2
+                        },
+                        new
+                        {
+                            Id = 24,
+                            Description = "Guarda tudo o que você já viu, mesmo o que devia esquecer.",
+                            IsActive = true,
+                            LayerOrder = 0,
+                            Name = "Slime de Cache",
+                            PriceGold = 260,
+                            Rarity = 3,
+                            Slot = 6,
+                            Type = 2
+                        },
+                        new
+                        {
+                            Id = 25,
+                            Description = "Protege a branch principal de pushes apressados.",
+                            IsActive = true,
+                            LayerOrder = 0,
+                            Name = "Grifo Guardião",
+                            PriceJewel = 70,
+                            Rarity = 4,
+                            Slot = 6,
+                            Type = 2
+                        },
+                        new
+                        {
+                            Id = 26,
+                            Description = "Renasce das cinzas de qualquer deploy.",
+                            IsActive = true,
+                            LayerOrder = 0,
+                            Name = "Fênix do Rollback",
+                            PriceJewel = 95,
+                            Rarity = 5,
+                            Slot = 6,
+                            Type = 2
+                        },
+                        new
+                        {
+                            Id = 27,
+                            Description = "Dizem que só aparece para quem escreve testes.",
+                            IsActive = true,
+                            LayerOrder = 0,
+                            Name = "Unicórnio de Código",
+                            PriceJewel = 180,
+                            Rarity = 6,
+                            Slot = 6,
+                            Type = 2
                         });
                 });
 
@@ -10649,6 +10769,42 @@ namespace DevMania.Infrastructure.Data.Migrations
                             t.HasCheckConstraint("CK_MatchRounds_Number", "`Number` BETWEEN 1 AND 3");
 
                             t.HasCheckConstraint("CK_MatchRounds_ProblemChanges", "`ProblemChanges` >= 0");
+                        });
+                });
+
+            modelBuilder.Entity("DevMania.Domain.Entities.PetState", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<int>("ItemId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Happiness")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("HappinessAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("Hunger")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("HungerAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<DateTime>("LastCaredAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<DateTime?>("LastPlayedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.HasKey("UserId", "ItemId");
+
+                    b.ToTable("PetStates", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_PetStates_Happiness", "`Happiness` BETWEEN 0 AND 100");
+
+                            t.HasCheckConstraint("CK_PetStates_Hunger", "`Hunger` BETWEEN 0 AND 100");
                         });
                 });
 
@@ -13211,6 +13367,15 @@ namespace DevMania.Infrastructure.Data.Migrations
                         .WithMany()
                         .HasForeignKey("StyleTemplateId")
                         .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("DevMania.Domain.Entities.PetState", b =>
+                {
+                    b.HasOne("DevMania.Domain.Entities.InventoryItem", null)
+                        .WithOne()
+                        .HasForeignKey("DevMania.Domain.Entities.PetState", "UserId", "ItemId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("DevMania.Domain.Entities.PlacementChallenge", b =>

@@ -18,6 +18,8 @@ const clientOnly = [
   'arena',
   'ligas',
   'taberna',
+  'mundo',
+  'veterinario',
   'oficina',
   'configuracoes'
 ];

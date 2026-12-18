@@ -85,6 +85,16 @@ export const routes: Routes = [
           import('./components/pages/home/ligas/ligas').then(m => m.Ligas)
       },
       {
+        path: 'mundo',
+        loadComponent: () =>
+          import('./components/pages/home/mundo/mundo').then(m => m.Mundo)
+      },
+      {
+        path: 'veterinario',
+        loadComponent: () =>
+          import('./components/pages/home/veterinario/veterinario').then(m => m.Veterinario)
+      },
+      {
         path: 'taberna',
         loadComponent: () =>
           import('./components/pages/home/taberna/taberna').then(m => m.Taberna)
