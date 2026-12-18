@@ -75,7 +75,13 @@ public sealed class RecentChallengeRepository(DevManiaDbContext db) : IRecentCha
     {
         var ids = userIds.Distinct().ToList();
         var rows = await ForMode(db.RecentChallenges.AsNoTracking().Where(r => ids.Contains(r.UserId)), mode)
-            .Select(r => new { r.UserId, Challenge = mode == GameMode.Fix ? r.FixProjectId!.Value : r.DuelProblemId!.Value, r.SeenAt, r.Id })
+            .Select(r => new
+            {
+                r.UserId,
+                Challenge = mode == GameMode.Fix ? r.FixProjectId!.Value : mode == GameMode.Style ? r.StyleTemplateId!.Value : r.DuelProblemId!.Value,
+                r.SeenAt,
+                r.Id
+            })
             .ToListAsync(cancellationToken);
 
         return rows.GroupBy(r => r.UserId)
@@ -107,8 +113,12 @@ public sealed class RecentChallengeRepository(DevManiaDbContext db) : IRecentCha
         db.RecentChallenges.AddRange(fresh.Where(kept.Contains));
     }
 
-    private static IQueryable<RecentChallenge> ForMode(IQueryable<RecentChallenge> query, GameMode mode) =>
-        mode == GameMode.Fix ? query.Where(r => r.FixProjectId != null) : query.Where(r => r.DuelProblemId != null);
+    private static IQueryable<RecentChallenge> ForMode(IQueryable<RecentChallenge> query, GameMode mode) => mode switch
+    {
+        GameMode.Fix => query.Where(r => r.FixProjectId != null),
+        GameMode.Style => query.Where(r => r.StyleTemplateId != null),
+        _ => query.Where(r => r.DuelProblemId != null)
+    };
 }
 
 /// <summary>Projetos e variantes do Fix.</summary>

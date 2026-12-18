@@ -1,7 +1,7 @@
 <div class="duel-problem-panel">
   <div class="duel-problem-panel__tabs" role="tablist">
     <button type="button" role="tab" class="duel-problem-panel__tab" [class.duel-problem-panel__tab--active]="tab() === 'problem'"
-      [attr.aria-selected]="tab() === 'problem'" (click)="open('problem')">{{ session.isFix() ? 'Projeto' : 'Problema' }}</button>
+      [attr.aria-selected]="tab() === 'problem'" (click)="open('problem')">{{ session.isStyle() ? 'Tela' : session.isFix() ? 'Projeto' : 'Problema' }}</button>
     @if (session.isPlacement()) {
       <button type="button" role="tab" class="duel-problem-panel__tab" [class.duel-problem-panel__tab--active]="tab() === 'mentor'"
         [attr.aria-selected]="tab() === 'mentor'" (click)="open('mentor')">
@@ -18,7 +18,26 @@
 
   @switch (tab()) {
     @case ('problem') {
-      @if (session.fix(); as fix) {
+      @if (session.style(); as style) {
+        <span class="duel-problem-panel__label">{{ styleDifficulty() }} · {{ style.width }}×{{ style.height }} px</span>
+        <h2 class="duel-problem-panel__title">{{ style.title }}</h2>
+        <p class="duel-problem-panel__description">{{ style.description }}</p>
+
+        <section class="duel-problem-panel__section">
+          <h3 class="duel-problem-panel__heading">Referência</h3>
+          @if (referenceUrl(); as url) {
+            <img class="duel-problem-panel__reference" [src]="url" [alt]="'Tela de referência: ' + style.title"
+              [attr.width]="style.width" [attr.height]="style.height">
+          } @else {
+            <p class="duel-problem-panel__description">Carregando a tela de referência…</p>
+          }
+        </section>
+
+        <p class="duel-problem-panel__note">
+          Escreva um documento HTML com o CSS dentro de &lt;style&gt;. Sem script e sem internet: imagens e fontes externas não
+          carregam. Vence a maior nota de semelhança (0 a 100); quem entregar sozinho precisa de pelo menos 50.
+        </p>
+      } @else if (session.fix(); as fix) {
         <span class="duel-problem-panel__label">{{ fixDifficulty() }} · {{ fix.totalBugs }} bugs · {{ fix.files.length }} {{ fix.files.length === 1 ? 'arquivo' : 'arquivos' }}</span>
         <h2 class="duel-problem-panel__title">{{ fix.title }}</h2>
         <p class="duel-problem-panel__description">{{ fix.description }}</p>

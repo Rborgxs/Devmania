@@ -25,6 +25,12 @@ public sealed record ValidationTicket(Guid PlayerId, string Code, int Round, int
 /// em validação (<see cref="StartFixValidation"/>), o progresso é o número de bugs corrigidos e a
 /// rodada é de quem fizer todos os testes passarem primeiro.
 /// </para>
+/// <para>
+/// No Style (seções 4.3 e 10.5) cada jogador envia uma vez (<see cref="SubmitStyle"/>). Com os dois
+/// envios, ou com o tempo esgotado e pelo menos um envio, a partida pede a avaliação
+/// (<see cref="StyleEvaluationNeeded"/>), e <see cref="CompleteStyleEvaluation"/> aplica o desfecho
+/// do Apêndice A.9.
+/// </para>
 /// </remarks>
 public sealed class DuelMatch
 {
@@ -33,6 +39,7 @@ public sealed class DuelMatch
     private readonly List<Difficulty> solvedDifficulties = [];
     private readonly IReadOnlyList<Difficulty>? placementPlan;
     private readonly Dictionary<Guid, ValidationTicket> fixValidating = [];
+    private readonly Dictionary<Guid, StyleSubmission> styleSubmissions = [];
 
     private sealed class PlayerState(DuelParticipant participant)
     {
@@ -77,6 +84,9 @@ public sealed class DuelMatch
     public int RoundToken { get; private set; }
 
     public bool AwaitingProblem { get; private set; } = true;
+
+    /// <summary>Style: a avaliação visual da rodada está em andamento (ninguém mais envia nem pula).</summary>
+    public bool StyleEvaluating { get; private set; }
     public ValidationTicket? Validating { get; private set; }
     public Guid? SkipRequestedBy { get; private set; }
     public DateTime? SkipExpiresAt { get; private set; }
@@ -121,6 +131,9 @@ public sealed class DuelMatch
     public bool IsConnected(Guid playerId) => Get(playerId).DisconnectedAt is null;
     public bool IsPlayer(Guid userId) => players.ContainsKey(userId);
     public int FixSolved(Guid playerId) => Get(playerId).FixSolved;
+
+    /// <summary>Style: o envio do jogador nesta rodada, se já enviou.</summary>
+    public StyleSubmission? StyleSubmissionOf(Guid playerId) => styleSubmissions.GetValueOrDefault(Get(playerId).Participant.UserId);
     public IReadOnlyList<Difficulty> SolvedDifficulties => solvedDifficulties;
 
     public IReadOnlyDictionary<Guid, int> Score() => players.ToDictionary(p => p.Key, p => p.Value.RoundsWon);
@@ -168,6 +181,8 @@ public sealed class DuelMatch
         RoundDeadline = now + (Kind == MatchKind.Placement ? DuelRules.RoundTime : DuelRules.RoundTimeFor(Mode, League));
         RoundToken++;
         fixValidating.Clear();
+        styleSubmissions.Clear();
+        StyleEvaluating = false;
         AwaitingProblem = false;
         SkipRequestedBy = null;
         SkipExpiresAt = null;
@@ -334,9 +349,102 @@ public sealed class DuelMatch
         return events;
     }
 
+    /// <summary>
+    /// Style: entrega a tela. Cada jogador envia uma vez por rodada (a confirmação fica no front). Com
+    /// os dois envios, a partida pede a avaliação; até lá, quem enviou pode espectar o adversário.
+    /// </summary>
+    public IReadOnlyList<DuelEvent> SubmitStyle(Guid playerId, string html, DateTime now)
+    {
+        if (Mode != GameMode.Style)
+        {
+            throw new InvalidOperationException("Envio de tela é só do Style.");
+        }
+
+        EnsurePlaying();
+        var player = Get(playerId);
+        if (StyleEvaluating)
+        {
+            throw new DomainException("As telas já estão sendo avaliadas.", "style_evaluating");
+        }
+
+        if (styleSubmissions.ContainsKey(playerId))
+        {
+            throw new DomainException("Você já entregou esta tela.", "style_already_submitted");
+        }
+
+        if (string.IsNullOrWhiteSpace(html))
+        {
+            throw new DomainException("Escreva o HTML antes de entregar.", "empty_code");
+        }
+
+        if (now >= RoundDeadline)
+        {
+            throw new DomainException("O tempo desta rodada acabou.", "round_time_up");
+        }
+
+        player.Draft = html;
+        styleSubmissions[playerId] = new StyleSubmission(playerId, html, now);
+        var events = new List<DuelEvent> { new StyleSubmitted(playerId, now) };
+        if (styleSubmissions.Count == players.Count)
+        {
+            events.Add(BeginStyleEvaluation());
+        }
+
+        return events;
+    }
+
+    /// <summary>
+    /// Style: resultado da avaliação (nota de 0 a 100 de cada envio contra a referência). Os dois
+    /// enviaram: vence a maior nota; empate vai para quem enviou primeiro. Só um enviou: vence com
+    /// pelo menos 50; abaixo disso, ou sem nota (avaliador fora do ar), a tela é trocada.
+    /// </summary>
+    public IReadOnlyList<DuelEvent> CompleteStyleEvaluation(int roundToken, IReadOnlyDictionary<Guid, int> scores, DateTime now)
+    {
+        if (!StyleEvaluating || roundToken != RoundToken || IsFinished)
+        {
+            return [];
+        }
+
+        StyleEvaluating = false;
+        var ranked = styleSubmissions.Values
+            .Where(s => scores.ContainsKey(s.PlayerId))
+            .Select(s => (s.PlayerId, Score: scores[s.PlayerId], s.SubmittedAt))
+            .OrderByDescending(s => s.Score)
+            .ThenBy(s => s.SubmittedAt)
+            .ToList();
+
+        var events = new List<DuelEvent> { new StyleScored(Round, scores.ToDictionary(p => p.Key, p => p.Value)) };
+        var bothSubmitted = styleSubmissions.Count == players.Count;
+        var winner = bothSubmitted && ranked.Count == players.Count
+            ? ranked[0].PlayerId
+            : !bothSubmitted && ranked.Count == 1 && ranked[0].Score >= VisualSimilarity.SoloWinMinimum
+                ? ranked[0].PlayerId
+                : (Guid?)null;
+
+        if (winner is { } id)
+        {
+            events.AddRange(WinRound(id, now));
+            return events;
+        }
+
+        // Ninguém venceu (envio solo abaixo de 50 ou avaliação sem nota): troca a tela com o tempo cheio.
+        AwaitingProblem = true;
+        events.Add(new ProblemNeeded(Round, DifficultyFor(Round), ProblemChangeReason.TimeUp));
+        return events;
+    }
+
+    private StyleEvaluationNeeded BeginStyleEvaluation()
+    {
+        StyleEvaluating = true;
+        return new StyleEvaluationNeeded(Round, RoundToken, styleSubmissions.Values.OrderBy(s => s.SubmittedAt).ToList());
+    }
+
     public void SaveDraft(Guid playerId, string code)
     {
         if (IsFinished) return;
+
+        // No Style, a tela entregue é a final: o rascunho para de mudar.
+        if (styleSubmissions.ContainsKey(playerId)) return;
         Get(playerId).Draft = code.Length > Entities.Submission.MaxCodeLength ? code[..Entities.Submission.MaxCodeLength] : code;
     }
 
@@ -350,6 +458,11 @@ public sealed class DuelMatch
         }
 
         var player = Get(playerId);
+        if (StyleEvaluating)
+        {
+            throw new DomainException("As telas já estão sendo avaliadas.", "style_evaluating");
+        }
+
         if (now - RoundStartedAt < DuelRules.SkipAvailableAfter)
         {
             throw new DomainException("Só dá para pedir para pular depois de 30 segundos de rodada.", "skip_too_early");
@@ -470,6 +583,24 @@ public sealed class DuelMatch
             events.Add(new BotFinished(Round));
         }
 
+        if (Mode == GameMode.Style && Kind != MatchKind.Placement)
+        {
+            if (now >= RoundDeadline && !StyleEvaluating)
+            {
+                if (styleSubmissions.Count > 0)
+                {
+                    events.Add(BeginStyleEvaluation());
+                }
+                else
+                {
+                    AwaitingProblem = true;
+                    events.Add(new ProblemNeeded(Round, DifficultyFor(Round), ProblemChangeReason.TimeUp));
+                }
+            }
+
+            return events;
+        }
+
         if (now >= RoundDeadline && Validating is null && fixValidating.Count == 0)
         {
             if (Kind == MatchKind.Placement)
@@ -588,6 +719,8 @@ public sealed class DuelMatch
         queue.Clear();
         Validating = null;
         fixValidating.Clear();
+        styleSubmissions.Clear();
+        StyleEvaluating = false;
         SkipRequestedBy = null;
         SkipExpiresAt = null;
         AwaitingProblem = false;

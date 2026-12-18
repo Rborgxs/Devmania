@@ -44,6 +44,10 @@ public static class DependencyInjection
         services.AddScoped<ILeagueRepository, LeagueRepository>();
         services.AddScoped<IShopRepository, ShopRepository>();
         services.AddScoped<IFixRepository, FixRepository>();
+        services.AddScoped<IStyleTemplateRepository, Style.StyleTemplateRepository>();
+
+        // Um Chromium por processo, aberto na primeira tela renderizada (seção 10.5).
+        services.AddSingleton<IStyleRenderer, Style.PlaywrightStyleRenderer>();
         services.AddSingleton<IAdminPolicy, AdminPolicy>();
 
         services

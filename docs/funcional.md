@@ -4,14 +4,15 @@
 
 O DevMania é um RPG em pixel art para programadores **estudarem, praticarem com problemas reais e competirem**. O jogador cria um personagem, escolhe um mestre que o guia e resolve desafios de programação para ganhar ouro, subir de liga e personalizar o seu mundo.
 
-Esta versão entrega as **fases 1 a 4** do roadmap e a primeira etapa da fase 5:
+Esta versão entrega as **fases 1 a 4** do roadmap e os dois modos de duelo da fase 5:
 - a conta do jogador (cadastro com verificação de e-mail, login e perfil);
 - a **Prática**: quests diárias, desafio semanal, dicas pagas, terminal e verificação do código num sandbox isolado;
 - os **duelos do modo Fit** em tempo real e a **colocação** que define a liga inicial;
 - as **ligas semanais** (bits, grupos de 30, promoção e rebaixamento) e a **loja** da Oficina, com inventário e equipamento;
-- os **duelos do modo Fix** (corrigir projetos com linhas removidas), a partir de Safira.
+- os **duelos do modo Fix** (corrigir projetos com linhas removidas), a partir de Safira;
+- os **duelos do modo Style** (copiar uma tela em HTML e CSS), a partir de Rubi.
 
-O Style, o mundo (mapa, Taberna, avatar e pets), as joias pagas e o social são as etapas seguintes. As regras deles estão no [documento de arquitetura](arquitetura.md).
+O mundo (mapa, Taberna, avatar e pets), as joias pagas e o social são as etapas seguintes. As regras deles estão no [documento de arquitetura](arquitetura.md).
 
 ## 2. Funcionalidades desta versão
 
@@ -173,6 +174,14 @@ Os duelos são em tempo real (SignalR) e **sempre em JavaScript**. O servidor é
 - Vence a rodada quem fizer **todos os testes** passarem primeiro. Vale qualquer correção, não só a linha original.
 - **10 minutos** por projeto; se ninguém terminar, o projeto é trocado com o tempo cheio.
 
+**Style (desde Rubi):**
+- Também é **melhor de 3** (bits ×1,1). A liga da partida segue a média do rating do Style, mas **nunca abaixo de Rubi**.
+- Cada rodada mostra uma **tela de referência** (imagem). Os dois escrevem um documento HTML com o CSS dentro de `<style>`, com uma prévia ao vivo ao lado. Script e recursos externos (imagens, fontes) não funcionam.
+- Tempo pela liga: **Rubi 12, Ametista 15, Diamante 20, Cristal 25 minutos**.
+- **Entregar** pede confirmação ("deseja mesmo entregar assim?") e vale uma vez por rodada. Depois de entregar, o jogador **assiste a tela do adversário** até a avaliação.
+- A avaliação renderiza cada envio num navegador isolado, sem internet, no tamanho da referência, e dá uma **nota de 0 a 100** de semelhança.
+- **Os dois entregaram:** vence a maior nota; empate vai para quem entregou primeiro. **Só um entregou** até o fim do tempo: vence se tirar **pelo menos 50**; abaixo disso, a tela é trocada. **Ninguém entregou:** a tela é trocada com o tempo cheio.
+
 ### 3.8 Ligas semanais
 
 A liga é o placar da semana. A semana vai de **domingo 0h a domingo 0h** (horário de São Paulo), e cada partida ranqueada conta para ela.
@@ -205,7 +214,7 @@ A liga é o placar da semana. A semana vai de **domingo 0h a domingo 0h** (horá
 - Quem jogou **menos de 5** partidas fica **fora do ranking** e permanece na mesma divisão.
 - Os bits voltam a **zero** na semana nova.
 
-**O que cada liga libera:** Fit desde Madeira; Fix a partir de Safira; Style a partir de Rubi; torneios a partir de Safira. (Style e torneios aparecem bloqueados até as etapas seguintes.)
+**O que cada liga libera:** Fit desde Madeira; Fix a partir de Safira; Style a partir de Rubi; torneios a partir de Safira. (Os torneios aparecem bloqueados até a fase 6.)
 
 ### 3.9 Loja e inventário
 
@@ -232,7 +241,7 @@ Estas regras estão no Domain, cobertas por testes:
 
 - Login com Google e GitHub (os botões avisam que chega em breve).
 - Chat livre com o mestre e discussão da comunidade (a aba do mestre mostra só as dicas).
-- Modo Style, duelo casual e torneios.
+- Duelo casual e torneios.
 - Baús da Arena.
 - Histórico de partidas na tela (a API já tem `GET /matches/history`).
 - Mapa, avatar em camadas, guildas e compra de joias com Mercado Pago.

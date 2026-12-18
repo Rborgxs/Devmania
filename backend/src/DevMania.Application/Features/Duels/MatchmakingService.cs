@@ -25,8 +25,8 @@ public sealed class MatchmakingService(
     public const string QueueStatusEvent = "QueueStatus";
     public const string MatchFoundEvent = "MatchFound";
 
-    /// <summary>Modos com duelo implementado (o Style entra na etapa 5b).</summary>
-    public static readonly IReadOnlySet<GameMode> AvailableModes = new HashSet<GameMode> { GameMode.Fit, GameMode.Fix };
+    /// <summary>Modos com duelo implementado: os três (Fix desde Safira, Style desde Rubi).</summary>
+    public static readonly IReadOnlySet<GameMode> AvailableModes = new HashSet<GameMode> { GameMode.Fit, GameMode.Fix, GameMode.Style };
 
     public async Task EnterAsync(Guid userId, GameMode mode, CancellationToken cancellationToken)
     {

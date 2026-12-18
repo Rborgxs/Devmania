@@ -33,6 +33,22 @@ public sealed record ValidationFailed(Guid PlayerId) : DuelEvent;
 /// <summary>Fix: progresso do jogador depois de um envio (bugs com todos os testes passando).</summary>
 public sealed record FixProgressChanged(Guid PlayerId, int Solved, int Total) : DuelEvent;
 
+/// <summary>Style: envio de um jogador na rodada.</summary>
+public sealed record StyleSubmission(Guid PlayerId, string Html, DateTime SubmittedAt);
+
+/// <summary>Style: o jogador entregou a tela.</summary>
+public sealed record StyleSubmitted(Guid PlayerId, DateTime At) : DuelEvent;
+
+/// <summary>
+/// Style: hora de avaliar (os dois entregaram, ou o tempo acabou com pelo menos uma entrega). O
+/// serviço renderiza cada envio, compara com a referência e chama
+/// <see cref="DuelMatch.CompleteStyleEvaluation"/> com o mesmo <see cref="RoundToken"/>.
+/// </summary>
+public sealed record StyleEvaluationNeeded(int Round, int RoundToken, IReadOnlyList<StyleSubmission> Submissions) : DuelEvent;
+
+/// <summary>Style: as notas da rodada (0 a 100 por jogador que entregou).</summary>
+public sealed record StyleScored(int Round, IReadOnlyDictionary<Guid, int> Scores) : DuelEvent;
+
 /// <summary>Envio descartado: a rodada acabou ou o problema mudou enquanto ele esperava.</summary>
 public sealed record ValidationDiscarded(Guid PlayerId) : DuelEvent;
 

@@ -48,6 +48,8 @@ export class MonacoEditor {
   readonly version = input(0);
   readonly readOnly = input(false);
   readonly ariaLabel = input('Editor de código');
+  /** Linguagem do editor: JavaScript nos duelos de código, HTML no Style. */
+  readonly language = input<'javascript' | 'html'>('javascript');
 
   readonly valueChange = output<string>();
   readonly blocked = output<BlockedAction>();
@@ -62,6 +64,7 @@ export class MonacoEditor {
   private readonly loadMonaco = inject(MONACO_LOADER);
 
   private instance: editor.IStandaloneCodeEditor | null = null;
+  private monaco: Awaited<ReturnType<typeof this.loadMonaco>> | null = null;
   private applyingExternal = false;
 
   constructor() {
@@ -80,6 +83,14 @@ export class MonacoEditor {
     effect(() => {
       this.instance?.updateOptions({ readOnly: this.readOnly() });
     });
+
+    effect(() => {
+      const language = this.language();
+      const model = this.instance?.getModel();
+      if (model && this.monaco) {
+        this.monaco.editor.setModelLanguage(model, language);
+      }
+    });
   }
 
   focus(): void {
@@ -89,9 +100,10 @@ export class MonacoEditor {
   private async create(): Promise<void> {
     try {
       const monaco = await this.loadMonaco();
+      this.monaco = monaco;
       const instance = monaco.editor.create(this.container().nativeElement, {
         value: this.value(),
-        language: 'javascript',
+        language: this.language(),
         theme: 'vs-dark',
         automaticLayout: true,
         minimap: { enabled: false },

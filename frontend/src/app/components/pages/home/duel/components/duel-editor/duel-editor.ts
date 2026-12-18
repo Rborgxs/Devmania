@@ -1,10 +1,11 @@
-import { Component, DestroyRef, ElementRef, PLATFORM_ID, afterNextRender, computed, inject, output, viewChild } from '@angular/core';
+import { Component, DestroyRef, ElementRef, PLATFORM_ID, afterNextRender, computed, inject, output, signal, viewChild } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { DuelSession } from '../../../../../../services/duel-session';
 import { MonacoEditor } from '../../../../../../shared/monaco-editor/monaco-editor';
 import { BLOCKED_MESSAGE, guardClipboard } from '../../../../../../shared/clipboard-guard';
 import { TestResult } from '../../../../../../core/api/api.models';
 import { formatClock } from '../../duel-format';
+import { StylePreview } from '../style-preview/style-preview';
 
 /**
  * Editor do duelo (Monaco, JavaScript), as ações da rodada e o terminal com o resultado dos testes.
@@ -13,7 +14,7 @@ import { formatClock } from '../../duel-format';
 @Component({
   selector: 'app-duel-editor',
   standalone: true,
-  imports: [MonacoEditor],
+  imports: [MonacoEditor, StylePreview],
   host: { id: 'duel-editor' },
   templateUrl: './duel-editor.html',
   styleUrl: './duel-editor.css'
@@ -28,6 +29,27 @@ export class DuelEditor {
   private lastBlockedNotice = 0;
 
   readonly opponentName = computed(() => this.session.opponent()?.displayName ?? 'Adversário');
+
+  /** Style: a entrega pede confirmação ("deseja mesmo entregar assim?", seção 4.3). */
+  readonly confirmingStyle = signal(false);
+
+  /** Style: o que está acontecendo na rodada, numa linha. */
+  readonly styleStatus = computed(() => {
+    if (this.session.styleEvaluating()) return 'Avaliando as duas telas no navegador isolado…';
+    const scores = this.session.styleScores();
+    const me = this.session.me();
+    if (me?.styleSubmitted) {
+      return this.session.opponent()?.styleSubmitted
+        ? 'As duas telas foram entregues.'
+        : `Tela entregue. Assistindo ${this.opponentName()} até ele entregar ou o tempo acabar.`;
+    }
+    if (scores && scores.round === this.session.round() - 1) {
+      return `Rodada anterior: você ${scores.scores[me?.userId ?? ''] ?? '—'} · ${this.opponentName()} ${
+        scores.scores[this.session.opponent()?.userId ?? ''] ?? '—'
+      }.`;
+    }
+    return 'Copie a tela de referência em HTML e CSS. Vence quem ficar mais parecido (nota de 0 a 100).';
+  });
 
   /** Fix: bugs corrigidos de cada um (o adversário aparece só como número, seção 9.2). */
   readonly progressBars = computed(() => {
@@ -83,6 +105,19 @@ export class DuelEditor {
         }
       });
     }
+  }
+
+  onSubmitClick(): void {
+    if (this.session.isStyle()) {
+      this.confirmingStyle.set(true);
+      return;
+    }
+    void this.session.submit();
+  }
+
+  confirmStyle(): void {
+    this.confirmingStyle.set(false);
+    void this.session.submit();
   }
 
   onBlocked(): void {

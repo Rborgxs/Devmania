@@ -112,13 +112,15 @@ public sealed class MatchRoundConfiguration : IEntityTypeConfiguration<MatchRoun
             t.HasCheckConstraint("CK_MatchRounds_Number", "`Number` BETWEEN 1 AND 3");
             t.HasCheckConstraint("CK_MatchRounds_ProblemChanges", "`ProblemChanges` >= 0");
 
-            // Exatamente um desafio: problema (Fit) ou variante de projeto (Fix).
-            t.HasCheckConstraint("CK_MatchRounds_Challenge", "(`DuelProblemId` IS NOT NULL) + (`FixVariantId` IS NOT NULL) = 1");
+            // Exatamente um desafio: problema (Fit), variante de projeto (Fix) ou tela (Style).
+            t.HasCheckConstraint("CK_MatchRounds_Challenge",
+                "(`DuelProblemId` IS NOT NULL) + (`FixVariantId` IS NOT NULL) + (`StyleTemplateId` IS NOT NULL) = 1");
         });
 
         builder.HasKey(r => new { r.MatchId, r.Number });
         builder.HasOne<DuelProblem>().WithMany().HasForeignKey(r => r.DuelProblemId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<FixVariant>().WithMany().HasForeignKey(r => r.FixVariantId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<StyleTemplate>().WithMany().HasForeignKey(r => r.StyleTemplateId).OnDelete(DeleteBehavior.Restrict);
     }
 }
 
@@ -126,9 +128,10 @@ public sealed class RecentChallengeConfiguration : IEntityTypeConfiguration<Rece
 {
     public void Configure(EntityTypeBuilder<RecentChallenge> builder)
     {
-        // Exatamente um desafio: problema (Fit) ou projeto (Fix). O modo vem da coluna preenchida.
+        // Exatamente um desafio: problema (Fit), projeto (Fix) ou tela (Style). O modo vem da coluna preenchida.
         builder.ToTable("RecentChallenges", t =>
-            t.HasCheckConstraint("CK_RecentChallenges_Challenge", "(`DuelProblemId` IS NOT NULL) + (`FixProjectId` IS NOT NULL) = 1"));
+            t.HasCheckConstraint("CK_RecentChallenges_Challenge",
+                "(`DuelProblemId` IS NOT NULL) + (`FixProjectId` IS NOT NULL) + (`StyleTemplateId` IS NOT NULL) = 1"));
         builder.HasKey(r => r.Id);
         builder.Property(r => r.Id).ValueGeneratedOnAdd();
         builder.HasIndex(r => new { r.UserId, r.SeenAt });
@@ -138,6 +141,7 @@ public sealed class RecentChallengeConfiguration : IEntityTypeConfiguration<Rece
         builder.HasOne<ApplicationUser>().WithMany().HasForeignKey(r => r.UserId).OnDelete(DeleteBehavior.Cascade);
         builder.HasOne<DuelProblem>().WithMany().HasForeignKey(r => r.DuelProblemId).OnDelete(DeleteBehavior.Cascade);
         builder.HasOne<FixProject>().WithMany().HasForeignKey(r => r.FixProjectId).OnDelete(DeleteBehavior.Cascade);
+        builder.HasOne<StyleTemplate>().WithMany().HasForeignKey(r => r.StyleTemplateId).OnDelete(DeleteBehavior.Cascade);
     }
 }
 

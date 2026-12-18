@@ -2,7 +2,9 @@
   <div class="duel-editor__code-area">
     <div class="duel-editor__toolbar">
       <span class="duel-editor__function-name">
-        @if (session.isFix()) {
+        @if (session.style(); as style) {
+          HTML + CSS · {{ style.width }}×{{ style.height }}
+        } @else if (session.isFix()) {
           JavaScript · {{ session.activeFile() }}
         } @else if (session.problem(); as problem) {
           JavaScript · {{ problem.functionName }}(…)
@@ -19,8 +21,8 @@
           [disabled]="session.finished()" (click)="forfeitRequested.emit()">
           {{ session.isPlacement() ? 'Encerrar' : 'Desistir' }}
         </button>
-        <button class="duel-editor__submit-btn" type="button" [disabled]="!session.canSubmit()" (click)="session.submit()">
-          Testar
+        <button class="duel-editor__submit-btn" type="button" [disabled]="!session.canSubmit()" (click)="onSubmitClick()">
+          {{ session.isStyle() ? 'Entregar' : 'Testar' }}
         </button>
       </div>
     </div>
@@ -52,18 +54,37 @@
       </div>
     }
 
+    @if (confirmingStyle()) {
+      <div class="duel-editor__confirm" role="alertdialog" aria-label="Confirmar entrega">
+        <span>Deseja mesmo entregar assim? Depois de entregar, a tela não muda mais.</span>
+        <button type="button" class="duel-editor__submit-btn" (click)="confirmStyle()">Entregar</button>
+        <button type="button" class="duel-editor__ghost-btn" (click)="confirmingStyle.set(false)">Continuar editando</button>
+      </div>
+    }
+
     <div class="duel-editor__textarea-wrapper">
       <app-monaco-editor
         [value]="session.editorValue()"
         [version]="session.codeVersion()"
-        [readOnly]="session.finished()"
-        ariaLabel="Editor de código do duelo (JavaScript)"
+        [readOnly]="session.finished() || !!session.me()?.styleSubmitted"
+        [language]="session.editorLanguage()"
+        [ariaLabel]="session.isStyle() ? 'Editor da tela do duelo (HTML e CSS)' : 'Editor de código do duelo (JavaScript)'"
         (valueChange)="session.updateCode($event)"
         (blocked)="onBlocked()"
       ></app-monaco-editor>
     </div>
   </div>
 
+  @if (session.style(); as style) {
+    <div class="duel-editor__style" #terminal>
+      <app-style-preview [html]="session.code()" [width]="style.width" [height]="style.height" label="Sua tela"></app-style-preview>
+      @if (session.me()?.styleSubmitted) {
+        <app-style-preview [html]="session.spectateHtml() ?? ''" [width]="style.width" [height]="style.height"
+          [label]="'Tela de ' + opponentName() + (session.opponent()?.styleSubmitted ? ' (entregue)' : ' (ao vivo)')"></app-style-preview>
+      }
+      <p class="duel-editor__console-line duel-editor__console-line--info" aria-live="polite">{{ styleStatus() }}</p>
+    </div>
+  } @else {
   <div class="duel-editor__console" #terminal>
     <span class="duel-editor__console-header">Terminal</span>
     <div class="duel-editor__console-lines" aria-live="polite">
@@ -96,4 +117,5 @@
       }
     </div>
   </div>
+  }
 </div>

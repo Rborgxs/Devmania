@@ -27,6 +27,10 @@ import {
   SkipAnsweredEvent,
   SkipExpiredEvent,
   SkipRequestDto,
+  SpectateSnapshotEvent,
+  StyleRoundView,
+  StyleScoresEvent,
+  StyleSubmittedEvent,
   ValidationFinishedEvent,
   ValidationQueuedEvent
 } from '../core/api/duel.models';
@@ -40,6 +44,20 @@ import { WalletService } from './wallet';
 export const SKIP_AVAILABLE_AFTER_MS = 30_000;
 export const MAX_CHAT_LENGTH = 200;
 export const DRAFT_INTERVAL_MS = 3_000;
+
+/** Ponto de partida do editor do Style: um documento HTML com o CSS dentro de <style>. */
+export const STYLE_STARTER = `<!DOCTYPE html>
+<html>
+<head>
+  <style>
+    body { margin: 0; font-family: Arial, sans-serif; }
+  </style>
+</head>
+<body>
+
+</body>
+</html>
+`;
 
 export type ConnectionState = 'connecting' | 'connected' | 'reconnecting' | 'lost';
 
@@ -91,6 +109,13 @@ export class DuelSession implements OnDestroy {
   readonly problem = signal<DuelProblemView | null>(null);
   /** Fix: o projeto da rodada, com os arquivos sem as linhas removidas. */
   readonly fix = signal<FixRoundView | null>(null);
+  /** Style: a tela da rodada. */
+  readonly style = signal<StyleRoundView | null>(null);
+  /** Style: HTML do adversário, recebido depois que você entrega. */
+  readonly spectateHtml = signal<string | null>(null);
+  /** Style: as notas da última avaliação. */
+  readonly styleScores = signal<StyleScoresEvent | null>(null);
+  readonly styleEvaluating = signal(false);
   readonly roundStartedAt = signal<number | null>(null);
   readonly roundDeadline = signal<number | null>(null);
   readonly skipRequest = signal<SkipRequestDto | null>(null);
@@ -136,6 +161,8 @@ export class DuelSession implements OnDestroy {
   readonly opponent = computed(() => this.players().find(p => p.userId !== this.you()) ?? null);
   readonly isPlacement = computed(() => this.kind() === 'Placement');
   readonly isFix = computed(() => this.mode() === 'Fix');
+  readonly isStyle = computed(() => this.mode() === 'Style');
+  readonly editorLanguage = computed(() => (this.isStyle() ? 'html' : 'javascript'));
   readonly fixTotal = computed(() => this.fix()?.totalBugs ?? 0);
   readonly filePaths = computed(() => Object.keys(this.files()).sort());
 
@@ -169,6 +196,9 @@ export class DuelSession implements OnDestroy {
   });
 
   readonly canSubmit = computed(() => {
+    if (this.isStyle()) {
+      return this.isLive() && !this.me()?.styleSubmitted && !this.styleEvaluating() && (this.remainingMs() ?? 0) > 0;
+    }
     const state = this.mySubmission().kind;
     return this.isLive() && state !== 'queued' && state !== 'validating' && (this.remainingMs() ?? 0) > 0;
   });
@@ -189,7 +219,10 @@ export class DuelSession implements OnDestroy {
   });
 
   readonly isLive = computed(
-    () => this.connection() === 'connected' && !this.finished() && (this.problem() !== null || this.fix() !== null)
+    () =>
+      this.connection() === 'connected' &&
+      !this.finished() &&
+      (this.problem() !== null || this.fix() !== null || this.style() !== null)
   );
 
   private client: DuelClient | null = null;
@@ -248,6 +281,11 @@ export class DuelSession implements OnDestroy {
 
   async submit(): Promise<void> {
     if (!this.canSubmit()) return;
+    if (this.isStyle()) {
+      // Entrega final (a confirmação fica na tela): o evento StyleSubmitted marca o envio.
+      await this.act(c => c.submit(this.matchId()!, this.code()));
+      return;
+    }
     if (this.isFix()) {
       // No Fix não há fila: o envio é testado na hora.
       this.mySubmission.set({ kind: 'validating' });
@@ -320,6 +358,8 @@ export class DuelSession implements OnDestroy {
     this.mode.set(state.mode ?? 'Fit');
     this.problem.set(state.problem);
     this.fix.set(state.fix ?? null);
+    this.style.set(state.style ?? null);
+    this.spectateHtml.set(state.spectateHtml ?? null);
     this.roundStartedAt.set(state.roundStartedAt ? Date.parse(state.roundStartedAt) : null);
     this.roundDeadline.set(state.roundDeadline ? Date.parse(state.roundDeadline) : null);
     this.skipRequest.set(state.skipRequest);
@@ -344,7 +384,7 @@ export class DuelSession implements OnDestroy {
       return;
     }
 
-    const code = state.draft || state.problem?.starterCode || '';
+    const code = state.draft || state.problem?.starterCode || (state.style ? STYLE_STARTER : '');
     this.replaceCode(code);
     this.lastSavedDraft = code;
   }
@@ -375,6 +415,10 @@ export class DuelSession implements OnDestroy {
     client.on<DuelValidationResultDto>(DuelEvent.ValidationResult, e => this.onValidationResult(e));
     client.on<ValidationDiscardedEvent>(DuelEvent.ValidationDiscarded, e => this.onValidationDiscarded(e));
     client.on<FixProgressEvent>(DuelEvent.FixProgress, e => this.onFixProgress(e));
+    client.on<StyleSubmittedEvent>(DuelEvent.StyleSubmitted, e => this.onStyleSubmitted(e));
+    client.on<SpectateSnapshotEvent>(DuelEvent.SpectateSnapshot, e => this.spectateHtml.set(e.html));
+    client.on<RoundEvent>(DuelEvent.StyleEvaluating, () => this.onStyleEvaluating());
+    client.on<StyleScoresEvent>(DuelEvent.StyleScores, e => this.onStyleScores(e));
     client.on<RoundWonEvent>(DuelEvent.RoundWon, e => this.onRoundWon(e));
     client.on<RoundEvent>(DuelEvent.RoundUnsolved, () => this.notify('warning', 'O tempo acabou e o desafio não foi resolvido.'));
     client.on<RoundEvent>(DuelEvent.BotFinished, () => this.notify('info', 'A Sombra de Treino terminou o desafio. Continue: seus pontos não mudam por isso.'));
@@ -401,6 +445,9 @@ export class DuelSession implements OnDestroy {
     this.round.set(e.round);
     this.problem.set(e.problem);
     this.fix.set(e.fix ?? null);
+    this.style.set(e.style ?? null);
+    this.spectateHtml.set(null);
+    this.styleEvaluating.set(false);
     this.roundStartedAt.set(Date.parse(e.startedAt));
     this.roundDeadline.set(Date.parse(e.deadline));
     this.skipRequest.set(null);
@@ -408,9 +455,11 @@ export class DuelSession implements OnDestroy {
     this.validating.set(null);
     this.mySubmission.set({ kind: 'idle' });
     this.applyScore(e.score);
-    this.players.update(list => list.map(p => ({ ...p, fixSolved: 0 })));
+    this.players.update(list => list.map(p => ({ ...p, fixSolved: 0, styleSubmitted: false })));
     if (e.fix) {
       this.loadProject(e.fix, null);
+    } else if (e.style) {
+      this.replaceCode(STYLE_STARTER);
     } else {
       this.replaceCode(e.problem?.starterCode ?? '');
     }
@@ -422,8 +471,8 @@ export class DuelSession implements OnDestroy {
       this.notify(
         'info',
         e.reason === 'TimeUp'
-          ? `Ninguém resolveu a tempo: novo ${e.fix ? 'projeto' : 'problema'} da mesma dificuldade, com o cronômetro cheio.`
-          : `Pulo aceito: novo ${e.fix ? 'projeto' : 'problema'} da mesma dificuldade, com o cronômetro cheio.`
+          ? `Ninguém venceu a tempo: ${this.challengeNoun(e)} nov${e.style ? 'a' : 'o'} da mesma dificuldade, com o cronômetro cheio.`
+          : `Pulo aceito: ${this.challengeNoun(e)} nov${e.style ? 'a' : 'o'} da mesma dificuldade, com o cronômetro cheio.`
       );
     }
   }
@@ -461,6 +510,34 @@ export class DuelSession implements OnDestroy {
   onValidationDiscarded(e: ValidationDiscardedEvent): void {
     this.waiting.update(list => list.filter(id => id !== this.you()));
     this.mySubmission.set({ kind: 'discarded', message: e.message });
+  }
+
+  private challengeNoun(e: RoundStartedDto): string {
+    return e.style ? 'tela' : e.fix ? 'projeto' : 'problema';
+  }
+
+  /** Style: alguém entregou. Quem entregou passa a assistir o adversário (SpectateSnapshot). */
+  onStyleSubmitted(e: StyleSubmittedEvent): void {
+    this.players.update(list => list.map(p => (p.userId === e.playerId ? { ...p, styleSubmitted: true } : p)));
+    if (e.playerId === this.you()) {
+      this.notify('success', 'Tela entregue! Agora você assiste o adversário até a avaliação.');
+    } else {
+      this.notify('info', `${this.opponent()?.displayName ?? 'O adversário'} entregou a tela.`);
+    }
+  }
+
+  onStyleEvaluating(): void {
+    this.styleEvaluating.set(true);
+    this.notify('info', 'Avaliando as telas no navegador isolado…');
+  }
+
+  onStyleScores(e: StyleScoresEvent): void {
+    this.styleEvaluating.set(false);
+    this.styleScores.set(e);
+    const mine = this.you() ? e.scores[this.you()!] : undefined;
+    const theirs = this.opponent() ? e.scores[this.opponent()!.userId] : undefined;
+    const parts = [mine !== undefined ? `você ${mine}` : null, theirs !== undefined ? `adversário ${theirs}` : null].filter(Boolean);
+    this.notify('info', parts.length ? `Notas da rodada: ${parts.join(' · ')}.` : 'A avaliação falhou: a tela será trocada.');
   }
 
   /** Fix: a barra de progresso de quem enviou (o adversário só fica sabendo o número). */

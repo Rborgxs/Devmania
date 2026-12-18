@@ -14,6 +14,12 @@ export function loadMonaco(): Promise<Monaco> {
           if (label === 'typescript' || label === 'javascript') {
             return new Worker(new URL('./ts.worker', import.meta.url), { type: 'module' });
           }
+          if (label === 'html') {
+            return new Worker(new URL('./html.worker', import.meta.url), { type: 'module' });
+          }
+          if (label === 'css') {
+            return new Worker(new URL('./css.worker', import.meta.url), { type: 'module' });
+          }
           return new Worker(new URL('./editor.worker', import.meta.url), { type: 'module' });
         }
       };

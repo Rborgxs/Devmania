@@ -223,3 +223,30 @@
 .duel-editor__progress-count {
   text-align: right;
 }
+
+/* ---------- Style: confirmação de entrega e prévias ---------- */
+.duel-editor__confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem;
+  border: 1px solid var(--color-yellow-primary);
+  background: var(--color-brown-primary);
+  color: var(--color-yellow-secundary);
+  font-family: var(--fonte-std);
+  font-size: 0.8rem;
+}
+
+.duel-editor__style {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.6rem;
+  padding: 0.6rem;
+  align-content: start;
+  overflow: auto;
+}
+
+.duel-editor__style .duel-editor__console-line {
+  grid-column: 1 / -1;
+}

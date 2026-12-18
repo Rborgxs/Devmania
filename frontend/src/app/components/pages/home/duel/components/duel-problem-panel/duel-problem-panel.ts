@@ -1,4 +1,6 @@
-import { Component, computed, effect, inject, output, signal, untracked } from '@angular/core';
+import { Component, DestroyRef, PLATFORM_ID, computed, effect, inject, output, signal, untracked } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import { DuelApi } from '../../../../../../core/api/duel-api';
 import { DuelSession } from '../../../../../../services/duel-session';
 import { AuthService } from '../../../../../../services/auth';
 import { DuelChat } from '../duel-chat/duel-chat';
@@ -27,10 +29,37 @@ export class DuelProblemPanel {
 
   readonly difficulty = computed(() => difficultyLabel(this.session.problem()?.difficulty));
   readonly fixDifficulty = computed(() => difficultyLabel(this.session.fix()?.difficulty));
+  readonly styleDifficulty = computed(() => difficultyLabel(this.session.style()?.difficulty));
+
+  /** Style: a imagem de referência como URL local (a rota pede o JWT, então vem pelo HttpClient). */
+  readonly referenceUrl = signal<string | null>(null);
+  private readonly api = inject(DuelApi);
   readonly master = computed(() => this.auth.player()?.master ?? null);
   readonly masterAvatar = computed(() => avatarSrc(this.master()?.imageUrl));
 
   constructor() {
+    if (isPlatformBrowser(inject(PLATFORM_ID))) {
+      const destroyRef = inject(DestroyRef);
+      effect(onCleanup => {
+        const url = this.session.style()?.imageUrl;
+        untracked(() => this.referenceUrl.set(null));
+        if (!url) return;
+        let objectUrl: string | null = null;
+        const subscription = this.api.styleImage(url).subscribe({
+          next: blob => {
+            objectUrl = URL.createObjectURL(blob);
+            this.referenceUrl.set(objectUrl);
+          },
+          error: () => this.session.notify('error', 'Não foi possível carregar a tela de referência.')
+        });
+        onCleanup(() => {
+          subscription.unsubscribe();
+          if (objectUrl) URL.revokeObjectURL(objectUrl);
+        });
+      });
+      destroyRef.onDestroy(() => this.referenceUrl.set(null));
+    }
+
     // Contadores de não lidas nas abas que não estão abertas.
     let chatSeen = 0;
     let mentorSeen = 0;

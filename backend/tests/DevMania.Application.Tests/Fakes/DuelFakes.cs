@@ -233,3 +233,68 @@ public sealed class InMemoryFixes : IFixRepository
         return project;
     }
 }
+
+/// <summary>Telas do Style em memória.</summary>
+public sealed class InMemoryStyleTemplates : IStyleTemplateRepository
+{
+    public List<StyleTemplate> Templates { get; } = [];
+
+    public Task<IReadOnlyList<DuelProblemCandidate>> GetCandidatesAsync(Difficulty difficulty, CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<DuelProblemCandidate>>(Templates.Where(t => t.Difficulty == difficulty)
+            .Select(t => new DuelProblemCandidate(t.Id, t.League)).ToList());
+
+    public Task<StyleTemplate?> GetAsync(int id, CancellationToken cancellationToken) => Task.FromResult(Templates.SingleOrDefault(t => t.Id == id));
+
+    public Task<IReadOnlyList<int>> GetUnrenderedIdsAsync(CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<int>>(Templates.Where(t => !t.IsRendered).Select(t => t.Id).ToList());
+
+    public Task<byte[]?> GetImageAsync(int id, CancellationToken cancellationToken) =>
+        Task.FromResult(Templates.SingleOrDefault(t => t.Id == id)?.ReferenceImage);
+}
+
+/// <summary>
+/// Render falso do Style: fundo branco com um bloco escuro proporcional a "BLOCO:NN" no HTML (sem
+/// marca, página vazia). A referência usa "BLOCO:100"; um envio com "BLOCO:60" tira 60.
+/// O "PNG" é o próprio HTML em bytes, e decodificá-lo é renderizar de novo. "FALHA" no HTML lança erro.
+/// </summary>
+public sealed class FakeStyleRenderer : IStyleRenderer
+{
+    public int Renders { get; private set; }
+
+    public Task<RenderedImage> RenderAsync(string html, int width, int height, CancellationToken cancellationToken)
+    {
+        Renders++;
+        if (html.Contains("FALHA"))
+        {
+            throw new InvalidOperationException("Chromium fora do ar.");
+        }
+
+        return Task.FromResult(new RenderedImage(System.Text.Encoding.UTF8.GetBytes(html), Pixels(html, width, height), width, height));
+    }
+
+    public Task<byte[]> DecodePngAsync(byte[] png, CancellationToken cancellationToken) =>
+        Task.FromResult(Pixels(System.Text.Encoding.UTF8.GetString(png), Width, Height));
+
+    /// <summary>Tamanho das telas de teste.</summary>
+    public const int Width = 200, Height = 150;
+
+    private static byte[] Pixels(string html, int width, int height)
+    {
+        var match = System.Text.RegularExpressions.Regex.Match(html, @"BLOCO:(\d+)");
+        var percent = match.Success ? int.Parse(match.Groups[1].Value) : 0;
+        // 100% do bloco = 40% da largura: o fundo branco continua sendo a cor mais comum da referência.
+        var blockWidth = width * percent * 40 / 10000;
+        var rgba = new byte[width * height * 4];
+        for (var y = 0; y < height; y++)
+        {
+            for (var x = 0; x < width; x++)
+            {
+                var value = (byte)(x < blockWidth ? 20 : 255);
+                var o = (y * width + x) * 4;
+                (rgba[o], rgba[o + 1], rgba[o + 2], rgba[o + 3]) = (value, value, value, 255);
+            }
+        }
+
+        return rgba;
+    }
+}

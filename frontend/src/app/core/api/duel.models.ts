@@ -46,6 +46,8 @@ export interface DuelPlayerDto {
   queuePosition: number | null;
   /** Fix: bugs corrigidos no último envio validado da rodada. */
   fixSolved: number;
+  /** Style: já entregou a tela nesta rodada. */
+  styleSubmitted: boolean;
 }
 
 /** Problema da rodada. Só os exemplos aparecem; os testes nunca saem do servidor. */
@@ -84,6 +86,34 @@ export interface FixProgressEvent {
   total: number;
 }
 
+/** Tela da rodada do Style: a referência (PNG, com JWT) e o tamanho em que o envio é comparado. */
+export interface StyleRoundView {
+  templateId: number;
+  title: string;
+  description: string;
+  difficulty: Difficulty;
+  width: number;
+  height: number;
+  imageUrl: string;
+}
+
+export interface StyleSubmittedEvent {
+  playerId: string;
+  at: string;
+}
+
+/** HTML atual do adversário, só para quem já entregou. */
+export interface SpectateSnapshotEvent {
+  playerId: string;
+  html: string;
+}
+
+/** Notas da rodada (0 a 100), por jogador que entregou. */
+export interface StyleScoresEvent {
+  round: number;
+  scores: Score;
+}
+
 export interface SkipRequestDto {
   requestedBy: string;
   expiresAt: string;
@@ -117,6 +147,10 @@ export interface MatchStateDto {
   mode: GameMode;
   /** Fix: o projeto da rodada (no Fit vem `problem`). */
   fix: FixRoundView | null;
+  /** Style: a tela da rodada. */
+  style: StyleRoundView | null;
+  /** Style: o HTML do adversário, se você já entregou. */
+  spectateHtml: string | null;
 }
 
 export interface RoundStartedDto {
@@ -124,6 +158,7 @@ export interface RoundStartedDto {
   /** No Fit vem `problem`; no Fix vem `fix`. */
   problem: DuelProblemView | null;
   fix?: FixRoundView | null;
+  style?: StyleRoundView | null;
   startedAt: string;
   deadline: string;
   serverTime: string;
@@ -256,6 +291,10 @@ export const DuelEvent = {
   ValidationFinished: 'ValidationFinished',
   ValidationDiscarded: 'ValidationDiscarded',
   FixProgress: 'FixProgress',
+  StyleSubmitted: 'StyleSubmitted',
+  StyleEvaluating: 'StyleEvaluating',
+  StyleScores: 'StyleScores',
+  SpectateSnapshot: 'SpectateSnapshot',
   RoundWon: 'RoundWon',
   RoundUnsolved: 'RoundUnsolved',
   BotFinished: 'BotFinished',

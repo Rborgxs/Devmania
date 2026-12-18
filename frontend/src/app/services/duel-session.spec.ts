@@ -1,9 +1,9 @@
 import { TestBed } from '@angular/core/testing';
-import { DuelSession, DuelVisualEvent } from './duel-session';
+import { DuelSession, DuelVisualEvent, STYLE_STARTER } from './duel-session';
 import { WalletService } from './wallet';
 import { REALTIME_CHANNEL_FACTORY } from '../core/realtime/realtime-channel';
 import { FakeRealtimeChannel } from '../testing/fake-realtime-channel';
-import { DuelProblemView, FixRoundView, MatchRewardDto, MatchStateDto } from '../core/api/duel.models';
+import { DuelProblemView, FixRoundView, MatchRewardDto, MatchStateDto, StyleRoundView } from '../core/api/duel.models';
 
 const ME = '11111111-1111-1111-1111-111111111111';
 const OPP = '22222222-2222-2222-2222-222222222222';
@@ -38,6 +38,18 @@ function project(variantId = 7): FixRoundView {
   };
 }
 
+function screen(templateId = 401): StyleRoundView {
+  return {
+    templateId,
+    title: 'Cartão do herói',
+    description: 'Copie o cartão.',
+    difficulty: 'Medium',
+    width: 480,
+    height: 360,
+    imageUrl: `/api/v1/style-templates/${templateId}/image`
+  };
+}
+
 function iso(ms: number): string {
   return new Date(ms).toISOString();
 }
@@ -52,8 +64,8 @@ function state(overrides: Partial<MatchStateDto> = {}): MatchStateDto {
     round: 1,
     maxRounds: 3,
     players: [
-      { userId: ME, displayName: 'Eu', avatarUrl: null, isBot: false, connected: true, roundsWon: 0, skipsLeft: 2, queuePosition: null, fixSolved: 0 },
-      { userId: OPP, displayName: 'Rival', avatarUrl: null, isBot: false, connected: true, roundsWon: 0, skipsLeft: 2, queuePosition: null, fixSolved: 0 }
+      { userId: ME, displayName: 'Eu', avatarUrl: null, isBot: false, connected: true, roundsWon: 0, skipsLeft: 2, queuePosition: null, fixSolved: 0, styleSubmitted: false },
+      { userId: OPP, displayName: 'Rival', avatarUrl: null, isBot: false, connected: true, roundsWon: 0, skipsLeft: 2, queuePosition: null, fixSolved: 0, styleSubmitted: false }
     ],
     problem: problem(1),
     roundStartedAt: iso(NOW),
@@ -65,6 +77,8 @@ function state(overrides: Partial<MatchStateDto> = {}): MatchStateDto {
     finished: false,
     mode: 'Fit',
     fix: null,
+    style: null,
+    spectateHtml: null,
     ...overrides
   };
 }
@@ -395,6 +409,67 @@ describe('DuelSession', () => {
       expect(session.fix()?.variantId).toBe(8);
       expect(session.filePaths()).toEqual(['novo.js']);
       expect(session.me()?.fixSolved).toBe(0);
+    });
+  });
+
+  describe('Style', () => {
+    const styleState = (overrides: Partial<MatchStateDto> = {}) =>
+      state({ mode: 'Style', problem: null, style: screen(), league: 'Rubi', ...overrides });
+
+    it('starts from the HTML template and edits in HTML', async () => {
+      await connect(styleState());
+
+      expect(session.isStyle()).toBe(true);
+      expect(session.isLive()).toBe(true);
+      expect(session.editorLanguage()).toBe('html');
+      expect(session.code()).toBe(STYLE_STARTER);
+    });
+
+    it('submits once: after StyleSubmitted it cannot submit again', async () => {
+      await connect(styleState());
+      channel.respond('Submit', () => undefined);
+      session.updateCode('<p>minha tela</p>');
+
+      await session.submit();
+      expect(channel.calls('Submit')[0].args).toEqual([MATCH, '<p>minha tela</p>']);
+
+      channel.emit('StyleSubmitted', { playerId: ME, at: iso(NOW) });
+      expect(session.me()?.styleSubmitted).toBe(true);
+      expect(session.canSubmit()).toBe(false);
+    });
+
+    it('shows the opponent screen after submitting', async () => {
+      await connect(styleState({ spectateHtml: '<p>rival</p>' }));
+      expect(session.spectateHtml()).toBe('<p>rival</p>');
+
+      channel.emit('SpectateSnapshot', { playerId: OPP, html: '<p>rival 2</p>' });
+      expect(session.spectateHtml()).toBe('<p>rival 2</p>');
+    });
+
+    it('blocks submissions while evaluating and keeps the scores', async () => {
+      await connect(styleState());
+
+      channel.emit('StyleEvaluating', { round: 1 });
+      expect(session.canSubmit()).toBe(false);
+
+      channel.emit('StyleScores', { round: 1, scores: { [ME]: 82, [OPP]: 64 } });
+      expect(session.styleEvaluating()).toBe(false);
+      expect(session.styleScores()?.scores[ME]).toBe(82);
+    });
+
+    it('a new screen resets the editor and the spectating', async () => {
+      await connect(styleState({ spectateHtml: '<p>rival</p>' }));
+      channel.emit('StyleSubmitted', { playerId: ME, at: iso(NOW) });
+
+      channel.emit('RoundStarted', {
+        round: 2, problem: null, fix: null, style: screen(402),
+        startedAt: iso(NOW), deadline: iso(NOW + 720_000), serverTime: iso(NOW), reason: 'NewRound', score: { [ME]: 1, [OPP]: 0 }
+      });
+
+      expect(session.style()?.templateId).toBe(402);
+      expect(session.spectateHtml()).toBeNull();
+      expect(session.me()?.styleSubmitted).toBe(false);
+      expect(session.code()).toBe(STYLE_STARTER);
     });
   });
 });

@@ -48,6 +48,7 @@ public class DevManiaDbContext(DbContextOptions<DevManiaDbContext> options)
     public DbSet<FixProjectFile> FixProjectFiles => Set<FixProjectFile>();
     public DbSet<FixProjectTest> FixProjectTests => Set<FixProjectTest>();
     public DbSet<FixVariant> FixVariants => Set<FixVariant>();
+    public DbSet<StyleTemplate> StyleTemplates => Set<StyleTemplate>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

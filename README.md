@@ -137,7 +137,18 @@ cd backend
 dotnet run --project src/DevMania.Workers
 ```
 
-Ao iniciar, ele roda o fechamento das ligas uma vez (para pegar uma virada perdida) e agenda o próximo para domingo à 0h (São Paulo); o log mostra "Virada das ligas: N semana(s) fechada(s)…". Também gera as variantes do Fix (3 por projeto), ao iniciar e a cada hora, usando o sandbox local; o log mostra "Estoque do Fix conferido". Se o Workers não estiver rodando, a partida do Fix gera a variante na hora. O agendamento fica nas tabelas `QRTZ_`, que o próprio Quartz cria na primeira subida.
+Ao iniciar, ele roda o fechamento das ligas uma vez (para pegar uma virada perdida) e agenda o próximo para domingo à 0h (São Paulo); o log mostra "Virada das ligas: N semana(s) fechada(s)…". Também gera as variantes do Fix (3 por projeto) e as imagens de referência do Style, ao iniciar e a cada hora; o log mostra "Estoque do Fix conferido" e "Telas do Style conferidas". Se o Workers não estiver rodando, a partida gera a variante ou a imagem na hora. O agendamento fica nas tabelas `QRTZ_`, que o próprio Quartz cria na primeira subida.
+
+### Chromium do avaliador do Style
+
+O Style renderiza as telas com o Playwright. Depois do primeiro build, baixe o Chromium uma vez (uns 440 MB, precisa de internet só nessa hora):
+
+```powershell
+cd backend
+powershell -ExecutionPolicy Bypass -File src/DevMania.Api/bin/Debug/net10.0/playwright.ps1 install chromium
+```
+
+Sem o Chromium, os testes do render são pulados e a avaliação do Style falha (a tela é trocada).
 
 ### 8. Rotas de teste (só no Development)
 
@@ -151,7 +162,7 @@ Para não esperar o domingo nem subir de liga de verdade, a API tem rotas de tes
 
 Para ver alguém subir: jogue 5 duelos com cada conta (o jogador entra no grupo na 5ª partida), chame a virada e abra Arena → "Ranking da semana".
 
-Para testar o Fix: coloque as duas contas em Safira com `/dev/players/league`, recarregue a Arena, escolha **Fix** e clique em Duelar nas duas janelas.
+Para testar o Fix: coloque as duas contas em Safira com `/dev/players/league`, recarregue a Arena, escolha **Fix** e clique em Duelar nas duas janelas. Para o Style, o mesmo em Rubi.
 
 ### 9. Testes
 
@@ -224,6 +235,7 @@ Todas as rotas têm o prefixo `/api/v1`, menos o `/health`. As marcadas com 🔒
 | GET 🔒 | `/inventory` | Itens do jogador e o equipamento por slot |
 | PUT 🔒 | `/inventory/equipment/{slot}` | Equipa um item do inventário (`{ "itemId": 3 }`) |
 | DELETE 🔒 | `/inventory/equipment/{slot}` | Esvazia o slot |
+| GET 🔒 | `/style-templates/{id}/image` | PNG da tela de referência do Style |
 | POST 🔒 | `/dev/leagues/close-week`, `/dev/wallet/grant`, `/dev/players/league` | Só no Development (seção 8 acima) |
 | GET | `/health` | Estado da API, do MySQL e do sandbox |
 
@@ -234,9 +246,9 @@ Os hubs ficam fora do prefixo `/api/v1` e recebem o JWT pela query string `acces
 | Hub | Métodos (cliente → servidor) | Eventos (servidor → cliente) |
 |---|---|---|
 | `/hubs/matchmaking` | `EnterQueue(mode)`, `LeaveQueue()` | `QueueStatus` (a cada 5 s), `MatchFound` |
-| `/hubs/duel` | `JoinMatch`, `Submit`, `SaveDraft`, `RequestSkip`, `AnswerSkip`, `Forfeit`, `SendChat`, `Report` | `RoundStarted`, `ValidationQueued`, `ValidationStarted`, `ValidationResult`, `FixProgress` (Fix), `RoundWon`, `SkipRequested`, `SkipAnswered`, `SkipExpired`, `OpponentDisconnected`, `OpponentReconnected`, `ChatMessage`, `MentorMessage`, `MatchEnded`, entre outros |
+| `/hubs/duel` | `JoinMatch`, `Submit`, `SaveDraft`, `RequestSkip`, `AnswerSkip`, `Forfeit`, `SendChat`, `Report` | `RoundStarted`, `ValidationQueued`, `ValidationStarted`, `ValidationResult`, `FixProgress` (Fix), `StyleSubmitted`, `StyleEvaluating`, `StyleScores`, `SpectateSnapshot` (Style), `RoundWon`, `SkipRequested`, `SkipAnswered`, `SkipExpired`, `OpponentDisconnected`, `OpponentReconnected`, `ChatMessage`, `MentorMessage`, `MatchEnded`, entre outros |
 
-No Fix, `Submit` recebe um JSON com os arquivos do projeto (caminho → conteúdo), e o `RoundStarted` traz `fix` (arquivos sem as linhas removidas e o total de bugs) no lugar de `problem`.
+No Fix, `Submit` recebe um JSON com os arquivos do projeto (caminho → conteúdo), e o `RoundStarted` traz `fix` (arquivos sem as linhas removidas e o total de bugs) no lugar de `problem`. No Style, `Submit` é a entrega final do HTML, e o `RoundStarted` traz `style` (tamanho e URL da imagem de referência).
 
 As regras do jogo violadas voltam como `HubException` com a mensagem em português.
 

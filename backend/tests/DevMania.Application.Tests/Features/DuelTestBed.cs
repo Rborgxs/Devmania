@@ -2,6 +2,7 @@ using DevMania.Application.Common;
 using DevMania.Application.Abstractions;
 using DevMania.Application.Features.Duels;
 using DevMania.Application.Features.Fix;
+using DevMania.Application.Features.Style;
 using DevMania.Application.Features.Leagues;
 using DevMania.Application.Tests.Fakes;
 using DevMania.Domain.Entities;
@@ -30,6 +31,8 @@ public sealed class DuelTestBed
     public InMemoryLedger Ledger { get; } = new();
     public InMemoryLeagues Leagues { get; } = new();
     public InMemoryFixes Fixes { get; } = new();
+    public InMemoryStyleTemplates StyleTemplates { get; } = new();
+    public FakeStyleRenderer StyleRenderer { get; } = new();
     public FakeUnitOfWork UnitOfWork { get; } = new();
     public RecordingNotifier Notifier { get; } = new();
     public CodeMarkerSandbox Sandbox { get; } = new();
@@ -52,7 +55,11 @@ public sealed class DuelTestBed
             [typeof(DuelPersistence)] = () => new DuelPersistence(Players, Masters, Matches, Problems, Recent, Reports, Submissions, Ledger,
                 new LeagueService(Leagues, Players, UnitOfWork), UnitOfWork),
             [typeof(IFixRepository)] = () => Fixes,
-            [typeof(FixVariantGenerator)] = () => FixGenerator
+            [typeof(FixVariantGenerator)] = () => FixGenerator,
+            [typeof(IStyleRenderer)] = () => StyleRenderer,
+            [typeof(IStyleTemplateRepository)] = () => StyleTemplates,
+            [typeof(StyleReferenceService)] = () => new StyleReferenceService(StyleTemplates, StyleRenderer, UnitOfWork, calendar,
+                NullLogger<StyleReferenceService>.Instance)
         });
         Coordinator = new DuelCoordinator(Registry, scopes, Notifier, Sandbox, Scheduler, Random, calendar, NullLogger<DuelCoordinator>.Instance);
         Matchmaking = new MatchmakingService(Queue, Registry, Coordinator, scopes, Notifier, calendar, NullLogger<MatchmakingService>.Instance);
@@ -162,6 +169,26 @@ public sealed class DuelTestBed
         var b = AddPlayer("Morgana", league: League.Safira);
         await Matchmaking.EnterAsync(a, GameMode.Fix, CancellationToken.None);
         await Matchmaking.EnterAsync(b, GameMode.Fix, CancellationToken.None);
+        await Matchmaking.TickAsync(CancellationToken.None);
+        var matchId = Registry.ActiveMatchOf(a)!.Match.Id;
+        await JoinAllAsync(matchId, a, b);
+        return (a, b, matchId);
+    }
+
+    /// <summary>Duas telas por dificuldade de Rubi (sem imagem: a partida renderiza na hora) e dois jogadores de Rubi pareados no Style.</summary>
+    public async Task<(Guid A, Guid B, Guid MatchId)> StartStyleAsync()
+    {
+        var id = 1;
+        foreach (var difficulty in new[] { Difficulty.Medium, Difficulty.Medium, Difficulty.Hard, Difficulty.Hard })
+        {
+            StyleTemplates.Templates.Add(new StyleTemplate(id++, $"Tela {id}", "Copie a tela.", League.Rubi, difficulty,
+                "<div>BLOCO:100</div>", 200, 150));
+        }
+
+        var a = AddPlayer("Arthur", league: League.Rubi);
+        var b = AddPlayer("Morgana", league: League.Rubi);
+        await Matchmaking.EnterAsync(a, GameMode.Style, CancellationToken.None);
+        await Matchmaking.EnterAsync(b, GameMode.Style, CancellationToken.None);
         await Matchmaking.TickAsync(CancellationToken.None);
         var matchId = Registry.ActiveMatchOf(a)!.Match.Id;
         await JoinAllAsync(matchId, a, b);

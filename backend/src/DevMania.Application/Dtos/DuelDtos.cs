@@ -14,8 +14,9 @@ public sealed record MatchFoundDto(Guid MatchId, MatchKind Kind);
 // ---------- Estado do duelo ----------
 
 /// <param name="FixSolved">Fix: bugs corrigidos no último envio validado da rodada (o adversário vê só este número).</param>
+/// <param name="StyleSubmitted">Style: já entregou a tela nesta rodada.</param>
 public sealed record DuelPlayerDto(Guid UserId, string DisplayName, string? AvatarUrl, bool IsBot, bool Connected, int RoundsWon, int SkipsLeft,
-    int? QueuePosition, int FixSolved = 0);
+    int? QueuePosition, int FixSolved = 0, bool StyleSubmitted = false);
 
 /// <summary>Problema da rodada. Duelos são sempre em JavaScript; só os exemplos aparecem, nunca os testes.</summary>
 public sealed record DuelProblemViewDto(int Id, string Title, string Description, string FunctionName, string StarterCode,
@@ -33,6 +34,22 @@ public sealed record FixRoundViewDto(int VariantId, string Title, string Descrip
 
 /// <summary>Evento FixProgress: bugs corrigidos por um jogador (a barra de progresso dos dois).</summary>
 public sealed record FixProgressDto(Guid PlayerId, int Solved, int Total);
+
+/// <summary>
+/// Tela da rodada do Style (seção 4.3): a imagem de referência (PNG em <see cref="ImageUrl"/>, com
+/// JWT) e o tamanho em que o envio será renderizado e comparado.
+/// </summary>
+public sealed record StyleRoundViewDto(int TemplateId, string Title, string Description, Difficulty Difficulty, int Width, int Height,
+    string ImageUrl);
+
+/// <summary>Evento StyleSubmitted: um jogador entregou a tela.</summary>
+public sealed record StyleSubmittedDto(Guid PlayerId, DateTime At);
+
+/// <summary>Evento SpectateSnapshot: o HTML atual do adversário, só para quem já entregou (seção 4.3).</summary>
+public sealed record SpectateSnapshotDto(Guid PlayerId, string Html);
+
+/// <summary>Evento StyleScores: as notas da rodada (0 a 100), por jogador que entregou.</summary>
+public sealed record StyleScoresDto(int Round, IReadOnlyDictionary<Guid, int> Scores);
 
 public sealed record SkipRequestDto(Guid RequestedBy, DateTime ExpiresAt);
 
@@ -60,12 +77,14 @@ public sealed record MatchStateDto(
     IReadOnlyList<ChatMessageDto> Chat,
     bool Finished,
     GameMode Mode = GameMode.Fit,
-    FixRoundViewDto? Fix = null);
+    FixRoundViewDto? Fix = null,
+    StyleRoundViewDto? Style = null,
+    string? SpectateHtml = null);
 
 /// <summary>Evento RoundStarted (rodada nova ou troca de problema, sempre com o cronômetro cheio).</summary>
-/// <remarks>No Fit vem <see cref="Problem"/>; no Fix vem <see cref="Fix"/>.</remarks>
+/// <remarks>No Fit vem <see cref="Problem"/>; no Fix, <see cref="Fix"/>; no Style, <see cref="Style"/>.</remarks>
 public sealed record RoundStartedDto(int Round, DuelProblemViewDto? Problem, DateTime StartedAt, DateTime Deadline, DateTime ServerTime,
-    string Reason, IReadOnlyDictionary<Guid, int> Score, FixRoundViewDto? Fix = null);
+    string Reason, IReadOnlyDictionary<Guid, int> Score, FixRoundViewDto? Fix = null, StyleRoundViewDto? Style = null);
 
 /// <summary>Evento ValidationResult, só para quem enviou: os testes ocultos vêm mascarados.</summary>
 public sealed record DuelValidationResultDto(bool Passed, bool CompileError, string? Message, int PassedTests, int TotalTests, IReadOnlyList<TestResultDto> Tests);

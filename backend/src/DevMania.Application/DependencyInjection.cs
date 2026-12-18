@@ -1,7 +1,8 @@
 ﻿using DevMania.Application.Common;
 using DevMania.Application.Features.Auth;
 using DevMania.Application.Features.Duels;
-using DevMania.Application.Features.Fix;
+using DevMania.Application.Features.Fix;
+using DevMania.Application.Features.Style;
 using DevMania.Application.Features.Leagues;
 using DevMania.Application.Features.Players;
 using DevMania.Application.Features.Practice;
@@ -33,6 +34,9 @@ public static class DependencyInjection
         // Fix (fase 5a): geração de variantes, usada pelo job do Workers e pela partida.
         services.AddScoped<FixVariantGenerator>();
         services.AddScoped<FixStockService>();
+
+        // Style (fase 5b): imagens de referência, usadas pelo job do Workers e pela partida.
+        services.AddScoped<StyleReferenceService>();
 
         // Ligas e economia (fase 4).
         services.AddScoped<LeagueService>();

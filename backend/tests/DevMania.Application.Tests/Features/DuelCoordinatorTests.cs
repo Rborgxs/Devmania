@@ -392,14 +392,6 @@ public class MatchmakingServiceTests
     }
 
     [Fact]
-    public async Task StyleIsNotAvailableYet()
-    {
-        var player = bed.AddPlayer("Arthur");
-        var ex = await Assert.ThrowsAsync<AppException>(() => bed.Matchmaking.EnterAsync(player, GameMode.Style, CancellationToken.None));
-        Assert.Equal("mode_unavailable", ex.Code);
-    }
-
-    [Fact]
     public async Task Fix_IsLockedBelowSafira()
     {
         var player = bed.AddPlayer("Arthur");

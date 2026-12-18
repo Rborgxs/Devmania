@@ -16,6 +16,11 @@ export class DuelApi {
     return this.http.get<MatchSummaryDto[]>(`${API_BASE}/matches/history`);
   }
 
+  /** Imagem de referência do Style (a rota pede o JWT, então vem como blob pelo HttpClient). */
+  styleImage(url: string): Observable<Blob> {
+    return this.http.get(url, { responseType: 'blob' });
+  }
+
   match(id: string): Observable<MatchSummaryDto> {
     return this.http.get<MatchSummaryDto>(`${API_BASE}/matches/${id}`);
   }

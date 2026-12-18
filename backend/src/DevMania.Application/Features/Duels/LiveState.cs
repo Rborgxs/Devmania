@@ -36,11 +36,30 @@ public sealed class LiveMatch(DuelMatch match, GameMode mode, string backgroundI
 
     /// <summary>Fix: projeto, variante e arquivos da rodada atual.</summary>
     public FixChallenge? CurrentFix { get; set; }
+
+    /// <summary>Style: a tela da rodada atual.</summary>
+    public StyleChallenge? CurrentStyle { get; set; }
     public List<int> UsedProblemIds { get; } = [];
     public List<ChatMessageDto> Chat { get; } = [];
 
     /// <summary>1 enquanto há uma rotina validando os envios desta partida.</summary>
     public int Draining;
+
+    private readonly List<Func<Task>> afterGate = [];
+
+    /// <summary>
+    /// Trabalho que precisa da trava (como a avaliação do Style) e por isso só é agendado depois que ela
+    /// é solta. Só chame com a trava na mão.
+    /// </summary>
+    public void RunAfterGate(Func<Task> work) => afterGate.Add(work);
+
+    /// <summary>Tira o trabalho adiado (com a trava na mão, logo antes de soltá-la).</summary>
+    public IReadOnlyList<Func<Task>> TakeAfterGate()
+    {
+        var work = afterGate.ToList();
+        afterGate.Clear();
+        return work;
+    }
 
     public void AddChat(ChatMessageDto message)
     {
@@ -54,6 +73,16 @@ public sealed class LiveMatch(DuelMatch match, GameMode mode, string backgroundI
 
 /// <summary>Rodada do Fix em memória: o projeto (com os testes), a variante e o que o jogador recebe.</summary>
 public sealed record FixChallenge(FixProject Project, FixVariant Variant, IReadOnlyList<FixBug> Bugs, IReadOnlyDictionary<string, string> Files);
+
+/// <summary>
+/// Rodada do Style em memória: a tela (com o PNG da referência) e os pixels da referência, decodificados
+/// uma vez, na primeira avaliação.
+/// </summary>
+public sealed class StyleChallenge(StyleTemplate template)
+{
+    public StyleTemplate Template { get; } = template;
+    public byte[]? ReferenceRgba { get; set; }
+}
 
 /// <summary>Partidas ao vivo desta instância da API.</summary>
 public sealed class MatchRegistry

@@ -7,8 +7,7 @@ import { AuthService } from '../../../../../../services/auth';
 const MODE_RULES: Record<BattleMode, { api: 'Fit' | 'Fix' | 'Style'; unlocksAt: string; implemented: boolean }> = {
   feat: { api: 'Fit', unlocksAt: 'Madeira', implemented: true },
   fix: { api: 'Fix', unlocksAt: 'Safira', implemented: true },
-  // O Style entra na etapa 5b.
-  style: { api: 'Style', unlocksAt: 'Rubi', implemented: false }
+  style: { api: 'Style', unlocksAt: 'Rubi', implemented: true }
 };
 
 interface ModeOption {

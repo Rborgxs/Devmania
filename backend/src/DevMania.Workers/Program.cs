@@ -68,6 +68,24 @@ builder.AddQuartz(quartz =>
         .ForJob(FixVariantJob.Key)
         .WithIdentity("fix-variant-stock-startup", "fix")
         .StartNow());
+
+    // Style: imagens de referência que faltam, ao iniciar e a cada hora (seção 10.5).
+    quartz.AddJob<StyleReferenceJob>(job => job
+        .WithIdentity(StyleReferenceJob.Key)
+        .StoreDurably()
+        .WithDescription("Renderiza com o Playwright as telas do Style sem imagem de referência."));
+
+    quartz.AddTrigger(trigger => trigger
+        .ForJob(StyleReferenceJob.Key)
+        .WithIdentity("style-reference-hourly", "style")
+        .WithCronSchedule("0 30 * ? * *", cron => cron
+            .InTimeZone(gameTimeZone)
+            .WithMisfireInstruction(CronTriggerMisfireInstruction.DoNothing)));
+
+    quartz.AddTrigger(trigger => trigger
+        .ForJob(StyleReferenceJob.Key)
+        .WithIdentity("style-reference-startup", "style")
+        .StartNow());
 });
 
 builder.AddQuartzHostedService(options => options.WaitForJobsToComplete = true);

@@ -1,6 +1,6 @@
 # DevMania: modelo de dados
 
-Banco **MySQL 8** (charset `utf8mb4`), modelado com **EF Core 10** (code-first) e o provedor oficial da Oracle. As tabelas abaixo são as das fases 1, 2, 4 e do Fix (fase 5a), criadas pelas migrations `Inicial`, `Fase4LigasEconomia` e `Fase5aFix` (`backend/src/DevMania.Infrastructure/Data/Migrations`). As tabelas de duelo da fase 3 (migration `Fase3Duelos`) seguem a seção 11.2 do [documento de arquitetura](arquitetura.md), que também tem o modelo completo das próximas fases.
+Banco **MySQL 8** (charset `utf8mb4`), modelado com **EF Core 10** (code-first) e o provedor oficial da Oracle. As tabelas abaixo são as das fases 1, 2, 4 e do Fix (fase 5a), criadas pelas migrations `Inicial`, `Fase4LigasEconomia`, `Fase5aFix` e `Fase5bStyle` (`backend/src/DevMania.Infrastructure/Data/Migrations`). As tabelas de duelo da fase 3 (migration `Fase3Duelos`) seguem a seção 11.2 do [documento de arquitetura](arquitetura.md), que também tem o modelo completo das próximas fases.
 
 ## 1. Diagrama
 
@@ -60,8 +60,9 @@ erDiagram
 | `FixProjectFiles` | ProjectId + Path (PK), Content | Arquivos do projeto, com o caminho relativo (`src/combate.js`) |
 | `FixProjectTests` | Id, ProjectId, Order, Module, FunctionName, InputJson, ExpectedJson | Cada teste chama uma função exportada pelo módulo. Nunca saem do servidor |
 | `FixVariants` | Id, ProjectId, Difficulty, BugsJson, CreatedAt | Linhas removidas e os testes que cada uma quebra. Gerado pelo `FixVariantJob` (3 por projeto) |
-| `MatchRounds` | MatchId + Number (PK), DuelProblemId ou FixVariantId, Difficulty, ProblemChanges, StartedAt, EndedAt, WinnerId | `CHECK`: exatamente um desafio por rodada (problema no Fit, variante no Fix) |
-| `RecentChallenges` | Id, UserId, DuelProblemId ou FixProjectId, SeenAt | Os 3 últimos desafios de cada jogador, **por modo**. `CHECK`: exatamente um preenchido |
+| `StyleTemplates` | Id, Title, Description, League, Difficulty, ReferenceHtml, ViewportWidth, ViewportHeight, ReferenceImage (`mediumblob`, nulo), RenderedAt | Telas do Style. O PNG é renderizado pelo `StyleReferenceJob` |
+| `MatchRounds` | MatchId + Number (PK), DuelProblemId, FixVariantId ou StyleTemplateId, Difficulty, ProblemChanges, StartedAt, EndedAt, WinnerId | `CHECK`: exatamente um desafio por rodada (problema no Fit, variante no Fix, tela no Style) |
+| `RecentChallenges` | Id, UserId, DuelProblemId, FixProjectId ou StyleTemplateId, SeenAt | Os 3 últimos desafios de cada jogador, **por modo**. `CHECK`: exatamente um preenchido |
 
 ### 2.3 Economia
 
@@ -121,6 +122,7 @@ erDiagram
 | Dicas | 39 (3 por problema) | idem |
 | Itens da loja | 17 (12 skins e 5 pets) | `Data/Seed/ShopSeed.cs` |
 | Projetos do Fix | 9 (3 por dificuldade), com 7 a 11 testes cada | `Data/Seed/fix-projects.json` |
+| Telas do Style | 16 (Rubi e Ametista: 3 médias e 3 difíceis cada; Diamante e Cristal: 2 difíceis cada) | `Data/Seed/style-templates.json` |
 
 Os valores esperados dos testes foram conferidos rodando soluções de referência pelo próprio harness do sandbox. Nos projetos do Fix, o teste de integração `FixSeedTests` roda cada projeto original pelo harness real e gera uma variante com o gerador de verdade.
 

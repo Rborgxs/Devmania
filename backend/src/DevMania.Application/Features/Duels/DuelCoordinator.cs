@@ -2,6 +2,7 @@ using DevMania.Application.Abstractions;
 using DevMania.Application.Common;
 using DevMania.Application.Dtos;
 using DevMania.Application.Features.Fix;
+using DevMania.Application.Features.Style;
 using DevMania.Domain.Common;
 using DevMania.Domain.Duels;
 using DevMania.Domain.Entities;
@@ -108,6 +109,12 @@ public sealed class DuelCoordinator(
             return;
         }
 
+        if (live.Mode == GameMode.Style)
+        {
+            await SubmitStyleAsync(live, userId, code, cancellationToken);
+            return;
+        }
+
         await WithGateAsync(live, () => ProcessAsync(live, live.Match.Enqueue(userId, code, calendar.UtcNow), calendar.UtcNow, cancellationToken));
         validationScheduler.Schedule(matchId, () => DrainValidationsAsync(matchId, CancellationToken.None));
     }
@@ -116,10 +123,19 @@ public sealed class DuelCoordinator(
     public async Task SaveDraftAsync(Guid userId, Guid matchId, string code)
     {
         var live = GetLive(matchId, userId);
-        await WithGateAsync(live, () =>
+        await WithGateAsync(live, async () =>
         {
             live.Match.SaveDraft(userId, code);
-            return Task.CompletedTask;
+
+            // Style: quem já entregou assiste à tela do adversário enquanto ele termina (seção 4.3).
+            if (live.Mode == GameMode.Style && live.Match.StyleSubmissionOf(userId) is null)
+            {
+                var opponent = live.Match.OpponentOf(userId);
+                if (live.Match.StyleSubmissionOf(opponent) is not null)
+                {
+                    await notifier.ToPlayerAsync(opponent, DuelEvents.SpectateSnapshot, new SpectateSnapshotDto(userId, live.Match.Draft(userId)));
+                }
+            }
         });
     }
 
@@ -450,6 +466,86 @@ public sealed class DuelCoordinator(
         challenge.Project.Description, challenge.Project.Difficulty,
         challenge.Files.Select(f => new FixFileDto(f.Key, f.Value)).ToList(), challenge.Bugs.Count, challenge.Project.Tests.Count);
 
+    // ---------- Style ----------
+
+    private async Task SubmitStyleAsync(LiveMatch live, Guid userId, string html, CancellationToken cancellationToken)
+    {
+        await WithGateAsync(live, async () =>
+        {
+            await ProcessAsync(live, live.Match.SubmitStyle(userId, html, calendar.UtcNow), calendar.UtcNow, cancellationToken);
+
+            // A partir de agora o jogador assiste ao adversário: manda já o que ele tem.
+            var opponent = live.Match.OpponentOf(userId);
+            if (!live.Match.IsFinished && live.Match.StyleSubmissionOf(opponent) is null)
+            {
+                await notifier.ToPlayerAsync(userId, DuelEvents.SpectateSnapshot, new SpectateSnapshotDto(opponent, live.Match.Draft(opponent)));
+            }
+        });
+    }
+
+    /// <summary>
+    /// Avaliação visual (seção 10.5): renderiza cada envio no navegador isolado, na mesma largura e
+    /// altura da referência, e compara pixel a pixel. Roda fora da trava, porque o Playwright é lento.
+    /// Se o avaliador falhar, a rodada fica sem nota e a tela é trocada (Apêndice A.9).
+    /// </summary>
+    private async Task EvaluateStyleAsync(LiveMatch live, StyleEvaluationNeeded needed, StyleChallenge challenge, CancellationToken cancellationToken)
+    {
+        var scores = new Dictionary<Guid, int>();
+        var template = challenge.Template;
+        await using (var scope = scopes.CreateAsyncScope())
+        {
+            var renderer = scope.ServiceProvider.GetRequiredService<IStyleRenderer>();
+            try
+            {
+                challenge.ReferenceRgba ??= await renderer.DecodePngAsync(template.ReferenceImage!, cancellationToken);
+                foreach (var submission in needed.Submissions)
+                {
+                    var image = await renderer.RenderAsync(submission.Html, template.ViewportWidth, template.ViewportHeight, cancellationToken);
+                    scores[submission.PlayerId] = VisualSimilarity.Score(image.Rgba, challenge.ReferenceRgba, template.ViewportWidth, template.ViewportHeight);
+                }
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                logger.LogError(ex, "Falha ao avaliar o Style da partida {MatchId}", live.Match.Id);
+                scores.Clear();
+                await notifier.ToMatchAsync(live.Match.Id, DuelEvents.MentorMessage,
+                    new { Text = "O avaliador visual falhou. A tela será trocada, com o tempo cheio.", At = calendar.UtcNow });
+            }
+
+            // A nota fica registrada como "testes passados" de 100, para as estatísticas.
+            var store = scope.ServiceProvider.GetRequiredService<DuelPersistence>();
+            var now = calendar.UtcNow;
+            foreach (var submission in needed.Submissions.Where(s => scores.ContainsKey(s.PlayerId)))
+            {
+                await store.RecordSubmissionAsync(submission.PlayerId, live.Match.Id, submission.Html, scores[submission.PlayerId], 100,
+                    ErrorType.None, (long)(submission.SubmittedAt - live.Match.RoundStartedAt).TotalMilliseconds, now, cancellationToken);
+            }
+        }
+
+        var at = calendar.UtcNow;
+        await WithGateAsync(live, () => ProcessAsync(live, live.Match.CompleteStyleEvaluation(needed.RoundToken, scores, at), at, cancellationToken));
+    }
+
+    private async Task<StyleChallenge> PickStyleAsync(LiveMatch live, ProblemNeeded needed, CancellationToken cancellationToken)
+    {
+        await using var scope = scopes.CreateAsyncScope();
+        var templates = scope.ServiceProvider.GetRequiredService<IStyleTemplateRepository>();
+
+        var excluded = live.RecentProblemIds.Concat(live.UsedProblemIds).ToHashSet();
+        var candidates = await templates.GetCandidatesAsync(needed.Difficulty, cancellationToken);
+        var pick = ProblemPicker.Pick(candidates, live.Match.League, excluded, random)
+            ?? throw new AppException(AppErrorKind.Unavailable, "no_style_templates", "Não há telas do Style cadastradas para esta dificuldade.");
+
+        // Sem imagem ainda (o job não rodou): renderiza agora.
+        var template = await scope.ServiceProvider.GetRequiredService<StyleReferenceService>().EnsureRenderedAsync(pick.ProblemId, cancellationToken)
+            ?? throw new InvalidOperationException($"Tela do Style {pick.ProblemId} não encontrada.");
+        return new StyleChallenge(template);
+    }
+
+    private static StyleRoundViewDto StyleView(StyleChallenge challenge) => new(challenge.Template.Id, challenge.Template.Title,
+        challenge.Template.Description, challenge.Template.Difficulty, challenge.Template.ViewportWidth, challenge.Template.ViewportHeight,
+        $"/api/v1/style-templates/{challenge.Template.Id}/image");
+
     // ---------- Reinício da API ----------
 
     /// <summary>
@@ -526,7 +622,14 @@ public sealed class DuelCoordinator(
             {
                 case ProblemNeeded needed:
                     int challengeId;
-                    if (live.Mode == GameMode.Fix)
+                    if (live.Mode == GameMode.Style)
+                    {
+                        var style = await PickStyleAsync(live, needed, cancellationToken);
+                        live.CurrentStyle = style;
+                        live.UsedProblemIds.Add(style.Template.Id);
+                        challengeId = style.Template.Id;
+                    }
+                    else if (live.Mode == GameMode.Fix)
                     {
                         var fix = await PickFixAsync(live, needed, cancellationToken);
                         live.CurrentFix = fix;
@@ -551,9 +654,10 @@ public sealed class DuelCoordinator(
                 case RoundStarted started:
                     await WithStoreAsync(s => s.RecordRoundStartedAsync(matchId, live.Mode, started, cancellationToken));
                     await notifier.ToMatchAsync(matchId, DuelEvents.RoundStarted, new RoundStartedDto(started.Round,
-                        live.Mode == GameMode.Fix ? null : ProblemView(live.CurrentProblem!),
+                        live.Mode == GameMode.Fit ? ProblemView(live.CurrentProblem!) : null,
                         started.StartedAt, started.Deadline, calendar.UtcNow, started.Reason.ToString(), live.Match.Score(),
-                        live.Mode == GameMode.Fix ? FixView(live.CurrentFix!) : null));
+                        live.Mode == GameMode.Fix ? FixView(live.CurrentFix!) : null,
+                        live.Mode == GameMode.Style ? StyleView(live.CurrentStyle!) : null));
                     if (placement && started.Reason == ProblemChangeReason.NewRound)
                     {
                         await MentorAsync(human, PlacementMentorScript.RoundStarted(started.Round, started.Difficulty));
@@ -576,6 +680,21 @@ public sealed class DuelCoordinator(
                         await MentorAsync(human, PlacementMentorScript.ValidationFailed);
                     }
 
+                    break;
+
+                case StyleSubmitted submitted:
+                    await notifier.ToMatchAsync(matchId, DuelEvents.StyleSubmitted, new StyleSubmittedDto(submitted.PlayerId, submitted.At));
+                    break;
+
+                case StyleEvaluationNeeded evaluation:
+                    var styleChallenge = live.CurrentStyle!;
+                    await notifier.ToMatchAsync(matchId, DuelEvents.StyleEvaluating, new { evaluation.Round });
+                    // A avaliação volta para a trava ao terminar: só é agendada depois que esta for solta.
+                    live.RunAfterGate(() => EvaluateStyleAsync(live, evaluation, styleChallenge, CancellationToken.None));
+                    break;
+
+                case StyleScored scored:
+                    await notifier.ToMatchAsync(matchId, DuelEvents.StyleScores, new StyleScoresDto(scored.Round, scored.Scores));
                     break;
 
                 case FixProgressChanged progress:
@@ -710,8 +829,9 @@ public sealed class DuelCoordinator(
         return live;
     }
 
-    private static async Task WithGateAsync(LiveMatch live, Func<Task> action)
+    private async Task WithGateAsync(LiveMatch live, Func<Task> action)
     {
+        IReadOnlyList<Func<Task>> deferred;
         await live.Gate.WaitAsync();
         try
         {
@@ -719,20 +839,37 @@ public sealed class DuelCoordinator(
         }
         finally
         {
+            deferred = live.TakeAfterGate();
             live.Gate.Release();
         }
+
+        ScheduleDeferred(live, deferred);
     }
 
-    private static async Task<T> WithGateAsync<T>(LiveMatch live, Func<Task<T>> action)
+    private async Task<T> WithGateAsync<T>(LiveMatch live, Func<Task<T>> action)
     {
+        IReadOnlyList<Func<Task>> deferred;
+        T result;
         await live.Gate.WaitAsync();
         try
         {
-            return await action();
+            result = await action();
         }
         finally
         {
+            deferred = live.TakeAfterGate();
             live.Gate.Release();
+        }
+
+        ScheduleDeferred(live, deferred);
+        return result;
+    }
+
+    private void ScheduleDeferred(LiveMatch live, IReadOnlyList<Func<Task>> deferred)
+    {
+        foreach (var work in deferred)
+        {
+            validationScheduler.Schedule(live.Match.Id, work);
         }
     }
 
@@ -744,11 +881,12 @@ public sealed class DuelCoordinator(
             var participant = match.Participant(id);
             var info = live.Info[id];
             return new DuelPlayerDto(id, info.DisplayName, info.AvatarUrl, participant.IsBot, match.IsConnected(id), match.RoundsWon(id),
-                DuelRules.MaxSkipsPerPlayer - match.SkipsUsed(id), match.QueuePosition(id), match.FixSolved(id));
+                DuelRules.MaxSkipsPerPlayer - match.SkipsUsed(id), match.QueuePosition(id), match.FixSolved(id),
+                match.StyleSubmissionOf(id) is not null);
         }).ToList();
 
         return new MatchStateDto(match.Id, match.Kind, match.League, live.BackgroundId, you, match.Round, DuelRules.MaxRounds, players,
-            live.Mode == GameMode.Fix || live.CurrentProblem is null ? null : ProblemView(live.CurrentProblem),
+            live.Mode != GameMode.Fit || live.CurrentProblem is null ? null : ProblemView(live.CurrentProblem),
             match.AwaitingProblem ? null : match.RoundStartedAt,
             match.AwaitingProblem ? null : match.RoundDeadline,
             calendar.UtcNow,
@@ -757,7 +895,11 @@ public sealed class DuelCoordinator(
             live.Chat.ToList(),
             match.IsFinished,
             live.Mode,
-            live.Mode == GameMode.Fix && live.CurrentFix is not null ? FixView(live.CurrentFix) : null);
+            live.Mode == GameMode.Fix && live.CurrentFix is not null ? FixView(live.CurrentFix) : null,
+            live.Mode == GameMode.Style && live.CurrentStyle is not null ? StyleView(live.CurrentStyle) : null,
+            live.Mode == GameMode.Style && match.StyleSubmissionOf(you) is not null && !match.Participant(match.OpponentOf(you)).IsBot
+                ? match.Draft(match.OpponentOf(you))
+                : null);
     }
 
     private static DuelProblemViewDto ProblemView(DuelProblem problem) => new(problem.Id, problem.Title, problem.Description,
@@ -774,6 +916,10 @@ public static class DuelEvents
     public const string ValidationFinished = nameof(ValidationFinished);
     public const string ValidationDiscarded = nameof(ValidationDiscarded);
     public const string FixProgress = nameof(FixProgress);
+    public const string StyleSubmitted = nameof(StyleSubmitted);
+    public const string StyleEvaluating = nameof(StyleEvaluating);
+    public const string StyleScores = nameof(StyleScores);
+    public const string SpectateSnapshot = nameof(SpectateSnapshot);
     public const string RoundWon = nameof(RoundWon);
     public const string RoundUnsolved = nameof(RoundUnsolved);
     public const string BotFinished = nameof(BotFinished);

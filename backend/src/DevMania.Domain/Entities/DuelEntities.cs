@@ -218,7 +218,8 @@ public class MatchPlayer
 
 /// <summary>
 /// Rodada da partida (tabela MatchRounds). Guarda o último desafio da rodada e quantas trocas houve.
-/// O desafio é um problema (Fit) ou uma variante de projeto (Fix): exatamente uma coluna preenchida.
+/// O desafio é um problema (Fit), uma variante de projeto (Fix) ou uma tela (Style): exatamente uma
+/// coluna preenchida.
 /// </summary>
 public class MatchRound
 {
@@ -244,6 +245,7 @@ public class MatchRound
     public int Number { get; private set; }
     public int? DuelProblemId { get; private set; }
     public int? FixVariantId { get; private set; }
+    public int? StyleTemplateId { get; private set; }
     public Difficulty Difficulty { get; private set; }
     public int ProblemChanges { get; private set; }
     public DateTime StartedAt { get; private set; }
@@ -263,9 +265,10 @@ public class MatchRound
     {
         DuelProblemId = mode == GameMode.Fit ? challengeId : null;
         FixVariantId = mode == GameMode.Fix ? challengeId : null;
-        if (DuelProblemId is null && FixVariantId is null)
+        StyleTemplateId = mode == GameMode.Style ? challengeId : null;
+        if (DuelProblemId is null && FixVariantId is null && StyleTemplateId is null)
         {
-            throw new ArgumentOutOfRangeException(nameof(mode), mode, "Modo ainda sem desafio na rodada.");
+            throw new ArgumentOutOfRangeException(nameof(mode), mode, "Modo desconhecido.");
         }
     }
 
@@ -294,9 +297,10 @@ public class RecentChallenge
         UserId = userId;
         DuelProblemId = mode == GameMode.Fit ? challengeId : null;
         FixProjectId = mode == GameMode.Fix ? challengeId : null;
-        if (DuelProblemId is null && FixProjectId is null)
+        StyleTemplateId = mode == GameMode.Style ? challengeId : null;
+        if (DuelProblemId is null && FixProjectId is null && StyleTemplateId is null)
         {
-            throw new ArgumentOutOfRangeException(nameof(mode), mode, "Modo ainda sem desafios recentes.");
+            throw new ArgumentOutOfRangeException(nameof(mode), mode, "Modo desconhecido.");
         }
 
         SeenAt = seenAt;
@@ -306,11 +310,12 @@ public class RecentChallenge
     public Guid UserId { get; private set; }
     public int? DuelProblemId { get; private set; }
     public int? FixProjectId { get; private set; }
+    public int? StyleTemplateId { get; private set; }
     public DateTime SeenAt { get; private set; }
 
-    public GameMode Mode => FixProjectId is not null ? GameMode.Fix : GameMode.Fit;
+    public GameMode Mode => FixProjectId is not null ? GameMode.Fix : StyleTemplateId is not null ? GameMode.Style : GameMode.Fit;
 
-    public int ChallengeId => DuelProblemId ?? FixProjectId ?? 0;
+    public int ChallengeId => DuelProblemId ?? FixProjectId ?? StyleTemplateId ?? 0;
 }
 
 /// <summary>Denúncia de um jogador (tabela PlayerReports), com as últimas mensagens do chat como evidência.</summary>
