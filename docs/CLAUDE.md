@@ -1,20 +1,23 @@
 # DevMania
 
 RPG em pixel art para programadores estudarem, praticarem e competirem.
-A fonte da verdade é `docs/arquitetura.md`: regras do jogo, stack, banco,
-API, estrutura de pastas e roadmap. Em caso de dúvida, consulte o documento
-antes de decidir. Não invente regra de jogo: se algo faltar, pergunte.
-Valores marcados como "proposta" no documento contam como decididos.
+A fonte da verdade é `docs/arquitetura.md`: regras do jogo, stack, camadas,
+banco, API, jobs, deploy e formato da arte. Em caso de dúvida, consulte o
+documento antes de decidir. Não invente regra de jogo: se algo faltar,
+pergunte. Mantenha o documento atualizado quando uma regra mudar.
 
 ## Estrutura do repositório
 
-- `frontend/` — Angular (com SSR). Os services antigos usam dados de exemplo
-  e são trocados por chamadas HTTP aos poucos.
-- `backend/` — solução C# (`DevMania.sln`): Domain, Application,
-  Infrastructure, Api, Workers e projetos de teste em `tests/`.
+- `frontend/` — Angular com SSR: `core/api` (clientes e DTOs),
+  `core/realtime` (SignalR), `services` (estado) e `components`. Nada de dados
+  de exemplo: toda tela fala com a API.
+- `backend/` — solução C# (`DevMania.sln`): `src/Domain`, `src/Application`,
+  `src/Infrastructure`, `src/Api`, `src/Workers` e testes em `tests/`. Os
+  projetos e namespaces continuam `DevMania.*`.
 - `sandbox/` — configuração do Piston para a VPS.
 - `deploy/` — Nginx, pilha de cada ambiente e scripts da VPS.
-- `docs/` — arquitetura, documentação funcional, banco e coleção do Postman.
+- `docs/` — `arquitetura.md` e a coleção do Postman. O `README.md` da raiz é
+  a apresentação do projeto, sem detalhe técnico.
 
 ## Comandos geradores são do usuário
 
@@ -33,8 +36,8 @@ Você pode rodar: `dotnet build`, `dotnet test`, `ng build`, `ng test`.
 - Windows, Visual Studio, **sem Docker na máquina local**.
 - MySQL 8 instalado localmente no desenvolvimento.
 - **Desenvolvimento local primeiro.** O deploy (homologação e produção) já
-  existe em `deploy/`, `sandbox/` e `.github/workflows/deploy.yml`
-  (Apêndice A.7); mudanças de infraestrutura só quando forem pedidas.
+  existe em `deploy/`, `sandbox/` e `.github/workflows/deploy.yml`;
+  mudanças de infraestrutura só quando forem pedidas.
 - Sandbox: duas implementações de `ISandboxClient`, escolhidas por
   `Sandbox:Provider`:
   - `Local` (agora): `LocalNodeSandboxClient` abre um processo `node` com o
@@ -59,7 +62,7 @@ Você pode rodar: `dotnet build`, `dotnet test`, `ng build`, `ng test`.
 - Playwright para .NET no avaliador do Style.
 - Serilog, health checks, Swagger, xUnit, WebApplicationFactory.
 - Front: Angular, Phaser 3 + Tiled (mapa isométrico 2,5D), GSAP,
-  Monaco Editor, xterm.js, `@microsoft/signalr`, ng-apexcharts.
+  Monaco Editor, `@microsoft/signalr`.
 - Mestre **sem IA**: regras fixas, estatísticas e jobs do Quartz.NET.
 - Duelos sempre em JavaScript. A Prática roda só JavaScript enquanto o
   sandbox for local; outras linguagens entram com o Piston.
@@ -73,7 +76,7 @@ Você pode rodar: `dotnet build`, `dotnet test`, `ng build`, `ng test`.
   rating, bits e recompensas são decididos só no backend.
 - Ouro e joias passam sempre pelo livro-razão (`LedgerEntries`), dentro de
   transação, com o campo `Version` como token de concorrência.
-- Webhooks do Mercado Pago são idempotentes; o front nunca credita joias.
+- O front nunca credita ouro nem joias.
 - Problemas de duelo, treino e quest ficam em tabelas separadas.
 - Testes ocultos nunca chegam ao navegador: vão ao sandbox pelo `stdin`.
 - No Angular, tudo que depende do navegador (Phaser, Monaco, SignalR,
@@ -94,7 +97,7 @@ Você pode rodar: `dotnet build`, `dotnet test`, `ng build`, `ng test`.
 - `BitsCalculator`: vitória 100, +25 por 2 a 0, derrota 0, +10 por derrota
   com uma rodada vencida; multiplicador do modo (Fit 1.0, Fix 1.2,
   Style 1.1); só as 20 primeiras partidas da semana contam.
-- `LeagueRules`: zonas de promoção e rebaixamento da seção 5.4; topo
+- `LeagueRules`: zonas de promoção e rebaixamento da tabela de ligas; topo
   ordenado por rating geral; Cristal com 100 vagas; menos de 5 duelos
   na semana deixa o jogador fora do ranking, na mesma divisão.
 - Modos por liga: Fit desde Madeira, Fix desde Safira, Style desde Rubi.
@@ -109,12 +112,13 @@ Você pode rodar: `dotnet build`, `dotnet test`, `ng build`, `ng test`.
 
 ## Como trabalhar
 
-- Uma fase do roadmap por vez (seção 17 do documento).
-- Em cada fase: plano curto, implementação, testes, build e testes
+- Uma tarefa por vez: plano curto, implementação, testes, build e testes
   passando, relatório.
-- Antes de começar uma fase, leia as seções do documento que ela cita.
+- Antes de começar, leia as seções de `docs/arquitetura.md` que a tarefa toca.
+- Comentários curtos e raros, só onde a regra não é óbvia; sem `///` nem
+  `/** */`. O Swagger usa `[EndpointSummary]` nas ações.
 
-## Pronto, em cada fase
+## Pronto, em cada tarefa
 
 - `dotnet build` e `dotnet test` passando; `ng build` sem erros.
 - Nenhum segredo no repositório.

@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "DevMania API",
-    "description": "API do DevMania (fases 1 e 2). Fluxo sugerido: Saúde → Cadastro (1 a 3) → Perfil → Prática. Os pedidos de login e registro guardam o token na variável {{token}}; \"Quests de hoje\" guarda o id da quest fácil em {{questId}}. Sem SMTP no Development, o código de verificação aparece no console da API: copie-o para a variável {{code}}.",
+    "description": "API do DevMania. Fluxo sugerido: Saúde → Cadastro (1 a 3) → Perfil → Prática → Inbox → Amigos. Os pedidos de login e registro guardam o token na variável {{token}}; \"Quests de hoje\" guarda o id da quest fácil em {{questId}}. Sem SMTP no Development, o código de verificação aparece no console da API: copie-o para a variável {{code}}.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -46,6 +46,18 @@
     {
       "key": "itemSlot",
       "value": "Weapon"
+    },
+    {
+      "key": "messageId",
+      "value": ""
+    },
+    {
+      "key": "friendshipId",
+      "value": ""
+    },
+    {
+      "key": "friendUserName",
+      "value": "insira aqui o nome de usuário de outra conta"
     }
   ],
   "item": [
@@ -1101,6 +1113,329 @@
                   "pm.test('status 200', () => pm.response.to.have.status(200));",
                   "const slot = pm.collectionVariables.get('itemSlot');",
                   "pm.test('slot vazio', () => pm.expect(pm.response.json().equipped.some(e => e.slot === slot)).to.be.false);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Inbox",
+      "item": [
+        {
+          "name": "Mensagens",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/inbox",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "inbox"
+              ]
+            },
+            "description": "Últimas 50 mensagens e o número de não lidas."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "const first = pm.response.json().messages[0];",
+                  "if (first) pm.collectionVariables.set('messageId', first.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Marcar como lida",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/inbox/{{messageId}}/read",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "inbox",
+                "{{messageId}}",
+                "read"
+              ]
+            },
+            "description": "Marca uma mensagem como lida."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Marcar todas como lidas",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/inbox/read-all",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "inbox",
+                "read-all"
+              ]
+            },
+            "description": "Zera as não lidas."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('nenhuma não lida', () => pm.expect(pm.response.json().unread).to.eql(0));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Amigos",
+      "item": [
+        {
+          "name": "Amigos e convites",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/friends",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "friends"
+              ]
+            },
+            "description": "Amigos, convites recebidos e enviados."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "const incoming = pm.response.json().incoming[0];",
+                  "if (incoming) pm.collectionVariables.set('friendshipId', incoming.friendshipId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Convidar",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/friends",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "friends"
+              ]
+            },
+            "description": "Convida pelo nome de usuário. Use o nome de outra conta.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userName\": \"{{friendUserName}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "const sent = pm.response.json().outgoing[0];",
+                  "if (sent) pm.collectionVariables.set('friendshipId', sent.friendshipId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Convidar a si mesmo (422)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/friends",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "friends"
+              ]
+            },
+            "description": "O convite a si mesmo é recusado.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userName\": \"{{userName}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 422', () => pm.response.to.have.status(422));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Aceitar convite",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/friends/{{friendshipId}}/accept",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "friends",
+                "{{friendshipId}}",
+                "accept"
+              ]
+            },
+            "description": "Rode logado na conta que recebeu o convite."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Recusar convite",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/friends/{{friendshipId}}/decline",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "friends",
+                "{{friendshipId}}",
+                "decline"
+              ]
+            },
+            "description": "Rode logado na conta que recebeu o convite."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Desfazer amizade",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/friends/{{friendshipId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "friends",
+                "{{friendshipId}}"
+              ]
+            },
+            "description": "Cancela um convite enviado ou desfaz a amizade."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
                 ]
               }
             }

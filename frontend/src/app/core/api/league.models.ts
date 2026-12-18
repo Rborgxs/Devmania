@@ -1,4 +1,4 @@
-// Tipos das ligas semanais (backend/src/DevMania.Application/Dtos/LeagueDtos.cs).
+// DTOs das ligas semanais (backend/src/Application/Dtos/LeagueDtos.cs).
 import { League } from './api.models';
 
 export type LeagueZone = 'Promotion' | 'Stay' | 'Relegation';

@@ -1,4 +1,4 @@
-// Tipos da loja e do inventário (backend/src/DevMania.Application/Dtos/ShopDtos.cs).
+// DTOs da loja e do inventário (backend/src/Application/Dtos/ShopDtos.cs).
 
 export type ItemType = 'Skin' | 'Pet';
 export type ItemSlot = 'Weapon' | 'Head' | 'Torso' | 'Back' | 'Feet' | 'Pet';
