@@ -1050,13 +1050,13 @@ devmania/
 backend/
 ├── DevMania.sln
 ├── src/
-│   ├── DevMania.Domain/
+│   ├── Domain/
 │   │   ├── Entities/          # Player, Match, Challenge, Item, PaymentOrder...
 │   │   ├── Enums/             # GameMode, League, Currency, Difficulty...
 │   │   ├── Rules/             # EloCalculator, KFactorPolicy, BitsCalculator,
 │   │   │                      # LeagueRules, PlacementMapper
 │   │   └── ValueObjects/
-│   ├── DevMania.Application/
+│   ├── Application/
 │   │   ├── Abstractions/      # interfaces: ISandboxClient, IPaymentGateway...
 │   │   ├── Features/
 │   │   │   ├── Auth/
@@ -1074,7 +1074,7 @@ backend/
 │   │   │   ├── Community/
 │   │   │   └── Social/        # amigos, guildas, chat
 │   │   └── Dtos/
-│   ├── DevMania.Infrastructure/
+│   ├── Infrastructure/
 │   │   ├── Data/
 │   │   │   ├── DevManiaDbContext.cs
 │   │   │   ├── Configurations/ # mapeamento EF por entidade
@@ -1084,7 +1084,7 @@ backend/
 │   │   ├── StyleJudge/        # Playwright e comparação de imagens
 │   │   ├── Payments/          # Mercado Pago
 │   │   └── Identity/
-│   ├── DevMania.Api/
+│   ├── Api/
 │   │   ├── Controllers/
 │   │   ├── Hubs/              # MatchmakingHub, DuelHub, ChatHub, WorldHub
 │   │   ├── Middleware/
@@ -1093,11 +1093,11 @@ backend/
 │   │   ├── appsettings.Development.json
 │   │   ├── appsettings.Staging.json
 │   │   └── appsettings.Production.json
-│   └── DevMania.Workers/      # reset semanal, matchmaking, geração de variantes do Fix
+│   └── Workers/      # reset semanal, matchmaking, geração de variantes do Fix
 └── tests/
-    ├── DevMania.Domain.Tests/
-    ├── DevMania.Application.Tests/
-    └── DevMania.Api.IntegrationTests/
+    ├── Domain.Tests/
+    ├── Application.Tests/
+    └── Api.IntegrationTests/
 ```
 
 ### 16.3 Front-end
@@ -1158,13 +1158,13 @@ O `--format sln` mantém o formato `.sln`, já que o .NET 10 cria `.slnx` por pa
 **2. Ligar as camadas** (quem depende de quem, como na seção 8.2)
 
 ```powershell
-dotnet add src/DevMania.Application/DevMania.Application.csproj reference src/DevMania.Domain/DevMania.Domain.csproj
-dotnet add src/DevMania.Infrastructure/DevMania.Infrastructure.csproj reference src/DevMania.Application/DevMania.Application.csproj
-dotnet add src/DevMania.Api/DevMania.Api.csproj reference src/DevMania.Infrastructure/DevMania.Infrastructure.csproj
-dotnet add src/DevMania.Workers/DevMania.Workers.csproj reference src/DevMania.Infrastructure/DevMania.Infrastructure.csproj
-dotnet add tests/DevMania.Domain.Tests/DevMania.Domain.Tests.csproj reference src/DevMania.Domain/DevMania.Domain.csproj
-dotnet add tests/DevMania.Application.Tests/DevMania.Application.Tests.csproj reference src/DevMania.Application/DevMania.Application.csproj
-dotnet add tests/DevMania.Api.IntegrationTests/DevMania.Api.IntegrationTests.csproj reference src/DevMania.Api/DevMania.Api.csproj
+dotnet add src/Application/DevMania.Application.csproj reference src/Domain/DevMania.Domain.csproj
+dotnet add src/Infrastructure/DevMania.Infrastructure.csproj reference src/Application/DevMania.Application.csproj
+dotnet add src/Api/DevMania.Api.csproj reference src/Infrastructure/DevMania.Infrastructure.csproj
+dotnet add src/Workers/DevMania.Workers.csproj reference src/Infrastructure/DevMania.Infrastructure.csproj
+dotnet add tests/Domain.Tests/DevMania.Domain.Tests.csproj reference src/Domain/DevMania.Domain.csproj
+dotnet add tests/Application.Tests/DevMania.Application.Tests.csproj reference src/Application/DevMania.Application.csproj
+dotnet add tests/Api.IntegrationTests/DevMania.Api.IntegrationTests.csproj reference src/Api/DevMania.Api.csproj
 ```
 
 **3. Pacotes NuGet** (no Visual Studio também dá para usar "Gerenciar Pacotes NuGet"; nos pacotes da Microsoft, use a versão do mesmo .NET da solução)
@@ -1179,7 +1179,7 @@ dotnet add tests/DevMania.Api.IntegrationTests/DevMania.Api.IntegrationTests.csp
 **Versão do EF Core:** com o provedor da Oracle, todos os pacotes do EF Core e do Identity ficam na versão 10, a mesma do .NET. A licença do provedor é GPL-2.0 com a exceção Universal FOSS. Para guardar os jobs no MySQL, o Quartz.NET também precisa do pacote de serialização indicado na documentação dele.
 
 ```powershell
-dotnet add src/DevMania.Infrastructure/DevMania.Infrastructure.csproj package MySql.EntityFrameworkCore --version 10.0.12
+dotnet add src/Infrastructure/DevMania.Infrastructure.csproj package MySql.EntityFrameworkCore --version 10.0.12
 dotnet tool install --global dotnet-ef
 ```
 
@@ -1213,7 +1213,7 @@ O `efbundle` é o que o pipeline roda em homologação e produção, passando a 
 dotnet build
 dotnet run --project src/DevMania.Api
 dotnet test
-pwsh src/DevMania.Infrastructure/bin/Debug/net10.0/playwright.ps1 install chromium
+pwsh src/Infrastructure/bin/Debug/net10.0/playwright.ps1 install chromium
 ```
 
 O último comando baixa o navegador que o avaliador do Style usa, depois do primeiro build. O caminho muda se a solução usar outra versão do .NET.

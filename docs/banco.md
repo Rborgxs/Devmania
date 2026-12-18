@@ -1,6 +1,6 @@
 # DevMania: modelo de dados
 
-Banco **MySQL 8** (charset `utf8mb4`), modelado com **EF Core 10** (code-first) e o provedor oficial da Oracle. As tabelas abaixo são as das fases 1, 2, 4 e do Fix (fase 5a), criadas pelas migrations `Inicial`, `Fase4LigasEconomia`, `Fase5aFix`, `Fase5bStyle` e `Fase5cMundo` (`backend/src/DevMania.Infrastructure/Data/Migrations`). As tabelas de duelo da fase 3 (migration `Fase3Duelos`) seguem a seção 11.2 do [documento de arquitetura](arquitetura.md), que também tem o modelo completo das próximas fases.
+Banco **MySQL 8** (charset `utf8mb4`), modelado com **EF Core 10** (code-first) e o provedor oficial da Oracle. As tabelas abaixo são as das fases 1, 2, 4 e do Fix (fase 5a), criadas pelas migrations `Inicial`, `Fase4LigasEconomia`, `Fase5aFix`, `Fase5bStyle` e `Fase5cMundo` (`backend/src/Infrastructure/Data/Migrations`). As tabelas de duelo da fase 3 (migration `Fase3Duelos`) seguem a seção 11.2 do [documento de arquitetura](arquitetura.md), que também tem o modelo completo das próximas fases.
 
 ## 1. Diagrama
 

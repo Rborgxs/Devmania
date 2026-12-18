@@ -1,19 +1,19 @@
 # Imagem da API (REST + hubs do SignalR). O contexto do build é a pasta backend/:
-#   docker build -f src/DevMania.Api/Dockerfile -t devmania-api backend
+#   docker build -f src/Api/Dockerfile -t devmania-api backend
 # As migrations não rodam aqui: o pipeline aplica o migration bundle antes de subir (seção 15.4).
 
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 
 # Restaura primeiro só com os .csproj, para o cache do Docker reaproveitar os pacotes.
-COPY src/DevMania.Domain/DevMania.Domain.csproj src/DevMania.Domain/
-COPY src/DevMania.Application/DevMania.Application.csproj src/DevMania.Application/
-COPY src/DevMania.Infrastructure/DevMania.Infrastructure.csproj src/DevMania.Infrastructure/
-COPY src/DevMania.Api/DevMania.Api.csproj src/DevMania.Api/
-RUN dotnet restore src/DevMania.Api/DevMania.Api.csproj
+COPY src/Domain/DevMania.Domain.csproj src/Domain/
+COPY src/Application/DevMania.Application.csproj src/Application/
+COPY src/Infrastructure/DevMania.Infrastructure.csproj src/Infrastructure/
+COPY src/Api/DevMania.Api.csproj src/Api/
+RUN dotnet restore src/Api/DevMania.Api.csproj
 
 COPY src/ src/
-RUN dotnet publish src/DevMania.Api/DevMania.Api.csproj \
+RUN dotnet publish src/Api/DevMania.Api.csproj \
     --configuration Release --no-restore --output /app /p:UseAppHost=false
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime

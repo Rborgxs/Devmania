@@ -61,7 +61,7 @@ jobs:
         uses: docker/build-push-action@v6
         with:
           context: backend
-          file: backend/src/DevMania.Api/Dockerfile
+          file: backend/src/Api/Dockerfile
           push: true
           tags: ${{ steps.names.outputs.api }}
           cache-from: type=gha,scope=api
@@ -71,7 +71,7 @@ jobs:
         uses: docker/build-push-action@v6
         with:
           context: backend
-          file: backend/src/DevMania.Workers/Dockerfile
+          file: backend/src/Workers/Dockerfile
           push: true
           tags: ${{ steps.names.outputs.workers }}
           cache-from: type=gha,scope=workers
@@ -102,8 +102,8 @@ jobs:
         run: |
           dotnet tool install --global dotnet-ef --version 10.0.16
           dotnet ef migrations bundle \
-            --project src/DevMania.Infrastructure \
-            --startup-project src/DevMania.Api \
+            --project src/Infrastructure \
+            --startup-project src/Api \
             --configuration Release \
             --self-contained --target-runtime linux-x64 \
             --output efbundle --force

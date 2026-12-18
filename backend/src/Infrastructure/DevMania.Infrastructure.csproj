@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
-    <ProjectReference Include="..\DevMania.Application\DevMania.Application.csproj" />
+    <ProjectReference Include="..\Application\DevMania.Application.csproj" />
   </ItemGroup>
 
   <ItemGroup>

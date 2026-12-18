@@ -19,7 +19,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\DevMania.Domain\DevMania.Domain.csproj" />
+    <ProjectReference Include="..\..\src\Domain\DevMania.Domain.csproj" />
   </ItemGroup>
 
 </Project>

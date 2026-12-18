@@ -22,8 +22,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\DevMania.Application\DevMania.Application.csproj" />
-    <ProjectReference Include="..\DevMania.Infrastructure\DevMania.Infrastructure.csproj" />
+    <ProjectReference Include="..\Application\DevMania.Application.csproj" />
+    <ProjectReference Include="..\Infrastructure\DevMania.Infrastructure.csproj" />
   </ItemGroup>
 
 </Project>

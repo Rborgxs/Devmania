@@ -40,11 +40,11 @@ O **DevMania** é um RPG em pixel art para programadores estudarem, praticarem c
 devmania/
 ├── backend/                         # Solução C# (abre no Visual Studio: DevMania.sln)
 │   ├── src/
-│   │   ├── DevMania.Domain/         # Entidades e regras puras (Elo, K, bits, ligas, colocação, recompensas)
-│   │   ├── DevMania.Application/    # Casos de uso: Auth, Players, Practice, Duels, Leagues, Shop (sem dependência do EF)
-│   │   ├── DevMania.Infrastructure/ # EF Core/MySQL, Identity, JWT, SMTP, cliente do Piston, harnesses, seed
-│   │   ├── DevMania.Api/            # Controllers, hubs do SignalR, erros (ProblemDetails), Swagger, health checks, Dockerfile
-│   │   └── DevMania.Workers/        # Jobs do Quartz.NET (fechamento semanal das ligas), Dockerfile
+│   │   ├── Domain/         # Entidades e regras puras (Elo, K, bits, ligas, colocação, recompensas)
+│   │   ├── Application/    # Casos de uso: Auth, Players, Practice, Duels, Leagues, Shop (sem dependência do EF)
+│   │   ├── Infrastructure/ # EF Core/MySQL, Identity, JWT, SMTP, cliente do Piston, harnesses, seed
+│   │   ├── Api/            # Controllers, hubs do SignalR, erros (ProblemDetails), Swagger, health checks, Dockerfile
+│   │   └── Workers/        # Jobs do Quartz.NET (fechamento semanal das ligas), Dockerfile
 │   └── tests/                       # Domain.Tests, Application.Tests, Api.IntegrationTests
 ├── frontend/                        # Angular (Masmorra, Prática, Arena, duelo, colocação, Ligas e loja ligados à API), Dockerfile
 ├── sandbox/                         # Docker Compose do Piston e instalação das linguagens
@@ -146,7 +146,7 @@ O Style renderiza as telas com o Playwright. Depois do primeiro build, baixe o C
 
 ```powershell
 cd backend
-powershell -ExecutionPolicy Bypass -File src/DevMania.Api/bin/Debug/net10.0/playwright.ps1 install chromium
+powershell -ExecutionPolicy Bypass -File src/Api/bin/Debug/net10.0/playwright.ps1 install chromium
 ```
 
 Sem o Chromium, os testes do render são pulados e a avaliação do Style falha (a tela é trocada).

@@ -52,7 +52,7 @@ jobs:
 
       # Chromium do avaliador do Style (testes do PlaywrightStyleRenderer). O pwsh já vem no runner.
       - name: Instalar o Chromium do Playwright
-        run: pwsh src/DevMania.Api/bin/Release/net10.0/playwright.ps1 install --with-deps chromium
+        run: pwsh src/Api/bin/Release/net10.0/playwright.ps1 install --with-deps chromium
 
       - name: Testar
         run: dotnet test DevMania.sln --configuration Release --no-build --logger "trx;LogFilePrefix=resultado"
