@@ -1,6 +1,29 @@
 <div class="mundo">
   <div class="mundo__game" #game aria-label="Mapa do mundo"></div>
 
+  @if (player(); as p) {
+    <section class="hud" aria-label="Seu personagem">
+      <img class="hud__portrait" src="assets/icons/mainavatar_frame.png" alt="">
+      <div class="hud__info">
+        <span class="hud__name">{{ p.displayName }}</span>
+        <div class="hud__stats">
+          <span class="hud__stat" title="Ofensiva diária">
+            <span class="hud__icon hud__icon--streak"></span>{{ social.streak() }}
+          </span>
+          <span class="hud__stat" title="Ouro">
+            <span class="hud__icon hud__icon--coin"></span>{{ coins() }}
+          </span>
+        </div>
+      </div>
+      <button class="hud__inbox" type="button" (click)="social.show()" title="Inbox">
+        <span class="hud__icon hud__icon--inbox"></span>
+        @if (social.unread() > 0) {
+          <span class="hud__badge">{{ social.unread() }}</span>
+        }
+      </button>
+    </section>
+  }
+
   @if (loading()) {
     <p class="mundo__overlay" role="status">Abrindo o mapa…</p>
   }
@@ -10,6 +33,9 @@
   @if (notice(); as text) {
     <p class="mundo__notice" role="status">{{ text }}</p>
   }
+  @if (prompt(); as text) {
+    <p class="mundo__prompt" role="status"><kbd>E</kbd>{{ text.slice(2) }}</p>
+  }
 
-  <p class="mundo__help">Setas ou WASD para andar. Entre pelas portas das construções.</p>
+  <p class="mundo__help">Setas ou WASD para andar. Perto de uma porta, aperte E.</p>
 </div>

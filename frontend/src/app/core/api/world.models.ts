@@ -25,9 +25,8 @@ export interface PetCareResultDto {
 /** Direções do avatar no mapa isométrico. */
 export type WorldDirection = 'SE' | 'SW' | 'NE' | 'NW';
 
+// O personagem é a skin do jogador; a aparência leva só o pet.
 export interface AvatarAppearanceDto {
-  /** Ids dos itens equipados, na ordem de desenho (sem o pet). */
-  layers: number[];
   petItemId: number | null;
   petSad: boolean;
 }

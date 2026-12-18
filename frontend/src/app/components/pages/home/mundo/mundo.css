@@ -38,7 +38,7 @@
 }
 
 .mundo__notice {
-  top: 1rem;
+  top: 6rem;
   left: 50%;
   transform: translateX(-50%);
   margin: 0;
@@ -53,4 +53,123 @@
   margin: 0;
   font-size: 0.75rem;
   color: var(--color-gray);
+}
+
+.mundo__prompt {
+  position: absolute;
+  bottom: 3rem;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 0.45rem 0.9rem;
+  font-family: var(--fonte-std);
+  color: var(--color-yellow-secundary);
+  background: rgba(32, 30, 26, 0.85);
+  border: 1px solid var(--color-yellow-primary);
+  border-radius: 6px;
+}
+
+.mundo__prompt kbd {
+  display: inline-block;
+  margin-right: 0.15rem;
+  padding: 0 0.4rem;
+  border: 1px solid var(--color-yellow-primary);
+  border-radius: 4px;
+  color: var(--color-yellow-primary);
+  font-family: var(--fonte-code);
+}
+
+.hud {
+  position: absolute;
+  top: 0.75rem;
+  left: 0.75rem;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.4rem 0.6rem 0.4rem 0.4rem;
+  background: rgba(60, 39, 27, 0.9);
+  border: 2px solid var(--color-brown-second);
+  border-radius: 8px;
+}
+
+.hud__portrait {
+  width: 64px;
+  height: 64px;
+  image-rendering: pixelated;
+}
+
+.hud__info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.hud__name {
+  font-family: var(--fonte-title);
+  color: var(--color-yellow-primary);
+  font-size: 0.85rem;
+}
+
+.hud__stats {
+  display: flex;
+  gap: 0.7rem;
+}
+
+.hud__stat {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-family: var(--fonte-std);
+  color: var(--color-yellow-secundary);
+  font-size: 0.85rem;
+}
+
+.hud__icon {
+  width: 22px;
+  height: 22px;
+  background: no-repeat center / contain;
+  image-rendering: pixelated;
+}
+
+.hud__icon--streak {
+  background-image: url('/assets/icons/streak_icon.png');
+}
+
+.hud__icon--coin {
+  background-image: url('/assets/icons/coin_icon.png');
+}
+
+.hud__icon--inbox {
+  width: 28px;
+  height: 28px;
+  background-image: url('/assets/icons/inbox_icon.png');
+}
+
+.hud__inbox {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 0.3rem;
+  border: 1px solid var(--color-brown-second);
+  border-radius: 6px;
+  background: var(--color-black);
+  cursor: pointer;
+}
+
+.hud__inbox:hover {
+  border-color: var(--color-yellow-primary);
+}
+
+.hud__badge {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  min-width: 1.1rem;
+  padding: 0 0.25rem;
+  border-radius: 999px;
+  background: var(--color-danger);
+  color: var(--color-white);
+  font-family: var(--fonte-std);
+  font-size: 0.68rem;
+  text-align: center;
 }

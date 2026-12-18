@@ -1,24 +1,15 @@
-/**
- * O mapa do mundo em Phaser 3 (seção 13.1). Este arquivo importa o Phaser e só é carregado no
- * navegador, sob demanda, pela tela do mundo (o projeto usa SSR).
- *
- * - Boot: carrega mapas, tileset, avatar e pets; o que faltar vira arte provisória no mesmo formato.
- * - Mapa (World e Tavern): tiles isométricos do Tiled, movimento por setas/WASD na grade, colisão pela
- *   camada "colisao", profundidade pelo y (personagem, pet, paredes e objetos "elevados"), câmera
- *   seguindo o personagem e portas que avisam o Angular. Na Taberna, os outros jogadores aparecem pelo
- *   WorldHub.
- */
+// Mapa em Phaser 3, carregado só no navegador. Arte que falta vira provisória no mesmo formato.
 import * as Phaser from 'phaser';
-import { ItemSlot } from '../../../../../core/api/shop.models';
 import { AvatarAppearanceDto, TavernPlayerDto, WorldDirection } from '../../../../../core/api/world.models';
 import { WorldClient } from '../../../../../core/realtime/world-client';
-import { drawBodySheet, drawItemSheet, drawPetSheet, drawTileset } from './placeholder-art';
+import { TILESET_COLUMNS, TILESET_ROWS, drawPetSheet, drawTileset } from './placeholder-art';
 import { WorldSceneName } from './world-events';
 import {
-  AVATAR_FRAME,
   DIRECTIONS,
   PET_FRAME,
   Rect,
+  SKIN_FEET,
+  SKIN_SCALE,
   SPEED_TILES_PER_SECOND,
   TILE_HEIGHT,
   TILE_WIDTH,
@@ -26,21 +17,20 @@ import {
   animationFrames,
   directionOf,
   doorTarget,
+  facesLeft,
   gridToScreen,
-  inside,
   keysToGrid,
-  layerKeys,
+  nearestDoor,
   tiledToGrid
 } from './world-logic';
 
-/** O que o jogo precisa do Angular. */
 export interface WorldBridge {
   me: { userId: string; displayName: string };
   appearance: AvatarAppearanceDto;
-  /** Slot de cada item do catálogo (para desenhar a arte provisória da camada certa). */
-  slots: ReadonlyMap<number, ItemSlot>;
   startScene: WorldSceneName;
   door(destino: string): void;
+  // Texto do aviso perto de uma porta ("E: entrar na Oficina"), ou nulo.
+  prompt(text: string | null): void;
   savePosition(scene: WorldSceneName, position: Vector): void;
   lastPosition(scene: WorldSceneName): Vector | null;
   connectWorld(): WorldClient;
@@ -52,6 +42,7 @@ export interface WorldGame {
 }
 
 const TILESET_KEY = 'tiles-mundo';
+const SKIN_KEY = 'skin';
 const MAPS: Record<WorldSceneName, string> = { World: 'map-mundo', Tavern: 'map-taberna' };
 const MOVE_INTERVAL_MS = 100;
 
@@ -69,22 +60,16 @@ export function createWorldGame(parent: HTMLElement, bridge: WorldBridge): World
 
 // ---------------------------------------------------------------- arte
 
-/** Folhas que ainda não existem viram arte provisória com os mesmos quadros. */
-function ensurePlaceholder(scene: Phaser.Scene, key: string, slots: ReadonlyMap<number, ItemSlot>): void {
+function ensurePlaceholder(scene: Phaser.Scene, key: string): void {
   if (scene.textures.exists(key)) return;
-  const isPet = key.startsWith('pet-');
   const isTiles = key === TILESET_KEY;
-  const frame = isPet ? PET_FRAME : AVATAR_FRAME;
-  const [width, height] = isTiles ? [512, 128] : [frame * 8, frame * 8];
+  const [width, height] = isTiles ? [TILESET_COLUMNS * 64, TILESET_ROWS * 64] : [PET_FRAME * 8, PET_FRAME * 8];
   const texture = scene.textures.createCanvas(key, width, height);
   if (!texture) return;
   const ctx = texture.getContext();
-  const id = Number(key.split('-')[1]);
   if (isTiles) drawTileset(ctx);
-  else if (isPet) drawPetSheet(ctx, id);
-  else if (key === 'avatar-corpo') drawBodySheet(ctx);
-  else drawItemSheet(ctx, slots.get(id) ?? 'Torso', id);
-  addGridFrames(texture, isTiles ? 64 : frame, isTiles ? 64 : frame, width, height);
+  else drawPetSheet(ctx, Number(key.split('-')[1]));
+  addGridFrames(texture, isTiles ? 64 : PET_FRAME, isTiles ? 64 : PET_FRAME, width, height);
   texture.refresh();
 }
 
@@ -114,43 +99,38 @@ function ensureAnimations(scene: Phaser.Scene, key: string): void {
   }
 }
 
-/** Carrega as folhas que faltam (avatar, itens, pets) e chama <paramref name="done"/>; o que não existir vira provisório. */
-function loadSheets(scene: Phaser.Scene, keys: string[], slots: ReadonlyMap<number, ItemSlot>, done: () => void): void {
-  const missing = keys.filter(key => !scene.textures.exists(key));
+// Carrega a folha do pet (ou desenha a provisória) e chama done.
+function loadPet(scene: Phaser.Scene, appearance: AvatarAppearanceDto, done: () => void): void {
+  if (!appearance.petItemId) {
+    done();
+    return;
+  }
+  const key = `pet-${appearance.petItemId}`;
   const finish = () => {
-    for (const key of keys) {
-      ensurePlaceholder(scene, key, slots);
-      ensureAnimations(scene, key);
-    }
+    ensurePlaceholder(scene, key);
+    ensureAnimations(scene, key);
     done();
   };
-  if (missing.length === 0) {
+  if (scene.textures.exists(key)) {
     finish();
     return;
   }
-  for (const key of missing) {
-    const [kind, id] = key.split('-');
-    const url = kind === 'pet' ? `assets/pets/${id}.png` : kind === 'item' ? `assets/avatar/itens/${id}.png` : 'assets/avatar/corpo.png';
-    const frame = kind === 'pet' ? PET_FRAME : AVATAR_FRAME;
-    scene.load.spritesheet(key, url, { frameWidth: frame, frameHeight: frame });
-  }
+  scene.load.spritesheet(key, `assets/pets/${appearance.petItemId}.png`, { frameWidth: PET_FRAME, frameHeight: PET_FRAME });
   scene.load.once(Phaser.Loader.Events.COMPLETE, finish);
   scene.load.start();
 }
 
-function appearanceKeys(appearance: AvatarAppearanceDto): string[] {
-  return [...layerKeys(appearance.layers), ...(appearance.petItemId ? [`pet-${appearance.petItemId}`] : [])];
-}
+// ---------------------------------------------------------------- personagem
 
-// ---------------------------------------------------------------- avatar
-
-/** Avatar em camadas (seção 13.3): um sprite por camada, todos com a mesma animação, mais o pet que segue. */
+// A skin do jogador, com sombra, nome, passo com balanço e o pet seguindo.
 class Avatar {
-  private readonly layers: Phaser.GameObjects.Sprite[];
+  private readonly body: Phaser.GameObjects.Image;
+  private readonly shadow: Phaser.GameObjects.Ellipse;
   private readonly label: Phaser.GameObjects.Text;
   private readonly pet: Phaser.GameObjects.Sprite | null;
   private readonly trail: Vector[] = [];
-  private animation = '';
+  private phase = 0;
+  private clock = Math.random() * 1000;
 
   grid: Vector;
   direction: WorldDirection = 'SE';
@@ -164,7 +144,8 @@ class Avatar {
     start: Vector
   ) {
     this.grid = { ...start };
-    this.layers = layerKeys(appearance.layers).map(key => scene.add.sprite(0, 0, key, 0).setOrigin(0.5, 1));
+    this.shadow = scene.add.ellipse(0, 0, 34, 12, 0x000000, 0.3);
+    this.body = scene.add.image(0, 0, SKIN_KEY).setOrigin(0.485, SKIN_FEET).setScale(SKIN_SCALE);
     this.pet = appearance.petItemId ? scene.add.sprite(0, 0, `pet-${appearance.petItemId}`, 0).setOrigin(0.5, 1) : null;
     if (this.pet && appearance.petSad) this.pet.setTint(0x8f8fb0);
     this.label = scene.add
@@ -173,8 +154,8 @@ class Avatar {
     this.refresh(0);
   }
 
-  get anchor(): Phaser.GameObjects.Sprite {
-    return this.layers[0];
+  get anchor(): Phaser.GameObjects.Image {
+    return this.body;
   }
 
   update(grid: Vector, direction: WorldDirection, moving: boolean, deltaMs: number): void {
@@ -186,15 +167,26 @@ class Avatar {
 
   private refresh(deltaMs: number): void {
     const screen = gridToScreen(this.grid, this.origin);
-    const animation = `${this.moving ? 'walk' : 'idle'}-${this.direction}`;
-    this.layers.forEach((sprite, index) => {
-      sprite.setPosition(screen.x, screen.y).setDepth(screen.y + index * 0.01);
-      if (animation !== this.animation) sprite.play(`${sprite.texture.key}-${animation}`, true);
-    });
-    this.label.setPosition(screen.x, screen.y - AVATAR_FRAME - 2).setDepth(screen.y + 1);
+    this.clock += deltaMs;
+    if (this.moving) this.phase += deltaMs * 0.016;
+    else this.phase = 0;
+
+    // Andando: sobe a cada passo, achata ao pisar e inclina um pouco. Parado: respira.
+    const step = Math.abs(Math.sin(this.phase));
+    const lift = this.moving ? step * 5 : 0;
+    const squash = this.moving ? 1 - (1 - step) * 0.06 : 1 + Math.sin(this.clock * 0.003) * 0.015;
+    const stretch = this.moving ? 1 + (1 - step) * 0.04 : 1;
+    this.body
+      .setPosition(screen.x, screen.y - lift)
+      .setScale(SKIN_SCALE * stretch, SKIN_SCALE * squash)
+      .setFlipX(facesLeft(this.direction))
+      .setRotation(this.moving ? Math.sin(this.phase) * 0.05 : 0)
+      .setDepth(screen.y);
+    this.shadow.setPosition(screen.x, screen.y).setScale(1 - lift * 0.03).setDepth(screen.y - 0.5);
+    this.label.setPosition(screen.x, screen.y - 76 - lift).setDepth(screen.y + 1);
 
     if (this.pet) {
-      // O pet segue alguns passos atrás: o ponto onde o dono estava há ~12 quadros.
+      // O pet vai alguns passos atrás, onde o dono estava há ~12 quadros.
       if (deltaMs > 0 && this.moving) this.trail.push({ ...this.grid });
       if (this.trail.length > 12) this.trail.shift();
       const target = this.trail[0] ?? { x: this.grid.x + 0.6, y: this.grid.y + 0.6 };
@@ -203,11 +195,11 @@ class Avatar {
       this.pet.setPosition(petScreen.x, petScreen.y).setDepth(petScreen.y);
       this.pet.play(`${this.pet.texture.key}-${this.moving ? 'walk' : 'idle'}-${petDirection}`, true);
     }
-    this.animation = animation;
   }
 
   destroy(): void {
-    this.layers.forEach(s => s.destroy());
+    this.body.destroy();
+    this.shadow.destroy();
     this.label.destroy();
     this.pet?.destroy();
   }
@@ -224,22 +216,24 @@ class BootScene extends Phaser.Scene {
     this.load.tilemapTiledJSON(MAPS.World, 'assets/world/maps/mundo.json');
     this.load.tilemapTiledJSON(MAPS.Tavern, 'assets/world/maps/taberna.json');
     this.load.image(TILESET_KEY, 'assets/world/tilesets/mundo.png');
-    // Arquivo que falta (arte ainda não entregue) não é erro: vira provisório depois.
+    this.load.image(SKIN_KEY, 'assets/icons/mainavatar.png');
+    // Arte ainda não entregue não é erro: vira provisória.
     this.load.on(Phaser.Loader.Events.FILE_LOAD_ERROR, (file: Phaser.Loader.File) => {
       if (file.key.startsWith('map-')) this.bridge.onError(`Mapa ${file.key} não encontrado.`);
     });
   }
 
   create(): void {
-    ensurePlaceholder(this, TILESET_KEY, this.bridge.slots);
+    ensurePlaceholder(this, TILESET_KEY);
     const tiles = this.textures.get(TILESET_KEY);
     addGridFrames(tiles, 64, 64, tiles.getSourceImage().width, tiles.getSourceImage().height);
-    loadSheets(this, appearanceKeys(this.bridge.appearance), this.bridge.slots, () => this.scene.start(this.bridge.startScene));
+    loadPet(this, this.bridge.appearance, () => this.scene.start(this.bridge.startScene));
   }
 }
 
 interface Door extends Rect {
   destino: string;
+  rotulo: string;
 }
 
 class MapScene extends Phaser.Scene {
@@ -247,8 +241,8 @@ class MapScene extends Phaser.Scene {
   private origin: Vector = { x: 0, y: 0 };
   private player!: Avatar;
   private doors: Door[] = [];
-  private insideDoor: string | null = null;
-  private keys!: Record<'up' | 'down' | 'left' | 'right' | 'w' | 'a' | 's' | 'd', Phaser.Input.Keyboard.Key>;
+  private nearDoor: Door | null = null;
+  private keys!: Record<'up' | 'down' | 'left' | 'right' | 'w' | 'a' | 's' | 'd' | 'e', Phaser.Input.Keyboard.Key>;
 
   // Taberna
   private world: WorldClient | null = null;
@@ -265,7 +259,7 @@ class MapScene extends Phaser.Scene {
 
   create(data: { from?: string }): void {
     this.doors = [];
-    this.insideDoor = null;
+    this.nearDoor = null;
     this.others.clear();
     this.map = this.make.tilemap({ key: MAPS[this.sceneName] });
     const tileset = this.map.addTilesetImage(this.map.tilesets[0]?.name ?? 'mundo', TILESET_KEY);
@@ -285,7 +279,6 @@ class MapScene extends Phaser.Scene {
 
     const start = this.startPosition(spawn, data?.from);
     this.player = new Avatar(this, this.origin, this.bridge.appearance, this.bridge.me.displayName, start);
-    this.insideDoor = this.doors.find(d => inside(start, d))?.destino ?? null;
 
     const width = (this.map.width + this.map.height) * (TILE_WIDTH / 2);
     const height = (this.map.width + this.map.height) * (TILE_HEIGHT / 2) + TILE_HEIGHT * 4;
@@ -294,7 +287,7 @@ class MapScene extends Phaser.Scene {
 
     const keyboard = this.input.keyboard!;
     const K = Phaser.Input.Keyboard.KeyCodes;
-    this.keys = keyboard.addKeys({ up: K.UP, down: K.DOWN, left: K.LEFT, right: K.RIGHT, w: K.W, a: K.A, s: K.S, d: K.D }) as MapScene['keys'];
+    this.keys = keyboard.addKeys({ up: K.UP, down: K.DOWN, left: K.LEFT, right: K.RIGHT, w: K.W, a: K.A, s: K.S, d: K.D, e: K.E }) as MapScene['keys'];
 
     if (this.sceneName === 'Tavern') void this.joinTavern(start);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.leave());
@@ -318,6 +311,7 @@ class MapScene extends Phaser.Scene {
 
     this.bridge.savePosition(this.sceneName, next);
     this.checkDoors(next);
+    if (this.nearDoor && Phaser.Input.Keyboard.JustDown(this.keys.e)) this.enter(this.nearDoor);
     this.syncTavern(deltaMs);
   }
 
@@ -331,25 +325,27 @@ class MapScene extends Phaser.Scene {
   }
 
   private checkDoors(position: Vector): void {
-    const door = this.doors.find(d => inside(position, d));
-    const destino = door?.destino ?? null;
-    if (destino === this.insideDoor) return;
-    this.insideDoor = destino;
-    if (!destino) return;
+    const door = nearestDoor(position, this.doors);
+    if (door === this.nearDoor) return;
+    this.nearDoor = door;
+    this.bridge.prompt(door ? (door.destino === 'mundo' ? 'E: sair' : `E: entrar em ${door.rotulo}`) : null);
+  }
 
-    const target = doorTarget(destino);
+  private enter(door: Door): void {
+    const target = doorTarget(door.destino);
     if (target?.kind === 'scene') {
+      this.bridge.prompt(null);
       this.scene.start(target.scene, { from: this.sceneName === 'Tavern' ? 'taberna' : 'mundo' });
       return;
     }
-    this.bridge.door(destino);
+    this.bridge.door(door.destino);
   }
 
   /** Volta para onde estava; ao sair da Taberna, aparece na frente da porta dela. */
   private startPosition(spawn: Vector, from?: string): Vector {
     if (from === 'taberna') {
       const tavernDoor = this.doors.find(d => d.destino === 'taberna');
-      if (tavernDoor) return { x: tavernDoor.x + tavernDoor.width / 2, y: tavernDoor.y + tavernDoor.height + 0.6 };
+      if (tavernDoor) return { x: tavernDoor.x + tavernDoor.width / 2, y: tavernDoor.y + tavernDoor.height + 1.4 };
     }
     if (from === 'mundo') return spawn;
     return this.bridge.lastPosition(this.sceneName) ?? spawn;
@@ -368,7 +364,7 @@ class MapScene extends Phaser.Scene {
       const destino = (object.properties as { name: string; value: unknown }[] | undefined)?.find(p => p.name === 'destino')?.value;
       if (typeof destino !== 'string') continue;
       const size = tiledToGrid(object.width ?? 0, object.height ?? 0, this.map.tileHeight);
-      const door: Door = { ...position, width: size.x, height: size.y, destino };
+      const door: Door = { ...position, width: size.x, height: size.y, destino, rotulo: object.name || destino };
       this.doors.push(door);
       const label = gridToScreen({ x: door.x + door.width / 2, y: door.y + door.height / 2 }, this.origin);
       this.add
@@ -434,7 +430,7 @@ class MapScene extends Phaser.Scene {
 
   private addOther(player: TavernPlayerDto): void {
     if (player.userId === this.bridge.me.userId || this.others.has(player.userId) || !this.sys.isActive()) return;
-    loadSheets(this, appearanceKeys(player.appearance), this.bridge.slots, () => {
+    loadPet(this, player.appearance, () => {
       if (!this.sys.isActive() || this.others.has(player.userId)) return;
       const avatar = new Avatar(this, this.origin, player.appearance, player.displayName, { x: player.x, y: player.y });
       avatar.direction = player.direction;
@@ -462,6 +458,7 @@ class MapScene extends Phaser.Scene {
   }
 
   private leave(): void {
+    this.bridge.prompt(null);
     const world = this.world;
     this.world = null;
     this.others.forEach(o => o.avatar.destroy());

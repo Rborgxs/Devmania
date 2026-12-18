@@ -43,7 +43,7 @@ describe('Mundo', () => {
     expect(fixture.componentInstance.notice()).toBe('Biblioteca: em breve.');
   });
 
-  it('builds the appearance from the equipped items, in layer order', async () => {
+  it('passes the equipped pet to the game and shows the door prompt', async () => {
     const auth = TestBed.inject(AuthService);
     auth.player.set({ userId: 'u1', displayName: 'Arthur' } as never);
     const fixture = TestBed.createComponent(Mundo);
@@ -58,13 +58,18 @@ describe('Mundo', () => {
       items: [{ item: weapon }, { item: cape }, { item: pet }],
       equipped: [{ slot: 'Weapon', itemId: 4 }, { slot: 'Back', itemId: 7 }, { slot: 'Pet', itemId: 19 }]
     });
-    http.expectOne(r => r.url.endsWith('/shop/items')).flush([weapon, cape, pet]);
     http.expectOne(r => r.url.endsWith('/pets')).flush([{ itemId: 19, sad: true }]);
     await fixture.whenStable();
     await new Promise(resolve => setTimeout(resolve));
 
-    expect(bridge?.appearance).toEqual({ layers: [7, 4], petItemId: 19, petSad: true });
-    expect(bridge?.slots.get(7)).toBe('Back');
+    expect(bridge?.appearance).toEqual({ petItemId: 19, petSad: true });
+
+    bridge?.prompt('E: entrar em Oficina');
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.mundo__prompt')?.textContent).toContain('entrar em Oficina');
+    bridge?.prompt(null);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.mundo__prompt')).toBeNull();
 
     fixture.destroy();
     expect(destroyed).toBe(true);

@@ -3,12 +3,13 @@ import { isPlatformBrowser } from '@angular/common';
 import { Router } from '@angular/router';
 import { forkJoin, firstValueFrom } from 'rxjs';
 import { ShopApi } from '../../../../core/api/shop-api';
-import { ItemSlot } from '../../../../core/api/shop.models';
 import { PetApi } from '../../../../core/api/pet-api';
 import { AvatarAppearanceDto } from '../../../../core/api/world.models';
 import { WorldClient } from '../../../../core/realtime/world-client';
 import { HUBS, REALTIME_CHANNEL_FACTORY } from '../../../../core/realtime/realtime-channel';
 import { AuthService } from '../../../../services/auth';
+import { SocialService } from '../../../../services/social';
+import { WalletService } from '../../../../services/wallet';
 import { WorldEvents } from './world/world-events';
 import { doorTarget } from './world/world-logic';
 import type { WorldBridge, WorldGame } from './world/world-game';
@@ -21,11 +22,7 @@ export const WORLD_GAME_FACTORY = new InjectionToken<WorldGameFactory>('WORLD_GA
   factory: () => async (parent, bridge) => (await import('./world/world-game')).createWorldGame(parent, bridge)
 });
 
-/**
- * Mapa do mundo (seção 13.1): o jogo em Phaser 3 dentro da tela. Andar com as setas ou WASD; as
- * portas das construções abrem as telas (Academia, Oficina, Veterinário) e a da Taberna leva à área
- * multiplayer. O jogo só é criado no navegador.
- */
+// O mapa em Phaser dentro da tela, com o HUD do jogador por cima. Só no navegador.
 @Component({
   selector: 'app-mundo',
   standalone: true,
@@ -36,6 +33,9 @@ export const WORLD_GAME_FACTORY = new InjectionToken<WorldGameFactory>('WORLD_GA
 export class Mundo {
   private readonly router = inject(Router);
   private readonly auth = inject(AuthService);
+  readonly social = inject(SocialService);
+  readonly coins = inject(WalletService).coins;
+  readonly player = this.auth.player;
   private readonly shopApi = inject(ShopApi);
   private readonly petApi = inject(PetApi);
   private readonly events = inject(WorldEvents);
@@ -47,6 +47,7 @@ export class Mundo {
   readonly loading = signal(true);
   readonly error = signal<string | null>(null);
   readonly notice = signal<string | null>(null);
+  readonly prompt = signal<string | null>(null);
 
   private game: WorldGame | null = null;
   private noticeTimer: ReturnType<typeof setTimeout> | null = null;
@@ -66,7 +67,6 @@ export class Mundo {
     }
   }
 
-  /** Porta do mapa: abre a tela do módulo ou avisa que ainda não existe. */
   onDoor(destino: string): void {
     const target = doorTarget(destino);
     if (!target) return;
@@ -85,17 +85,9 @@ export class Mundo {
         return;
       }
 
-      const { inventory, catalog, pets } = await firstValueFrom(
-        forkJoin({ inventory: this.shopApi.inventory(), catalog: this.shopApi.items(), pets: this.petApi.list() })
-      );
-      const items = new Map([...catalog, ...inventory.items.map(i => i.item)].map(item => [item.id, item]));
-      const slots = new Map<number, ItemSlot>([...items.values()].map(item => [item.id, item.slot]));
+      const { inventory, pets } = await firstValueFrom(forkJoin({ inventory: this.shopApi.inventory(), pets: this.petApi.list() }));
       const petId = inventory.equipped.find(e => e.slot === 'Pet')?.itemId ?? null;
       const appearance: AvatarAppearanceDto = {
-        layers: inventory.equipped
-          .filter(e => e.slot !== 'Pet' && items.has(e.itemId))
-          .sort((a, b) => items.get(a.itemId)!.layerOrder - items.get(b.itemId)!.layerOrder)
-          .map(e => e.itemId),
         petItemId: petId,
         petSad: pets.find(p => p.itemId === petId)?.sad ?? false
       };
@@ -103,9 +95,9 @@ export class Mundo {
       const bridge: WorldBridge = {
         me: { userId: player.userId, displayName: player.displayName },
         appearance,
-        slots,
         startScene: this.events.scene(),
         door: destino => this.events.door(destino),
+        prompt: text => this.prompt.set(text),
         savePosition: (scene, position) => {
           this.events.scene.set(scene);
           this.events.savePosition(scene, position);

@@ -1,4 +1,4 @@
-import { animationFrames, directionOf, doorTarget, gridToScreen, inside, keysToGrid, layerKeys, tiledToGrid } from './world-logic';
+import { animationFrames, directionOf, distanceTo, doorTarget, facesLeft, gridToScreen, inside, keysToGrid, nearestDoor, tiledToGrid } from './world-logic';
 
 const none = { up: false, down: false, left: false, right: false };
 
@@ -49,9 +49,25 @@ describe('world-logic', () => {
     expect(doorTarget('nada')).toBeNull();
   });
 
-  it('checks door rectangles and layer order', () => {
+  it('checks door rectangles', () => {
     expect(inside({ x: 2.5, y: 3 }, { x: 2, y: 3, width: 2, height: 1 })).toBe(true);
     expect(inside({ x: 4, y: 3 }, { x: 2, y: 3, width: 2, height: 1 })).toBe(false);
-    expect(layerKeys([4, 9])).toEqual(['avatar-corpo', 'item-4', 'item-9']);
+    expect(distanceTo({ x: 3, y: 3.5 }, { x: 2, y: 3, width: 2, height: 1 })).toBe(0);
+    expect(distanceTo({ x: 3, y: 5 }, { x: 2, y: 3, width: 2, height: 1 })).toBe(1);
+  });
+
+  it('offers the nearest door within one tile', () => {
+    const oficina = { x: 2, y: 3, width: 2, height: 1, destino: 'oficina' };
+    const taberna = { x: 6, y: 3, width: 2, height: 1, destino: 'taberna' };
+    expect(nearestDoor({ x: 3, y: 4.8 }, [oficina, taberna])?.destino).toBe('oficina');
+    expect(nearestDoor({ x: 5.5, y: 4.2 }, [oficina, taberna])?.destino).toBe('taberna');
+    expect(nearestDoor({ x: 3, y: 5.5 }, [oficina, taberna])).toBeNull();
+  });
+
+  it('mirrors the skin when walking west', () => {
+    expect(facesLeft('SW')).toBe(true);
+    expect(facesLeft('NW')).toBe(true);
+    expect(facesLeft('SE')).toBe(false);
+    expect(facesLeft('NE')).toBe(false);
   });
 });

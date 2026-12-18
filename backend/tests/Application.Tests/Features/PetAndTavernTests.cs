@@ -123,7 +123,7 @@ public sealed class PetServiceTests
 /// <summary>Presença na Taberna (seções 9.3 e 13.1).</summary>
 public sealed class TavernPresenceTests
 {
-    private static readonly AvatarAppearanceDto Look = new([1, 5], 9, false);
+    private static readonly AvatarAppearanceDto Look = new(9, false);
     private readonly FakeTimeProvider time = new(new DateTimeOffset(2026, 12, 17, 15, 0, 0, TimeSpan.Zero));
     private readonly TavernPresence tavern;
     private readonly Guid a = Guid.NewGuid(), b = Guid.NewGuid();

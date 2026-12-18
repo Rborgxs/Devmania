@@ -19,7 +19,18 @@ export const IDLE_FRAMES = 4;
 export const WALK_FRAMES = 8;
 
 /** Velocidade do personagem, em tiles por segundo. */
-export const SPEED_TILES_PER_SECOND = 3.2;
+export const SPEED_TILES_PER_SECOND = 4.5;
+
+/** Distância (em tiles) até a porta em que aparece o "E: entrar". */
+export const DOOR_REACH = 1;
+
+/**
+ * A skin (assets/icons/mainavatar.png, 500×500) tem o corpo entre y 53 e 439: o pé fica a 88% da
+ * altura e o personagem é desenhado com cerca de 72 px.
+ */
+export const SKIN_SIZE = 500;
+export const SKIN_FEET = 440 / SKIN_SIZE;
+export const SKIN_SCALE = 72 / (440 - 53);
 
 export interface Keys {
   up: boolean;
@@ -99,6 +110,32 @@ export function inside(point: Vector, rect: Rect): boolean {
   return point.x >= rect.x && point.x < rect.x + rect.width && point.y >= rect.y && point.y < rect.y + rect.height;
 }
 
+/** Distância do ponto até o retângulo (0 dentro dele). */
+export function distanceTo(point: Vector, rect: Rect): number {
+  const dx = Math.max(rect.x - point.x, 0, point.x - (rect.x + rect.width));
+  const dy = Math.max(rect.y - point.y, 0, point.y - (rect.y + rect.height));
+  return Math.hypot(dx, dy);
+}
+
+/** A porta mais próxima ao alcance, ou nula. */
+export function nearestDoor<T extends Rect>(point: Vector, doors: readonly T[], reach = DOOR_REACH): T | null {
+  let best: T | null = null;
+  let bestDistance = reach;
+  for (const door of doors) {
+    const distance = distanceTo(point, door);
+    if (distance <= bestDistance) {
+      best = door;
+      bestDistance = distance;
+    }
+  }
+  return best;
+}
+
+/** Oeste (SW, NW) espelha a skin, que olha para a direita. */
+export function facesLeft(direction: WorldDirection): boolean {
+  return direction === 'SW' || direction === 'NW';
+}
+
 /** Para onde leva cada porta (propriedade "destino" no Tiled). */
 export type DoorTarget =
   | { kind: 'route'; path: string }
@@ -124,9 +161,4 @@ export function doorTarget(destino: string): DoorTarget | null {
     default:
       return null;
   }
-}
-
-/** Ordem de desenho das camadas do avatar: corpo primeiro, depois os itens por LayerOrder (seção 13.3). */
-export function layerKeys(itemIds: readonly number[]): string[] {
-  return ['avatar-corpo', ...itemIds.map(id => `item-${id}`)];
 }

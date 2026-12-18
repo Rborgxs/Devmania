@@ -3,9 +3,7 @@ using DevMania.Application.Common;
 
 namespace DevMania.Application.Features.World;
 
-/// <summary>Aparência do avatar para os outros jogadores: as camadas na ordem de desenho e o pet.</summary>
-/// <param name="Layers">Ids dos itens equipados, na ordem de desenho (LayerOrder, seção 13.3), sem o pet.</param>
-public sealed record AvatarAppearanceDto(IReadOnlyList<int> Layers, int? PetItemId, bool PetSad);
+public sealed record AvatarAppearanceDto(int? PetItemId, bool PetSad);
 
 /// <summary>Um jogador dentro da Taberna. Posição em tiles do mapa (pode ter fração).</summary>
 public sealed record TavernPlayerDto(Guid UserId, string DisplayName, double X, double Y, string Direction, bool Moving,
