@@ -84,9 +84,6 @@ export function copyTable() {
     ['doors_lever_chest_animation', 'portas-bau'], ['fire_animation', 'fogo'], ['fire_animation2', 'fogo-2'],
     ['trap_animation', 'armadilha'], ['Water_coasts_animation', 'agua']]);
 
-  add('livro-magico/PNG/Open_book.png', 'objects/livro/abrir.png');
-  add('livro-magico/PNG/Turning_pages_left.png', 'objects/livro/virar-esquerda.png');
-  add('livro-magico/PNG/Turning_pages_right.png', 'objects/livro/virar-direita.png');
 
   const folder = (from, to, keep = () => true) => files.push({ folder: from, to, keep });
   folder('arvores/PNG/Assets_separately/Trees_shadow', 'objects/arvores');

@@ -7,6 +7,7 @@ import { sourceKey, sources } from '../copy.mjs';
 export const TILE = 16;
 export const CATEGORIES = ['Chao', 'Caminhos', 'Decoracao', 'Acima'];
 export const COLLISION_TILESET = 'tilesets/colisao.png';
+const STILL = /portas-janelas|portas-bau/;
 
 // Camadas dos .tmx dos pacotes → categoria do jogo. Personagens desenhados em tiles saem: viram sprites.
 const LAYER_RULES = [
@@ -138,7 +139,8 @@ export class GameMap {
           this.dropped.add(`${pack}/${resolved.tileset.image}`);
           continue;
         }
-        const animation = Object.fromEntries(Object.entries(resolved.tileset.tiles));
+        // Portas e janelas ficam paradas (fechadas): só fumaça, fogo, luz e árvores animam.
+        const animation = STILL.test(target) ? {} : Object.fromEntries(Object.entries(resolved.tileset.tiles));
         this.tileset(target, { tiles: animation });
         this.put(category, ox + sx - rect.x, oy + sy - rect.y, target, resolved.local, { sub, flags: resolved.flags, solid: isSolid });
       }
@@ -165,6 +167,11 @@ export class GameMap {
 
   door(destino, spawn, tx, ty, w = 1, h = 1) {
     return this.object({ name: `porta-${destino}`, type: 'porta', x: tx * TILE, y: ty * TILE, width: w * TILE, height: h * TILE, properties: { destino, spawn } });
+  }
+
+  // Nome escrito sobre uma construção (o jogo desenha o texto).
+  label(text, tx, ty) {
+    return this.object({ name: text, type: 'rotulo', x: tx * TILE, y: ty * TILE, point: true });
   }
 
   interactive(abre, tx, ty, w = 1, h = 1, label = abre) {

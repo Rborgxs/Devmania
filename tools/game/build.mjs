@@ -8,6 +8,7 @@ import { COLLISION_TILESET } from './lib/gamemap.mjs';
 import { encodePng } from './lib/png.mjs';
 import { buildManifest } from './manifest.mjs';
 import { renderMap } from './preview.mjs';
+import { validateMap } from './validate.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const sourceRoot = join(root, 'assets/craftpix');
@@ -39,6 +40,7 @@ for (const id of MAPS) {
 }
 
 const errors = [];
+for (const id of MAPS) errors.push(...validateMap(join(gameRoot, 'maps', `${id}.tmj`)));
 writeFileSync(join(gameRoot, 'manifest.json'), `${JSON.stringify(buildManifest(gameRoot, MAPS, errors), null, 2)}\n`);
 
 console.log(`${copied.length} PNGs copiados para frontend/public/game.`);

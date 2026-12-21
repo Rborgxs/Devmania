@@ -22,33 +22,36 @@ export const T = {
   grass: ['tilesets/casa/exterior.png', 308],
   dirt: ['tilesets/casa/exterior.png', 359],
   stone: ['tilesets/mundo/estrada-1.png', 32],
+  roadGrass: ['tilesets/mundo/estrada-1-grama.png', 32],
   plate: ['tilesets/casa/exterior.png', 133]
 };
 
 // Estrada de 3 tiles em L: primeiro na horizontal, depois na vertical.
-export function road(map, x0, y0, x1, y1, tile = T.stone, width = 3) {
-  const [key, index] = tile;
+// As células viram estrada de verdade em edgeRoads, que escolhe borda ou miolo pelos vizinhos.
+export function road(map, x0, y0, x1, y1, width = 3) {
+  map.roads ??= new Set();
   const xa = Math.min(x0, x1), xb = Math.max(x0, x1);
   const ya = Math.min(y0, y1), yb = Math.max(y0, y1);
   const half = Math.floor(width / 2);
-  for (let x = xa - half; x <= xb + half; x++) for (let k = -half; k <= half; k++) map.put('Caminhos', x, y0 + k, key, index);
-  for (let y = ya - half; y <= yb + half; y++) for (let k = -half; k <= half; k++) map.put('Caminhos', x1 + k, y, key, index);
+  for (let x = xa - half; x <= xb + half; x++) for (let k = -half; k <= half; k++) map.roads.add(`${x},${y0 + k}`);
+  for (let y = ya - half; y <= yb + half; y++) for (let k = -half; k <= half; k++) map.roads.add(`${x1 + k},${y}`);
 }
 
-// Cerca retangular com os tiles da cerca da casa.
-export function fence(map, x, y, w, h, gate = null) {
-  const key = 'tilesets/casa/exterior.png';
-  const put = (tx, ty, index) => {
-    if (gate && ty === y + h - 1 && tx >= gate[0] && tx < gate[0] + gate[1]) return;
-    map.put('Decoracao', tx, ty, key, index, { sub: 3, solid: true });
-  };
-  for (let i = 0; i < w; i++) {
-    put(x + i, y, i === 0 ? 45 : i === w - 1 ? 47 : 46);
-    put(x + i, y + h - 1, i === 0 ? 79 : i === w - 1 ? 81 : 80);
-  }
-  for (let j = 1; j < h - 1; j++) {
-    put(x, y + j, 62);
-    put(x + w - 1, y + j, 64);
+export function area(map, x, y, w, h) {
+  map.roads ??= new Set();
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) map.roads.add(`${x + i},${y + j}`);
+}
+
+// Autotile das estradas com o tileset de pedra com grama (bloco 3×3 no canto do tileset).
+export function edgeRoads(map, keep = () => true) {
+  const [key] = T.roadGrass;
+  const has = (x, y) => map.roads.has(`${x},${y}`);
+  for (const cell of map.roads) {
+    const [x, y] = cell.split(',').map(Number);
+    if (x < 0 || y < 0 || x >= map.width || y >= map.height || !keep(x, y)) continue;
+    const col = !has(x - 1, y) ? 1 : !has(x + 1, y) ? 3 : 2;
+    const row = !has(x, y - 1) ? 1 : !has(x, y + 1) ? 3 : 2;
+    map.put('Caminhos', x, y, key, row * 15 + col);
   }
 }
 

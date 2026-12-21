@@ -93,19 +93,8 @@ export const PETS = [
   { id: 'gato', frame: 32, anims: { idle: { file: 'pets/gato.png', frames: 15, start: 39 }, walk: { file: 'pets/gato.png', frames: 15, start: 39 } } }
 ];
 
-// Objetos animados soltos (o livro mágico da Biblioteca).
-export const OBJECTS = [
-  {
-    id: 'livro',
-    frame: 272,
-    scale: 0.12,
-    anims: {
-      abrir: { file: 'objects/livro/abrir.png', frames: 12 },
-      'virar-esquerda': { file: 'objects/livro/virar-esquerda.png', frames: 16 },
-      'virar-direita': { file: 'objects/livro/virar-direita.png', frames: 16 }
-    }
-  }
-];
+// Objetos animados soltos (nenhum por enquanto).
+export const OBJECTS = [];
 
 // Contagem de quadros esperada das skins, conferida contra a largura de cada folha.
 export const EXPECTED_SKIN_FRAMES = { cavaleiro: { idle: 12, walk: 6, run: 8 }, monstro: { idle: 4, walk: 6, run: 8 }, orc: { idle: 4, walk: 6, run: 8 } };

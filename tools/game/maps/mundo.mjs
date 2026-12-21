@@ -1,6 +1,6 @@
 // Vila 80×60: praça no centro, construções em volta e o templo ao sul.
 import { GameMap } from '../lib/gamemap.mjs';
-import { T, packMap, road, stampRel } from './common.mjs';
+import { T, area, edgeRoads, furniture, packMap, road, stampRel } from './common.mjs';
 
 export const WIDTH = 80;
 export const HEIGHT = 60;
@@ -24,13 +24,13 @@ const FACADES = {
 
 // Construção → fachada, posição do recorte no mundo e placa (ícone ao lado da porta).
 export const BUILDINGS = [
-  { id: 'biblioteca', facade: 'loja', at: [14, 3], sign: 'ui/icones/icon62-1.png' },
-  { id: 'academia', facade: 'loja', at: [53, 3], sign: 'ui/icones/icon30-1.png' },
-  { id: 'casa', facade: 'casa', at: [3, 22] },
-  { id: 'loja', facade: 'loja', at: [64, 23] },
-  { id: 'veterinario', facade: 'casa', at: [4, 38] },
-  { id: 'taberna', facade: 'loja', at: [55, 33], sign: 'ui/icones/icon67-1.png' },
-  { id: 'templo', facade: 'templo', at: [30, 44] }
+  { id: 'biblioteca', name: 'Biblioteca', facade: 'loja', at: [14, 3], sign: 'ui/icones/icon62-1.png' },
+  { id: 'academia', name: 'Academia', facade: 'loja', at: [53, 3], sign: 'ui/icones/icon30-1.png' },
+  { id: 'casa', name: 'Casa', facade: 'casa', at: [3, 22] },
+  { id: 'loja', name: 'Shopping', facade: 'loja', at: [64, 23] },
+  { id: 'veterinario', name: 'Veterinário', facade: 'casa', at: [4, 38] },
+  { id: 'taberna', name: 'Taberna', facade: 'loja', at: [55, 33], sign: 'ui/icones/icon67-1.png' },
+  { id: 'templo', name: 'Templo', facade: 'templo', at: [30, 44] }
 ];
 
 const PLAZA = { x: 33, y: 24, w: 14, h: 11 };
@@ -48,25 +48,27 @@ export function build(sourceRoot, gameRoot) {
   const map = new GameMap('mundo', WIDTH, HEIGHT, gameRoot);
   map.fill('Chao', 0, 0, WIDTH, HEIGHT, ...T.grass);
 
-  // Praça de pedra, a estrada principal leste-oeste e a estrada norte-sul até o templo.
-  map.fill('Caminhos', PLAZA.x, PLAZA.y, PLAZA.w, PLAZA.h, ...T.stone);
+  // Praça, a estrada leste-oeste, a norte-sul até o templo e a do norte.
+  area(map, PLAZA.x, PLAZA.y, PLAZA.w, PLAZA.h);
   road(map, 19, ROAD_Y + 1, 62, ROAD_Y + 1);
   road(map, ROAD_X, 12, ROAD_X, 42);
   road(map, 18, 15, 62, 15);
 
   const doors = {};
+  const footprints = [];
   for (const building of BUILDINGS) {
     const facade = FACADES[building.facade];
     const source = packMap(sourceRoot, facade.pack, facade.file);
     const [rx, ry, w, h] = facade.crop;
     const skip = name => (facade.skip?.test(name) ?? false) || (!!building.sign && /^sign$/i.test(name));
     const [ax, ay] = building.at;
+    footprints.push([ax, ay, w, h]);
     map.clearRect(ax, ay, w, h);
     map.fill('Chao', ax, ay, w, h, ...T.grass);
     stampRel(map, source, rx, ry, w, h, ax, ay, { skip, solid: facade.solid });
 
     const door = [ax + facade.door[0], ay + facade.door[1]];
-    let front = [door[0], door[1] + 1];
+    const front = [door[0], door[1] + 1];
     if (facade.gate) {
       // A cerca da casa é fechada: abre um portão embaixo da porta, com um caminho de pedra.
       const gate = [ax + facade.gate[0], ay + facade.gate[1]];
@@ -74,15 +76,19 @@ export function build(sourceRoot, gameRoot) {
       map.put('Chao', gate[0], gate[1], ...T.grass);
       map.unblock(gate[0], gate[1]);
       for (let y = front[1]; y <= gate[1]; y++) map.put('Caminhos', gate[0], y, ...T.plate);
-      road(map, gate[0], gate[1] + 2, gate[0], gate[1] + 1, T.stone, 3);
+      road(map, gate[0], gate[1] + 2, gate[0], gate[1] + 1);
       doors[building.id] = { door, front, outside: [gate[0], gate[1] + 2] };
     } else {
       doors[building.id] = { door, front, outside: [front[0], front[1] + 1] };
     }
     if (building.sign) map.image(building.sign, door[0] + 2, door[1]);
 
-    map.door(building.id, 'entrada', door[0], front[1], 1, 1);
+    // O tile em frente à porta (e os vizinhos, nos degraus do templo) é sempre andável.
+    map.unblock(front[0] - 1, front[1], 3, 1);
+    // A porta é o próprio tile da porta: o jogador chega perto e aperta E.
+    map.door(building.id, 'entrada', door[0], door[1], 1, 1);
     map.spawn(`entrada-${building.id}`, front[0], front[1] + 1);
+    map.label(building.name, ax + w / 2, ay + 1);
   }
 
   // Liga cada construção às estradas, contornando as casas (todas as portas ficam embaixo).
@@ -99,68 +105,80 @@ export function build(sourceRoot, gameRoot) {
   road(map, 26, 42, 26, 55);
   road(map, 26, 55, templo.front[0], 55);
   road(map, templo.front[0], 55, templo.front[0], templo.front[1]);
-  // A praça por cima das estradas, para ficar inteira.
-  map.fill('Caminhos', PLAZA.x, PLAZA.y, PLAZA.w, PLAZA.h, ...T.stone);
+
+  // As estradas não passam por dentro das fachadas.
+  const inFootprint = (x, y) => footprints.some(([fx, fy, fw, fh]) => x >= fx && x < fx + fw && y >= fy && y < fy + fh);
+  edgeRoads(map, (x, y) => !inFootprint(x, y));
+  const isRoad = (x, y) => map.roads.has(`${x},${y}`) && !inFootprint(x, y);
 
   map.spawn('spawn', ROAD_X, PLAZA.y + Math.floor(PLAZA.h / 2));
 
-  // Arbustos floridos nos cantos da praça.
+  // Praça: arbustos floridos nos cantos e caixotes da feira.
   [[PLAZA.x, PLAZA.y], [PLAZA.x + PLAZA.w - 1, PLAZA.y], [PLAZA.x, PLAZA.y + PLAZA.h - 1], [PLAZA.x + PLAZA.w - 1, PLAZA.y + PLAZA.h - 1]]
     .forEach(([x, y], i) => {
       map.image(`objects/arbustos/${BUSHES[i + 1]}.png`, x, y, { base: 6 });
       map.block(x, y);
     });
+  furniture(map, 'caixas', PLAZA.x + 1, PLAZA.y + 1, 2);
+  furniture(map, 'vaso', PLAZA.x + PLAZA.w - 3, PLAZA.y + 1, 2);
 
-  // Bordas fechadas: árvores, arbustos e pedras sobre uma faixa de colisão de 2 tiles.
+  // Bordas fechadas: uma faixa de colisão de 2 tiles com árvores espaçadas e arbustos e pedras entre elas.
   map.block(0, 0, WIDTH, 2);
   map.block(0, HEIGHT - 2, WIDTH, 2);
   map.block(0, 0, 2, HEIGHT);
   map.block(WIDTH - 2, 0, 2, HEIGHT);
+  const placed = [];
+  const put = (kind, x, y, n) => {
+    const list = kind === 'arvores' ? TREES : kind === 'arbustos' ? BUSHES : ROCKS;
+    map.image(`objects/${kind}/${pick(list, n)}.png`, x, y, { base: kind === 'arvores' ? 8 : 6 });
+    placed.push([x, y]);
+  };
   let n = 0;
-  for (let x = 1; x < WIDTH; x += 3) {
-    map.image(`objects/arvores/${pick(TREES, n++)}.png`, x, 1, { base: 8 });
-    map.image(`objects/arvores/${pick(TREES, n++)}.png`, x, HEIGHT - 1, { base: 8 });
+  for (let x = 2; x < WIDTH - 1; x += 5) {
+    put('arvores', x, 1, n++);
+    put('arvores', x, HEIGHT - 1, n++);
+    put(n % 2 ? 'arbustos' : 'pedras', x + 2, 0, n++);
   }
-  for (let y = 4; y < HEIGHT - 2; y += 3) {
-    map.image(`objects/arvores/${pick(TREES, n++)}.png`, 0, y, { base: 8 });
-    map.image(`objects/arvores/${pick(TREES, n++)}.png`, WIDTH - 1, y, { base: 8 });
+  for (let y = 6; y < HEIGHT - 3; y += 5) {
+    put('arvores', 0, y, n++);
+    put('arvores', WIDTH - 1, y, n++);
+    put('arbustos', 1, y + 2, n++);
+    put('pedras', WIDTH - 2, y + 2, n++);
   }
 
-  // Árvores, arbustos e pedras espalhados, fora das estradas e das construções.
-  const occupied = (x, y) => {
+  // Vegetação espalhada com distância mínima entre os objetos (nada de aglomerados).
+  const free = (x, y, gap) => {
     for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) {
       const tx = x + i, ty = y + j;
-      if (map.collision[ty * WIDTH + tx]) return true;
-      if (map.layers.get('Caminhos').some(l => l[ty * WIDTH + tx])) return true;
+      if (map.collision[ty * WIDTH + tx] || isRoad(tx, ty)) return false;
     }
-    return BUILDINGS.some(b => {
-      const [, , w, h] = FACADES[b.facade].crop;
-      return x >= b.at[0] - 1 && x <= b.at[0] + w && y >= b.at[1] - 1 && y <= b.at[1] + h;
-    });
+    if (inFootprint(x, y) || footprints.some(([fx, fy, fw, fh]) => x >= fx - 1 && x <= fx + fw && y >= fy - 1 && y <= fy + fh)) return false;
+    return placed.every(([px, py]) => Math.hypot(px - x, py - y) >= gap);
   };
-  for (let i = 0; i < 260; i++) {
-    const x = 3 + Math.abs(Math.sin(i * 7.31) * 9973 | 0) % (WIDTH - 6);
-    const y = 3 + Math.abs(Math.cos(i * 3.17) * 7919 | 0) % (HEIGHT - 6);
-    if (occupied(x, y)) continue;
-    const kind = i % 5;
-    if (kind < 2) map.image(`objects/arvores/${pick(TREES, i)}.png`, x, y, { base: 8 });
-    else if (kind < 4) map.image(`objects/arbustos/${pick(BUSHES, i)}.png`, x, y, { base: 6 });
-    else map.image(`objects/pedras/${pick(ROCKS, i)}.png`, x, y, { base: 6 });
+  let accepted = 0;
+  for (let i = 0; i < 2000 && accepted < 55; i++) {
+    const x = 4 + (Math.abs(Math.sin(i * 7.31) * 9973 | 0) % (WIDTH - 8));
+    const y = 4 + (Math.abs(Math.cos(i * 3.17) * 7919 | 0) % (HEIGHT - 8));
+    if (!free(x, y, 5)) continue;
+    const kind = accepted % 4 === 3 ? 'pedras' : accepted % 4 === 2 ? 'arbustos' : 'arvores';
+    put(kind, x, y, i);
     map.block(x, y);
+    accepted++;
   }
 
-  // Moradores e guardas andando entre a praça e as estradas.
-  const routes = [
-    ['morador', [[34, ROAD_Y + 1], [20, ROAD_Y + 1], [20, 16], [34, 16]]],
-    ['guarda', [[46, ROAD_Y + 1], [60, ROAD_Y + 1], [60, 16], [46, 16]]],
-    ['morador', [[ROAD_X - 1, 36], [ROAD_X - 1, 48], [ROAD_X + 1, 48], [ROAD_X + 1, 36]]],
-    ['guarda', [[35, 25], [45, 25], [45, 33], [35, 33]]]
-  ];
-  routes.forEach(([id, points], i) => {
-    const name = `rota-${id}-${i + 1}`;
-    map.route(name, [...points, points[0]]);
-    map.npc(id, points[0][0], points[0][1], { rota: name });
-  });
+  // Margens das estradas: flores e arbustos baixos a cada tanto, sem bloquear a passagem.
+  let k = 0;
+  for (const cell of map.roads) {
+    const [x, y] = cell.split(',').map(Number);
+    if (!isRoad(x, y) || inFootprint(x, y)) continue;
+    for (const [dx, dy] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) {
+      const ex = x + dx, ey = y + dy;
+      if (isRoad(ex, ey) || map.collision[ey * WIDTH + ex] || inFootprint(ex, ey)) continue;
+      if ((ex * 7 + ey * 13) % 23 !== 0 || placed.some(([px, py]) => Math.hypot(px - ex, py - ey) < 3)) continue;
+      put('arbustos', ex, ey, k++);
+      map.block(ex, ey);
+    }
+  }
 
   return map;
 }
