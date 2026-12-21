@@ -35,7 +35,7 @@ flowchart LR
 | API | ASP.NET Core Web API, C#, .NET 10 |
 | Banco | MySQL 8 (`utf8mb4`), EF Core 10 com `MySql.EntityFrameworkCore` (Oracle), code-first |
 | Autenticação | ASP.NET Core Identity, JWT de 8 h, verificação de e-mail por código (MailKit) |
-| Tempo real | SignalR (`/hubs/matchmaking`, `/hubs/duel`, `/hubs/world`) |
+| Tempo real | SignalR (`/hubs/matchmaking`, `/hubs/duel`, `/hubs/world`, `/hubs/guild`) |
 | Jobs | Quartz.NET 4 com store no MySQL |
 | Sandbox | Processo `node` local (Development) ou Piston auto-hospedado |
 | Avaliador do Style | Playwright para .NET com Chromium headless |
@@ -49,8 +49,8 @@ flowchart LR
 
 | Camada | Pasta | Responsabilidade |
 |---|---|---|
-| Domain | `backend/src/Domain` | Entidades e regras puras (`EloCalculator`, `KFactorPolicy`, `BitsCalculator`, `LeagueRules`, `PlacementMapper`, `DuelRules`, `FixLineRules`, `VisualSimilarity`, `PetCareRules`, `StreakRules`). Não depende de nada |
-| Application | `backend/src/Application` | Casos de uso por feature (`Auth`, `Players`, `Practice`, `Duels`, `Fix`, `Style`, `Leagues`, `Shop`, `Pets`, `World`, `Social`) e as interfaces que a Infrastructure implementa |
+| Domain | `backend/src/Domain` | Entidades e regras puras (`EloCalculator`, `KFactorPolicy`, `BitsCalculator`, `LeagueRules`, `PlacementMapper`, `DuelRules`, `FixLineRules`, `VisualSimilarity`, `PetCareRules`, `StreakRules`, `MentorRules`, `TrainingRules`, `GuildRules`, `SeasonRules`, `TournamentRules`). Não depende de nada |
+| Application | `backend/src/Application` | Casos de uso por feature (`Auth`, `Players`, `Practice`, `Duels`, `Fix`, `Style`, `Leagues`, `Shop`, `Pets`, `World`, `Social`, `Mentor`, `Academy`, `Guilds`, `Tournaments`) e as interfaces que a Infrastructure implementa |
 | Infrastructure | `backend/src/Infrastructure` | EF Core, repositórios, Identity, JWT, SMTP, clientes do sandbox, harnesses, Playwright, seed |
 | Api | `backend/src/Api` | Controllers, hubs, erros (ProblemDetails), rate limiting, Swagger, health checks |
 | Workers | `backend/src/Workers` | Host do Quartz com os jobs |
@@ -63,10 +63,10 @@ Os projetos e namespaces se chamam `DevMania.*`; as pastas não têm o prefixo.
 | Pasta | Conteúdo |
 |---|---|
 | `core/api` | Clientes HTTP (`*-api.ts`) e DTOs (`*.models.ts`) |
-| `core/realtime` | Canal SignalR e clientes dos hubs (`duel-client`, `matchmaking-client`, `world-client`) |
+| `core/realtime` | Canal SignalR e clientes dos hubs (`duel-client`, `matchmaking-client`, `world-client`, `guild-client`) |
 | `services` | Estado da tela em signals (sessão, carteira, batalha, duelo, loja, inbox e amigos) |
 | `components/layout` | Barra lateral, cabeçalho, painel do inbox e a landing page |
-| `components/pages` | Telas: Masmorra, batalha, Arena, duelo, colocação, Ligas, Mapa, Oficina, Veterinário, Ajustes, login e cadastro |
+| `components/pages` | Telas: Masmorra, batalha, treino, Arena (com o card do torneio), duelo, colocação, Ligas, Mapa, Academia, Guilda, Oficina, Veterinário, Ajustes, login e cadastro |
 
 ## 4. Regras do jogo
 
@@ -96,6 +96,7 @@ Sempre em JavaScript, melhor de 3 rodadas (MD3); a última é a mais difícil.
 - **Desistir**: na 1ª rodada quem sai não perde rating nem ganha ouro e a partida não conta para a semana nem para a ofensiva; depois, é derrota normal. Queda sem volta em 30 s conta igual.
 - **Ouro**: vitória 30, derrota 10. Os 3 últimos desafios de cada jogador, por modo, não se repetem.
 - **Style, nota**: pixel a pixel com tolerância (até 32 por canal, a até 2 px, nos dois sentidos), só nos pixels com desenho. Só um entregou: vence com nota ≥ 50.
+- **Partidas sem rating**: o desafio entre membros da guilda (`Friendly`) e a partida de torneio (`Tournament`) usam as mesmas rodadas, mas não mexem em rating, bits, ouro, semana nem ofensiva.
 - **Fix, bugs**: o gerador remove linhas elegíveis (sem vazias, comentários, chaves, imports, aberturas de bloco e continuações) e guarda os testes que cada uma quebra; descarta linhas cuja remoção quebra a sintaxe.
 
 ### 4.3 Colocação
@@ -129,7 +130,7 @@ Sempre em JavaScript, melhor de 3 rodadas (MD3); a última é a mais difícil.
 - **Semana**: domingo 0h a domingo 0h (São Paulo), gravada em UTC. O jogador entra num grupo de até 30 da sua divisão na **5ª partida**; com menos de 5 fica fora do ranking, na mesma divisão.
 - Zonas proporcionais em grupos incompletos (zona × membros ÷ 30, 0,5 para cima); sobreposição favorece a promoção. Desempate: bits, rating geral, entrada no grupo.
 - O fechamento (`WeeklyCloseService`) é idempotente: cada grupo numa transação, depois o Cristal, os fora do ranking e a semana.
-- Torneios: a partir de Safira (ainda não implementados).
+- Torneios: a partir de Safira, fora do rating e dos bits (veja 4.15).
 
 ### 4.6 Matchmaking
 
@@ -139,11 +140,13 @@ Pelo rating do modo: ±50, ±100, ±200, ±250 e depois +50 por minuto; cada fai
 
 | Moeda | Ganha | Gasta |
 |---|---|---|
-| Ouro | 50 no cadastro, quests, duelos, ofensiva | Dicas, itens Comum a Rara, comida do pet |
-| Joias | Ainda sem fonte no jogo (crédito de teste no Development) | Itens Épica, Lendária e Mítica |
+| Ouro | 50 no cadastro, quests, duelos, ofensiva, recompensas da guilda | Dicas, itens Comum a Rara, comida do pet, treinos da Academia, criar guilda |
+| Joias | Só prêmios do torneio semanal (crédito de teste no Development) | Itens Épica, Lendária e Mítica |
 | Bits | Duelos ranqueados | Só pontuação semanal |
 
-Motivos do livro-razão: `SignupBonus`, `QuestReward`, `HintPurchase`, `DuelReward`, `ItemPurchase`, `DevGrant`, `PetFood`, `StreakReward`.
+Motivos do livro-razão: `SignupBonus`, `QuestReward`, `HintPurchase`, `DuelReward`, `ItemPurchase`, `DevGrant`, `PetFood`, `StreakReward`, `TrainingPurchase`, `GuildCreation`, `GuildReward`, `TournamentPrize`.
+
+**Pagamento adiado**: não há compra de joias com dinheiro (sem Mercado Pago por enquanto). Na Oficina, o botão "Comprar joias" aparece desativado, com o selo "Em breve". Até lá, as joias vêm só dos prêmios do torneio.
 
 **Skins e pets** (o id do manifest do jogo fica em `Items.AssetUrl`):
 
@@ -167,6 +170,11 @@ Motivos do livro-razão: `SignupBonus`, `QuestReward`, `HintPurchase`, `DuelRewa
 | Pet precisa de você | Pet triste, no máximo 1 aviso por pet por dia (`PetCareReminderJob`) |
 | Convite de amizade | Ao receber um convite; aceitar ou recusar marca como lida |
 | Convite de visita | Um amigo chama você para a casa dele; **Visitar** abre o mapa lá dentro |
+| Lembrete do mestre | 3 dias sem praticar, no máximo um a cada 3 dias (`InactivityReminderJob`) |
+| Convite de guilda | Ao ser convidado; aceitar ou recusar marca como lida |
+| Recompensa da guilda | Chefe derrotado ou desafio do clã batido, no fechamento da semana |
+| Torneio cancelado | Menos de 4 inscritos no fechamento das inscrições |
+| Prêmio do torneio | Joias pagas ao fim do torneio |
 
 O inbox mostra as 50 mais recentes. **Amigos**: convite pelo nome de usuário; um vínculo por par, em qualquer sentido (índice único em `UserLow`, `UserHigh`); não se convida a si mesmo.
 
@@ -183,9 +191,62 @@ O inbox mostra as 50 mais recentes. **Amigos**: convite pelo nome de usuário; u
   | Casa: guarda-roupa / mesa / convites | Skins do jogador (troca na hora) / perfil / convidar amigos |
   | Shopping: vendedor e balcão | A loja (skins e pets) |
   | Veterinário: balcão | Os pets |
-  | Biblioteca, Academia, Taberna (mesas), Templo (altar) | "Em breve" |
+  | Academia: instrutor | A tela da Academia |
+  | Taberna: mesas | As salas por tema, com chat |
+  | Templo: altar | A tela da Guilda (evento da semana) |
+  | Biblioteca | "Em breve" |
 
-- **Salas multiplayer**: a Taberna e cada casa (`casa:<anfitrião>`), pelo `WorldHub`. Na casa entram só o dono e os amigos dele.
+- **Salas multiplayer**: as salas da Taberna (`taberna:<tema>`) e cada casa (`casa:<anfitrião>`), pelo `WorldHub`. Na casa entram só o dono e os amigos dele.
+
+### 4.11 Mestre
+
+O mestre escolhido no cadastro acompanha o jogador **sem IA**: regras fixas sobre as estatísticas, gravadas pelos jobs.
+
+- **Estatísticas por assunto** (`PlayerTopicStats`; arrays, textos, objetos e mapas, pilhas e filas, recursão, matemática): envios (Verificar) da Prática e da Academia nos últimos 30 dias, com taxa de acerto, tempo médio, data da última prática e contagem por tipo de erro (resposta errada, tempo, execução, sintaxe). Recalculadas de hora em hora (`MentorStatsJob`).
+- **Conselhos do dia** (`MentorRecommendations`), até 3, nesta ordem:
+  1. assunto com 5 ou mais envios e menos de 60% de acerto (treinar);
+  2. assunto parado há 3 dias ou mais (revisar);
+  3. o erro mais comum, se tempo ou sintaxe superam os outros (complexidade ou "use o Rodar");
+  4. acima de 80% em tudo que pratica (subir a dificuldade).
+
+  Quem nunca praticou recebe o conselho de começar. São gravados às 4h (`MentorAdviceJob`) ou na primeira leitura do dia, e cada um tem um link para a Academia ou a Masmorra.
+- **Chat do mestre** na batalha, com três perguntas fixas: por que falhei (pelo último envio), como melhorar o tempo (pelo assunto) e o que fazer agora (o primeiro conselho do dia).
+- **Lembrete de inatividade**: 3 dias sem atividade manda uma mensagem ao inbox, repetida no máximo a cada 3 dias.
+
+### 4.12 Academia
+
+- **Treino pago em ouro**: o jogador escolhe assunto, dificuldade e 1, 3 ou 5 questões. Preço por questão: fácil 12, médio 20, difícil 35 (`TrainingPurchase`).
+- **Treino grátis**: o crédito que a quest diária rápida marca (4.1) paga uma sessão de 1 questão na dificuldade da quest; cada crédito é usado uma vez.
+- Problemas próprios (`TrainingProblems`), separados dos de quest e de duelo, sempre em JavaScript. O sorteio não repete questões na sessão; as resolvidas nos últimos 7 dias só entram se faltar problema novo.
+- Rodar e Verificar como na Prática. Treino não paga ouro, mas cada questão resolvida conta para a guilda (4.14).
+
+### 4.13 Taberna
+
+- Quatro salas por tema: `taberna:javascript`, `taberna:html-css`, `taberna:carreira` e `taberna:papo`. O jogador escolhe a mesa e entra na sala pelo `WorldHub`.
+- **Chat** por sala (`ChatMessages`, canal = nome da sala), até 200 caracteres, uma mensagem por segundo por jogador (em todos os canais), histórico das 50 últimas.
+
+### 4.14 Guildas e evento da semana
+
+- Criar custa 100 de ouro (`GuildCreation`); nome e tag únicos; até 20 membros; um jogador só pode estar numa guilda.
+- **Cargos**: líder, oficial e membro. Líder e oficiais convidam; o líder expulsa qualquer um e o oficial só membros; só o líder troca cargos. O líder passa a liderança antes de sair.
+- **Chat do clã** em `/hubs/guild`, com as mesmas regras da Taberna, visível só aos membros.
+- **Desafio de duelo entre membros**: o convite vale 2 minutos, o modo precisa estar liberado para os dois e a partida é `Friendly` (4.2).
+- **Semana da guilda** = semana da liga. Cada quest ou questão de treino resolvida por um membro vira uma atividade (`GuildActivities`, uma por jogador e origem):
+  - **Desafio do clã**: meta de 5 atividades por membro. Batida, cada participante ganha 30 de ouro.
+  - **Chefe da semana** (`WorldEvents`, 5 chefes em rodízio): 300 de vida por membro. O dano é 10, 20 ou 40 por fácil, médio ou difícil, e o nível × 10 no desafio semanal. Derrotado, cada participante ganha 50 de ouro.
+  - O pagamento sai no fechamento da semana (`WorldEventJob`, `GuildReward`), com aviso no inbox. A tabela `GuildRewards` (jogador, tipo, período) impede pagar duas vezes.
+
+### 4.15 Temporada e torneios
+
+- **Temporada mensal** (`SeasonRules`, sem tabela): um tema por mês, só ambientação, e o modo dos torneios do mês, em rodízio Fit, Fix, Fit, Style. A Arena mostra a temporada atual.
+- **Torneio semanal**, identificado pela sexta-feira (`Tournaments.FridayDate`, único):
+  - **Inscrição**: liga Safira ou acima, com o modo do mês liberado (num mês de Style, só Rubi ou acima). Limite de 8, por ordem de chegada. Abre no domingo, e dá para entrar e sair até sexta às 18h (São Paulo).
+  - **Chave**: eliminação simples com 8 vagas, ordenadas pelo rating do modo (desempate pela inscrição): 1×8, 4×5, 3×6, 2×7. Com 4 a 7 inscritos, as vagas que faltam viram bye para os mais bem colocados. Com menos de 4, o torneio é cancelado e os inscritos recebem aviso.
+  - **Janelas**: quartas na sexta, semifinal no sábado e final no domingo, das 20h às 23h. Cada confronto é um duelo `Tournament` (MD3, sem rating, bits nem ouro).
+  - **Pronto**: os dois clicam entre 20h e 21h, e a partida começa quando o segundo clica. Às 21h, quem clicou vence por W.O. Se nenhum dos dois clicou, os dois saem e o adversário seguinte passa por W.O. Partida já começada nunca leva W.O.
+  - **Partida anulada** (sem vencedor): o par volta para o Pronto, com prazo até as 23h. Sem vencedor às 23h, os dois saem.
+  - **Prêmios em joias**: 1º 50, 2º 25, e 10 para cada semifinalista que perdeu. Se a final não tem vencedor, os finalistas recebem o prêmio de semifinalista. Pagos pelo livro-razão (`TournamentPrize`), com aviso no inbox. A PK (torneio, jogador) em `TournamentPrizes` impede pagar duas vezes.
+  - O `TournamentJob` roda a cada 5 minutos e é idempotente: cria o torneio da semana, fecha as inscrições, aplica W.O., avança a chave e paga. Sem hub próprio: o card da Arena consulta o `GET` a cada 5 s enquanto há Pronto pendente e entra no duelo quando o `matchId` chega.
 
 ## 5. Tempo real
 
@@ -195,7 +256,8 @@ Hubs fora de `/api/v1`, com o JWT em `access_token`. O jogador é identificado p
 |---|---|---|
 | `/hubs/matchmaking` | `EnterQueue(mode)`, `LeaveQueue()` | `QueueStatus`, `MatchFound` |
 | `/hubs/duel` | `JoinMatch`, `Submit`, `SaveDraft`, `RequestSkip`, `AnswerSkip`, `Forfeit`, `SendChat`, `Report` | `RoundStarted`, `ValidationQueued`, `ValidationStarted`, `ValidationResult`, `FixProgress`, `StyleSubmitted`, `StyleEvaluating`, `StyleScores`, `SpectateSnapshot`, `RoundWon`, `SkipRequested`, `SkipAnswered`, `SkipExpired`, `OpponentDisconnected`, `OpponentReconnected`, `ChatMessage`, `MentorMessage`, `MatchEnded` |
-| `/hubs/world` | `JoinRoom(sala, x, y)` (`taberna` ou `casa:<anfitrião>`), `Move(x, y, direção, andando)` (até 10/s), `LeaveRoom()` | `PlayerJoined`, `PlayerMoved`, `PlayerLeft` (só para a sala) |
+| `/hubs/world` | `JoinRoom(sala, x, y)` (`taberna:<tema>` ou `casa:<anfitrião>`), `Move(x, y, direção, andando)` (até 10/s), `SendChat(texto)` (só na Taberna), `LeaveRoom()` | `PlayerJoined`, `PlayerMoved`, `PlayerLeft`, `ChatMessage` (só para a sala) |
+| `/hubs/guild` | `Rejoin()` (depois de entrar numa guilda), `SendChat(texto)` | `ChatMessage` (para o clã), `GuildChanged`, `DuelChallenged`, `DuelStarted` |
 
 - O estado das partidas fica em memória (`MatchRegistry`, uma instância); cada evento importante é gravado no MySQL.
 - Queda: 30 s para voltar; `JoinMatch` devolve o estado e o último rascunho.
@@ -233,6 +295,14 @@ erDiagram
     Items ||--o{ Inventory : ""
     Inventory ||--o| EquippedItems : slot
     Inventory ||--o| PetStates : cuidado
+    Users ||--o{ PlayerTopicStats : "um por assunto"
+    TrainingSessions ||--|{ TrainingSessionItems : questoes
+    Guilds ||--|{ GuildMembers : "até 20"
+    Guilds ||--o{ GuildActivities : semana
+    WorldEvents ||--o{ GuildActivities : "dano no chefe"
+    Tournaments ||--o{ TournamentEntries : "até 8"
+    Tournaments ||--|{ TournamentMatches : chave
+    Tournaments ||--o{ TournamentPrizes : premios
 ```
 
 | Grupo | Tabelas |
@@ -243,7 +313,10 @@ erDiagram
 | Fix e Style | `FixProjects` (9), `FixProjectFiles`, `FixProjectTests`, `FixVariants`, `StyleTemplates` (16, PNG em `mediumblob`) |
 | Prática | `QuestProblems` (13), `QuestProblemTests`, `QuestProblemStarters`, `QuestProblemHints`, `Quests`, `QuestSessions`, `QuestHintUnlocks`, `QuestCompletions`, `Submissions`, `TerminalCommands` |
 | Economia | `LedgerEntries`, `Items`, `Inventory`, `EquippedItems`, `PetStates` |
-| Social | `PlayerStreaks`, `InboxMessages`, `Friendships` |
+| Social | `PlayerStreaks`, `InboxMessages`, `Friendships`, `ChatMessages` |
+| Mestre e Academia | `PlayerTopicStats`, `MentorRecommendations`, `MentorStates`, `FreeTrainingCredits`, `TrainingProblems`, `TrainingProblemTests`, `TrainingSessions`, `TrainingSessionItems` |
+| Guildas | `Guilds`, `GuildMembers`, `GuildInvites`, `GuildActivities`, `GuildRewards`, `WorldEvents` |
+| Torneios | `Tournaments`, `TournamentEntries`, `TournamentMatches`, `TournamentPrizes` |
 | Quartz | `QRTZ_*`, criadas pelo próprio Quartz (`ProvisionSchema`), fora das migrations |
 
 **Garantias**:
@@ -254,6 +327,8 @@ erDiagram
 - Um preço por item (`CHECK`); grupo de até 30 com `Version`.
 - Uma semana por início; uma linha por jogador e semana.
 - Exatamente um desafio por rodada (`CHECK`); uma amizade por par.
+- Uma atividade de guilda por jogador e origem; uma recompensa por jogador, tipo e período; um evento por semana.
+- Um torneio por sexta; uma vaga por (torneio, fase, posição); um prêmio por jogador e torneio; `Version` no torneio e em cada confronto da chave.
 
 **Migrations** (em `backend/`): `dotnet ef migrations add <Nome> --project src/Infrastructure --startup-project src/Api --output-dir Data/Migrations` e `dotnet ef database update --project src/Infrastructure --startup-project src/Api`. Em deploy, o pipeline gera e roda um migration bundle.
 
@@ -273,8 +348,13 @@ Prefixo `/api/v1` (menos `/health`). 🔒 exige `Authorization: Bearer`. Erros e
 | Pets 🔒 | `GET /pets`, `POST /pets/{itemId}/care` (`Feed` ou `Play`) |
 | Inbox 🔒 | `GET /inbox`, `POST /inbox/{id}/read`, `POST /inbox/read-all` |
 | Casa 🔒 | `POST /house/invites` (`{ friendId }`, só amigos aceitos) |
+| Mestre 🔒 | `GET /mentor/today` (conselhos do dia), `POST /mentor/chat` (`{ question }`) |
+| Academia 🔒 | `GET /academy/topics`, `POST /academy/sessions` (assunto, dificuldade e quantidade, ou `freeCreditId`), `GET /academy/sessions/{id}`, `POST /academy/sessions/{id}/items/{ordem}/run` e `/submit`, `GET /stats/me` |
+| Taberna 🔒 | `GET /tavern/rooms`, `GET /tavern/rooms/{tema}/chat` |
+| Guildas 🔒 | `GET /guilds/mine`, `GET /guilds`, `POST /guilds`, `POST /guilds/invites`, `POST /guilds/invites/{id}/accept` e `/decline`, `POST /guilds/leave`, `DELETE /guilds/members/{userId}`, `PUT /guilds/members/{userId}/role`, `GET /guilds/chat`, `POST /guilds/duels`, `POST /guilds/duels/{id}/accept` e `/decline` |
+| Torneios 🔒 | `GET /tournaments` (temporada, torneio em andamento e próximo), `POST` e `DELETE /tournaments/{id}/entry`, `POST /tournaments/matches/{id}/ready` |
 | Amigos 🔒 | `GET /friends`, `POST /friends` (`{ userName }`), `POST /friends/{id}/accept`, `POST /friends/{id}/decline`, `DELETE /friends/{id}` |
-| Dev 🔒 | `POST /dev/leagues/close-week`, `POST /dev/wallet/grant`, `POST /dev/players/league` (só Development e Testing) |
+| Dev 🔒 | `POST /dev/leagues/close-week`, `POST /dev/wallet/grant`, `POST /dev/players/league`, `POST /dev/tournaments/advance` (adianta o relógio do torneio até o próximo marco e roda o job) (só Development e Testing) |
 | Saúde | `GET /health` (API, MySQL e sandbox) |
 
 Swagger em `/swagger`; coleção e ambientes do Postman em `docs/postman/`.
@@ -287,8 +367,13 @@ Swagger em `/swagger`; coleção e ambientes do Postman em `docs/postman/`.
 | `FixVariantJob` | De hora em hora (:00) e ao iniciar | Mantém 3 variantes prontas por projeto do Fix |
 | `StyleReferenceJob` | De hora em hora (:30) e ao iniciar | Renderiza as telas do Style sem imagem |
 | `PetCareReminderJob` | De hora em hora (:15) e ao iniciar | Avisa no inbox quem tem pet triste |
+| `MentorStatsJob` | De hora em hora (:45) e ao iniciar | Recalcula as estatísticas por assunto |
+| `MentorAdviceJob` | Todo dia às 4h | Grava os conselhos do dia |
+| `InactivityReminderJob` | Todo dia às 18h | Lembrete do mestre para quem sumiu há 3 dias |
+| `WorldEventJob` | Domingo 0h05 e ao iniciar | Paga as recompensas da guilda da semana encerrada e cria o chefe da nova |
+| `TournamentJob` | A cada 5 min e ao iniciar | Cria o torneio da semana, fecha inscrições, aplica W.O., avança a chave e paga os prêmios |
 
-Sem o Workers, a partida gera variante e imagem na hora; a virada perdida é feita na próxima execução.
+Sem o Workers, a partida gera variante e imagem na hora, e o mestre grava os conselhos na primeira leitura do dia; a virada perdida é feita na próxima execução.
 
 ## 10. Ambientes e deploy
 
