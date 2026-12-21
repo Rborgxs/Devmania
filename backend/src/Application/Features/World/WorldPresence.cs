@@ -10,11 +10,11 @@ public sealed record TavernPlayerDto(Guid UserId, string DisplayName, double X, 
 
 public sealed record TavernMoveDto(Guid UserId, double X, double Y, string Direction, bool Moving);
 
-public sealed class TavernPresence(GameCalendar calendar)
+// Quem está em cada sala multiplayer do mapa: a Taberna e as casas ("casa:<anfitrião>"). Posições em tiles.
+public sealed class WorldPresence(GameCalendar calendar)
 {
-    // Tamanho de frontend/public/game/maps/taberna.tmj, em tiles.
-    public const double Width = 20;
-    public const double Height = 14;
+    public const string Tavern = "taberna";
+    public const string HousePrefix = "casa:";
     public const int MaxMovesPerSecond = 10;
 
     public static readonly IReadOnlySet<string> Directions = new HashSet<string> { "baixo", "esquerda", "direita", "cima" };
@@ -24,39 +24,61 @@ public sealed class TavernPresence(GameCalendar calendar)
     private readonly ConcurrentDictionary<Guid, Entry> players = new();
     private readonly object sync = new();
 
-    private sealed class Entry(TavernPlayerDto player)
+    private sealed class Entry(string room, TavernPlayerDto player)
     {
+        public string Room { get; set; } = room;
         public TavernPlayerDto Player { get; set; } = player;
         public HashSet<string> Connections { get; } = [];
         public DateTime LastMoveAt { get; set; } = DateTime.MinValue;
     }
 
-    public int Count => players.Count;
+    // Tamanho de cada sala (frontend/public/game/maps/taberna.tmj e casa.tmj), em tiles.
+    public static (double Width, double Height) SizeOf(string room) => room == Tavern ? (20, 14) : (18, 14);
 
-    public (IReadOnlyList<TavernPlayerDto> Others, TavernPlayerDto Me, bool Joined) Join(Guid userId, string connectionId, string displayName,
-        AvatarAppearanceDto appearance, double x, double y)
+    // "taberna" ou "casa:<guid>"; devolve o anfitrião da casa.
+    public static bool TryParse(string? room, out Guid? host)
+    {
+        host = null;
+        if (room == Tavern) return true;
+        if (room is not null && room.StartsWith(HousePrefix, StringComparison.Ordinal) && Guid.TryParse(room[HousePrefix.Length..], out var id))
+        {
+            host = id;
+            return true;
+        }
+        return false;
+    }
+
+    public int Count(string room) => players.Values.Count(e => e.Room == room);
+
+    // Entrar numa sala tira o jogador da anterior (Previous), que precisa saber que ele saiu.
+    public (IReadOnlyList<TavernPlayerDto> Others, TavernPlayerDto Me, bool Joined, string? Previous) Join(
+        string room, Guid userId, string connectionId, string displayName, AvatarAppearanceDto appearance, double x, double y)
     {
         lock (sync)
         {
-            var me = new TavernPlayerDto(userId, displayName, ClampX(x), ClampY(y), "baixo", false, appearance);
-            var joined = !players.TryGetValue(userId, out var entry);
-            if (joined)
+            var me = new TavernPlayerDto(userId, displayName, ClampX(room, x), ClampY(room, y), "baixo", false, appearance);
+            string? previous = null;
+            var joined = true;
+            if (players.TryGetValue(userId, out var entry))
             {
-                entry = new Entry(me);
-                players[userId] = entry;
+                if (entry.Room == room) joined = false;
+                else previous = entry.Room;
+                entry.Room = room;
+                entry.Player = me;
             }
             else
             {
-                entry!.Player = me;
+                entry = new Entry(room, me);
+                players[userId] = entry;
             }
 
             entry.Connections.Add(connectionId);
-            var others = players.Values.Where(e => e.Player.UserId != userId).Select(e => e.Player).OrderBy(p => p.DisplayName).ToList();
-            return (others, me, joined);
+            var others = players.Values.Where(e => e.Room == room && e.Player.UserId != userId).Select(e => e.Player).OrderBy(p => p.DisplayName).ToList();
+            return (others, me, joined, previous);
         }
     }
 
-    public TavernMoveDto? Move(Guid userId, double x, double y, string direction, bool moving)
+    public (string Room, TavernMoveDto Move)? Move(Guid userId, double x, double y, string direction, bool moving)
     {
         if (!Directions.Contains(direction))
         {
@@ -82,12 +104,13 @@ public sealed class TavernPresence(GameCalendar calendar)
             }
 
             entry.LastMoveAt = now;
-            entry.Player = entry.Player with { X = ClampX(x), Y = ClampY(y), Direction = direction, Moving = moving };
-            return new TavernMoveDto(userId, entry.Player.X, entry.Player.Y, direction, moving);
+            entry.Player = entry.Player with { X = ClampX(entry.Room, x), Y = ClampY(entry.Room, y), Direction = direction, Moving = moving };
+            return (entry.Room, new TavernMoveDto(userId, entry.Player.X, entry.Player.Y, direction, moving));
         }
     }
 
-    public Guid? Leave(Guid userId, string connectionId)
+    // Sai quando a última aba do jogador fecha; devolve a sala de onde saiu.
+    public string? Leave(Guid userId, string connectionId)
     {
         lock (sync)
         {
@@ -103,12 +126,10 @@ public sealed class TavernPresence(GameCalendar calendar)
             }
 
             players.TryRemove(userId, out _);
-            return userId;
+            return entry.Room;
         }
     }
 
-    public IReadOnlyList<TavernPlayerDto> All() => players.Values.Select(e => e.Player).ToList();
-
-    private static double ClampX(double x) => Math.Clamp(x, 0, Width - 0.01);
-    private static double ClampY(double y) => Math.Clamp(y, 0, Height - 0.01);
+    private static double ClampX(string room, double x) => Math.Clamp(x, 0, SizeOf(room).Width - 0.01);
+    private static double ClampY(string room, double y) => Math.Clamp(y, 0, SizeOf(room).Height - 0.01);
 }

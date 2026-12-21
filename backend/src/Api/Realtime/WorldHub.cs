@@ -1,38 +1,54 @@
 using DevMania.Api.Security;
+using DevMania.Application.Common;
+using DevMania.Application.Features.Social;
 using DevMania.Application.Features.World;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.SignalR;
 
 namespace DevMania.Api.Realtime;
 
+// Salas multiplayer do mapa: a Taberna e as casas, onde só entram o anfitrião e os amigos dele.
 [Authorize]
-public sealed class WorldHub(TavernPresence tavern, AvatarAppearanceService appearances) : Hub
+public sealed class WorldHub(WorldPresence presence, AvatarAppearanceService appearances, HouseService houses) : Hub
 {
-    public const string TavernGroup = "taberna";
-
     private Guid UserId => Context.User!.GetUserId();
 
-    public async Task<IReadOnlyList<TavernPlayerDto>> JoinTavern(double x, double y)
+    public async Task<IReadOnlyList<TavernPlayerDto>> JoinRoom(string room, double x, double y)
     {
-        var (name, appearance) = await appearances.GetAsync(UserId, Context.ConnectionAborted);
-        var (others, me, joined) = tavern.Join(UserId, Context.ConnectionId, name, appearance, x, y);
-        await Groups.AddToGroupAsync(Context.ConnectionId, TavernGroup);
+        if (!WorldPresence.TryParse(room, out var host))
+        {
+            throw AppException.Validation("invalid_room", "Sala desconhecida.");
+        }
 
+        if (host is { } hostId && !await houses.CanVisitAsync(UserId, hostId, Context.ConnectionAborted))
+        {
+            throw AppException.Conflict("house_not_allowed", "Só os amigos do dono podem entrar nesta casa.");
+        }
+
+        var (name, appearance) = await appearances.GetAsync(UserId, Context.ConnectionAborted);
+        var (others, me, joined, previous) = presence.Join(room, UserId, Context.ConnectionId, name, appearance, x, y);
+        if (previous is not null)
+        {
+            await Groups.RemoveFromGroupAsync(Context.ConnectionId, previous);
+            await Clients.Group(previous).SendAsync("PlayerLeft", new { UserId });
+        }
+
+        await Groups.AddToGroupAsync(Context.ConnectionId, room);
         // Outra aba do mesmo jogador não é uma entrada nova, mas a posição e a aparência podem ter mudado.
-        await Clients.OthersInGroup(TavernGroup).SendAsync(joined ? "PlayerJoined" : "PlayerMoved",
+        await Clients.OthersInGroup(room).SendAsync(joined ? "PlayerJoined" : "PlayerMoved",
             joined ? me : new TavernMoveDto(me.UserId, me.X, me.Y, me.Direction, false));
         return others;
     }
 
     public async Task Move(double x, double y, string direction, bool moving)
     {
-        if (tavern.Move(UserId, x, y, direction, moving) is { } move)
+        if (presence.Move(UserId, x, y, direction, moving) is var (room, move))
         {
-            await Clients.OthersInGroup(TavernGroup).SendAsync("PlayerMoved", move);
+            await Clients.OthersInGroup(room).SendAsync("PlayerMoved", move);
         }
     }
 
-    public Task LeaveTavern() => LeaveAsync();
+    public Task LeaveRoom() => LeaveAsync();
 
     public override async Task OnDisconnectedAsync(Exception? exception)
     {
@@ -42,10 +58,10 @@ public sealed class WorldHub(TavernPresence tavern, AvatarAppearanceService appe
 
     private async Task LeaveAsync()
     {
-        await Groups.RemoveFromGroupAsync(Context.ConnectionId, TavernGroup);
-        if (tavern.Leave(UserId, Context.ConnectionId) is { } left)
+        if (presence.Leave(UserId, Context.ConnectionId) is { } room)
         {
-            await Clients.Group(TavernGroup).SendAsync("PlayerLeft", new { UserId = left });
+            await Groups.RemoveFromGroupAsync(Context.ConnectionId, room);
+            await Clients.Group(room).SendAsync("PlayerLeft", new { UserId });
         }
     }
 }

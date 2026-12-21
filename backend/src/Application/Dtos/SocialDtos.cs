@@ -19,3 +19,9 @@ public sealed record FriendInviteRequest
 {
     public string? UserName { get; init; }
 }
+
+public sealed record HouseInviteRequest
+{
+    [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Escolha o amigo.")]
+    public Guid? FriendId { get; init; }
+}

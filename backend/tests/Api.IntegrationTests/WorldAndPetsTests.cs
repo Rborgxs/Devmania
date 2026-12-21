@@ -73,8 +73,8 @@ public class WorldAndPetsTests(DevManiaApiFactory factory)
         await worldA.StartAsync();
         await worldB.StartAsync();
 
-        var alone = await worldA.InvokeAsync<List<TavernPlayerDto>>("JoinTavern", 3.0, 4.0);
-        var others = await worldB.InvokeAsync<List<TavernPlayerDto>>("JoinTavern", 8.0, 6.0);
+        var alone = await worldA.InvokeAsync<List<TavernPlayerDto>>("JoinRoom", "taberna", 3.0, 4.0);
+        var others = await worldB.InvokeAsync<List<TavernPlayerDto>>("JoinRoom", "taberna", 8.0, 6.0);
 
         Assert.DoesNotContain(alone, p => p.UserId == b.UserId);
         Assert.Contains(others, p => p.UserId == a.UserId && p.X == 3.0 && p.Y == 4.0);

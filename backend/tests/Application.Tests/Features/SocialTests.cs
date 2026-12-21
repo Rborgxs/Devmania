@@ -169,6 +169,25 @@ public sealed class InboxAndFriendsTests
     }
 
     [Fact]
+    public async Task HouseInvite_OnlyForFriends_AndOnlyFriendsCanVisit()
+    {
+        var houses = new HouseService(social, players, unitOfWork, new GameCalendar(time));
+        Assert.Equal("not_friends", (await Assert.ThrowsAsync<AppException>(() => houses.InviteAsync(arthur, lancelot, CancellationToken.None))).Code);
+        Assert.False(await houses.CanVisitAsync(lancelot, arthur, CancellationToken.None));
+
+        await friends.InviteAsync(arthur, "lancelot", CancellationToken.None);
+        Assert.False(await houses.CanVisitAsync(lancelot, arthur, CancellationToken.None));
+        await friends.AcceptAsync(lancelot, social.Friendships.Single().Id, CancellationToken.None);
+
+        await houses.InviteAsync(arthur, lancelot, CancellationToken.None);
+        var message = social.Messages.Single(m => m.Kind == InboxKind.HouseInvite);
+        Assert.Equal((lancelot, (Guid?)arthur), (message.UserId, message.RefId));
+        Assert.Contains("Arthur", message.Title);
+        Assert.True(await houses.CanVisitAsync(lancelot, arthur, CancellationToken.None));
+        Assert.True(await houses.CanVisitAsync(arthur, arthur, CancellationToken.None));
+    }
+
+    [Fact]
     public async Task PetReminder_OnlyForSadPets_OncePerDay()
     {
         shop.Add(PetState.Adopt(arthur, 19, Start.UtcDateTime));

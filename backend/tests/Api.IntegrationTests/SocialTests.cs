@@ -4,7 +4,12 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using DevMania.Api.IntegrationTests.Infrastructure;
 using DevMania.Application.Dtos;
+using DevMania.Application.Features.World;
 using DevMania.Domain.Enums;
+using Microsoft.AspNetCore.Http.Connections;
+using Microsoft.AspNetCore.SignalR;
+using Microsoft.AspNetCore.SignalR.Client;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace DevMania.Api.IntegrationTests;
 
@@ -16,7 +21,7 @@ public class SocialTests(DevManiaApiFactory factory)
         Converters = { new JsonStringEnumConverter() }
     };
 
-    private sealed record Player(Guid UserId, string UserName, HttpClient Client);
+    private sealed record Player(Guid UserId, string UserName, string Token, HttpClient Client);
 
     [MySqlFact]
     public async Task NewPlayer_HasTheWelcome_AndAStreakOfZero()
@@ -65,6 +70,48 @@ public class SocialTests(DevManiaApiFactory factory)
         Assert.Empty((await b.Client.GetFromJsonAsync<FriendsDto>("/api/v1/friends", Json))!.Friends);
     }
 
+    [MySqlFact]
+    public async Task HouseInvite_GoesToTheInbox_AndOnlyFriendsEnterTheHouse()
+    {
+        var host = await NewPlayerAsync();
+        var friend = await NewPlayerAsync();
+        var stranger = await NewPlayerAsync();
+
+        var early = await host.Client.PostAsJsonAsync("/api/v1/house/invites", new { friendId = friend.UserId });
+        Assert.Equal(HttpStatusCode.Conflict, early.StatusCode);
+
+        var sent = await host.Client.PostAsJsonAsync("/api/v1/friends", new { userName = friend.UserName });
+        var invite = Assert.Single((await sent.Content.ReadFromJsonAsync<FriendsDto>(Json))!.Outgoing);
+        (await friend.Client.PostAsync($"/api/v1/friends/{invite.FriendshipId}/accept", null)).EnsureSuccessStatusCode();
+
+        var house = await host.Client.PostAsJsonAsync("/api/v1/house/invites", new { friendId = friend.UserId });
+        Assert.Equal(HttpStatusCode.NoContent, house.StatusCode);
+        var inbox = (await friend.Client.GetFromJsonAsync<InboxDto>("/api/v1/inbox", Json))!;
+        Assert.Contains(inbox.Messages, m => m.Kind == InboxKind.HouseInvite && m.RefId == host.UserId);
+
+        var room = $"casa:{host.UserId}";
+        await using var hostHub = Connect(host.Token);
+        await using var friendHub = Connect(friend.Token);
+        await using var strangerHub = Connect(stranger.Token);
+        await Task.WhenAll(hostHub.StartAsync(), friendHub.StartAsync(), strangerHub.StartAsync());
+
+        Assert.Empty(await hostHub.InvokeAsync<List<TavernPlayerDto>>("JoinRoom", room, 14.0, 10.0));
+        var others = await friendHub.InvokeAsync<List<TavernPlayerDto>>("JoinRoom", room, 14.0, 11.0);
+        Assert.Equal(host.UserId, Assert.Single(others).UserId);
+        await Assert.ThrowsAsync<HubException>(() => strangerHub.InvokeAsync<List<TavernPlayerDto>>("JoinRoom", room, 14.0, 11.0));
+    }
+
+    private HubConnection Connect(string token) =>
+        new HubConnectionBuilder()
+            .WithUrl(new Uri(factory.Server.BaseAddress, "/hubs/world"), options =>
+            {
+                options.HttpMessageHandlerFactory = _ => factory.Server.CreateHandler();
+                options.Transports = HttpTransportType.LongPolling;
+                options.AccessTokenProvider = () => Task.FromResult<string?>(token);
+            })
+            .AddJsonProtocol(options => options.PayloadSerializerOptions.Converters.Add(new JsonStringEnumConverter()))
+            .Build();
+
     private async Task<Player> NewPlayerAsync()
     {
         var client = factory.CreateClient();
@@ -83,6 +130,6 @@ public class SocialTests(DevManiaApiFactory factory)
 
         var auth = (await register.Content.ReadFromJsonAsync<AuthResponse>(Json))!;
         client.DefaultRequestHeaders.Authorization = new("Bearer", auth.AccessToken);
-        return new Player(auth.Player.UserId, userName, client);
+        return new Player(auth.Player.UserId, userName, auth.AccessToken, client);
     }
 }

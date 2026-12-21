@@ -55,6 +55,7 @@ public static class DependencyInjection
         services.AddScoped<InboxService>();
         services.AddScoped<FriendService>();
         services.AddScoped<PetCareReminderService>();
+        services.AddScoped<HouseService>();
 
         return services;
     }
@@ -62,7 +63,7 @@ public static class DependencyInjection
     public static IServiceCollection AddLiveDuels(this IServiceCollection services)
     {
         // Taberna: presença em memória, como as partidas.
-        services.AddSingleton<TavernPresence>();
+        services.AddSingleton<WorldPresence>();
 
         services.AddSingleton<MatchRegistry>();
         services.AddSingleton<MatchmakingQueue>();

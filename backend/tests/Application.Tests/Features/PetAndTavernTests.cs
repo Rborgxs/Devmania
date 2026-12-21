@@ -118,68 +118,78 @@ public sealed class PetServiceTests
     }
 }
 
-public sealed class TavernPresenceTests
+public sealed class WorldPresenceTests
 {
+    private const string Tavern = WorldPresence.Tavern;
     private static readonly AvatarAppearanceDto Look = new("orc-2", "ovelha", false);
     private readonly FakeTimeProvider time = new(new DateTimeOffset(2026, 12, 17, 15, 0, 0, TimeSpan.Zero));
-    private readonly TavernPresence tavern;
+    private readonly WorldPresence presence;
     private readonly Guid a = Guid.NewGuid(), b = Guid.NewGuid();
 
-    public TavernPresenceTests() => tavern = new TavernPresence(new GameCalendar(time));
+    public WorldPresenceTests() => presence = new WorldPresence(new GameCalendar(time));
 
     [Fact]
-    public void Join_ReturnsWhoIsAlreadyThere()
+    public void Join_ReturnsWhoIsAlreadyInTheSameRoom()
     {
-        var first = tavern.Join(a, "c1", "Arthur", Look, 3, 4);
-        var second = tavern.Join(b, "c2", "Morgana", Look, 5, 6);
-
+        var first = presence.Join(Tavern, a, "c1", "Arthur", Look, 3, 4);
+        var other = presence.Join($"casa:{a}", b, "c2", "Morgana", Look, 5, 6);
         Assert.Empty(first.Others);
-        Assert.True(second.Joined);
+        Assert.Empty(other.Others);
+
+        var second = presence.Join(Tavern, b, "c2", "Morgana", Look, 5, 6);
+        Assert.Equal($"casa:{a}", second.Previous);
         Assert.Equal(a, Assert.Single(second.Others).UserId);
     }
 
     [Fact]
-    public void Position_IsKeptInsideTheMap()
+    public void Position_IsKeptInsideTheRoom()
     {
-        var (_, me, _) = tavern.Join(a, "c1", "Arthur", Look, -5, 99);
-        Assert.Equal((0, TavernPresence.Height - 0.01), (me.X, me.Y));
+        var (_, me, _, _) = presence.Join(Tavern, a, "c1", "Arthur", Look, -5, 99);
+        Assert.Equal((0, WorldPresence.SizeOf(Tavern).Height - 0.01), (me.X, me.Y));
 
         time.Advance(TimeSpan.FromSeconds(1));
-        var move = tavern.Move(a, 50, -3, "cima", true)!;
-        Assert.Equal((TavernPresence.Width - 0.01, 0), (move.X, move.Y));
+        var (room, move) = presence.Move(a, 50, -3, "cima", true)!.Value;
+        Assert.Equal((Tavern, WorldPresence.SizeOf(Tavern).Width - 0.01, 0.0), (room, move.X, move.Y));
     }
 
     [Fact]
     public void AtMostTenMovesPerSecond()
     {
-        tavern.Join(a, "c1", "Arthur", Look, 3, 4);
+        presence.Join(Tavern, a, "c1", "Arthur", Look, 3, 4);
 
-        Assert.NotNull(tavern.Move(a, 3.1, 4, "baixo", true));
-        Assert.Null(tavern.Move(a, 3.2, 4, "baixo", true));
+        Assert.NotNull(presence.Move(a, 3.1, 4, "baixo", true));
+        Assert.Null(presence.Move(a, 3.2, 4, "baixo", true));
 
         time.Advance(TimeSpan.FromMilliseconds(100));
-        Assert.NotNull(tavern.Move(a, 3.3, 4, "baixo", true));
+        Assert.NotNull(presence.Move(a, 3.3, 4, "baixo", true));
     }
 
     [Fact]
     public void InvalidDirection_IsRefused()
     {
-        tavern.Join(a, "c1", "Arthur", Look, 3, 4);
-        Assert.Throws<AppException>(() => tavern.Move(a, 3, 4, "N", true));
+        presence.Join(Tavern, a, "c1", "Arthur", Look, 3, 4);
+        Assert.Throws<AppException>(() => presence.Move(a, 3, 4, "N", true));
     }
 
     [Fact]
     public void LeavesOnlyWhenTheLastTabCloses()
     {
-        tavern.Join(a, "c1", "Arthur", Look, 3, 4);
-        var again = tavern.Join(a, "c2", "Arthur", Look, 3, 4);
+        presence.Join(Tavern, a, "c1", "Arthur", Look, 3, 4);
+        var again = presence.Join(Tavern, a, "c2", "Arthur", Look, 3, 4);
         Assert.False(again.Joined);
 
-        Assert.Null(tavern.Leave(a, "c1"));
-        Assert.Equal(a, tavern.Leave(a, "c2"));
-        Assert.Equal(0, tavern.Count);
+        Assert.Null(presence.Leave(a, "c1"));
+        Assert.Equal(Tavern, presence.Leave(a, "c2"));
+        Assert.Equal(0, presence.Count(Tavern));
     }
 
     [Fact]
-    public void MovingOutsideTheTavern_IsIgnored() => Assert.Null(tavern.Move(a, 1, 1, "baixo", false));
+    public void MovingOutsideAnyRoom_IsIgnored() => Assert.Null(presence.Move(a, 1, 1, "baixo", false));
+
+    [Theory]
+    [InlineData("taberna", true)]
+    [InlineData("casa:6f9619ff-8b86-d011-b42d-00cf4fc964ff", true)]
+    [InlineData("casa:x", false)]
+    [InlineData("mundo", false)]
+    public void Rooms_AreTheTavernOrAHouse(string room, bool valid) => Assert.Equal(valid, WorldPresence.TryParse(room, out _));
 }
