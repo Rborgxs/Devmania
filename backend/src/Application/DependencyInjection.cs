@@ -1,9 +1,12 @@
 ﻿using DevMania.Application.Common;
 using DevMania.Application.Features.Auth;
-using DevMania.Application.Features.Duels;
-using DevMania.Application.Features.Fix;
+using DevMania.Application.Features.Duels;
+
+using DevMania.Application.Features.Fix;
+
 using DevMania.Application.Features.Style;
 using DevMania.Application.Features.Leagues;
+using DevMania.Application.Features.Mentor;
 using DevMania.Application.Features.Pets;
 using DevMania.Application.Features.World;
 using DevMania.Application.Features.Players;
@@ -56,6 +59,9 @@ public static class DependencyInjection
         services.AddScoped<FriendService>();
         services.AddScoped<PetCareReminderService>();
         services.AddScoped<HouseService>();
+
+        // Mestre por regras.
+        services.AddScoped<MentorService>();
 
         return services;
     }

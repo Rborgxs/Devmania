@@ -1,6 +1,8 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { PracticeApi } from '../../../../core/api/practice-api';
+import { MentorApi } from '../../../../core/api/mentor-api';
+import { MentorToday } from '../../../../core/api/mentor.models';
 import { Difficulty, QuestSummary, TodayResponse, WeekDay, WeekDayStatus } from '../../../../core/api/api.models';
 import { toApiError } from '../../../../core/api/api-error';
 import { AuthService } from '../../../../services/auth';
@@ -42,6 +44,7 @@ const STATUS_LABEL: Record<WeekDayStatus, string> = {
 export class Masmorra implements OnInit {
   private readonly practice = inject(PracticeApi);
   private readonly auth = inject(AuthService);
+  private readonly mentor = inject(MentorApi);
 
   readonly weeklyImage = '/assets/backgrounds/bg_desafio.jpeg';
 
@@ -62,6 +65,11 @@ export class Masmorra implements OnInit {
   readonly masterAvatar = computed(() => masterProfileSrc(this.auth.player()?.master?.imageUrl));
   readonly masterName = computed(() => this.auth.player()?.master?.name ?? 'Mestre');
 
+  // Conselhos do dia, montados pelo servidor a partir das estatísticas por assunto.
+  readonly mentorToday = signal<MentorToday | null>(null);
+  readonly advice = computed(() => this.mentorToday()?.advice ?? []);
+  readonly freeTrainings = computed(() => this.mentorToday()?.freeTrainings ?? 0);
+
   readonly masterMessage = computed(() => {
     const pending = this.dailyQuests().find(q => !q.completed);
     if (!pending) {
@@ -72,6 +80,19 @@ export class Masmorra implements OnInit {
 
   ngOnInit(): void {
     this.load();
+    this.mentor.today().subscribe({
+      next: today => this.mentorToday.set(today),
+      error: () => this.mentorToday.set(null)
+    });
+  }
+
+  linkPath(link: string): string {
+    return link.split('?')[0];
+  }
+
+  linkQuery(link: string): Record<string, string> {
+    const query = link.split('?')[1];
+    return query ? Object.fromEntries(new URLSearchParams(query)) : {};
   }
 
   load(): void {

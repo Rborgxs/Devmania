@@ -25,6 +25,7 @@ public class PracticeServiceTests
     private readonly InMemoryLedger ledger = new();
     private readonly ScriptedSandbox sandbox = new();
     private readonly InMemorySocial social = new();
+    private readonly InMemoryMentor mentor = new();
     private readonly FakeUnitOfWork unitOfWork = new();
     private readonly FixedRandom random = new(value: 0.0);
     private readonly PracticeService practice;
@@ -35,7 +36,7 @@ public class PracticeServiceTests
         var calendar = new GameCalendar(time);
         var scheduler = new QuestScheduler(quests, unitOfWork, NullLogger<QuestScheduler>.Instance);
         practice = new PracticeService(scheduler, quests, progress, submissions, players, ledger, sandbox, unitOfWork,
-            random, calendar, new StreakService(social, players, ledger, calendar), NullLogger<PracticeService>.Instance);
+            random, calendar, new StreakService(social, players, ledger, calendar), mentor, NullLogger<PracticeService>.Instance);
 
         quests.Problems.AddRange(
         [

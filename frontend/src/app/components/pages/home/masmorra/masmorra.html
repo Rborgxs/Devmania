@@ -9,6 +9,24 @@
       <img class="master-card__avatar" [src]="masterAvatar()" [alt]="masterName()">
       <div class="master-card__body">
         <p class="master-card__message">{{ masterMessage() }}</p>
+        @if (advice().length > 0) {
+          <ul class="master-card__advice">
+            @for (item of advice(); track $index) {
+              <li class="master-card__advice-item">
+                {{ item.text }}
+                @if (item.link; as link) {
+                  <a class="master-card__advice-link" [routerLink]="linkPath(link)" [queryParams]="linkQuery(link)">Ir</a>
+                }
+              </li>
+            }
+          </ul>
+        }
+        @if (freeTrainings() > 0) {
+          <p class="master-card__free">
+            Você tem {{ freeTrainings() }} treino(s) grátis pela conta do mestre.
+            <a class="master-card__advice-link" routerLink="/academia">Usar na Academia</a>
+          </p>
+        }
         <button class="master-card__hide" type="button" (click)="hideMasterCard()" aria-label="Ocultar mestre" title="Ocultar">
           <span class="master-card__hide-icon">✕</span>
         </button>

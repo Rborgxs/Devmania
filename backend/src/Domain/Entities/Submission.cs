@@ -11,7 +11,7 @@ public class Submission
     }
 
     public Submission(Guid id, Guid userId, int? questId, SubmissionKind kind, string code, ProgrammingLanguage language,
-        int passedTests, int totalTests, ErrorType errorType, long durationMs, DateTime createdAt, Guid? matchId = null)
+        int passedTests, int totalTests, ErrorType errorType, long durationMs, DateTime createdAt, Guid? matchId = null, Topic? topic = null, int? trainingProblemId = null)
     {
         Id = id;
         UserId = userId;
@@ -25,6 +25,8 @@ public class Submission
         ErrorType = errorType;
         DurationMs = durationMs;
         CreatedAt = createdAt;
+        Topic = topic;
+        TrainingProblemId = trainingProblemId;
     }
 
     public Guid Id { get; private set; }
@@ -32,6 +34,12 @@ public class Submission
     public int? QuestId { get; private set; }
 
     public Guid? MatchId { get; private set; }
+
+    // Treino da Academia.
+    public int? TrainingProblemId { get; private set; }
+
+    // Assunto do problema (Prática e Academia), para as estatísticas do mestre.
+    public Topic? Topic { get; private set; }
     public SubmissionKind Kind { get; private set; }
     public string Code { get; private set; } = string.Empty;
     public ProgrammingLanguage Language { get; private set; }

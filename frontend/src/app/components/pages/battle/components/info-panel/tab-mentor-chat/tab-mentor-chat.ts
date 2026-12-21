@@ -1,34 +1,41 @@
 import { Component, inject, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { MentorApi } from '../../../../../../core/api/mentor-api';
+import { MENTOR_QUESTIONS, MentorQuestion } from '../../../../../../core/api/mentor.models';
+import { toApiError } from '../../../../../../core/api/api-error';
 import { BattleStateService } from '../../../../../../services/battle-state';
 import { WalletService } from '../../../../../../services/wallet';
 
 @Component({
   selector: 'app-tab-mentor-chat',
   standalone: true,
-  imports: [FormsModule],
   templateUrl: './tab-mentor-chat.html',
   styleUrl: './tab-mentor-chat.css'
 })
 export class TabMentorChat {
   battleState = inject(BattleStateService);
   readonly wallet = inject(WalletService);
-  draft = signal('');
+  private readonly mentor = inject(MentorApi);
 
-  sendMessage(): void {
-    const text = this.draft().trim();
-    if (!text) {
+  readonly questions = MENTOR_QUESTIONS;
+  readonly asking = signal(false);
+
+  // Chat sem IA: o jogador escolhe uma pergunta pronta e o servidor responde pelo último envio.
+  ask(question: MentorQuestion, label: string): void {
+    if (this.asking()) {
       return;
     }
-    const timestamp = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-    this.battleState.addChatMessage({ id: crypto.randomUUID(), sender: 'user', text, timestamp });
-    this.battleState.addChatMessage({
-      id: crypto.randomUUID(),
-      sender: 'mentor',
-      text: 'Ainda não sei responder perguntas livres. Por enquanto, posso ajudar com as dicas abaixo.',
-      timestamp
+    this.say('user', label);
+    this.asking.set(true);
+    this.mentor.ask(question, { questId: this.battleState.quest()?.id }).subscribe({
+      next: answer => {
+        this.say('mentor', answer.text);
+        this.asking.set(false);
+      },
+      error: err => {
+        this.say('mentor', toApiError(err).message);
+        this.asking.set(false);
+      }
     });
-    this.draft.set('');
   }
 
   nextHintOrder(): number {
@@ -37,5 +44,10 @@ export class TabMentorChat {
 
   buyHint(order: number): void {
     this.battleState.unlockHint(order);
+  }
+
+  private say(sender: 'user' | 'mentor', text: string): void {
+    const timestamp = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    this.battleState.addChatMessage({ id: crypto.randomUUID(), sender, text, timestamp });
   }
 }

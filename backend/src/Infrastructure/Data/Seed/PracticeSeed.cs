@@ -30,6 +30,7 @@ public static class PracticeSeed
         Difficulty? Difficulty,
         int? WeeklyLevel,
         string Title,
+        Topic Topic,
         string Description,
         List<string> Rules,
         List<string> Restrictions,
@@ -54,7 +55,7 @@ public static class PracticeSeed
         foreach (var p in file.Problems)
         {
             data.Problems.Add(new QuestProblem(p.Id, p.Title, p.Description, p.Kind, p.Difficulty, p.WeeklyLevel,
-                p.Rules, p.Restrictions, p.Examples, ReviewStatus.Approved));
+                p.Rules, p.Restrictions, p.Examples, ReviewStatus.Approved, p.Topic));
 
             for (var i = 0; i < p.Tests.Count; i++)
             {

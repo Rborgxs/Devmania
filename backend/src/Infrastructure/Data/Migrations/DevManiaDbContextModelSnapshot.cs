@@ -11514,6 +11514,9 @@ namespace DevMania.Infrastructure.Data.Migrations
                         .HasMaxLength(120)
                         .HasColumnType("varchar(120)");
 
+                    b.Property<int>("Topic")
+                        .HasColumnType("int");
+
                     b.Property<int?>("WeeklyLevel")
                         .HasColumnType("int");
 
@@ -11539,7 +11542,8 @@ namespace DevMania.Infrastructure.Data.Migrations
                             Restrictions = "[\"1 \\u003C= firstName.length \\u003C= 50\",\"1 \\u003C= lastName.length \\u003C= 50\",\"As partes de um nome s\\u00E3o separadas por um \\u00FAnico espa\\u00E7o.\"]",
                             ReviewStatus = 1,
                             Rules = "[\"Cada parte do nome come\\u00E7a com letra mai\\u00FAscula e o resto fica em min\\u00FAsculas.\",\"Nome e sobrenome s\\u00E3o unidos por um espa\\u00E7o.\"]",
-                            Title = "O Mensageiro do Rei"
+                            Title = "O Mensageiro do Rei",
+                            Topic = 2
                         },
                         new
                         {
@@ -11551,7 +11555,8 @@ namespace DevMania.Infrastructure.Data.Migrations
                             Restrictions = "[\"0 \\u003C= coins.length \\u003C= 1000\",\"-1000 \\u003C= coins[i] \\u003C= 1000\"]",
                             ReviewStatus = 1,
                             Rules = "[\"Valores negativos e zero n\\u00E3o entram na soma.\",\"Lista vazia tem total zero.\"]",
-                            Title = "Contagem do Tesouro"
+                            Title = "Contagem do Tesouro",
+                            Topic = 1
                         },
                         new
                         {
@@ -11563,7 +11568,8 @@ namespace DevMania.Infrastructure.Data.Migrations
                             Restrictions = "[\"0 \\u003C= runes.length \\u003C= 10000\",\"Cada runa \\u00E9 uma palavra em min\\u00FAsculas.\"]",
                             ReviewStatus = 1,
                             Rules = "[\"Vale a runa cuja segunda apari\\u00E7\\u00E3o vem primeiro na sequ\\u00EAncia.\",\"Se nenhuma runa se repete, retorne null (None em Python).\"]",
-                            Title = "Runas Repetidas"
+                            Title = "Runas Repetidas",
+                            Topic = 3
                         },
                         new
                         {
@@ -11575,7 +11581,8 @@ namespace DevMania.Infrastructure.Data.Migrations
                             Restrictions = "[\"0 \\u003C= text.length \\u003C= 10000\",\"O texto n\\u00E3o tem acentos.\"]",
                             ReviewStatus = 1,
                             Rules = "[\"Considere apenas letras e n\\u00FAmeros.\",\"Mai\\u00FAsculas e min\\u00FAsculas s\\u00E3o iguais.\",\"Texto vazio \\u00E9 pal\\u00EDndromo.\"]",
-                            Title = "Palíndromo Arcano"
+                            Title = "Palíndromo Arcano",
+                            Topic = 2
                         },
                         new
                         {
@@ -11587,7 +11594,8 @@ namespace DevMania.Infrastructure.Data.Migrations
                             Restrictions = "[\"0 \\u003C= shifts.length \\u003C= 10000\",\"shifts[i] = [inicio, fim], com inicio \\u003C= fim\"]",
                             ReviewStatus = 1,
                             Rules = "[\"Turnos que se sobrep\\u00F5em viram um s\\u00F3 bloco.\",\"Turnos que se tocam (um termina quando o outro come\\u00E7a) tamb\\u00E9m se juntam.\",\"O resultado vem ordenado pelo in\\u00EDcio.\"]",
-                            Title = "A Guarda Noturna"
+                            Title = "A Guarda Noturna",
+                            Topic = 1
                         },
                         new
                         {
@@ -11599,7 +11607,8 @@ namespace DevMania.Infrastructure.Data.Migrations
                             Restrictions = "[\"1 \\u003C= grid.length \\u003C= 100\",\"1 \\u003C= grid[i].length \\u003C= 100\",\"Todas as linhas t\\u00EAm o mesmo tamanho.\"]",
                             ReviewStatus = 1,
                             Rules = "[\"Cada passo move uma casa na horizontal ou na vertical.\",\"N\\u00E3o d\\u00E1 para atravessar paredes nem sair da grade.\",\"Se o in\\u00EDcio ou o fim for parede, n\\u00E3o h\\u00E1 caminho.\"]",
-                            Title = "O Caminho do Cavaleiro"
+                            Title = "O Caminho do Cavaleiro",
+                            Topic = 4
                         },
                         new
                         {
@@ -11611,6 +11620,7 @@ namespace DevMania.Infrastructure.Data.Migrations
                             ReviewStatus = 1,
                             Rules = "[\"Vogais s\\u00E3o a, e, i, o, u, mai\\u00FAsculas ou min\\u00FAsculas.\",\"Outros caracteres n\\u00E3o contam.\"]",
                             Title = "Contagem de Vogais",
+                            Topic = 2,
                             WeeklyLevel = 1
                         },
                         new
@@ -11623,6 +11633,7 @@ namespace DevMania.Infrastructure.Data.Migrations
                             ReviewStatus = 1,
                             Rules = "[\"Palavras s\\u00E3o separadas por um ou mais espa\\u00E7os.\",\"O resultado tem as palavras em ordem inversa, separadas por um \\u00FAnico espa\\u00E7o, sem espa\\u00E7os nas pontas.\"]",
                             Title = "Pergaminho Invertido",
+                            Topic = 2,
                             WeeklyLevel = 2
                         },
                         new
@@ -11635,6 +11646,7 @@ namespace DevMania.Infrastructure.Data.Migrations
                             ReviewStatus = 1,
                             Rules = "[\"Some os d\\u00EDgitos do n\\u00FAmero; se o resultado tiver mais de um d\\u00EDgito, repita.\",\"A raiz digital de 0 \\u00E9 0.\"]",
                             Title = "Raiz Mágica",
+                            Topic = 6,
                             WeeklyLevel = 3
                         },
                         new
@@ -11647,6 +11659,7 @@ namespace DevMania.Infrastructure.Data.Migrations
                             ReviewStatus = 1,
                             Rules = "[\"Cada s\\u00EDmbolo de abertura precisa de um fechamento do mesmo tipo.\",\"Os pares n\\u00E3o podem se cruzar: \\u0022([)]\\u0022 n\\u00E3o vale.\",\"Outros caracteres s\\u00E3o ignorados.\"]",
                             Title = "Selos Equilibrados",
+                            Topic = 4,
                             WeeklyLevel = 4
                         },
                         new
@@ -11659,6 +11672,7 @@ namespace DevMania.Infrastructure.Data.Migrations
                             ReviewStatus = 1,
                             Rules = "[\"Palavras s\\u00E3o sequ\\u00EAncias de letras de a a z; qualquer outro caractere separa palavras.\",\"Mai\\u00FAsculas e min\\u00FAsculas s\\u00E3o a mesma palavra, e o resultado vem em min\\u00FAsculas.\",\"Em empate de frequ\\u00EAncia, a ordem \\u00E9 alfab\\u00E9tica.\",\"Se houver menos de k palavras diferentes, retorne todas.\"]",
                             Title = "Palavras do Bardo",
+                            Topic = 3,
                             WeeklyLevel = 5
                         },
                         new
@@ -11671,6 +11685,7 @@ namespace DevMania.Infrastructure.Data.Migrations
                             ReviewStatus = 1,
                             Rules = "[\"Cada valor de moeda pode ser usado quantas vezes quiser.\",\"Troco 0 usa 0 moedas.\",\"Se nenhuma combina\\u00E7\\u00E3o fecha o valor, retorne -1.\"]",
                             Title = "Moedas do Mercador",
+                            Topic = 5,
                             WeeklyLevel = 6
                         },
                         new
@@ -11683,6 +11698,7 @@ namespace DevMania.Infrastructure.Data.Migrations
                             ReviewStatus = 1,
                             Rules = "[\"A \\u00E1gua sobre uma torre sobe at\\u00E9 a menor entre a torre mais alta \\u00E0 esquerda e a mais alta \\u00E0 direita.\",\"N\\u00E3o acumula \\u00E1gua nas pontas.\"]",
                             Title = "A Muralha e a Chuva",
+                            Topic = 1,
                             WeeklyLevel = 7
                         });
                 });
@@ -13287,7 +13303,13 @@ namespace DevMania.Infrastructure.Data.Migrations
                     b.Property<int?>("QuestId")
                         .HasColumnType("int");
 
+                    b.Property<int?>("Topic")
+                        .HasColumnType("int");
+
                     b.Property<int>("TotalTests")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("TrainingProblemId")
                         .HasColumnType("int");
 
                     b.Property<Guid>("UserId")
@@ -13298,6 +13320,8 @@ namespace DevMania.Infrastructure.Data.Migrations
                     b.HasIndex("MatchId");
 
                     b.HasIndex("QuestId");
+
+                    b.HasIndex("Kind", "CreatedAt");
 
                     b.HasIndex("UserId", "CreatedAt");
 
@@ -13401,6 +13425,132 @@ namespace DevMania.Infrastructure.Data.Migrations
                             Command = "pwd",
                             MatchPrefix = false,
                             Response = "/home/aventureiro/quest"
+                        });
+                });
+
+            modelBuilder.Entity("DevMania.Domain.Mentor.FreeTrainingCredit", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("char(36)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("Difficulty")
+                        .HasColumnType("int");
+
+                    b.Property<int>("QuestId")
+                        .HasColumnType("int");
+
+                    b.Property<Guid?>("SessionId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<DateTime?>("UsedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("char(36)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("QuestId");
+
+                    b.HasIndex("UserId", "QuestId")
+                        .IsUnique();
+
+                    b.ToTable("FreeTrainingCredits", (string)null);
+                });
+
+            modelBuilder.Entity("DevMania.Domain.Mentor.MentorRecommendation", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<DateTime>("Date")
+                        .HasColumnType("date");
+
+                    b.Property<int>("Order")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("Kind")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Link")
+                        .HasMaxLength(120)
+                        .HasColumnType("varchar(120)");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)");
+
+                    b.Property<int?>("Topic")
+                        .HasColumnType("int");
+
+                    b.HasKey("UserId", "Date", "Order");
+
+                    b.ToTable("MentorRecommendations", (string)null);
+                });
+
+            modelBuilder.Entity("DevMania.Domain.Mentor.MentorState", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<DateTime?>("LastReminderAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<DateTime?>("StatsComputedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.HasKey("UserId");
+
+                    b.ToTable("MentorStates", (string)null);
+                });
+
+            modelBuilder.Entity("DevMania.Domain.Mentor.PlayerTopicStat", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<int>("Topic")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Attempts")
+                        .HasColumnType("int");
+
+                    b.Property<long>("AvgDurationMs")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("LastPracticedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("RuntimeErrors")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Successes")
+                        .HasColumnType("int");
+
+                    b.Property<int>("SyntaxErrors")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TimeoutErrors")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("WrongAnswers")
+                        .HasColumnType("int");
+
+                    b.HasKey("UserId", "Topic");
+
+                    b.ToTable("PlayerTopicStats", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_PlayerTopicStats_Successes", "`Successes` >= 0 AND `Successes` <= `Attempts`");
                         });
                 });
 
@@ -13969,6 +14119,48 @@ namespace DevMania.Infrastructure.Data.Migrations
                         .HasForeignKey("QuestId")
                         .OnDelete(DeleteBehavior.Restrict);
 
+                    b.HasOne("DevMania.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("DevMania.Domain.Mentor.FreeTrainingCredit", b =>
+                {
+                    b.HasOne("DevMania.Domain.Entities.Quest", null)
+                        .WithMany()
+                        .HasForeignKey("QuestId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("DevMania.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("DevMania.Domain.Mentor.MentorRecommendation", b =>
+                {
+                    b.HasOne("DevMania.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("DevMania.Domain.Mentor.MentorState", b =>
+                {
+                    b.HasOne("DevMania.Infrastructure.Identity.ApplicationUser", null)
+                        .WithOne()
+                        .HasForeignKey("DevMania.Domain.Mentor.MentorState", "UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("DevMania.Domain.Mentor.PlayerTopicStat", b =>
+                {
                     b.HasOne("DevMania.Infrastructure.Identity.ApplicationUser", null)
                         .WithMany()
                         .HasForeignKey("UserId")

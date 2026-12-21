@@ -5,6 +5,7 @@
       "kind": "Daily",
       "difficulty": "Easy",
       "title": "O Mensageiro do Rei",
+      "topic": "Strings",
       "description": "O Rei precisa enviar mensagens urgentes ao reino. Crie uma função que formate nomes para os pergaminhos reais, capitalizando cada parte do nome e do sobrenome.",
       "rules": [
         "Cada parte do nome começa com letra maiúscula e o resto fica em minúsculas.",
@@ -44,6 +45,7 @@
       "kind": "Daily",
       "difficulty": "Easy",
       "title": "Contagem do Tesouro",
+      "topic": "Arrays",
       "description": "O tesoureiro do castelo anotou moedas boas e dívidas na mesma lista. Some apenas as moedas válidas, isto é, os valores maiores que zero.",
       "rules": [
         "Valores negativos e zero não entram na soma.",
@@ -82,6 +84,7 @@
       "kind": "Daily",
       "difficulty": "Medium",
       "title": "Runas Repetidas",
+      "topic": "Objects",
       "description": "Um feitiço só se ativa quando uma runa aparece pela segunda vez. Dada a sequência de runas, retorne a primeira runa a se repetir, ou nulo se nenhuma se repetir.",
       "rules": [
         "Vale a runa cuja segunda aparição vem primeiro na sequência.",
@@ -120,6 +123,7 @@
       "kind": "Daily",
       "difficulty": "Medium",
       "title": "Palíndromo Arcano",
+      "topic": "Strings",
       "description": "Os magos acreditam que frases que se leem igual nos dois sentidos guardam poder. Verifique se um texto é palíndromo, ignorando maiúsculas, espaços e pontuação.",
       "rules": [
         "Considere apenas letras e números.",
@@ -159,6 +163,7 @@
       "kind": "Daily",
       "difficulty": "Hard",
       "title": "A Guarda Noturna",
+      "topic": "Arrays",
       "description": "O capitão da guarda recebeu os turnos de patrulha como pares [início, fim], fora de ordem e às vezes sobrepostos. Junte os turnos que se sobrepõem e retorne os blocos ordenados pelo início.",
       "rules": [
         "Turnos que se sobrepõem viram um só bloco.",
@@ -198,6 +203,7 @@
       "kind": "Daily",
       "difficulty": "Hard",
       "title": "O Caminho do Cavaleiro",
+      "topic": "StacksQueues",
       "description": "O cavaleiro precisa atravessar o labirinto do castelo, do canto superior esquerdo ao canto inferior direito. Cada linha da grade é um texto: '.' é chão livre e '#' é parede. Retorne o menor número de passos, andando para cima, baixo, esquerda ou direita, ou -1 se não houver caminho.",
       "rules": [
         "Cada passo move uma casa na horizontal ou na vertical.",
@@ -238,6 +244,7 @@
       "kind": "Weekly",
       "weeklyLevel": 1,
       "title": "Contagem de Vogais",
+      "topic": "Strings",
       "description": "O escriba precisa saber quantas vogais há em cada proclamação. Conte as vogais (a, e, i, o, u) do texto, sem diferenciar maiúsculas de minúsculas.",
       "rules": [
         "Vogais são a, e, i, o, u, maiúsculas ou minúsculas.",
@@ -276,6 +283,7 @@
       "kind": "Weekly",
       "weeklyLevel": 2,
       "title": "Pergaminho Invertido",
+      "topic": "Strings",
       "description": "Um pergaminho foi copiado de trás para a frente. Inverta a ordem das palavras da frase, removendo espaços extras.",
       "rules": [
         "Palavras são separadas por um ou mais espaços.",
@@ -313,6 +321,7 @@
       "kind": "Weekly",
       "weeklyLevel": 3,
       "title": "Raiz Mágica",
+      "topic": "Math",
       "description": "O alquimista reduz cada número somando seus dígitos até sobrar um só dígito. Retorne esse dígito final, chamado raiz digital.",
       "rules": [
         "Some os dígitos do número; se o resultado tiver mais de um dígito, repita.",
@@ -350,6 +359,7 @@
       "kind": "Weekly",
       "weeklyLevel": 4,
       "title": "Selos Equilibrados",
+      "topic": "StacksQueues",
       "description": "Os selos mágicos só funcionam se cada abertura tiver o fechamento certo. Verifique se os parênteses (), colchetes [] e chaves {} do texto estão equilibrados e bem aninhados.",
       "rules": [
         "Cada símbolo de abertura precisa de um fechamento do mesmo tipo.",
@@ -388,6 +398,7 @@
       "kind": "Weekly",
       "weeklyLevel": 5,
       "title": "Palavras do Bardo",
+      "topic": "Objects",
       "description": "O bardo quer saber quais palavras mais repete nas suas canções. Retorne as k palavras mais frequentes do texto, da mais frequente para a menos frequente.",
       "rules": [
         "Palavras são sequências de letras de a a z; qualquer outro caractere separa palavras.",
@@ -429,6 +440,7 @@
       "kind": "Weekly",
       "weeklyLevel": 6,
       "title": "Moedas do Mercador",
+      "topic": "Recursion",
       "description": "O mercador quer dar o troco com o menor número de moedas. Dados os valores de moeda disponíveis (quantidade ilimitada de cada) e o valor do troco, retorne o menor número de moedas, ou -1 se não for possível.",
       "rules": [
         "Cada valor de moeda pode ser usado quantas vezes quiser.",
@@ -469,6 +481,7 @@
       "kind": "Weekly",
       "weeklyLevel": 7,
       "title": "A Muralha e a Chuva",
+      "topic": "Arrays",
       "description": "Depois da tempestade, a água ficou presa entre as torres da muralha. Dada a altura de cada torre (largura 1), calcule quantas unidades de água ficaram acumuladas.",
       "rules": [
         "A água sobre uma torre sobe até a menor entre a torre mais alta à esquerda e a mais alta à direita.",

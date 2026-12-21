@@ -6,5 +6,6 @@ public enum InboxKind
     WeekResult = 2,
     PetCare = 3,
     FriendInvite = 4,
-    HouseInvite = 5
+    HouseInvite = 5,
+    MentorReminder = 6
 }

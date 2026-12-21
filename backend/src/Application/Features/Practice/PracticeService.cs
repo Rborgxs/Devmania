@@ -4,6 +4,7 @@ using DevMania.Application.Dtos;
 using DevMania.Application.Features.Social;
 using DevMania.Domain.Entities;
 using DevMania.Domain.Enums;
+using DevMania.Domain.Mentor;
 using DevMania.Domain.Rules;
 using Microsoft.Extensions.Logging;
 
@@ -21,6 +22,7 @@ public sealed class PracticeService(
     IRandomSource random,
     GameCalendar calendar,
     StreakService streaks,
+    IMentorRepository mentor,
     ILogger<PracticeService> logger)
 {
     public async Task<TodayResponse> GetTodayAsync(Guid userId, CancellationToken cancellationToken)
@@ -122,7 +124,7 @@ public sealed class PracticeService(
         var result = await ExecuteAsync(language, request.Code, starter.FunctionName, publicTests, cancellationToken);
         var tests = MapResults(publicTests, result);
 
-        submissions.Add(BuildSubmission(userId, questId, SubmissionKind.Run, request.Code, language, result, tests, session));
+        submissions.Add(BuildSubmission(userId, quest, SubmissionKind.Run, request.Code, language, result, tests, session));
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
         return new RunResponse(result.Status == SandboxStatus.CompileError, CompileMessage(result),
@@ -146,7 +148,7 @@ public sealed class PracticeService(
         var tests = MapResults(allTests, result);
         var passed = result.Status == SandboxStatus.Completed && tests.Count > 0 && tests.All(t => t.Passed);
 
-        var submission = BuildSubmission(userId, questId, SubmissionKind.Submit, request.Code, language, result, tests, session);
+        var submission = BuildSubmission(userId, quest, SubmissionKind.Submit, request.Code, language, result, tests, session);
 
         if (!passed)
         {
@@ -182,6 +184,11 @@ public sealed class PracticeService(
                     && PracticeRewards.GrantsFreeTraining(quest.Kind, quest.Difficulty, duration, random.NextDouble());
 
                 progress.Add(new QuestCompletion(userId, questId, now, (long)duration.TotalMilliseconds, unlocks.Count, gold, freeTraining));
+                if (freeTraining)
+                {
+                    mentor.Add(new FreeTrainingCredit(userId, questId, quest.Difficulty!.Value, now));
+                }
+
                 await streaks.RecordActivityAsync(userId, ct);
                 await unitOfWork.SaveChangesAsync(ct);
 
@@ -328,12 +335,13 @@ public sealed class PracticeService(
     private static List<TestResultDto> MapResults(IReadOnlyList<QuestProblemTest> tests, SandboxResult result) =>
         TestResultMapper.Map(tests.Select(t => new TestCaseInfo(t.Id, t.Order, t.Hidden, t.InputJson, t.ExpectedJson)).ToList(), result);
 
-    private Submission BuildSubmission(Guid userId, int questId, SubmissionKind kind, string code, ProgrammingLanguage language,
+    private Submission BuildSubmission(Guid userId, Quest quest, SubmissionKind kind, string code, ProgrammingLanguage language,
         SandboxResult result, IReadOnlyList<TestResultDto> tests, QuestSession session)
     {
         var now = calendar.UtcNow;
-        return new Submission(Guid.NewGuid(), userId, questId, kind, code, language,
-            tests.Count(t => t.Passed), tests.Count, TestResultMapper.FirstError(result, tests), (long)session.Elapsed(now).TotalMilliseconds, now);
+        return new Submission(Guid.NewGuid(), userId, quest.Id, kind, code, language,
+            tests.Count(t => t.Passed), tests.Count, TestResultMapper.FirstError(result, tests), (long)session.Elapsed(now).TotalMilliseconds, now,
+            topic: quest.Problem!.Topic);
     }
 
     private static string? CompileMessage(SandboxResult result) => TestResultMapper.CompileMessage(result);

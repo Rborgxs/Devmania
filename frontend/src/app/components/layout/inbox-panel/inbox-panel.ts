@@ -10,7 +10,8 @@ const KIND_ICON: Record<InboxKind, string> = {
   WeekResult: '🏆',
   PetCare: '🐾',
   FriendInvite: '🤝',
-  HouseInvite: '🏠'
+  HouseInvite: '🏠',
+  MentorReminder: '📜'
 };
 
 @Component({

@@ -72,6 +72,31 @@
   text-align: left;
 }
 
+.master-card__advice {
+  margin: 0.5rem 0 0;
+  padding-left: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-family: var(--fonte-code);
+  font-size: 0.75rem;
+  color: var(--color-yellow-secundary);
+  text-align: left;
+}
+
+.master-card__free {
+  margin-top: 0.5rem;
+  font-family: var(--fonte-code);
+  font-size: 0.75rem;
+  color: var(--color-yellow-primary);
+}
+
+.master-card__advice-link {
+  margin-left: 0.4rem;
+  color: var(--color-yellow-primary);
+  text-decoration: underline;
+}
+
 .master-card__hide {
   position: absolute;
   top: 0.5rem;

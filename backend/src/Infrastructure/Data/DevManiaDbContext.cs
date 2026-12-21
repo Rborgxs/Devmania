@@ -1,4 +1,5 @@
 using DevMania.Domain.Entities;
+using DevMania.Domain.Mentor;
 using DevMania.Infrastructure.Identity;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
@@ -49,6 +50,10 @@ public class DevManiaDbContext(DbContextOptions<DevManiaDbContext> options)
     public DbSet<PlayerStreak> PlayerStreaks => Set<PlayerStreak>();
     public DbSet<InboxMessage> InboxMessages => Set<InboxMessage>();
     public DbSet<Friendship> Friendships => Set<Friendship>();
+    public DbSet<PlayerTopicStat> PlayerTopicStats => Set<PlayerTopicStat>();
+    public DbSet<MentorRecommendation> MentorRecommendations => Set<MentorRecommendation>();
+    public DbSet<MentorState> MentorStates => Set<MentorState>();
+    public DbSet<FreeTrainingCredit> FreeTrainingCredits => Set<FreeTrainingCredit>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

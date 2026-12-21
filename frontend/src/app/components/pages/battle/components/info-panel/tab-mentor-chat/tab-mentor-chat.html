@@ -35,15 +35,9 @@
     }
   </div>
 
-  <form class="mentor-chat__input-row" (ngSubmit)="sendMessage()">
-    <input
-      class="mentor-chat__input"
-      type="text"
-      placeholder="Fale com o mestre..."
-      [ngModel]="draft()"
-      (ngModelChange)="draft.set($event)"
-      name="chatDraft"
-    >
-    <button class="mentor-chat__send" type="submit">Enviar</button>
-  </form>
+  <div class="mentor-chat__input-row" role="group" aria-label="Perguntas ao mestre">
+    @for (q of questions; track q.key) {
+      <button class="mentor-chat__send" type="button" [disabled]="asking()" (click)="ask(q.key, q.label)">{{ q.label }}</button>
+    }
+  </div>
 </div>

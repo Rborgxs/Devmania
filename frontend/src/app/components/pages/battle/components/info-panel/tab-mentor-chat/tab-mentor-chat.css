@@ -90,6 +90,7 @@
 
 .mentor-chat__input-row {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.5rem;
 }
 
@@ -110,7 +111,13 @@
   border: none;
   color: var(--color-brown-primary);
   font-family: var(--fonte-std);
-  padding: 0 1rem;
+  padding: 0.5rem 0.75rem;
   border-radius: 4px;
   cursor: pointer;
+  font-size: 0.8rem;
+}
+
+.mentor-chat__send:disabled {
+  opacity: 0.6;
+  cursor: wait;
 }

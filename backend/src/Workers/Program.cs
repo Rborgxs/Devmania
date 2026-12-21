@@ -102,6 +102,47 @@ builder.AddQuartz(quartz =>
         .ForJob(PetCareReminderJob.Key)
         .WithIdentity("pet-care-reminder-startup", "pets")
         .StartNow());
+    // Mestre: estatísticas por assunto de hora em hora, conselhos às 4h e lembretes de inatividade às 18h.
+    quartz.AddJob<MentorStatsJob>(job => job
+        .WithIdentity(MentorStatsJob.Key)
+        .StoreDurably()
+        .WithDescription("Recalcula as estatísticas por assunto de quem enviou código desde o último cálculo."));
+
+    quartz.AddTrigger(trigger => trigger
+        .ForJob(MentorStatsJob.Key)
+        .WithIdentity("mentor-stats-hourly", "mentor")
+        .WithCronSchedule("0 45 * ? * *", cron => cron
+            .InTimeZone(gameTimeZone)
+            .WithMisfireInstruction(CronTriggerMisfireInstruction.DoNothing)));
+
+    quartz.AddTrigger(trigger => trigger
+        .ForJob(MentorStatsJob.Key)
+        .WithIdentity("mentor-stats-startup", "mentor")
+        .StartNow());
+
+    quartz.AddJob<MentorAdviceJob>(job => job
+        .WithIdentity(MentorAdviceJob.Key)
+        .StoreDurably()
+        .WithDescription("Aplica as regras do mestre e grava os conselhos do dia de cada jogador."));
+
+    quartz.AddTrigger(trigger => trigger
+        .ForJob(MentorAdviceJob.Key)
+        .WithIdentity("mentor-advice-daily", "mentor")
+        .WithCronSchedule("0 0 4 ? * *", cron => cron
+            .InTimeZone(gameTimeZone)
+            .WithMisfireInstruction(CronTriggerMisfireInstruction.FireAndProceed)));
+
+    quartz.AddJob<InactivityReminderJob>(job => job
+        .WithIdentity(InactivityReminderJob.Key)
+        .StoreDurably()
+        .WithDescription("Lembra no inbox quem está 3 dias ou mais sem praticar."));
+
+    quartz.AddTrigger(trigger => trigger
+        .ForJob(InactivityReminderJob.Key)
+        .WithIdentity("inactivity-reminder-daily", "mentor")
+        .WithCronSchedule("0 0 18 ? * *", cron => cron
+            .InTimeZone(gameTimeZone)
+            .WithMisfireInstruction(CronTriggerMisfireInstruction.DoNothing)));
 });
 
 builder.AddQuartzHostedService(options => options.WaitForJobsToComplete = true);

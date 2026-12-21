@@ -13,7 +13,8 @@ public class QuestProblem
     }
 
     public QuestProblem(int id, string title, string description, QuestKind kind, Difficulty? difficulty, int? weeklyLevel,
-        IEnumerable<string> rules, IEnumerable<string> restrictions, IEnumerable<QuestExample> examples, ReviewStatus reviewStatus)
+        IEnumerable<string> rules, IEnumerable<string> restrictions, IEnumerable<QuestExample> examples, ReviewStatus reviewStatus,
+        Topic topic = Topic.Arrays)
     {
         if (kind == QuestKind.Daily && (difficulty is null || weeklyLevel is not null))
         {
@@ -40,6 +41,7 @@ public class QuestProblem
         Restrictions = restrictions.ToList();
         Examples = examples.ToList();
         ReviewStatus = reviewStatus;
+        Topic = topic;
     }
 
     public int Id { get; private set; }
@@ -49,6 +51,9 @@ public class QuestProblem
     public Difficulty? Difficulty { get; private set; }
     public int? WeeklyLevel { get; private set; }
     public ReviewStatus ReviewStatus { get; private set; }
+
+    // Assunto das estatísticas do mestre.
+    public Topic Topic { get; private set; }
     public List<string> Rules { get; private set; } = [];
     public List<string> Restrictions { get; private set; } = [];
     public List<QuestExample> Examples { get; private set; } = [];
