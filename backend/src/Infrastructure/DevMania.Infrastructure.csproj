@@ -30,6 +30,7 @@
     <EmbeddedResource Include="Data\Seed\duel-problems.json" LogicalName="DevMania.Seed.DuelProblems.json" />
     <EmbeddedResource Include="Data\Seed\fix-projects.json" LogicalName="DevMania.Seed.FixProjects.json" />
     <EmbeddedResource Include="Data\Seed\style-templates.json" LogicalName="DevMania.Seed.StyleTemplates.json" />
+    <EmbeddedResource Include="Data\Seed\training-problems.json" LogicalName="DevMania.Seed.TrainingProblems.json" />
   </ItemGroup>
 
   <ItemGroup>

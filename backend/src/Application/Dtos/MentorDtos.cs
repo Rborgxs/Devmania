@@ -7,7 +7,11 @@ namespace DevMania.Application.Dtos;
 public sealed record MentorAdviceDto(AdviceKind Kind, Topic? Topic, string Text, string? Link);
 
 public sealed record TopicStatDto(Topic Topic, string Label, int Attempts, int Successes, double SuccessRate, long AvgDurationMs,
-    DateTime? LastPracticedAt, ErrorType TopError);
+    DateTime? LastPracticedAt, ErrorType TopError)
+{
+    public static TopicStatDto From(PlayerTopicStat s) =>
+        new(s.Topic, TopicNames.Label(s.Topic), s.Attempts, s.Successes, Math.Round(s.SuccessRate, 3), s.AvgDurationMs, s.LastPracticedAt, s.TopError);
+}
 
 public sealed record MentorTodayDto(DateOnly Date, string? MasterName, string? MasterImageUrl, IReadOnlyList<MentorAdviceDto> Advice,
     int FreeTrainings, IReadOnlyList<TopicStatDto> Topics);

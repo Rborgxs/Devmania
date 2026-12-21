@@ -41,6 +41,7 @@ public static class DependencyInjection
         services.AddScoped<IShopRepository, ShopRepository>();
         services.AddScoped<ISocialRepository, SocialRepository>();
         services.AddScoped<IMentorRepository, MentorRepository>();
+        services.AddScoped<IAcademyRepository, AcademyRepository>();
         services.AddScoped<IFixRepository, FixRepository>();
         services.AddScoped<IStyleTemplateRepository, Style.StyleTemplateRepository>();
 

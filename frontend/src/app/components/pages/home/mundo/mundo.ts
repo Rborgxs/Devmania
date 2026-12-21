@@ -1,6 +1,6 @@
 import { Component, DestroyRef, ElementRef, InjectionToken, PLATFORM_ID, afterNextRender, effect, inject, signal, viewChild } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { forkJoin, firstValueFrom } from 'rxjs';
 import { ShopApi } from '../../../../core/api/shop-api';
 import { PetApi } from '../../../../core/api/pet-api';
@@ -18,7 +18,7 @@ import { Veterinario } from '../veterinario/veterinario';
 import { SkinWardrobe } from './panels/skin-wardrobe/skin-wardrobe';
 import { HouseInvite } from './panels/house-invite/house-invite';
 import { WorldEvents } from './world/world-events';
-import { SOON } from './world/world-logic';
+import { SCREENS, SOON } from './world/world-logic';
 import type { WorldBridge, WorldGame } from './world/world-game';
 
 export type WorldGameFactory = (parent: HTMLElement, bridge: WorldBridge) => Promise<WorldGame>;
@@ -59,6 +59,7 @@ export class Mundo {
   private readonly events = inject(WorldEvents);
   private readonly createChannel = inject(REALTIME_CHANNEL_FACTORY);
   private readonly createGame = inject(WORLD_GAME_FACTORY);
+  private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   // Anfitrião da casa que o jogador está visitando (nulo: a própria casa).
   private visiting: string | null = null;
@@ -114,6 +115,10 @@ export class Mundo {
   }
 
   onInteract(abre: string): void {
+    if (abre in SCREENS) {
+      void this.router.navigateByUrl(SCREENS[abre]);
+      return;
+    }
     if (abre in PANEL_TITLES) {
       this.panel.set(abre as WorldPanel);
       return;

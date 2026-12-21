@@ -1,3 +1,4 @@
+using DevMania.Domain.Academy;
 using DevMania.Domain.Entities;
 using DevMania.Domain.Mentor;
 using DevMania.Infrastructure.Identity;
@@ -54,6 +55,10 @@ public class DevManiaDbContext(DbContextOptions<DevManiaDbContext> options)
     public DbSet<MentorRecommendation> MentorRecommendations => Set<MentorRecommendation>();
     public DbSet<MentorState> MentorStates => Set<MentorState>();
     public DbSet<FreeTrainingCredit> FreeTrainingCredits => Set<FreeTrainingCredit>();
+    public DbSet<TrainingProblem> TrainingProblems => Set<TrainingProblem>();
+    public DbSet<TrainingProblemTest> TrainingProblemTests => Set<TrainingProblemTest>();
+    public DbSet<TrainingSession> TrainingSessions => Set<TrainingSession>();
+    public DbSet<TrainingSessionItem> TrainingSessionItems => Set<TrainingSessionItem>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

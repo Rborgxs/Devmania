@@ -3,7 +3,15 @@
     <div class="submit-flow__victory">
       <span class="submit-flow__victory-icon">⚔️</span>
       <h2 class="submit-flow__victory-title">Vitória!</h2>
-      @if (battleState.lastRewardSummary()) {
+      @if (battleState.trainingResult(); as result) {
+        <p class="submit-flow__victory-subtitle">Todos os testes, inclusive os ocultos, foram aprovados.</p>
+        @if (result.nextOrder; as next) {
+          <button class="submit-flow__continue-btn" type="button" (click)="nextTraining(next)">Próxima questão</button>
+        } @else {
+          <p class="submit-flow__victory-subtitle">Treino concluído!</p>
+          <button class="submit-flow__continue-btn" type="button" (click)="backToAcademy()">Voltar à Academia</button>
+        }
+      } @else if (battleState.lastRewardSummary()) {
         <p class="submit-flow__victory-subtitle">Todos os testes, inclusive os ocultos, foram aprovados.</p>
         <button class="submit-flow__continue-btn" type="button" (click)="viewRewards()">
           Ver Recompensas

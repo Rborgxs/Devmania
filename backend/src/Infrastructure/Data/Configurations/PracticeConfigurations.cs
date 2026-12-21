@@ -148,6 +148,7 @@ public sealed class SubmissionConfiguration : IEntityTypeConfiguration<Submissio
         builder.HasOne<ApplicationUser>().WithMany().HasForeignKey(s => s.UserId).OnDelete(DeleteBehavior.Cascade);
         builder.HasOne<Quest>().WithMany().HasForeignKey(s => s.QuestId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<Match>().WithMany().HasForeignKey(s => s.MatchId).OnDelete(DeleteBehavior.Cascade);
+        builder.HasOne<DevMania.Domain.Academy.TrainingProblem>().WithMany().HasForeignKey(s => s.TrainingProblemId).OnDelete(DeleteBehavior.Restrict);
     }
 }
 

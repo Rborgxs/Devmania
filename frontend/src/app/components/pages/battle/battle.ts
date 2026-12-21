@@ -21,6 +21,11 @@ export class Battle implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.route.paramMap.subscribe(params => {
+      const sessionId = params.get('sessionId');
+      if (sessionId) {
+        this.battleState.loadTraining(sessionId);
+        return;
+      }
       const id = Number(params.get('questId') ?? params.get('challengeId'));
       if (Number.isInteger(id) && id > 0) {
         this.battleState.load(id);

@@ -32,6 +32,15 @@ export class SubmitFlow {
     this.battleState.setSubmitPhase('idle');
   }
 
+  nextTraining(order: number): void {
+    this.battleState.selectTrainingItem(order);
+  }
+
+  backToAcademy(): void {
+    this.battleState.setSubmitPhase('idle');
+    this.router.navigateByUrl('/academia');
+  }
+
   backToDungeon(): void {
     this.battleState.setSubmitPhase('idle');
     this.router.navigateByUrl('/masmorra');

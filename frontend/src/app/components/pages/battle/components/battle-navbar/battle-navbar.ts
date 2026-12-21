@@ -25,6 +25,10 @@ export class BattleNavbar {
   readonly questLabel = computed(() => {
     const quest = this.battleState.quest();
     if (!quest) return '';
+    const training = this.battleState.training();
+    if (training) {
+      return `Treino ${DIFFICULTY_LABEL[training.difficulty]} · ${this.battleState.trainingOrder()}/${training.questionCount}`;
+    }
     return quest.kind === 'Weekly'
       ? `Desafio semanal · nível ${quest.dayLevel}`
       : `Quest ${DIFFICULTY_LABEL[quest.difficulty ?? 'Easy']}`;
@@ -64,6 +68,6 @@ export class BattleNavbar {
   }
 
   exitBattle(): void {
-    this.router.navigateByUrl('/masmorra');
+    this.router.navigateByUrl(this.battleState.training() ? '/academia' : '/masmorra');
   }
 }

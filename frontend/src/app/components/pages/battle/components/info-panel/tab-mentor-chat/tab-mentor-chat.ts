@@ -26,7 +26,9 @@ export class TabMentorChat {
     }
     this.say('user', label);
     this.asking.set(true);
-    this.mentor.ask(question, { questId: this.battleState.quest()?.id }).subscribe({
+    const problemId = this.battleState.trainingProblemId();
+    const ref = problemId !== null ? { trainingProblemId: problemId } : { questId: this.battleState.quest()?.id };
+    this.mentor.ask(question, ref).subscribe({
       next: answer => {
         this.say('mentor', answer.text);
         this.asking.set(false);

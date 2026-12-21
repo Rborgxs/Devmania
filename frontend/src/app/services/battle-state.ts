@@ -1,6 +1,8 @@
 import { Injectable, PLATFORM_ID, computed, inject, signal } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { PracticeApi } from '../core/api/practice-api';
+import { AcademyApi } from '../core/api/academy-api';
+import { TrainingSession, TrainingSubmitResponse } from '../core/api/academy.models';
 import {
   HintDto,
   ProgrammingLanguage,
@@ -48,6 +50,7 @@ export interface ConsoleOutput {
 @Injectable({ providedIn: 'root' })
 export class BattleStateService {
   private readonly api = inject(PracticeApi);
+  private readonly academy = inject(AcademyApi);
   private readonly wallet = inject(WalletService);
   private readonly auth = inject(AuthService);
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
@@ -58,6 +61,15 @@ export class BattleStateService {
   readonly actionError = signal<string | null>(null);
 
   readonly activeTab = signal<InfoTab>('objetivo');
+
+  // ---------- Treino da Academia (a mesma tela, sem ouro nem dicas) ----------
+  readonly training = signal<TrainingSession | null>(null);
+  readonly trainingOrder = signal(1);
+  readonly trainingResult = signal<TrainingSubmitResponse | null>(null);
+  readonly trainingProblemId = computed(() => {
+    const session = this.training();
+    return session?.items.find(i => i.order === this.trainingOrder())?.problemId ?? null;
+  });
   readonly isWeeklyChallenge = computed(() => this.quest()?.kind === 'Weekly');
 
   // ---------- Linguagem e código ----------
@@ -112,7 +124,7 @@ export class BattleStateService {
   // ---------- Dicas e chat do mestre ----------
   readonly hints = signal<HintDto[]>([]);
   readonly buyingHint = signal<number | null>(null);
-  readonly hintsClosed = computed(() => this.quest()?.completed === true || !this.quest()?.playable);
+  readonly hintsClosed = computed(() => this.training() !== null || this.quest()?.completed === true || !this.quest()?.playable);
 
   readonly mentorMessages = signal<MentorChatMessage[]>([greeting()]);
 
@@ -145,6 +157,78 @@ export class BattleStateService {
         this.loading.set(false);
       }
     });
+  }
+
+  loadTraining(sessionId: string, order: number | null = null): void {
+    this.reset();
+    this.loading.set(true);
+    this.academy.session(sessionId).subscribe({
+      next: session => {
+        this.training.set(session);
+        const first = session.items.find(i => !i.solved)?.order ?? 1;
+        this.loading.set(false);
+        this.selectTrainingItem(order ?? first);
+      },
+      error: err => {
+        this.loadError.set(toApiError(err).message);
+        this.loading.set(false);
+      }
+    });
+  }
+
+  selectTrainingItem(order: number): void {
+    const session = this.training();
+    const item = session?.items.find(i => i.order === order);
+    if (!session || !item) return;
+
+    this.stopClock();
+    this.trainingOrder.set(order);
+    this.trainingResult.set(null);
+    this.drafts.set({});
+    this.lastRun.set(null);
+    this.lastSubmit.set(null);
+    this.consoleOutput.set(null);
+    this.submitPhase.set('idle');
+    this.activeTab.set('objetivo');
+    this.startedAt.set(null);
+    this.language.set('JavaScript');
+    this.quest.set({
+      id: item.problemId,
+      kind: 'Daily',
+      date: session.startedAt,
+      difficulty: session.difficulty,
+      dayLevel: null,
+      title: item.title,
+      description: item.description,
+      rules: [],
+      restrictions: [],
+      examples: item.examples,
+      publicTests: item.publicTests,
+      hiddenTestCount: item.hiddenTestCount,
+      starters: [{ language: 'JavaScript', functionName: item.functionName, starterCode: item.starterCode }],
+      hints: [],
+      goldReward: 0,
+      playable: true,
+      completed: item.solved,
+      startedAt: item.startedAt
+    });
+    this.codeVersion.update(v => v + 1);
+    this.startClock(item.startedAt ?? new Date().toISOString());
+  }
+
+  setTrainingResult(result: TrainingSubmitResponse): void {
+    this.trainingResult.set(result);
+    this.lastSubmit.set({ ...result, reward: null, alreadyCompleted: false });
+    if (result.passed) {
+      const order = this.trainingOrder();
+      this.training.update(s => (s ? {
+        ...s,
+        finishedAt: result.sessionFinished ? new Date().toISOString() : s.finishedAt,
+        items: s.items.map(i => (i.order === order ? { ...i, solved: true } : i))
+      } : s));
+      this.quest.update(q => (q ? { ...q, completed: true } : q));
+      this.stopClock();
+    }
   }
 
   setActiveTab(tab: InfoTab): void {
@@ -232,6 +316,9 @@ export class BattleStateService {
 
   private reset(): void {
     this.stopClock();
+    this.training.set(null);
+    this.trainingResult.set(null);
+    this.trainingOrder.set(1);
     this.quest.set(null);
     this.loadError.set(null);
     this.actionError.set(null);

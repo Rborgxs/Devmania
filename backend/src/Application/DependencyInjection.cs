@@ -1,4 +1,5 @@
 ﻿using DevMania.Application.Common;
+using DevMania.Application.Features.Academy;
 using DevMania.Application.Features.Auth;
 using DevMania.Application.Features.Duels;
 
@@ -62,6 +63,7 @@ public static class DependencyInjection
 
         // Mestre por regras.
         services.AddScoped<MentorService>();
+        services.AddScoped<AcademyService>();
 
         return services;
     }

@@ -12,5 +12,7 @@ public enum LedgerReason
 
     PetFood = 7,
 
-    StreakReward = 8
+    StreakReward = 8,
+
+    TrainingPurchase = 9
 }

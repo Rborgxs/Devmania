@@ -1,0 +1,119 @@
+<div class="academy">
+  <header>
+    <h1 class="academy__title">Academia</h1>
+    <p class="academy__subtitle">Compre treinos por assunto, escolha a dificuldade e acompanhe seu desempenho.</p>
+  </header>
+
+  @if (error(); as message) {
+    <p class="academy__message" data-tone="error" role="alert">{{ message }}</p>
+  }
+
+  @if (overview(); as data) {
+    @if (data.freeCredits.length > 0) {
+      <section class="academy__card academy__card--free">
+        <h2 class="academy__heading">Treinos pela conta do mestre</h2>
+        <label class="academy__field">
+          Assunto
+          <select class="academy__select" [value]="creditTopic()" (change)="creditTopic.set($any($event.target).value)">
+            @for (t of data.topics; track t.topic) {
+              <option [value]="t.topic" [selected]="t.topic === creditTopic()">{{ t.label }}</option>
+            }
+          </select>
+        </label>
+        <ul class="academy__credits">
+          @for (credit of data.freeCredits; track credit.id) {
+            <li class="academy__credit">
+              1 questão {{ difficultyLabel[credit.difficulty] }}
+              <button class="academy__btn" type="button" [disabled]="busy()" (click)="useCredit(credit)">Usar</button>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+
+    <section class="academy__card">
+      <h2 class="academy__heading">Novo treino</h2>
+
+      <div class="academy__topics" role="radiogroup" aria-label="Assunto">
+        @for (t of data.topics; track t.topic) {
+          <button class="academy__topic" type="button" role="radio" [attr.aria-checked]="t.topic === topic()"
+            [class.academy__topic--active]="t.topic === topic()" (click)="topic.set(t.topic)">
+            {{ t.label }}
+          </button>
+        }
+      </div>
+
+      <div class="academy__options">
+        <fieldset class="academy__fieldset">
+          <legend>Dificuldade</legend>
+          @for (d of difficulties; track d) {
+            <label class="academy__choice">
+              <input type="radio" name="difficulty" [checked]="d === difficulty()" (change)="difficulty.set(d)">
+              {{ difficultyLabel[d] }} ({{ pricePer(d) }} de ouro por questão)
+            </label>
+          }
+        </fieldset>
+
+        <fieldset class="academy__fieldset">
+          <legend>Questões</legend>
+          @for (n of data.allowedCounts; track n) {
+            <label class="academy__choice">
+              <input type="radio" name="count" [checked]="n === count()" (change)="count.set(n)">
+              {{ n }}
+            </label>
+          }
+        </fieldset>
+      </div>
+
+      @if (available() < count()) {
+        <p class="academy__hint">Há só {{ available() }} problema(s) deste assunto nessa dificuldade.</p>
+      }
+
+      <button class="academy__btn academy__btn--buy" type="button" [disabled]="!canBuy()" (click)="buy()">
+        {{ busy() ? 'Comprando...' : wallet.hasEnough(price()) ? 'Comprar por ' + price() + ' de ouro' : 'Ouro insuficiente' }}
+      </button>
+    </section>
+
+    @if (data.sessions.length > 0) {
+      <section class="academy__card">
+        <h2 class="academy__heading">Seus treinos</h2>
+        <ul class="academy__sessions">
+          @for (s of data.sessions; track s.id) {
+            <li class="academy__session">
+              <span>{{ topicLabel(s.topic) }} · {{ difficultyLabel[s.difficulty] }}{{ s.fromMentor ? ' · grátis' : '' }}</span>
+              <span>{{ s.solved }}/{{ s.questionCount }}</span>
+              <a class="academy__link" [routerLink]="['/treino', s.id]">{{ s.finishedAt ? 'Rever' : 'Continuar' }}</a>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+  } @else if (!error()) {
+    <p class="academy__message" role="status">Abrindo a Academia...</p>
+  }
+
+  <section class="academy__card">
+    <h2 class="academy__heading">Desempenho</h2>
+    @if (isBrowser && stats()) {
+      <div class="academy__charts">
+        <div class="academy__chart">
+          <h3 class="academy__chart-title">Acerto por assunto (últimos 30 dias)</h3>
+          <apx-chart [chart]="radarChart" [series]="$any(accuracySeries())" [xaxis]="radarX()" [yaxis]="percentAxis"
+            [colors]="colors" [tooltip]="tooltip" [stroke]="stroke" />
+        </div>
+        <div class="academy__chart">
+          <h3 class="academy__chart-title">Tempo médio por envio</h3>
+          <apx-chart [chart]="barChart" [series]="$any(timeSeries())" [xaxis]="radarX()" [colors]="colors" [grid]="grid"
+            [tooltip]="tooltip" />
+        </div>
+        <div class="academy__chart academy__chart--wide">
+          <h3 class="academy__chart-title">Envios por dia</h3>
+          <apx-chart [chart]="lineChart" [series]="$any(dailySeries())" [xaxis]="dailyX()" [colors]="colors" [grid]="grid"
+            [stroke]="stroke" [tooltip]="tooltip" />
+        </div>
+      </div>
+    } @else {
+      <p class="academy__hint">Os gráficos aparecem depois dos primeiros envios na Masmorra ou na Academia.</p>
+    }
+  </section>
+</div>

@@ -91,7 +91,7 @@ public sealed class MentorService(
         return new MentorTodayDto(today, master?.Name, master?.ImageUrl,
             advice.Select(a => new MentorAdviceDto(a.Kind, a.Topic, a.Text, a.Link)).ToList(),
             credits.Count,
-            stats.Select(ToDto).ToList());
+            stats.Select(TopicStatDto.From).ToList());
     }
 
     public async Task<MentorChatAnswerDto> AskAsync(Guid userId, MentorChatRequest request, CancellationToken cancellationToken)
@@ -115,7 +115,7 @@ public sealed class MentorService(
         return new MentorChatAnswerDto(question, answer.Text, answer.Link);
     }
 
-    private async Task RecomputeForAsync(Guid userId, CancellationToken cancellationToken)
+    public async Task RecomputeForAsync(Guid userId, CancellationToken cancellationToken)
     {
         var now = calendar.UtcNow;
         var samples = await mentor.GetAttemptsAsync(userId, now.AddDays(-MentorRules.RecentDays * 3), cancellationToken);
@@ -178,7 +178,4 @@ public sealed class MentorService(
 
         return state;
     }
-
-    private static TopicStatDto ToDto(PlayerTopicStat s) =>
-        new(s.Topic, TopicNames.Label(s.Topic), s.Attempts, s.Successes, Math.Round(s.SuccessRate, 3), s.AvgDurationMs, s.LastPracticedAt, s.TopError);
 }

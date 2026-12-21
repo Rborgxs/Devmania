@@ -32,6 +32,12 @@ export const routes: Routes = [
       import('./components/pages/battle/battle').then(m => m.Battle)
   },
   {
+    path: 'treino/:sessionId',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./components/pages/battle/battle').then(m => m.Battle)
+  },
+  {
     path: 'duelo/:matchId',
     canActivate: [authGuard],
     loadComponent: () =>
@@ -67,6 +73,11 @@ export const routes: Routes = [
         path: 'mundo',
         loadComponent: () =>
           import('./components/pages/home/mundo/mundo').then(m => m.Mundo)
+      },
+      {
+        path: 'academia',
+        loadComponent: () =>
+          import('./components/pages/home/academia/academia').then(m => m.Academia)
       },
       {
         path: 'veterinario',

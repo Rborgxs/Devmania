@@ -6,6 +6,17 @@
   } @else if (battleState.loadError(); as message) {
     <p class="form-feedback form-feedback--error battle__status" role="alert">{{ message }}</p>
   } @else if (battleState.quest()) {
+    @if (battleState.training(); as training) {
+      <nav class="battle__training" aria-label="Questões do treino">
+        <span class="battle__training-title">{{ training.topicLabel }}</span>
+        @for (item of training.items; track item.order) {
+          <button class="battle__training-item" type="button" [class.battle__training-item--active]="item.order === battleState.trainingOrder()"
+            [class.battle__training-item--solved]="item.solved" (click)="battleState.selectTrainingItem(item.order)">
+            {{ item.solved ? '✔' : '' }} Questão {{ item.order }}
+          </button>
+        }
+      </nav>
+    }
     <div class="battle__body">
       <app-info-panel></app-info-panel>
 
