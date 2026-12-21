@@ -10928,8 +10928,8 @@ namespace DevMania.Infrastructure.Data.Migrations
                         {
                             Id = 2,
                             Description = "Possui um vasto conhecimento em codificação e costuma frequentar lugares públicos para falar sobre imersões.",
-                            ImageUrl = "assets/characters/gabi_default.png",
-                            Name = "Gabi",
+                            ImageUrl = "assets/characters/gaab_default.png",
+                            Name = "Gaab",
                             Title = "Mago",
                             Traits = "[{\"icon\":\"\",\"label\":\"Prestativo\"},{\"icon\":\"\",\"label\":\"Apoiador\"},{\"icon\":\"\",\"label\":\"Simp\\u00E1tico\"}]"
                         },

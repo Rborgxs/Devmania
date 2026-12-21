@@ -5,7 +5,7 @@ import { DuelApi } from '../../../core/api/duel-api';
 import { PlacementStatusDto } from '../../../core/api/duel.models';
 import { toApiError } from '../../../core/api/api-error';
 import { AuthService } from '../../../services/auth';
-import { avatarSrc } from '../home/duel/duel-format';
+import { masterProfileSrc } from '../home/duel/duel-format';
 
 export const PLACEMENT_TABLE: { solved: string; points: number; division: string }[] = [
   { solved: 'Nenhum', points: 0, division: 'Madeira 4' },
@@ -38,7 +38,7 @@ export class Placement implements OnInit {
 
   readonly table = PLACEMENT_TABLE;
   readonly master = computed(() => this.auth.player()?.master ?? null);
-  readonly masterAvatar = computed(() => avatarSrc(this.master()?.imageUrl ?? 'assets/characters/rei_hello.png'));
+  readonly masterAvatar = computed(() => masterProfileSrc(this.master()?.imageUrl));
   readonly masterName = computed(() => this.master()?.name ?? 'Seu mestre');
 
   async ngOnInit(): Promise<void> {

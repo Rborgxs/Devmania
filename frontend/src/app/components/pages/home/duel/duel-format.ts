@@ -21,6 +21,11 @@ export function difficultyLabel(difficulty: Difficulty | null | undefined): stri
   }
 }
 
+// Retrato com moldura do mestre (o _profile ao lado do _default de corpo inteiro).
+export function masterProfileSrc(url: string | null | undefined): string {
+  return avatarSrc(url?.replace(/_default\.png$/, '_profile.png') ?? 'assets/characters/rei_hello.png');
+}
+
 export function avatarSrc(url: string | null | undefined): string {
   if (!url) return '/assets/icons/mainavatar.png';
   return url.startsWith('/') || url.startsWith('http') ? url : `/${url}`;

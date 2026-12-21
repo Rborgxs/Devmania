@@ -4,7 +4,7 @@ import { DuelApi } from '../../../../../../core/api/duel-api';
 import { DuelSession } from '../../../../../../services/duel-session';
 import { AuthService } from '../../../../../../services/auth';
 import { DuelChat } from '../duel-chat/duel-chat';
-import { avatarSrc, difficultyLabel } from '../../duel-format';
+import { difficultyLabel, masterProfileSrc } from '../../duel-format';
 
 type PanelTab = 'problem' | 'chat' | 'mentor';
 
@@ -33,7 +33,7 @@ export class DuelProblemPanel {
   readonly referenceUrl = signal<string | null>(null);
   private readonly api = inject(DuelApi);
   readonly master = computed(() => this.auth.player()?.master ?? null);
-  readonly masterAvatar = computed(() => avatarSrc(this.master()?.imageUrl));
+  readonly masterAvatar = computed(() => masterProfileSrc(this.master()?.imageUrl));
 
   constructor() {
     if (isPlatformBrowser(inject(PLATFORM_ID))) {

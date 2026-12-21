@@ -10,8 +10,8 @@ public static class MasterSeed
     [
         new(1, "Cauã", "Ninja", "Um jovem hábil e veloz em eliminar bugs e frio em suas execuções.",
             "assets/characters/caua_default.png", Traits("Calmo", "Direto", "Detalhista")),
-        new(2, "Gabi", "Mago", "Possui um vasto conhecimento em codificação e costuma frequentar lugares públicos para falar sobre imersões.",
-            "assets/characters/gabi_default.png", Traits("Prestativo", "Apoiador", "Simpático")),
+        new(2, "Gaab", "Mago", "Possui um vasto conhecimento em codificação e costuma frequentar lugares públicos para falar sobre imersões.",
+            "assets/characters/gaab_default.png", Traits("Prestativo", "Apoiador", "Simpático")),
         new(3, "Kelly", "Valquíria", "Não se engane. O que ela tem de tamanho, ela tem de poder. Não a irrite!",
             "assets/characters/kelly_default.png", Traits("Otimista", "Divertida", "Ombro-amigo")),
         new(4, "Luiz", "Monge", "Mente fria, coração quente... Esse cara sabe como encarar erros de código sem dar um chute no PC.",

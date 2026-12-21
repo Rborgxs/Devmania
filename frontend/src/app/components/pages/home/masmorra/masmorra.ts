@@ -3,6 +3,8 @@ import { RouterLink } from '@angular/router';
 import { PracticeApi } from '../../../../core/api/practice-api';
 import { Difficulty, QuestSummary, TodayResponse, WeekDay, WeekDayStatus } from '../../../../core/api/api.models';
 import { toApiError } from '../../../../core/api/api-error';
+import { AuthService } from '../../../../services/auth';
+import { masterProfileSrc } from '../duel/duel-format';
 
 type DifficultyLevel = 'facil' | 'medio' | 'dificil';
 
@@ -39,6 +41,7 @@ const STATUS_LABEL: Record<WeekDayStatus, string> = {
 })
 export class Masmorra implements OnInit {
   private readonly practice = inject(PracticeApi);
+  private readonly auth = inject(AuthService);
 
   readonly weeklyImage = '/assets/backgrounds/bg_desafio.jpeg';
 
@@ -54,6 +57,10 @@ export class Masmorra implements OnInit {
 
   currentQuestIndex = signal(0);
   readonly currentQuest = computed<QuestSummary | null>(() => this.dailyQuests()[this.currentQuestIndex()] ?? null);
+
+  // Retrato do mestre escolhido no cadastro.
+  readonly masterAvatar = computed(() => masterProfileSrc(this.auth.player()?.master?.imageUrl));
+  readonly masterName = computed(() => this.auth.player()?.master?.name ?? 'Mestre');
 
   readonly masterMessage = computed(() => {
     const pending = this.dailyQuests().find(q => !q.completed);
