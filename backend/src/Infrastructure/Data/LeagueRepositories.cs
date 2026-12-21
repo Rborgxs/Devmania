@@ -87,11 +87,14 @@ public sealed class ShopRepository(DevManiaDbContext db) : IShopRepository
 {
     public async Task<IReadOnlyList<Item>> ListItemsAsync(ItemType? type, ItemSlot? slot, CancellationToken cancellationToken)
     {
-        var query = db.Items.AsNoTracking().Where(i => i.IsActive);
+        var query = db.Items.AsNoTracking().Where(i => i.IsActive && !i.IsStarter);
         if (type is { } t) query = query.Where(i => i.Type == t);
         if (slot is { } s) query = query.Where(i => i.Slot == s);
         return await query.OrderBy(i => i.Slot).ThenBy(i => i.Rarity).ThenBy(i => i.Id).ToListAsync(cancellationToken);
     }
+
+    public async Task<IReadOnlyList<Item>> GetStarterItemsAsync(CancellationToken cancellationToken) =>
+        await db.Items.AsNoTracking().Where(i => i.IsStarter && i.IsActive).OrderBy(i => i.Id).ToListAsync(cancellationToken);
 
     public Task<Item?> GetItemAsync(int itemId, CancellationToken cancellationToken) =>
         db.Items.AsNoTracking().SingleOrDefaultAsync(i => i.Id == itemId, cancellationToken);

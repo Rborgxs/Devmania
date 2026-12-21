@@ -25,6 +25,24 @@ public class ShopEntitiesTests
     }
 
     [Fact]
+    public void Starter_HasNoPrice_AndCannotBeSold()
+    {
+        var starter = Item.CreateStarter(28, "Cavaleiro", "", ItemSlot.Skin, "cavaleiro-1");
+        Assert.True(starter.IsStarter);
+        Assert.Equal((null, null, 0), (starter.PriceGold, starter.PriceJewel, starter.Price));
+
+        var buyer = PlayerProfile.Create(Guid.NewGuid(), "Arthur", null, Now);
+        Assert.Equal("item_unavailable", Assert.Throws<DomainException>(() => starter.SellTo(buyer, Now)).Code);
+    }
+
+    [Fact]
+    public void RetiredItem_LeavesTheShop()
+    {
+        var item = Item.Create(1, "Elmo", "", ItemType.Skin, ItemSlot.Head, ItemRarity.Common, 10, 40).Retire();
+        Assert.False(item.IsActive);
+    }
+
+    [Fact]
     public void Pets_UseOnlyThePetSlot()
     {
         Assert.Throws<ArgumentException>(() => Item.Create(1, "Lobo", "", ItemType.Pet, ItemSlot.Head, ItemRarity.Rare, 10, 0));

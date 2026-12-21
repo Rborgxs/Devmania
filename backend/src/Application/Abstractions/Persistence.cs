@@ -129,6 +129,9 @@ public interface IShopRepository
 
     Task<Item?> GetItemAsync(int itemId, CancellationToken cancellationToken);
 
+    // Brindes de toda conta nova (as skins de nível 1).
+    Task<IReadOnlyList<Item>> GetStarterItemsAsync(CancellationToken cancellationToken);
+
     Task<IReadOnlyList<Item>> GetItemsAsync(IEnumerable<int> itemIds, CancellationToken cancellationToken);
 
     Task<IReadOnlyList<InventoryItem>> GetInventoryAsync(Guid userId, CancellationToken cancellationToken);

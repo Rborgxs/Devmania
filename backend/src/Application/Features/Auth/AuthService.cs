@@ -23,6 +23,7 @@ public sealed partial class AuthService(
     GameCalendar calendar,
     PlayerService playerService,
     ISocialRepository social,
+    IShopRepository shop,
     ILogger<AuthService> logger)
 {
     public static readonly TimeSpan ResendCooldown = TimeSpan.FromSeconds(60);
@@ -56,6 +57,21 @@ public sealed partial class AuthService(
         {
             logger.LogError(ex, "Falha ao enviar o código de verificação para {Email}", email);
             throw new AppException(AppErrorKind.Unavailable, "email_unavailable", "Não foi possível enviar o e-mail agora. Tente de novo em instantes.");
+        }
+    }
+
+    // As skins de nível 1 entram no inventário, com a primeira equipada.
+    private async Task GrantStarterSkinsAsync(Guid userId, DateTime now, CancellationToken ct)
+    {
+        var starters = await shop.GetStarterItemsAsync(ct);
+        foreach (var item in starters)
+        {
+            shop.Add(InventoryItem.Grant(userId, item, now));
+        }
+
+        if (starters.FirstOrDefault(i => i.Slot == ItemSlot.Skin) is { } first)
+        {
+            shop.Add(EquippedItem.Equip(userId, first));
         }
     }
 
@@ -112,6 +128,7 @@ public sealed partial class AuthService(
             ledger.Add(profile.GrantSignupBonus(now));
             players.AddRatings(PlayerModeRating.CreateInitial(created.UserId));
             players.Add(PlayerLeague.CreateUnplaced(created.UserId));
+            await GrantStarterSkinsAsync(created.UserId, now, ct);
             social.Add(await WelcomeAsync(created.UserId, request.DisplayName, request.MasterId, now, ct));
 
             var verification = await verificationCodes.GetLatestAsync(email, ct);

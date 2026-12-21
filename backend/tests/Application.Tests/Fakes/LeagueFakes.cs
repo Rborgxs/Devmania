@@ -103,12 +103,15 @@ public sealed class InMemoryShop : IShopRepository
 
     public Task<IReadOnlyList<Item>> ListItemsAsync(ItemType? type, ItemSlot? slot, CancellationToken cancellationToken) =>
         Task.FromResult<IReadOnlyList<Item>>(Items
-            .Where(i => i.IsActive && (type is null || i.Type == type) && (slot is null || i.Slot == slot))
+            .Where(i => i.IsActive && !i.IsStarter && (type is null || i.Type == type) && (slot is null || i.Slot == slot))
             .OrderBy(i => i.Id)
             .ToList());
 
     public Task<Item?> GetItemAsync(int itemId, CancellationToken cancellationToken) =>
         Task.FromResult(Items.FirstOrDefault(i => i.Id == itemId));
+
+    public Task<IReadOnlyList<Item>> GetStarterItemsAsync(CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<Item>>(Items.Where(i => i.IsStarter && i.IsActive).OrderBy(i => i.Id).ToList());
 
     public Task<IReadOnlyList<Item>> GetItemsAsync(IEnumerable<int> itemIds, CancellationToken cancellationToken)
     {

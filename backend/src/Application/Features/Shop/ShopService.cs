@@ -115,6 +115,11 @@ public sealed class ShopService(
 
     public async Task<InventoryDto> UnequipAsync(Guid userId, ItemSlot slot, CancellationToken cancellationToken)
     {
+        if (slot == ItemSlot.Skin)
+        {
+            throw AppException.Conflict("skin_required", "Sempre há uma skin equipada: escolha outra para trocar.");
+        }
+
         var current = (await shop.GetEquippedAsync(userId, cancellationToken)).FirstOrDefault(e => e.Slot == slot);
         if (current is not null)
         {

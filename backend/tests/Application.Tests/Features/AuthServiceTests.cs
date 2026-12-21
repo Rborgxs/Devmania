@@ -20,6 +20,7 @@ public class AuthServiceTests
     private readonly InMemoryLedger ledger = new();
     private readonly InMemoryMasters masters = new();
     private readonly InMemorySocial social = new();
+    private readonly InMemoryShop shop = new();
     private readonly FakeUnitOfWork unitOfWork = new();
     private readonly CapturingEmailSender email = new();
     private readonly FixedRandom random = new(code: "482915");
@@ -28,9 +29,15 @@ public class AuthServiceTests
     public AuthServiceTests()
     {
         var calendar = new GameCalendar(time);
-        var playerService = new PlayerService(identity, players, masters, social, unitOfWork, calendar);
+        var playerService = new PlayerService(identity, players, masters, social, shop, unitOfWork, calendar);
         auth = new AuthService(identity, codes, players, ledger, masters, unitOfWork, new FakeJwtTokenService(),
-            email, random, calendar, playerService, social, NullLogger<AuthService>.Instance);
+            email, random, calendar, playerService, social, shop, NullLogger<AuthService>.Instance);
+        shop.Items.AddRange([
+            Item.CreateStarter(28, "Cavaleiro", "", ItemSlot.Skin, "cavaleiro-1"),
+            Item.CreateStarter(29, "Vampiro", "", ItemSlot.Skin, "monstro-1"),
+            Item.CreateStarter(30, "Orc", "", ItemSlot.Skin, "orc-1"),
+            Item.Create(31, "Cavaleiro de Prata", "", ItemType.Skin, ItemSlot.Skin, ItemRarity.Rare, 120, 0, "cavaleiro-2")
+        ]);
     }
 
     private Task SendCode(string address = Email) =>
@@ -46,6 +53,18 @@ public class AuthServiceTests
             DisplayName = "Arthur Pendragon",
             MasterId = masterId
         }, CancellationToken.None);
+
+    [Fact]
+    public async Task Register_GrantsTheStarterSkins_WithTheKnightEquipped()
+    {
+        await SendCode();
+        var response = await Register();
+
+        Assert.Equal([28, 29, 30], shop.Inventory.Select(i => i.ItemId).Order());
+        var equipped = Assert.Single(shop.Equipped);
+        Assert.Equal((ItemSlot.Skin, 28), (equipped.Slot, equipped.ItemId));
+        Assert.Equal("cavaleiro-1", response.Player.Skin);
+    }
 
     [Fact]
     public async Task Register_SendsTheWelcome_FromTheChosenMaster()

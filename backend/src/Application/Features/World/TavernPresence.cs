@@ -3,7 +3,7 @@ using DevMania.Application.Common;
 
 namespace DevMania.Application.Features.World;
 
-public sealed record AvatarAppearanceDto(int? PetItemId, bool PetSad);
+public sealed record AvatarAppearanceDto(string Skin, string? Pet, bool PetSad);
 
 public sealed record TavernPlayerDto(Guid UserId, string DisplayName, double X, double Y, string Direction, bool Moving,
     AvatarAppearanceDto Appearance);
@@ -12,11 +12,12 @@ public sealed record TavernMoveDto(Guid UserId, double X, double Y, string Direc
 
 public sealed class TavernPresence(GameCalendar calendar)
 {
+    // Tamanho de frontend/public/game/maps/taberna.tmj, em tiles.
     public const double Width = 20;
-    public const double Height = 15;
+    public const double Height = 14;
     public const int MaxMovesPerSecond = 10;
 
-    public static readonly IReadOnlySet<string> Directions = new HashSet<string> { "SE", "SW", "NE", "NW" };
+    public static readonly IReadOnlySet<string> Directions = new HashSet<string> { "baixo", "esquerda", "direita", "cima" };
 
     private static readonly TimeSpan MinMoveInterval = TimeSpan.FromMilliseconds(1000.0 / MaxMovesPerSecond);
 
@@ -37,7 +38,7 @@ public sealed class TavernPresence(GameCalendar calendar)
     {
         lock (sync)
         {
-            var me = new TavernPlayerDto(userId, displayName, ClampX(x), ClampY(y), "SE", false, appearance);
+            var me = new TavernPlayerDto(userId, displayName, ClampX(x), ClampY(y), "baixo", false, appearance);
             var joined = !players.TryGetValue(userId, out var entry);
             if (joined)
             {
@@ -59,7 +60,7 @@ public sealed class TavernPresence(GameCalendar calendar)
     {
         if (!Directions.Contains(direction))
         {
-            throw AppException.Validation("invalid_direction", "Direção inválida (SE, SW, NE ou NW).");
+            throw AppException.Validation("invalid_direction", "Direção inválida (baixo, esquerda, direita ou cima).");
         }
 
         if (double.IsNaN(x) || double.IsNaN(y) || double.IsInfinity(x) || double.IsInfinity(y))

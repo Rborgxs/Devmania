@@ -50,7 +50,8 @@ public sealed record PlayerMeResponse(
     PlayerLeagueDto League,
     PlayerRatingsDto Ratings,
     PlayerStreakDto? Streak = null,
-    int UnreadInbox = 0);
+    int UnreadInbox = 0,
+    string Skin = "cavaleiro-1");
 
 public sealed record PlayerStreakDto(int Current, int Best);
 

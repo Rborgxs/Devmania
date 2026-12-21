@@ -1,10 +1,11 @@
 using DevMania.Application.Abstractions;
 using DevMania.Application.Common;
+using DevMania.Application.Features.Shop;
 using DevMania.Domain.Enums;
 
 namespace DevMania.Application.Features.World;
 
-// Nome e pet equipado de quem está na Taberna; o personagem é a skin do jogador.
+// Nome, skin e pet equipado de quem está na Taberna (ids do manifest do jogo).
 public sealed class AvatarAppearanceService(IPlayerRepository players, IShopRepository shop, GameCalendar calendar)
 {
     public async Task<(string DisplayName, AvatarAppearanceDto Appearance)> GetAsync(Guid userId, CancellationToken cancellationToken)
@@ -12,14 +13,19 @@ public sealed class AvatarAppearanceService(IPlayerRepository players, IShopRepo
         var profile = await players.GetProfileAsync(userId, cancellationToken)
             ?? throw AppException.NotFound("player_not_found", "Jogador não encontrado.");
 
-        var equipped = await shop.GetEquippedAsync(userId, cancellationToken);
-        var petId = equipped.FirstOrDefault(e => e.Slot == ItemSlot.Pet)?.ItemId;
+        var skin = await EquippedSkin.ResolveAsync(shop, userId, cancellationToken);
+        var petSlot = (await shop.GetEquippedAsync(userId, cancellationToken)).FirstOrDefault(e => e.Slot == ItemSlot.Pet);
+        string? pet = null;
         var sad = false;
-        if (petId is { } id && await shop.GetPetAsync(userId, id, cancellationToken) is { } pet)
+        if (petSlot is not null)
         {
-            sad = pet.IsSad(calendar.UtcNow);
+            pet = (await shop.GetItemAsync(petSlot.ItemId, cancellationToken))?.AssetUrl;
+            if (await shop.GetPetAsync(userId, petSlot.ItemId, cancellationToken) is { } state)
+            {
+                sad = state.IsSad(calendar.UtcNow);
+            }
         }
 
-        return (profile.DisplayName, new AvatarAppearanceDto(petId, sad));
+        return (profile.DisplayName, new AvatarAppearanceDto(skin, pet, sad));
     }
 }

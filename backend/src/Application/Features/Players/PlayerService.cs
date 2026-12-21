@@ -1,6 +1,7 @@
 using DevMania.Application.Abstractions;
 using DevMania.Application.Common;
 using DevMania.Application.Dtos;
+using DevMania.Application.Features.Shop;
 using DevMania.Domain.Enums;
 using DevMania.Domain.Rules;
 
@@ -11,6 +12,7 @@ public sealed class PlayerService(
     IPlayerRepository players,
     IMasterRepository masters,
     ISocialRepository social,
+    IShopRepository shop,
     IUnitOfWork unitOfWork,
     GameCalendar calendar)
 {
@@ -51,7 +53,8 @@ public sealed class PlayerService(
             leagueDto,
             ratingsDto,
             await StreakAsync(userId, cancellationToken),
-            await social.CountUnreadAsync(userId, cancellationToken));
+            await social.CountUnreadAsync(userId, cancellationToken),
+            await EquippedSkin.ResolveAsync(shop, userId, cancellationToken));
     }
 
     private async Task<PlayerStreakDto> StreakAsync(Guid userId, CancellationToken cancellationToken)

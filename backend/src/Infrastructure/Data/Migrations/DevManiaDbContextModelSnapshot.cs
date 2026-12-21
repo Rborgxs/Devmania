@@ -10061,6 +10061,9 @@ namespace DevMania.Infrastructure.Data.Migrations
                     b.Property<bool>("IsActive")
                         .HasColumnType("tinyint(1)");
 
+                    b.Property<bool>("IsStarter")
+                        .HasColumnType("tinyint(1)");
+
                     b.Property<int>("LayerOrder")
                         .HasColumnType("int");
 
@@ -10090,7 +10093,7 @@ namespace DevMania.Infrastructure.Data.Migrations
 
                     b.ToTable("Items", null, t =>
                         {
-                            t.HasCheckConstraint("CK_Items_Price", "(`PriceGold` IS NULL) <> (`PriceJewel` IS NULL) AND COALESCE(`PriceGold`, `PriceJewel`) > 0");
+                            t.HasCheckConstraint("CK_Items_Price", "(`IsStarter` AND `PriceGold` IS NULL AND `PriceJewel` IS NULL) OR (NOT `IsStarter` AND (`PriceGold` IS NULL) <> (`PriceJewel` IS NULL) AND COALESCE(`PriceGold`, `PriceJewel`) > 0)");
                         });
 
                     b.HasData(
@@ -10098,7 +10101,8 @@ namespace DevMania.Infrastructure.Data.Migrations
                         {
                             Id = 1,
                             Description = "Uma lâmina forjada nas chamas do compilador.",
-                            IsActive = true,
+                            IsActive = false,
+                            IsStarter = false,
                             LayerOrder = 50,
                             Name = "Espada Flamejante",
                             PriceJewel = 45,
@@ -10110,7 +10114,8 @@ namespace DevMania.Infrastructure.Data.Migrations
                         {
                             Id = 2,
                             Description = "Esmaga código legado com um golpe.",
-                            IsActive = true,
+                            IsActive = false,
+                            IsStarter = false,
                             LayerOrder = 50,
                             Name = "Martelo do Refactor",
                             PriceGold = 280,
@@ -10122,7 +10127,8 @@ namespace DevMania.Infrastructure.Data.Migrations
                         {
                             Id = 3,
                             Description = "Revela bugs ocultos no reino.",
-                            IsActive = true,
+                            IsActive = false,
+                            IsStarter = false,
                             LayerOrder = 50,
                             Name = "Cajado do Debugger",
                             PriceJewel = 90,
@@ -10134,7 +10140,8 @@ namespace DevMania.Infrastructure.Data.Migrations
                         {
                             Id = 4,
                             Description = "Acerta o alvo com exatidão de tipo.",
-                            IsActive = true,
+                            IsActive = false,
+                            IsStarter = false,
                             LayerOrder = 50,
                             Name = "Arco da Precisão",
                             PriceGold = 90,
@@ -10146,7 +10153,8 @@ namespace DevMania.Infrastructure.Data.Migrations
                         {
                             Id = 5,
                             Description = "Protege contra más decisões de design.",
-                            IsActive = true,
+                            IsActive = false,
+                            IsStarter = false,
                             LayerOrder = 40,
                             Name = "Elmo do Arquiteto",
                             PriceGold = 150,
@@ -10158,7 +10166,8 @@ namespace DevMania.Infrastructure.Data.Migrations
                         {
                             Id = 6,
                             Description = "Blinda contra regressões inesperadas.",
-                            IsActive = true,
+                            IsActive = false,
+                            IsStarter = false,
                             LayerOrder = 30,
                             Name = "Armadura de Testes",
                             PriceGold = 320,
@@ -10170,7 +10179,8 @@ namespace DevMania.Infrastructure.Data.Migrations
                         {
                             Id = 7,
                             Description = "Invisível durante deploys arriscados.",
-                            IsActive = true,
+                            IsActive = false,
+                            IsStarter = false,
                             LayerOrder = 10,
                             Name = "Capa do Deploy Noturno",
                             PriceJewel = 50,
@@ -10182,7 +10192,8 @@ namespace DevMania.Infrastructure.Data.Migrations
                         {
                             Id = 8,
                             Description = "Move-se rápido entre arquivos.",
-                            IsActive = true,
+                            IsActive = false,
+                            IsStarter = false,
                             LayerOrder = 20,
                             Name = "Botas do Hot Reload",
                             PriceGold = 70,
@@ -10194,7 +10205,8 @@ namespace DevMania.Infrastructure.Data.Migrations
                         {
                             Id = 9,
                             Description = "Um companheiro lendário que cospe stack traces.",
-                            IsActive = true,
+                            IsActive = false,
+                            IsStarter = false,
                             LayerOrder = 0,
                             Name = "Dragão Bebê",
                             PriceJewel = 200,
@@ -10206,7 +10218,8 @@ namespace DevMania.Infrastructure.Data.Migrations
                         {
                             Id = 10,
                             Description = "Vigia seu código enquanto você dorme.",
-                            IsActive = true,
+                            IsActive = false,
+                            IsStarter = false,
                             LayerOrder = 0,
                             Name = "Lobo Sentinela",
                             PriceGold = 350,
@@ -10218,7 +10231,8 @@ namespace DevMania.Infrastructure.Data.Migrations
                         {
                             Id = 11,
                             Description = "Rápida como um algoritmo otimizado.",
-                            IsActive = true,
+                            IsActive = false,
+                            IsStarter = false,
                             LayerOrder = 0,
                             Name = "Raposa Ágil",
                             PriceGold = 200,
@@ -10230,7 +10244,8 @@ namespace DevMania.Infrastructure.Data.Migrations
                         {
                             Id = 12,
                             Description = "Sábia em todas as linguagens.",
-                            IsActive = true,
+                            IsActive = false,
+                            IsStarter = false,
                             LayerOrder = 0,
                             Name = "Coruja Arcana",
                             PriceJewel = 60,
@@ -10242,7 +10257,8 @@ namespace DevMania.Infrastructure.Data.Migrations
                         {
                             Id = 13,
                             Description = "Construído com blocos de código robusto.",
-                            IsActive = true,
+                            IsActive = false,
+                            IsStarter = false,
                             LayerOrder = 0,
                             Name = "Golem de Pedra",
                             PriceJewel = 85,
@@ -10254,7 +10270,8 @@ namespace DevMania.Infrastructure.Data.Migrations
                         {
                             Id = 14,
                             Description = "Aumenta sua sabedoria aparente em code review.",
-                            IsActive = true,
+                            IsActive = false,
+                            IsStarter = false,
                             LayerOrder = 30,
                             Name = "Manto do Mago Sênior",
                             PriceGold = 180,
@@ -10266,7 +10283,8 @@ namespace DevMania.Infrastructure.Data.Migrations
                         {
                             Id = 15,
                             Description = "Veste-se para produção sem conflitos.",
-                            IsActive = true,
+                            IsActive = false,
+                            IsStarter = false,
                             LayerOrder = 30,
                             Name = "Túnica do Merge Tranquilo",
                             PriceJewel = 40,
@@ -10278,7 +10296,8 @@ namespace DevMania.Infrastructure.Data.Migrations
                         {
                             Id = 16,
                             Description = "Para quem tem coragem questionável.",
-                            IsActive = true,
+                            IsActive = false,
+                            IsStarter = false,
                             LayerOrder = 30,
                             Name = "Colete do Deploy de Sexta",
                             PriceGold = 50,
@@ -10290,7 +10309,8 @@ namespace DevMania.Infrastructure.Data.Migrations
                         {
                             Id = 17,
                             Description = "Um brilho que só aparece em código bem formatado.",
-                            IsActive = true,
+                            IsActive = false,
+                            IsStarter = false,
                             LayerOrder = 30,
                             Name = "Vestes do Código Limpo",
                             PriceJewel = 150,
@@ -10302,7 +10322,8 @@ namespace DevMania.Infrastructure.Data.Migrations
                         {
                             Id = 18,
                             Description = "Dorme em cima do teclado nas horas mais erradas.",
-                            IsActive = true,
+                            IsActive = false,
+                            IsStarter = false,
                             LayerOrder = 0,
                             Name = "Gato do Terminal",
                             PriceGold = 120,
@@ -10314,7 +10335,8 @@ namespace DevMania.Infrastructure.Data.Migrations
                         {
                             Id = 19,
                             Description = "Coaxa a cada build que passa.",
-                            IsActive = true,
+                            IsActive = false,
+                            IsStarter = false,
                             LayerOrder = 0,
                             Name = "Sapo Compilador",
                             PriceGold = 90,
@@ -10326,7 +10348,8 @@ namespace DevMania.Infrastructure.Data.Migrations
                         {
                             Id = 20,
                             Description = "Pula de branch em branch sem conflito.",
-                            IsActive = true,
+                            IsActive = false,
+                            IsStarter = false,
                             LayerOrder = 0,
                             Name = "Coelho Ligeiro",
                             PriceGold = 110,
@@ -10338,7 +10361,8 @@ namespace DevMania.Infrastructure.Data.Migrations
                         {
                             Id = 21,
                             Description = "Espera o deploy terminar sem reclamar.",
-                            IsActive = true,
+                            IsActive = false,
+                            IsStarter = false,
                             LayerOrder = 0,
                             Name = "Tartaruga Paciente",
                             PriceGold = 180,
@@ -10350,7 +10374,8 @@ namespace DevMania.Infrastructure.Data.Migrations
                         {
                             Id = 22,
                             Description = "Leva seus commits até o servidor mais distante.",
-                            IsActive = true,
+                            IsActive = false,
+                            IsStarter = false,
                             LayerOrder = 0,
                             Name = "Corvo Mensageiro",
                             PriceGold = 220,
@@ -10362,7 +10387,8 @@ namespace DevMania.Infrastructure.Data.Migrations
                         {
                             Id = 23,
                             Description = "Só aparece depois da meia-noite, como os melhores bugs.",
-                            IsActive = true,
+                            IsActive = false,
+                            IsStarter = false,
                             LayerOrder = 0,
                             Name = "Morcego Noturno",
                             PriceGold = 300,
@@ -10374,7 +10400,8 @@ namespace DevMania.Infrastructure.Data.Migrations
                         {
                             Id = 24,
                             Description = "Guarda tudo o que você já viu, mesmo o que devia esquecer.",
-                            IsActive = true,
+                            IsActive = false,
+                            IsStarter = false,
                             LayerOrder = 0,
                             Name = "Slime de Cache",
                             PriceGold = 260,
@@ -10386,7 +10413,8 @@ namespace DevMania.Infrastructure.Data.Migrations
                         {
                             Id = 25,
                             Description = "Protege a branch principal de pushes apressados.",
-                            IsActive = true,
+                            IsActive = false,
+                            IsStarter = false,
                             LayerOrder = 0,
                             Name = "Grifo Guardião",
                             PriceJewel = 70,
@@ -10398,7 +10426,8 @@ namespace DevMania.Infrastructure.Data.Migrations
                         {
                             Id = 26,
                             Description = "Renasce das cinzas de qualquer deploy.",
-                            IsActive = true,
+                            IsActive = false,
+                            IsStarter = false,
                             LayerOrder = 0,
                             Name = "Fênix do Rollback",
                             PriceJewel = 95,
@@ -10410,11 +10439,261 @@ namespace DevMania.Infrastructure.Data.Migrations
                         {
                             Id = 27,
                             Description = "Dizem que só aparece para quem escreve testes.",
-                            IsActive = true,
+                            IsActive = false,
+                            IsStarter = false,
                             LayerOrder = 0,
                             Name = "Unicórnio de Código",
                             PriceJewel = 180,
                             Rarity = 6,
+                            Slot = 6,
+                            Type = 2
+                        },
+                        new
+                        {
+                            Id = 28,
+                            AssetUrl = "cavaleiro-1",
+                            Description = "O escudeiro do reino, pronto para o primeiro duelo.",
+                            IsActive = true,
+                            IsStarter = true,
+                            LayerOrder = 0,
+                            Name = "Cavaleiro",
+                            Rarity = 1,
+                            Slot = 7,
+                            Type = 1
+                        },
+                        new
+                        {
+                            Id = 29,
+                            AssetUrl = "monstro-1",
+                            Description = "Programa melhor depois da meia-noite.",
+                            IsActive = true,
+                            IsStarter = true,
+                            LayerOrder = 0,
+                            Name = "Vampiro",
+                            Rarity = 1,
+                            Slot = 7,
+                            Type = 1
+                        },
+                        new
+                        {
+                            Id = 30,
+                            AssetUrl = "orc-1",
+                            Description = "Resolve tudo na força bruta, inclusive os loops.",
+                            IsActive = true,
+                            IsStarter = true,
+                            LayerOrder = 0,
+                            Name = "Orc",
+                            Rarity = 1,
+                            Slot = 7,
+                            Type = 1
+                        },
+                        new
+                        {
+                            Id = 31,
+                            AssetUrl = "cavaleiro-2",
+                            Description = "Armadura polida por mil code reviews.",
+                            IsActive = true,
+                            IsStarter = false,
+                            LayerOrder = 0,
+                            Name = "Cavaleiro de Prata",
+                            PriceGold = 120,
+                            Rarity = 3,
+                            Slot = 7,
+                            Type = 1
+                        },
+                        new
+                        {
+                            Id = 32,
+                            AssetUrl = "monstro-2",
+                            Description = "Viu nascer e morrer três frameworks.",
+                            IsActive = true,
+                            IsStarter = false,
+                            LayerOrder = 0,
+                            Name = "Vampiro Ancião",
+                            PriceGold = 120,
+                            Rarity = 3,
+                            Slot = 7,
+                            Type = 1
+                        },
+                        new
+                        {
+                            Id = 33,
+                            AssetUrl = "orc-2",
+                            Description = "Derruba bugs com um golpe só.",
+                            IsActive = true,
+                            IsStarter = false,
+                            LayerOrder = 0,
+                            Name = "Orc Guerreiro",
+                            PriceGold = 120,
+                            Rarity = 3,
+                            Slot = 7,
+                            Type = 1
+                        },
+                        new
+                        {
+                            Id = 34,
+                            AssetUrl = "cavaleiro-3",
+                            Description = "Guarda a branch principal do rei.",
+                            IsActive = true,
+                            IsStarter = false,
+                            LayerOrder = 0,
+                            Name = "Cavaleiro Real",
+                            PriceJewel = 12,
+                            Rarity = 4,
+                            Slot = 7,
+                            Type = 1
+                        },
+                        new
+                        {
+                            Id = 35,
+                            AssetUrl = "monstro-3",
+                            Description = "Domina a noite e o deploy de sexta.",
+                            IsActive = true,
+                            IsStarter = false,
+                            LayerOrder = 0,
+                            Name = "Vampiro Lorde",
+                            PriceJewel = 12,
+                            Rarity = 4,
+                            Slot = 7,
+                            Type = 1
+                        },
+                        new
+                        {
+                            Id = 36,
+                            AssetUrl = "orc-3",
+                            Description = "Comanda a horda do refactor.",
+                            IsActive = true,
+                            IsStarter = false,
+                            LayerOrder = 0,
+                            Name = "Orc Chefe",
+                            PriceJewel = 12,
+                            Rarity = 4,
+                            Slot = 7,
+                            Type = 1
+                        },
+                        new
+                        {
+                            Id = 37,
+                            AssetUrl = "touro",
+                            Description = "Teimoso como um merge conflict.",
+                            IsActive = true,
+                            IsStarter = false,
+                            LayerOrder = 0,
+                            Name = "Touro",
+                            PriceGold = 120,
+                            Rarity = 3,
+                            Slot = 6,
+                            Type = 2
+                        },
+                        new
+                        {
+                            Id = 38,
+                            AssetUrl = "bezerro",
+                            Description = "Ainda está aprendendo a andar, como o seu primeiro for.",
+                            IsActive = true,
+                            IsStarter = false,
+                            LayerOrder = 0,
+                            Name = "Bezerro",
+                            PriceGold = 80,
+                            Rarity = 2,
+                            Slot = 6,
+                            Type = 2
+                        },
+                        new
+                        {
+                            Id = 39,
+                            AssetUrl = "pintinho",
+                            Description = "Pequeno, mas pia a cada teste que passa.",
+                            IsActive = true,
+                            IsStarter = false,
+                            LayerOrder = 0,
+                            Name = "Pintinho",
+                            PriceGold = 40,
+                            Rarity = 1,
+                            Slot = 6,
+                            Type = 2
+                        },
+                        new
+                        {
+                            Id = 40,
+                            AssetUrl = "cordeiro",
+                            Description = "Segue você para qualquer branch.",
+                            IsActive = true,
+                            IsStarter = false,
+                            LayerOrder = 0,
+                            Name = "Cordeiro",
+                            PriceGold = 60,
+                            Rarity = 2,
+                            Slot = 6,
+                            Type = 2
+                        },
+                        new
+                        {
+                            Id = 41,
+                            AssetUrl = "porquinho",
+                            Description = "Adora uma lama de código legado.",
+                            IsActive = true,
+                            IsStarter = false,
+                            LayerOrder = 0,
+                            Name = "Porquinho",
+                            PriceGold = 60,
+                            Rarity = 2,
+                            Slot = 6,
+                            Type = 2
+                        },
+                        new
+                        {
+                            Id = 42,
+                            AssetUrl = "galo",
+                            Description = "Canta quando o build quebra.",
+                            IsActive = true,
+                            IsStarter = false,
+                            LayerOrder = 0,
+                            Name = "Galo",
+                            PriceGold = 50,
+                            Rarity = 1,
+                            Slot = 6,
+                            Type = 2
+                        },
+                        new
+                        {
+                            Id = 43,
+                            AssetUrl = "ovelha",
+                            Description = "Conta linhas de código para dormir.",
+                            IsActive = true,
+                            IsStarter = false,
+                            LayerOrder = 0,
+                            Name = "Ovelha",
+                            PriceGold = 90,
+                            Rarity = 3,
+                            Slot = 6,
+                            Type = 2
+                        },
+                        new
+                        {
+                            Id = 44,
+                            AssetUrl = "peru",
+                            Description = "Desconfia de qualquer dezembro.",
+                            IsActive = true,
+                            IsStarter = false,
+                            LayerOrder = 0,
+                            Name = "Peru",
+                            PriceGold = 70,
+                            Rarity = 2,
+                            Slot = 6,
+                            Type = 2
+                        },
+                        new
+                        {
+                            Id = 45,
+                            AssetUrl = "gato",
+                            Description = "Nasceu num vaso e nunca mais saiu de perto.",
+                            IsActive = true,
+                            IsStarter = false,
+                            LayerOrder = 0,
+                            Name = "Gato",
+                            PriceGold = 100,
+                            Rarity = 3,
                             Slot = 6,
                             Type = 2
                         });

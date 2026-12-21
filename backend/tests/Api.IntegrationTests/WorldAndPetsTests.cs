@@ -24,7 +24,7 @@ public class WorldAndPetsTests(DevManiaApiFactory factory)
         Converters = { new JsonStringEnumConverter() }
     };
 
-    private const int Frog = 19; // Sapo Compilador: pet comum, 90 de ouro.
+    private const int Frog = 43; // Ovelha: pet raro, 90 de ouro.
 
     [MySqlFact]
     public async Task Pet_IsBought_Fed_AndPlayedWith()
@@ -80,11 +80,11 @@ public class WorldAndPetsTests(DevManiaApiFactory factory)
         Assert.Contains(others, p => p.UserId == a.UserId && p.X == 3.0 && p.Y == 4.0);
 
         var arrival = await joined.Task.WaitAsync(Timeout);
-        Assert.Equal((b.UserId, Frog), (arrival.UserId, arrival.Appearance.PetItemId));
+        Assert.Equal((b.UserId, "ovelha", "cavaleiro-1"), (arrival.UserId, arrival.Appearance.Pet, arrival.Appearance.Skin));
 
-        await worldB.InvokeAsync("Move", 9.5, 6.25, "NE", true);
+        await worldB.InvokeAsync("Move", 9.5, 6.25, "cima", true);
         var move = await moved.Task.WaitAsync(Timeout);
-        Assert.Equal((b.UserId, 9.5, 6.25, "NE", true), (move.UserId, move.X, move.Y, move.Direction, move.Moving));
+        Assert.Equal((b.UserId, 9.5, 6.25, "cima", true), (move.UserId, move.X, move.Y, move.Direction, move.Moving));
 
         await worldB.StopAsync();
         var gone = await left.Task.WaitAsync(Timeout);

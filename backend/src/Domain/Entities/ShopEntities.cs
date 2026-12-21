@@ -27,6 +27,9 @@ public class Item
 
     public bool IsActive { get; private set; }
 
+    // Brinde de toda conta nova: não tem preço e não é vendido.
+    public bool IsStarter { get; private set; }
+
     public static Item Create(int id, string name, string description, ItemType type, ItemSlot slot, ItemRarity rarity,
         int price, int layerOrder, string? assetUrl = null)
     {
@@ -36,10 +39,7 @@ public class Item
         }
 
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(price);
-        if ((type == ItemType.Pet) != (slot == ItemSlot.Pet))
-        {
-            throw new ArgumentException("Pets usam o slot Pet, e só eles.", nameof(slot));
-        }
+        ValidateSlot(type, slot);
 
         var currency = CurrencyFor(rarity);
         return new Item
@@ -58,18 +58,50 @@ public class Item
         };
     }
 
+    public static Item CreateStarter(int id, string name, string description, ItemSlot slot, string assetUrl)
+    {
+        ValidateSlot(ItemType.Skin, slot);
+        return new Item
+        {
+            Id = id,
+            Name = name,
+            Description = description,
+            Type = ItemType.Skin,
+            Slot = slot,
+            Rarity = ItemRarity.Common,
+            AssetUrl = assetUrl,
+            IsActive = true,
+            IsStarter = true
+        };
+    }
+
+    // Sai da loja; quem já tem continua tendo.
+    public Item Retire()
+    {
+        IsActive = false;
+        return this;
+    }
+
+    private static void ValidateSlot(ItemType type, ItemSlot slot)
+    {
+        if ((type == ItemType.Pet) != (slot == ItemSlot.Pet))
+        {
+            throw new ArgumentException("Pets usam o slot Pet, e só eles.", nameof(slot));
+        }
+    }
+
     public static Currency CurrencyFor(ItemRarity rarity) =>
         rarity >= ItemRarity.Epic ? Currency.Jewel : Currency.Gold;
 
     public Currency Currency => PriceJewel is not null ? Currency.Jewel : Currency.Gold;
 
-    public int Price => PriceGold ?? PriceJewel ?? throw new InvalidOperationException($"O item {Id} está sem preço.");
+    public int Price => PriceGold ?? PriceJewel ?? 0;
 
     public (LedgerEntry Entry, InventoryItem Owned) SellTo(PlayerProfile buyer, DateTime nowUtc)
     {
-        if (!IsActive)
+        if (!IsActive || IsStarter)
         {
-            throw new DomainException("Este item não está mais à venda.", "item_unavailable");
+            throw new DomainException("Este item não está à venda.", "item_unavailable");
         }
 
         var entry = buyer.Post(Currency, -Price, LedgerReason.ItemPurchase, "Item", Id.ToString(), nowUtc);
@@ -89,6 +121,8 @@ public class InventoryItem
         ItemId = itemId;
         AcquiredAt = acquiredAt;
     }
+
+    public static InventoryItem Grant(Guid userId, Item item, DateTime acquiredAt) => new(userId, item.Id, acquiredAt);
 
     public Guid UserId { get; private set; }
     public int ItemId { get; private set; }

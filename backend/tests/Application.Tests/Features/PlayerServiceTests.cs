@@ -22,7 +22,7 @@ public class PlayerServiceTests
 
     public PlayerServiceTests()
     {
-        service = new PlayerService(identity, players, masters, social, unitOfWork, new GameCalendar(new FakeTimeProvider(new DateTimeOffset(Now))));
+        service = new PlayerService(identity, players, masters, social, new InMemoryShop(), unitOfWork, new GameCalendar(new FakeTimeProvider(new DateTimeOffset(Now))));
         userId = identity.Seed("gawain@exemplo.com", "gawain", "senha12345").Id;
 
         var profile = PlayerProfile.Create(userId, "Gawain", 1, Now);

@@ -12,9 +12,10 @@ public sealed class ItemConfiguration : IEntityTypeConfiguration<Item>
     {
         builder.ToTable("Items", t =>
         {
-            // Exatamente um preço, positivo.
+            // Brinde sem preço, ou exatamente um preço positivo.
             t.HasCheckConstraint("CK_Items_Price",
-                "(`PriceGold` IS NULL) <> (`PriceJewel` IS NULL) AND COALESCE(`PriceGold`, `PriceJewel`) > 0");
+                "(`IsStarter` AND `PriceGold` IS NULL AND `PriceJewel` IS NULL) OR " +
+                "(NOT `IsStarter` AND (`PriceGold` IS NULL) <> (`PriceJewel` IS NULL) AND COALESCE(`PriceGold`, `PriceJewel`) > 0)");
         });
 
         builder.HasKey(i => i.Id);

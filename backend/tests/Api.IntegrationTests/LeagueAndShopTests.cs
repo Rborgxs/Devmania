@@ -119,10 +119,10 @@ public class LeagueAndShopTests(DevManiaApiFactory factory)
     public async Task TenSimultaneousPurchases_WithGoldForOne_SpendOnce()
     {
         var client = await NewPlayerClientAsync();
-        await GrantAsync(client, Currency.Gold, 300); // 50 do cadastro + 300 = 350
+        await GrantAsync(client, Currency.Gold, 100); // 50 do cadastro + 100 = 150
 
-        // Itens de ouro de 180 a 350: qualquer um cabe em 350, dois nunca (180 + 200 = 380).
-        int[] items = [2, 6, 10, 11, 14, 2, 6, 10, 11, 14];
+        // Skins e pets de 100 a 120 de ouro: qualquer um cabe em 150, dois nunca.
+        int[] items = [31, 32, 33, 37, 45, 31, 32, 33, 37, 45];
         var responses = await Task.WhenAll(items.Select(id => client.PostAsync($"/api/v1/shop/items/{id}/purchase", null)));
 
         var succeeded = responses.Where(r => r.IsSuccessStatusCode).ToList();
@@ -133,15 +133,15 @@ public class LeagueAndShopTests(DevManiaApiFactory factory)
         }
 
         var bought = (await succeeded[0].Content.ReadFromJsonAsync<PurchaseResultDto>(Json))!;
-        Assert.Equal(350 - bought.Item.Price, bought.Wallet.Gold);
+        Assert.Equal(150 - bought.Item.Price, bought.Wallet.Gold);
 
         var me = await client.GetFromJsonAsync<PlayerMeResponse>("/api/v1/players/me", Json);
-        Assert.Equal(350 - bought.Item.Price, me!.Gold);
+        Assert.Equal(150 - bought.Item.Price, me!.Gold);
 
         await using var scope = factory.Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<DevManiaDbContext>();
         Assert.Equal(1, await db.LedgerEntries.CountAsync(e => e.UserId == me.UserId && e.Reason == LedgerReason.ItemPurchase));
-        Assert.Equal(1, await db.Inventory.CountAsync(i => i.UserId == me.UserId));
+        Assert.Equal(1, await db.Inventory.CountAsync(i => i.UserId == me.UserId && !db.Items.Any(x => x.Id == i.ItemId && x.IsStarter)));
     }
 
     [MySqlFact]
@@ -150,7 +150,7 @@ public class LeagueAndShopTests(DevManiaApiFactory factory)
         var client = await NewPlayerClientAsync();
         await GrantAsync(client, Currency.Gold, 1000);
 
-        var responses = await Task.WhenAll(Enumerable.Range(0, 2).Select(_ => client.PostAsync("/api/v1/shop/items/4/purchase", null)));
+        var responses = await Task.WhenAll(Enumerable.Range(0, 2).Select(_ => client.PostAsync("/api/v1/shop/items/43/purchase", null)));
 
         Assert.Single(responses, r => r.IsSuccessStatusCode);
         var failed = responses.Single(r => !r.IsSuccessStatusCode);
@@ -162,35 +162,53 @@ public class LeagueAndShopTests(DevManiaApiFactory factory)
     }
 
     [MySqlFact]
-    public async Task JewelItem_EquipAndUnequip()
+    public async Task NewAccount_HasTheStarterSkins_WithTheKnightEquipped()
     {
         var client = await NewPlayerClientAsync();
 
-        var broke = await client.PostAsync("/api/v1/shop/items/1/purchase", null); // Espada Flamejante: 45 joias
+        var inventory = (await client.GetFromJsonAsync<InventoryDto>("/api/v1/inventory", Json))!;
+        Assert.Equal([28, 29, 30], inventory.Items.Select(i => i.Item.Id).Order());
+        Assert.Equal((ItemSlot.Skin, 28), (inventory.Equipped.Single().Slot, inventory.Equipped.Single().ItemId));
+        Assert.Equal("cavaleiro-1", (await client.GetFromJsonAsync<PlayerMeResponse>("/api/v1/players/me", Json))!.Skin);
+
+        var catalog = (await client.GetFromJsonAsync<List<ShopItemDto>>("/api/v1/shop/items?slot=Skin", Json))!;
+        Assert.DoesNotContain(catalog, i => i.Id is 28 or 29 or 30);
+        Assert.Equal([31, 32, 33, 34, 35, 36], catalog.Select(i => i.Id).Order());
+
+        var everything = (await client.GetFromJsonAsync<List<ShopItemDto>>("/api/v1/shop/items", Json))!;
+        Assert.DoesNotContain(everything, i => i.Id < 28);
+    }
+
+    [MySqlFact]
+    public async Task JewelSkin_BuyEquipAndKeep()
+    {
+        var client = await NewPlayerClientAsync();
+
+        var broke = await client.PostAsync("/api/v1/shop/items/34/purchase", null); // Cavaleiro Real: 12 joias
         Assert.Equal(HttpStatusCode.UnprocessableEntity, broke.StatusCode);
         Assert.Equal("insufficient_funds", await CodeOf(broke));
 
-        await GrantAsync(client, Currency.Jewel, 45);
-        var bought = await client.PostAsync("/api/v1/shop/items/1/purchase", null);
+        await GrantAsync(client, Currency.Jewel, 12);
+        var bought = await client.PostAsync("/api/v1/shop/items/34/purchase", null);
         bought.EnsureSuccessStatusCode();
         Assert.Equal(0, (await bought.Content.ReadFromJsonAsync<PurchaseResultDto>(Json))!.Wallet.Jewels);
 
-        var wrongSlot = await client.PutAsJsonAsync("/api/v1/inventory/equipment/Head", new { itemId = 1 });
+        var wrongSlot = await client.PutAsJsonAsync("/api/v1/inventory/equipment/Pet", new { itemId = 34 });
         Assert.Equal("wrong_slot", await CodeOf(wrongSlot));
-        var notOwned = await client.PutAsJsonAsync("/api/v1/inventory/equipment/Weapon", new { itemId = 2 });
+        var notOwned = await client.PutAsJsonAsync("/api/v1/inventory/equipment/Skin", new { itemId = 35 });
         Assert.Equal("item_not_owned", await CodeOf(notOwned));
 
-        var equipped = await client.PutAsJsonAsync("/api/v1/inventory/equipment/Weapon", new { itemId = 1 });
+        var equipped = await client.PutAsJsonAsync("/api/v1/inventory/equipment/Skin", new { itemId = 34 });
         equipped.EnsureSuccessStatusCode();
-        var inventory = (await equipped.Content.ReadFromJsonAsync<InventoryDto>(Json))!;
-        Assert.Equal((ItemSlot.Weapon, 1), (inventory.Equipped.Single().Slot, inventory.Equipped.Single().ItemId));
+        Assert.Equal(34, (await equipped.Content.ReadFromJsonAsync<InventoryDto>(Json))!.Equipped.Single().ItemId);
+        Assert.Equal("cavaleiro-3", (await client.GetFromJsonAsync<PlayerMeResponse>("/api/v1/players/me", Json))!.Skin);
 
-        var catalog = (await client.GetFromJsonAsync<List<ShopItemDto>>("/api/v1/shop/items?slot=Weapon", Json))!;
-        Assert.True(catalog.Single(i => i.Id == 1).Equipped);
-        Assert.Equal((Currency.Jewel, 45), (catalog.Single(i => i.Id == 1).Currency, catalog.Single(i => i.Id == 1).Price));
+        var removed = await client.DeleteAsync("/api/v1/inventory/equipment/Skin");
+        Assert.Equal(HttpStatusCode.Conflict, removed.StatusCode);
+        Assert.Equal("skin_required", await CodeOf(removed));
 
-        var removed = await client.DeleteAsync("/api/v1/inventory/equipment/Weapon");
-        Assert.Empty((await removed.Content.ReadFromJsonAsync<InventoryDto>(Json))!.Equipped);
+        var gift = await client.PostAsync("/api/v1/shop/items/29/purchase", null);
+        Assert.Equal("item_owned", await CodeOf(gift));
     }
 
     // ---------- Apoio ----------

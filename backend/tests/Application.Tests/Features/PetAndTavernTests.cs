@@ -120,7 +120,7 @@ public sealed class PetServiceTests
 
 public sealed class TavernPresenceTests
 {
-    private static readonly AvatarAppearanceDto Look = new(9, false);
+    private static readonly AvatarAppearanceDto Look = new("orc-2", "ovelha", false);
     private readonly FakeTimeProvider time = new(new DateTimeOffset(2026, 12, 17, 15, 0, 0, TimeSpan.Zero));
     private readonly TavernPresence tavern;
     private readonly Guid a = Guid.NewGuid(), b = Guid.NewGuid();
@@ -145,7 +145,7 @@ public sealed class TavernPresenceTests
         Assert.Equal((0, TavernPresence.Height - 0.01), (me.X, me.Y));
 
         time.Advance(TimeSpan.FromSeconds(1));
-        var move = tavern.Move(a, 50, -3, "NE", true)!;
+        var move = tavern.Move(a, 50, -3, "cima", true)!;
         Assert.Equal((TavernPresence.Width - 0.01, 0), (move.X, move.Y));
     }
 
@@ -154,11 +154,11 @@ public sealed class TavernPresenceTests
     {
         tavern.Join(a, "c1", "Arthur", Look, 3, 4);
 
-        Assert.NotNull(tavern.Move(a, 3.1, 4, "SE", true));
-        Assert.Null(tavern.Move(a, 3.2, 4, "SE", true));
+        Assert.NotNull(tavern.Move(a, 3.1, 4, "baixo", true));
+        Assert.Null(tavern.Move(a, 3.2, 4, "baixo", true));
 
         time.Advance(TimeSpan.FromMilliseconds(100));
-        Assert.NotNull(tavern.Move(a, 3.3, 4, "SE", true));
+        Assert.NotNull(tavern.Move(a, 3.3, 4, "baixo", true));
     }
 
     [Fact]
@@ -181,5 +181,5 @@ public sealed class TavernPresenceTests
     }
 
     [Fact]
-    public void MovingOutsideTheTavern_IsIgnored() => Assert.Null(tavern.Move(a, 1, 1, "SE", false));
+    public void MovingOutsideTheTavern_IsIgnored() => Assert.Null(tavern.Move(a, 1, 1, "baixo", false));
 }

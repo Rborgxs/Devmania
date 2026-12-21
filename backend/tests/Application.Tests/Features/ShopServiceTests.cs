@@ -33,11 +33,45 @@ public sealed class ShopServiceTests
             Item.Create(1, "Espada de treino", "Básica.", ItemType.Skin, ItemSlot.Weapon, ItemRarity.Common, 40, 50),
             Item.Create(2, "Espada rúnica", "Brilha.", ItemType.Skin, ItemSlot.Weapon, ItemRarity.Rare, 45, 50),
             Item.Create(3, "Capa do dragão", "Épica.", ItemType.Skin, ItemSlot.Back, ItemRarity.Epic, 30, 10),
-            Item.Create(4, "Coruja", "Um pet.", ItemType.Pet, ItemSlot.Pet, ItemRarity.Common, 10, 90)
+            Item.Create(4, "Coruja", "Um pet.", ItemType.Pet, ItemSlot.Pet, ItemRarity.Common, 10, 90),
+            Item.CreateStarter(28, "Cavaleiro", "Brinde.", ItemSlot.Skin, "cavaleiro-1"),
+            Item.Create(31, "Cavaleiro de Prata", "Nível 2.", ItemType.Skin, ItemSlot.Skin, ItemRarity.Rare, 40, 0, "cavaleiro-2"),
+            Item.Create(5, "Elmo antigo", "Saiu da loja.", ItemType.Skin, ItemSlot.Head, ItemRarity.Common, 10, 40).Retire()
         ]);
     }
 
     private PlayerProfile Profile => players.Profiles.Single();
+
+    [Fact]
+    public async Task Catalog_HidesStarterAndRetiredItems()
+    {
+        var catalog = await service.ListAsync(userId, null, null, CancellationToken.None);
+        Assert.DoesNotContain(catalog, i => i.Id is 28 or 5);
+        Assert.Contains(catalog, i => i.Id == 31);
+    }
+
+    [Fact]
+    public async Task StarterAndRetiredItems_AreNotForSale()
+    {
+        Assert.Equal("item_unavailable", (await Assert.ThrowsAsync<DomainException>(() => service.PurchaseAsync(userId, 28, CancellationToken.None))).Code);
+        Assert.Equal("item_unavailable", (await Assert.ThrowsAsync<DomainException>(() => service.PurchaseAsync(userId, 5, CancellationToken.None))).Code);
+        Assert.Equal(50, Profile.GoldBalance);
+    }
+
+    [Fact]
+    public async Task Skin_IsBoughtAndSwapped_ButNeverLeftEmpty()
+    {
+        shop.Add(InventoryItem.Grant(userId, shop.Items.Single(i => i.Id == 28), Start.UtcDateTime));
+        shop.Add(EquippedItem.Equip(userId, shop.Items.Single(i => i.Id == 28)));
+
+        await service.PurchaseAsync(userId, 31, CancellationToken.None);
+        var swapped = await service.EquipAsync(userId, ItemSlot.Skin, 31, CancellationToken.None);
+        Assert.Equal(31, swapped.Equipped.Single(e => e.Slot == ItemSlot.Skin).ItemId);
+        Assert.Equal(10, Profile.GoldBalance);
+
+        var empty = await Assert.ThrowsAsync<AppException>(() => service.UnequipAsync(userId, ItemSlot.Skin, CancellationToken.None));
+        Assert.Equal("skin_required", empty.Code);
+    }
 
     [Fact]
     public async Task Purchase_DebitsTheLedger_AndAddsToTheInventory()
