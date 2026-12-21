@@ -37,6 +37,14 @@ export const LANGUAGE_LABELS: Record<ProgrammingLanguage, string> = {
   CSharp: 'C#'
 };
 
+// O que o terminal mostra: o último Rodar, Debug ou Verificar.
+export interface ConsoleOutput {
+  action: 'Rodar' | 'Debug' | 'Verificar';
+  pending: boolean;
+  response: RunResponse | SubmitResponse | null;
+  error: string | null;
+}
+
 @Injectable({ providedIn: 'root' })
 export class BattleStateService {
   private readonly api = inject(PracticeApi);
@@ -60,6 +68,8 @@ export class BattleStateService {
   );
   private readonly drafts = signal<Partial<Record<ProgrammingLanguage, string>>>({});
   readonly currentCode = computed(() => this.drafts()[this.language()] ?? this.starter()?.starterCode ?? '');
+  // Muda quando o código vem de fora (quest, linguagem, restaurar): o editor recarrega o texto.
+  readonly codeVersion = signal(0);
 
   // ---------- Cronômetro (o início vem do servidor) ----------
   readonly startedAt = signal<number | null>(null);
@@ -74,6 +84,7 @@ export class BattleStateService {
   readonly running = signal(false);
   readonly showLogs = signal(false);
   readonly lastRun = signal<RunResponse | null>(null);
+  readonly consoleOutput = signal<ConsoleOutput | null>(null);
 
   readonly publicTests = computed<PublicTestView[]>(() => {
     const quest = this.quest();
@@ -116,6 +127,7 @@ export class BattleStateService {
         const preferred = this.auth.player()?.preferredLanguage;
         const available = quest.starters.map(s => s.language);
         this.language.set(preferred && available.includes(preferred) ? preferred : available[0] ?? 'JavaScript');
+        this.codeVersion.update(v => v + 1);
         this.loading.set(false);
 
         if (quest.startedAt) {
@@ -142,6 +154,7 @@ export class BattleStateService {
   setLanguage(language: ProgrammingLanguage): void {
     this.language.set(language);
     this.lastRun.set(null);
+    this.codeVersion.update(v => v + 1);
   }
 
   updateCode(code: string): void {
@@ -154,6 +167,7 @@ export class BattleStateService {
       delete copy[this.language()];
       return copy;
     });
+    this.codeVersion.update(v => v + 1);
   }
 
   setRunResult(result: RunResponse): void {
@@ -226,6 +240,7 @@ export class BattleStateService {
     this.startedAt.set(null);
     this.lastRun.set(null);
     this.lastSubmit.set(null);
+    this.consoleOutput.set(null);
     this.submitPhase.set('idle');
     this.showLogs.set(false);
     this.hints.set([]);

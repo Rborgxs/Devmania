@@ -55,24 +55,7 @@
   position: relative;
 }
 
-.code-editor__textarea {
+.code-editor__body app-monaco-editor {
   position: absolute;
   inset: 0;
-  width: 100%;
-  height: 100%;
-  resize: none;
-  border: none;
-  outline: none;
-  padding: 1rem;
-  background: var(--color-black);
-  color: var(--color-yellow-secundary);
-  font-family: var(--fonte-code);
-  font-size: 0.9rem;
-  line-height: 1.5;
-  tab-size: 2;
-  -moz-tab-size: 2;
-}
-
-.code-editor__textarea:focus {
-  outline: none;
 }

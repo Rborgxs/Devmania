@@ -12,15 +12,14 @@
   </div>
 
   <div class="code-editor__body">
-    <textarea
-      class="code-editor__textarea"
-      spellcheck="false"
-      autocomplete="off"
-      autocorrect="off"
-      autocapitalize="off"
-      [(ngModel)]="localCode"
-      (ngModelChange)="onCodeChange($event)"
-      (keydown.Tab)="onTab($event)"
-    ></textarea>
+    <app-monaco-editor
+      [value]="battleState.currentCode()"
+      [version]="battleState.codeVersion()"
+      [readOnly]="readOnly()"
+      [language]="monacoLanguage()"
+      [allowClipboard]="true"
+      ariaLabel="Editor de código da quest"
+      (valueChange)="battleState.updateCode($event)"
+    ></app-monaco-editor>
   </div>
 </div>

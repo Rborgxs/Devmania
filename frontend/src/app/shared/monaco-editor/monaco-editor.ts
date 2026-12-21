@@ -17,6 +17,8 @@ import type { editor } from 'monaco-editor';
 import { BlockedAction, guardClipboard } from '../clipboard-guard';
 import { MONACO_LOADER } from './monaco-token';
 
+export type MonacoLanguage = 'javascript' | 'html' | 'python' | 'csharp';
+
 @Component({
   selector: 'app-monaco-editor',
   standalone: true,
@@ -42,7 +44,9 @@ export class MonacoEditor {
   readonly version = input(0);
   readonly readOnly = input(false);
   readonly ariaLabel = input('Editor de código');
-  readonly language = input<'javascript' | 'html'>('javascript');
+  readonly language = input<MonacoLanguage>('javascript');
+  // Na Prática copiar e colar é livre; no duelo, bloqueado.
+  readonly allowClipboard = input(false);
 
   readonly valueChange = output<string>();
   readonly blocked = output<BlockedAction>();
@@ -62,9 +66,12 @@ export class MonacoEditor {
 
   constructor() {
     if (this.isBrowser) {
-      const unguard = guardClipboard(this.host.nativeElement, action => this.blocked.emit(action));
-      this.destroyRef.onDestroy(unguard);
-      afterNextRender(() => void this.create());
+      afterNextRender(() => {
+        if (!this.allowClipboard()) {
+          this.destroyRef.onDestroy(guardClipboard(this.host.nativeElement, action => this.blocked.emit(action)));
+        }
+        void this.create();
+      });
     }
 
     effect(() => {
@@ -115,7 +122,7 @@ export class MonacoEditor {
       // Reforço do bloqueio: os atalhos de copiar, recortar e colar não fazem nada no editor.
       const noop = () => this.blocked.emit('paste');
       const { KeyMod, KeyCode } = monaco;
-      for (const keys of [
+      for (const keys of this.allowClipboard() ? [] : [
         KeyMod.CtrlCmd | KeyCode.KeyC,
         KeyMod.CtrlCmd | KeyCode.KeyX,
         KeyMod.CtrlCmd | KeyCode.KeyV,

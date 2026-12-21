@@ -16,14 +16,19 @@ export class CodeExecutionService {
     this.battleState.actionError.set(null);
     this.battleState.showLogs.set(debug);
     this.battleState.setActiveTab('testes');
+    const action = debug ? 'Debug' : 'Rodar';
+    this.battleState.consoleOutput.set({ action, pending: true, response: null, error: null });
 
     this.api.run(quest.id, this.battleState.currentCode(), this.battleState.language()).subscribe({
       next: result => {
         this.battleState.setRunResult(result);
+        this.battleState.consoleOutput.set({ action, pending: false, response: result, error: null });
         this.battleState.running.set(false);
       },
       error: err => {
-        this.battleState.actionError.set(toApiError(err).message);
+        const message = toApiError(err).message;
+        this.battleState.actionError.set(message);
+        this.battleState.consoleOutput.set({ action, pending: false, response: null, error: message });
         this.battleState.running.set(false);
       }
     });
@@ -36,14 +41,18 @@ export class CodeExecutionService {
     this.battleState.setSubmitPhase('processing');
     this.battleState.actionError.set(null);
     this.battleState.setActiveTab('resultados');
+    this.battleState.consoleOutput.set({ action: 'Verificar', pending: true, response: null, error: null });
 
     this.api.submit(quest.id, this.battleState.currentCode(), this.battleState.language()).subscribe({
       next: result => {
         this.battleState.setSubmitResult(result);
+        this.battleState.consoleOutput.set({ action: 'Verificar', pending: false, response: result, error: null });
         this.battleState.setSubmitPhase(result.passed ? 'victory' : 'idle');
       },
       error: err => {
-        this.battleState.actionError.set(toApiError(err).message);
+        const message = toApiError(err).message;
+        this.battleState.actionError.set(message);
+        this.battleState.consoleOutput.set({ action: 'Verificar', pending: false, response: null, error: message });
         this.battleState.setSubmitPhase('idle');
       }
     });
