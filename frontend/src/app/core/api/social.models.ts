@@ -1,4 +1,4 @@
-export type InboxKind = 'Welcome' | 'WeekResult' | 'PetCare' | 'FriendInvite' | 'HouseInvite' | 'MentorReminder';
+export type InboxKind = 'Welcome' | 'WeekResult' | 'PetCare' | 'FriendInvite' | 'HouseInvite' | 'MentorReminder' | 'GuildInvite' | 'GuildReward';
 export type FriendshipStatus = 'Pending' | 'Accepted';
 
 export interface InboxMessageDto {
@@ -24,6 +24,8 @@ export interface FriendDto {
   status: FriendshipStatus;
   incoming: boolean;
   since: string;
+  // "Na Taberna · JavaScript" quando o amigo está numa sala agora.
+  where?: string | null;
 }
 
 export interface FriendsDto {

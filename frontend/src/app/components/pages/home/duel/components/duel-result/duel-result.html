@@ -32,6 +32,11 @@
                   </span>
                 </td>
               </tr>
+            } @else if (unranked()) {
+              <tr>
+                <td>Rating</td>
+                <td>{{ session.kind() === 'Friendly' ? 'Duelo da guilda: não mexe no rating nem nos bits.' : 'Torneio: não mexe no rating nem nos bits.' }}</td>
+              </tr>
             } @else if (!reward.placement) {
               <tr>
                 <td>Rating</td>
@@ -56,7 +61,7 @@
 
       <div class="duel-result__actions">
         <button class="duel-result__primary-btn" type="button" (click)="backToArena()">
-          {{ session.isPlacement() ? 'Ir para a Arena' : 'Buscar outra partida' }}
+          {{ session.isPlacement() ? 'Ir para a Arena' : session.kind() === 'Friendly' ? 'Voltar à guilda' : 'Buscar outra partida' }}
         </button>
       </div>
     </div>

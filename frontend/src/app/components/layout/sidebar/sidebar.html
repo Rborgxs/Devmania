@@ -13,7 +13,8 @@
   <nav class="sidebar__nav">
     @for (item of mainItems; track item.route) {
       <a class="sidebar__item" [routerLink]="item.route" routerLinkActive="sidebar__item--active" [attr.title]="item.label">
-        <span class="sidebar__item-icon" [style.background-image]="'url(assets/icons/' + item.icon + '.png)'"></span>
+        <span class="sidebar__item-icon" [class.sidebar__item-icon--pixel]="item.iconUrl"
+          [style.background-image]="'url(' + (item.iconUrl ?? 'assets/icons/' + item.icon + '.png') + ')'"></span>
         <span class="sidebar__item-label">{{ item.label }}</span>
       </a>
     }
@@ -22,7 +23,8 @@
   <nav class="sidebar__nav sidebar__nav--bottom">
     @for (item of bottomItems; track item.route) {
       <a class="sidebar__item" [routerLink]="item.route" routerLinkActive="sidebar__item--active" [attr.title]="item.label">
-        <span class="sidebar__item-icon" [style.background-image]="'url(assets/icons/' + item.icon + '.png)'"></span>
+        <span class="sidebar__item-icon" [class.sidebar__item-icon--pixel]="item.iconUrl"
+          [style.background-image]="'url(' + (item.iconUrl ?? 'assets/icons/' + item.icon + '.png') + ')'"></span>
         <span class="sidebar__item-label">{{ item.label }}</span>
       </a>
     }

@@ -1,0 +1,170 @@
+<div class="guild">
+  <header>
+    <h1 class="guild__title">Guilda</h1>
+    <p class="guild__subtitle">Chat do clã, desafio da semana, chefe do mundo e duelos entre membros, sem rating.</p>
+  </header>
+
+  @if (error(); as message) {
+    <p class="guild__message" data-tone="error" role="alert">{{ message }}</p>
+  }
+  @if (notice(); as text) {
+    <p class="guild__message" role="status">{{ text }}</p>
+  }
+
+  @if (loading()) {
+    <p class="guild__message" role="status">Abrindo o salão da guilda...</p>
+  } @else if (guild(); as g) {
+    <section class="guild__card guild__head">
+      <div>
+        <h2 class="guild__name"><span class="guild__tag">[{{ g.tag }}]</span> {{ g.name }}</h2>
+        @if (g.description) { <p class="guild__hint">{{ g.description }}</p> }
+        <p class="guild__hint">{{ g.members.length }}/{{ g.maxMembers }} membros · você é {{ roleLabel[g.myRole] }}</p>
+      </div>
+      <button class="guild__btn guild__btn--ghost" type="button" [disabled]="busy()" (click)="leave()">Sair da guilda</button>
+    </section>
+
+    <nav class="guild__tabs" role="tablist">
+      @for (t of tabs; track t.id) {
+        <button class="guild__tab" type="button" role="tab" [attr.aria-selected]="tab() === t.id"
+          [class.guild__tab--active]="tab() === t.id" (click)="tab.set(t.id)">
+          {{ t.label }}
+          @if (t.id === 'duelos' && incomingDuels().length > 0) { <span class="guild__badge">{{ incomingDuels().length }}</span> }
+        </button>
+      }
+    </nav>
+
+    <section class="guild__card">
+      @switch (tab()) {
+        @case ('chat') {
+          <app-chat-log [lines]="chat()" [myId]="myId()" (send)="sendChat($event)" />
+        }
+        @case ('membros') {
+          @if (canInvite()) {
+            <form class="guild__row" (submit)="$event.preventDefault(); invite()">
+              <input class="guild__input" type="text" placeholder="Nome de usuário" aria-label="Convidar pelo nome de usuário"
+                [value]="inviteName()" (input)="inviteName.set($any($event.target).value)">
+              <button class="guild__btn" type="submit" [disabled]="busy() || !inviteName().trim()">Convidar</button>
+            </form>
+          }
+          <label class="guild__row guild__hint">
+            Modo do duelo
+            <select class="guild__input" [value]="duelMode()" (change)="duelMode.set($any($event.target).value)">
+              @for (mode of g.myModes; track mode) { <option [value]="mode">{{ mode }}</option> }
+            </select>
+          </label>
+          <ul class="guild__list">
+            @for (m of g.members; track m.userId) {
+              <li class="guild__member">
+                <span class="guild__member-name">{{ m.displayName }}</span>
+                <span class="guild__role">{{ roleLabel[m.role] }}</span>
+                <span class="guild__hint">{{ m.weekContributions }} na semana</span>
+                @if (m.userId !== myId()) {
+                  <span class="guild__actions">
+                    <button class="guild__btn" type="button" [disabled]="busy()" (click)="challenge(m)">Desafiar</button>
+                    @if (g.myRole === 'Leader') {
+                      @if (m.role === 'Member') {
+                        <button class="guild__btn guild__btn--ghost" type="button" [disabled]="busy()" (click)="setRole(m, 'Officer')">Promover</button>
+                      } @else {
+                        <button class="guild__btn guild__btn--ghost" type="button" [disabled]="busy()" (click)="setRole(m, 'Member')">Rebaixar</button>
+                      }
+                      <button class="guild__btn guild__btn--ghost" type="button" [disabled]="busy()" (click)="setRole(m, 'Leader')">Passar liderança</button>
+                    }
+                    @if (g.myRole === 'Leader' || (g.myRole === 'Officer' && m.role === 'Member')) {
+                      <button class="guild__btn guild__btn--danger" type="button" [disabled]="busy()" (click)="kick(m)">Expulsar</button>
+                    }
+                  </span>
+                }
+              </li>
+            }
+          </ul>
+        }
+        @case ('desafio') {
+          <h3 class="guild__heading">Resolvam {{ g.challenge.goal }} quests ou treinos nesta semana</h3>
+          <div class="guild__bar" role="progressbar" [attr.aria-valuenow]="g.challenge.done" aria-valuemin="0" [attr.aria-valuemax]="g.challenge.goal">
+            <div class="guild__fill guild__fill--gold" [style.width.%]="challengePercent()"></div>
+          </div>
+          <p class="guild__hint">{{ g.challenge.done }}/{{ g.challenge.goal }} · você fez {{ g.challenge.mine }} · termina em {{ until(g.challenge.endsAt) }}</p>
+          <p class="guild__hint">Meta batida: cada membro que contribuiu ganha {{ g.challenge.reward }} de ouro no fechamento da semana.</p>
+        }
+        @case ('evento') {
+          @if (g.event; as e) {
+            <div class="guild__boss">
+              <app-sheet-preview [sheetId]="e.enemy" [height]="140" [label]="e.name"></app-sheet-preview>
+              <div class="guild__boss-info">
+                <h3 class="guild__heading">{{ e.name }}</h3>
+                <p class="guild__hint">{{ e.description }}</p>
+                <div class="guild__bar" role="progressbar" [attr.aria-valuenow]="e.hp - e.damage" aria-valuemin="0" [attr.aria-valuemax]="e.hp">
+                  <div class="guild__fill guild__fill--hp" [style.width.%]="bossPercent()"></div>
+                </div>
+                <p class="guild__hint">
+                  @if (e.defeated) { Derrotado! }
+                  @else { Vida: {{ e.hp - e.damage }}/{{ e.hp }} }
+                  · seu dano: {{ e.myDamage }} · termina em {{ until(e.endsAt) }}
+                </p>
+                <p class="guild__hint">Cada quest ou treino resolvido tira vida: fácil 10, médio 20, difícil 40, semanal 10 × nível.
+                  Chefe derrotado: {{ e.reward }} de ouro para cada membro que lutou.</p>
+              </div>
+            </div>
+          }
+        }
+        @case ('duelos') {
+          <p class="guild__hint">Duelos entre membros não mexem no rating, nos bits nem no ouro.</p>
+          <ul class="guild__list">
+            @for (d of incomingDuels(); track d.id) {
+              <li class="guild__member">
+                <span>{{ d.fromName }} desafiou você ({{ d.mode }})</span>
+                <span class="guild__actions">
+                  <button class="guild__btn" type="button" [disabled]="busy()" (click)="acceptDuel(d)">Aceitar</button>
+                  <button class="guild__btn guild__btn--ghost" type="button" [disabled]="busy()" (click)="declineDuel(d)">Recusar</button>
+                </span>
+              </li>
+            }
+            @for (d of outgoingDuels(); track d.id) {
+              <li class="guild__member">
+                <span>Você desafiou {{ d.toName }} ({{ d.mode }}), aguardando...</span>
+                <button class="guild__btn guild__btn--ghost" type="button" [disabled]="busy()" (click)="declineDuel(d)">Cancelar</button>
+              </li>
+            }
+            @if (incomingDuels().length === 0 && outgoingDuels().length === 0) {
+              <li class="guild__hint">Nenhum desafio aberto. Desafie alguém na aba Membros.</li>
+            }
+          </ul>
+        }
+      }
+    </section>
+  } @else {
+    <section class="guild__card">
+      <h2 class="guild__heading">Fundar uma guilda ({{ mine()?.creationCost }} de ouro)</h2>
+      <form class="guild__form" (submit)="$event.preventDefault(); create()">
+        <input class="guild__input" type="text" maxlength="30" placeholder="Nome (3 a 30 caracteres)" aria-label="Nome da guilda"
+          [value]="name()" (input)="name.set($any($event.target).value)">
+        <input class="guild__input guild__input--tag" type="text" maxlength="4" placeholder="TAG" aria-label="Tag (2 a 4 letras)"
+          [value]="tag()" (input)="tag.set($any($event.target).value.toUpperCase())">
+        <input class="guild__input" type="text" maxlength="200" placeholder="Descrição (opcional)" aria-label="Descrição"
+          [value]="description()" (input)="description.set($any($event.target).value)">
+        <button class="guild__btn" type="submit" [disabled]="busy() || name().trim().length < 3 || tag().trim().length < 2">Fundar</button>
+      </form>
+    </section>
+
+    <section class="guild__card">
+      <h2 class="guild__heading">Guildas do reino</h2>
+      <p class="guild__hint">Para entrar, peça um convite ao líder ou a um oficial: ele chega no seu inbox.</p>
+      <form class="guild__row" (submit)="$event.preventDefault(); search()">
+        <input class="guild__input" type="search" placeholder="Buscar pelo nome ou tag" aria-label="Buscar guilda"
+          [value]="query()" (input)="query.set($any($event.target).value)">
+        <button class="guild__btn" type="submit">Buscar</button>
+      </form>
+      <ul class="guild__list">
+        @for (r of results(); track r.id) {
+          <li class="guild__member">
+            <span class="guild__member-name"><span class="guild__tag">[{{ r.tag }}]</span> {{ r.name }}</span>
+            <span class="guild__hint">{{ r.members }}/{{ r.maxMembers }}</span>
+            @if (r.description) { <span class="guild__hint">{{ r.description }}</span> }
+          </li>
+        } @empty {
+          <li class="guild__hint">Nenhuma guilda encontrada.</li>
+        }
+      </ul>
+    </section>
+  }
+</div>

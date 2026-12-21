@@ -84,8 +84,10 @@ export class DuelResult {
     return delta > 0 ? `+${delta}` : `${delta}`;
   }
 
+  readonly unranked = computed(() => this.session.kind() === 'Friendly' || this.session.kind() === 'Tournament');
+
   backToArena(): void {
-    void this.router.navigateByUrl('/arena');
+    void this.router.navigateByUrl(this.session.kind() === 'Friendly' ? '/guilda' : '/arena');
   }
 }
 

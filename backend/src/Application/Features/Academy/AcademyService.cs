@@ -1,7 +1,9 @@
 using DevMania.Application.Abstractions;
 using DevMania.Application.Common;
 using DevMania.Application.Dtos;
+using DevMania.Application.Features.Guilds;
 using DevMania.Domain.Academy;
+using DevMania.Domain.Guilds;
 using DevMania.Domain.Entities;
 using DevMania.Domain.Enums;
 using DevMania.Domain.Mentor;
@@ -19,6 +21,7 @@ public sealed class AcademyService(
     ISandboxClient sandbox,
     IUnitOfWork unitOfWork,
     IRandomSource random,
+    GuildActivityRecorder guildActivity,
     GameCalendar calendar,
     ILogger<AcademyService> logger)
 {
@@ -155,9 +158,10 @@ public sealed class AcademyService(
         var passed = result.Status == SandboxStatus.Completed && tests.Count > 0 && tests.All(t => t.Passed);
 
         item.CountAttempt();
-        if (passed)
+        if (passed && session.Solve(order, now))
         {
-            session.Solve(order, now);
+            await guildActivity.RecordAsync(userId, GuildActivityRecorder.TrainingKey(session.Id, order),
+                GuildRules.DifficultyDamage(session.Difficulty), now, cancellationToken);
         }
 
         submissions.Add(BuildSubmission(userId, problem, SubmissionKind.Submit, request.Code, result, tests, now - startedAt, now));

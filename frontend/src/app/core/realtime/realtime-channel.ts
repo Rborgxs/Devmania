@@ -17,7 +17,8 @@ export const RECONNECT_DELAYS_MS = [0, 2000, 5000, 10000, 10000];
 export const HUBS = {
   matchmaking: '/hubs/matchmaking',
   duel: '/hubs/duel',
-  world: '/hubs/world'
+  world: '/hubs/world',
+  guild: '/hubs/guild'
 } as const;
 
 export const REALTIME_CHANNEL_FACTORY = new InjectionToken<RealtimeChannelFactory>('REALTIME_CHANNEL_FACTORY');

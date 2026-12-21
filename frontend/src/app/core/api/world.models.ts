@@ -50,5 +50,21 @@ export interface TavernMoveDto {
 export const WorldEvent = {
   PlayerJoined: 'PlayerJoined',
   PlayerMoved: 'PlayerMoved',
-  PlayerLeft: 'PlayerLeft'
+  PlayerLeft: 'PlayerLeft',
+  ChatMessage: 'ChatMessage'
 } as const;
+
+export interface ChatLine {
+  id: number;
+  channel: string;
+  userId: string;
+  displayName: string;
+  text: string;
+  createdAt: string;
+}
+
+export interface TavernTheme {
+  id: string;
+  name: string;
+  players: number;
+}

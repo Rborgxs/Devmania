@@ -88,6 +88,7 @@ builder.Services.AddSingleton<IUserIdProvider, SubUserIdProvider>();
 builder.Services.AddSingleton<DuelConnectionTracker>();
 builder.Services.AddSingleton<IDuelNotifier, DuelHubNotifier>();
 builder.Services.AddSingleton<IMatchmakingNotifier, MatchmakingHubNotifier>();
+builder.Services.AddSingleton<IGuildNotifier, GuildHubNotifier>();
 builder.Services.AddSingleton<IValidationScheduler, BackgroundValidationScheduler>();
 builder.Services.AddLiveDuels();
 builder.Services.AddHostedService<MatchmakingWorker>();
@@ -209,6 +210,7 @@ if (DevEndpoints.IsEnabled(app.Environment))
 app.MapHub<MatchmakingHub>("/hubs/matchmaking");
 app.MapHub<DuelHub>("/hubs/duel");
 app.MapHub<WorldHub>("/hubs/world");
+app.MapHub<GuildHub>("/hubs/guild");
 app.MapHealthChecks("/health", new HealthCheckOptions
 {
     ResponseWriter = HealthResponseWriter.WriteAsync,

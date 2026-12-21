@@ -1,6 +1,6 @@
 // Mapa top-down em Phaser 3, carregado só no navegador. Uma cena serve a todos os mapas.
 import * as Phaser from 'phaser';
-import { AvatarAppearanceDto, TavernPlayerDto, WorldDirection } from '../../../../../core/api/world.models';
+import { AvatarAppearanceDto, ChatLine, TavernPlayerDto, WorldDirection } from '../../../../../core/api/world.models';
 import { WorldClient } from '../../../../../core/realtime/world-client';
 import { GameManifest, Sheet, animFrames, findSheet } from '../../../../../core/game/game-manifest';
 import { DOOR_REACH, IDLE_PAUSE_MS, Rect, TILE, Vector, assetUrl, directionOf, doorLabel, nearest, nextWaypoint, props, routePoints, velocityOf } from './world-logic';
@@ -21,12 +21,17 @@ export interface WorldBridge {
   roomFor(map: string): string | null;
   connectWorld(): WorldClient;
   onError(message: string): void;
+  // Mensagem do chat da sala (Taberna).
+  chat(line: ChatLine): void;
 }
 
 export interface WorldGame {
   destroy(): void;
   changeSkin(id: string): void;
   resume(): void;
+  // Troca de sala sem sair do mapa (os temas da Taberna).
+  switchRoom(room: string): void;
+  sendChat(text: string): Promise<void>;
 }
 
 const ZOOM = 3;
@@ -48,7 +53,9 @@ export function createWorldGame(parent: HTMLElement, bridge: WorldBridge): World
   return {
     destroy: () => game.destroy(true),
     changeSkin: id => world()?.changeSkin(id),
-    resume: () => world()?.resume()
+    resume: () => world()?.resume(),
+    switchRoom: room => world()?.switchRoom(room),
+    sendChat: text => world()?.sendChat(text) ?? Promise.reject(new Error('Sem sala.'))
   };
 }
 
@@ -505,10 +512,22 @@ class WorldScene extends Phaser.Scene {
 
   // ---------------------------------------------------------------- salas multiplayer (Taberna e casas)
 
+  switchRoom(room: string): void {
+    if (!this.ready || this.room === room) return;
+    this.leaveRoom();
+    this.room = room;
+    void this.joinRoom(room);
+  }
+
+  sendChat(text: string): Promise<void> {
+    return this.world ? this.world.sendChat(text) : Promise.reject(new Error('Sem sala.'));
+  }
+
   private async joinRoom(room: string): Promise<void> {
     try {
       const world = this.bridge.connectWorld();
       this.world = world;
+      world.onChat(line => this.bridge.chat(line));
       world.onPlayerJoined(player => this.addOther(player));
       world.onPlayerMoved(move => {
         const other = this.others.get(move.userId);

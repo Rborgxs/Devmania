@@ -180,7 +180,7 @@ export class DuelSession implements OnDestroy {
   readonly canRequestSkip = computed(
     () =>
       this.isLive() &&
-      this.kind() === 'Ranked' &&
+      this.kind() !== 'Placement' &&
       (this.me()?.skipsLeft ?? 0) > 0 &&
       this.skipRequest() === null &&
       this.skipUnlocksInMs() === 0

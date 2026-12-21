@@ -1,4 +1,4 @@
-import { TavernMoveDto, TavernPlayerDto, WorldDirection, WorldEvent } from '../api/world.models';
+import { ChatLine, TavernMoveDto, TavernPlayerDto, WorldDirection, WorldEvent } from '../api/world.models';
 import { RealtimeChannel } from './realtime-channel';
 
 export class WorldClient {
@@ -12,13 +12,22 @@ export class WorldClient {
     return this.channel.stop();
   }
 
-  // Sala: "taberna" ou "casa:<anfitrião>".
+  // Sala: "taberna:<tema>" ou "casa:<anfitrião>".
   joinRoom(room: string, x: number, y: number): Promise<TavernPlayerDto[]> {
     return this.channel.invoke<TavernPlayerDto[]>('JoinRoom', room, x, y);
   }
 
   move(x: number, y: number, direction: WorldDirection, moving: boolean): Promise<void> {
     return this.channel.invoke('Move', x, y, direction, moving);
+  }
+
+  // Chat da sala da Taberna onde o jogador está.
+  sendChat(text: string): Promise<void> {
+    return this.channel.invoke('SendChat', text);
+  }
+
+  onChat(handler: (line: ChatLine) => void): void {
+    this.channel.on(WorldEvent.ChatMessage, handler);
   }
 
   leaveRoom(): Promise<void> {

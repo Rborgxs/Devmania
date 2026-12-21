@@ -51,7 +51,7 @@ public sealed class DuelTestBed
         var scopes = new FakeScopeFactory(new Dictionary<Type, Func<object>>
         {
             [typeof(DuelPersistence)] = () => new DuelPersistence(Players, Masters, Matches, Problems, Recent, Reports, Submissions, Ledger,
-                new LeagueService(Leagues, Players, UnitOfWork), new StreakService(Social, Players, Ledger, calendar), UnitOfWork),
+                new LeagueService(Leagues, Players, UnitOfWork), new StreakService(Social, Players, Ledger, calendar), UnitOfWork, []),
             [typeof(IFixRepository)] = () => Fixes,
             [typeof(FixVariantGenerator)] = () => FixGenerator,
             [typeof(IStyleRenderer)] = () => StyleRenderer,

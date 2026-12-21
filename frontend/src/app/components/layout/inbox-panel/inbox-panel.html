@@ -28,6 +28,9 @@
           @if (social.unread() > 0) {
             <button type="button" class="inbox__link" (click)="social.markAllRead()">Marcar todas como lidas</button>
           }
+          @if (guildError(); as message) {
+            <p class="inbox__empty" role="alert">{{ message }}</p>
+          }
 
           @for (message of social.messages(); track message.id) {
             <article class="message" [class.message--unread]="!message.read" (click)="social.markRead(message)">
@@ -40,6 +43,12 @@
                 @if (message.kind === 'HouseInvite' && message.refId) {
                   <div class="message__actions">
                     <button type="button" class="inbox__button" (click)="visit(message); $event.stopPropagation()">Visitar</button>
+                  </div>
+                }
+                @if (pendingGuildInvite(message)) {
+                  <div class="message__actions">
+                    <button type="button" class="inbox__button" (click)="answerGuild(message, true); $event.stopPropagation()">Aceitar</button>
+                    <button type="button" class="inbox__button inbox__button--ghost" (click)="answerGuild(message, false); $event.stopPropagation()">Recusar</button>
                   </div>
                 }
                 @if (pendingInvite(message)) {
@@ -77,6 +86,7 @@
           @for (friend of social.friends().friends; track friend.friendshipId) {
             <div class="friend">
               <span class="friend__name">{{ friend.displayName }}</span>
+              @if (friend.where) { <span class="friend__where">{{ friend.where }}</span> }
               <button type="button" class="inbox__button inbox__button--ghost" (click)="social.remove(friend.friendshipId)">Desfazer</button>
             </div>
           } @empty {

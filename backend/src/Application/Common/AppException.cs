@@ -21,6 +21,7 @@ public class AppException(AppErrorKind kind, string code, string message, IReadO
 
     public static AppException NotFound(string code, string message) => new(AppErrorKind.NotFound, code, message);
     public static AppException Conflict(string code, string message) => new(AppErrorKind.Conflict, code, message);
+    public static AppException Forbidden(string code, string message) => new(AppErrorKind.Forbidden, code, message);
     public static AppException Validation(string code, string message, IReadOnlyDictionary<string, string[]>? errors = null) =>
         new(AppErrorKind.Validation, code, message, errors);
 }

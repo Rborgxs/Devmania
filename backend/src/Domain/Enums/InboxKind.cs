@@ -7,5 +7,7 @@ public enum InboxKind
     PetCare = 3,
     FriendInvite = 4,
     HouseInvite = 5,
-    MentorReminder = 6
+    MentorReminder = 6,
+    GuildInvite = 7,
+    GuildReward = 8
 }

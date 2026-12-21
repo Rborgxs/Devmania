@@ -56,6 +56,10 @@
             @case ('loja') { <app-shop></app-shop> }
             @case ('pets') { <app-veterinario></app-veterinario> }
             @case ('convidar') { <app-house-invite></app-house-invite> }
+            @case ('taberna') {
+              <app-tavern-rooms [current]="tavernTheme()" [lines]="chatLines()" [myId]="player()?.userId ?? null"
+                (choose)="chooseTavern($event)" (send)="sendChat($event)" />
+            }
           }
         </div>
       </section>

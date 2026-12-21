@@ -11,7 +11,7 @@ public sealed record InboxMessageDto(Guid Id, InboxKind Kind, string Title, stri
 public sealed record InboxDto(IReadOnlyList<InboxMessageDto> Messages, int Unread);
 
 public sealed record FriendDto(Guid FriendshipId, Guid UserId, string DisplayName, string? AvatarUrl, FriendshipStatus Status, bool Incoming,
-    DateTime Since);
+    DateTime Since, string? Where = null);
 
 public sealed record FriendsDto(IReadOnlyList<FriendDto> Friends, IReadOnlyList<FriendDto> Incoming, IReadOnlyList<FriendDto> Outgoing);
 

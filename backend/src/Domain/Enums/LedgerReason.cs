@@ -14,5 +14,9 @@ public enum LedgerReason
 
     StreakReward = 8,
 
-    TrainingPurchase = 9
+    TrainingPurchase = 9,
+
+    GuildCreation = 10,
+
+    GuildReward = 11
 }

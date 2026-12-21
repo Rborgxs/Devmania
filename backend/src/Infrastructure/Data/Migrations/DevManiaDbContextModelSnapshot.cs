@@ -2502,6 +2502,37 @@ namespace DevMania.Infrastructure.Data.Migrations
                     b.ToTable("TrainingSessionItems", (string)null);
                 });
 
+            modelBuilder.Entity("DevMania.Domain.Entities.ChatMessage", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Channel")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("varchar(60)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("varchar(200)");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("char(36)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("Channel", "CreatedAt");
+
+                    b.ToTable("ChatMessages", (string)null);
+                });
+
             modelBuilder.Entity("DevMania.Domain.Entities.DuelProblem", b =>
                 {
                     b.Property<int>("Id")
@@ -15913,6 +15944,209 @@ namespace DevMania.Infrastructure.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("DevMania.Domain.Guilds.Guild", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("char(36)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(200)
+                        .HasColumnType("varchar(200)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("varchar(30)");
+
+                    b.Property<Guid>("OwnerId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<string>("Tag")
+                        .IsRequired()
+                        .HasMaxLength(4)
+                        .HasColumnType("varchar(4)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Name")
+                        .IsUnique();
+
+                    b.HasIndex("OwnerId");
+
+                    b.HasIndex("Tag")
+                        .IsUnique();
+
+                    b.ToTable("Guilds", (string)null);
+                });
+
+            modelBuilder.Entity("DevMania.Domain.Guilds.GuildActivity", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("Damage")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("GuildId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<string>("SourceKey")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("varchar(80)");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("char(36)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("GuildId", "CreatedAt");
+
+                    b.HasIndex("UserId", "SourceKey")
+                        .IsUnique();
+
+                    b.ToTable("GuildActivities", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_GuildActivities_Damage", "`Damage` >= 0");
+                        });
+                });
+
+            modelBuilder.Entity("DevMania.Domain.Guilds.GuildInvite", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("char(36)");
+
+                    b.Property<bool?>("Accepted")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<DateTime?>("AnsweredAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<Guid>("GuildId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<Guid>("InvitedById")
+                        .HasColumnType("char(36)");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("char(36)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("InvitedById");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("GuildId", "UserId");
+
+                    b.ToTable("GuildInvites", (string)null);
+                });
+
+            modelBuilder.Entity("DevMania.Domain.Guilds.GuildMember", b =>
+                {
+                    b.Property<Guid>("GuildId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<DateTime>("JoinedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("Role")
+                        .HasColumnType("int");
+
+                    b.HasKey("GuildId", "UserId");
+
+                    b.HasIndex("UserId")
+                        .IsUnique();
+
+                    b.ToTable("GuildMembers", (string)null);
+                });
+
+            modelBuilder.Entity("DevMania.Domain.Guilds.GuildReward", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<int>("Kind")
+                        .HasColumnType("int");
+
+                    b.Property<string>("PeriodKey")
+                        .HasMaxLength(40)
+                        .HasColumnType("varchar(40)");
+
+                    b.Property<int>("Gold")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("GuildId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<DateTime>("PaidAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.HasKey("UserId", "Kind", "PeriodKey");
+
+                    b.ToTable("GuildRewards", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_GuildRewards_Gold", "`Gold` > 0");
+                        });
+                });
+
+            modelBuilder.Entity("DevMania.Domain.Guilds.WorldEvent", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("ClosedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("varchar(300)");
+
+                    b.Property<DateTime>("EndsAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("Enemy")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("varchar(40)");
+
+                    b.Property<int>("HpPerMember")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("varchar(80)");
+
+                    b.Property<DateTime>("StartsAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("StartsAt")
+                        .IsUnique();
+
+                    b.ToTable("WorldEvents", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_WorldEvents_Hp", "`HpPerMember` > 0");
+                        });
+                });
+
             modelBuilder.Entity("DevMania.Domain.Mentor.FreeTrainingCredit", b =>
                 {
                     b.Property<Guid>("Id")
@@ -16263,6 +16497,15 @@ namespace DevMania.Infrastructure.Data.Migrations
                         .WithMany()
                         .HasForeignKey("TrainingProblemId")
                         .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("DevMania.Domain.Entities.ChatMessage", b =>
+                {
+                    b.HasOne("DevMania.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 
@@ -16642,6 +16885,75 @@ namespace DevMania.Infrastructure.Data.Migrations
                         .HasForeignKey("TrainingProblemId")
                         .OnDelete(DeleteBehavior.Restrict);
 
+                    b.HasOne("DevMania.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("DevMania.Domain.Guilds.Guild", b =>
+                {
+                    b.HasOne("DevMania.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("OwnerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("DevMania.Domain.Guilds.GuildActivity", b =>
+                {
+                    b.HasOne("DevMania.Domain.Guilds.Guild", null)
+                        .WithMany()
+                        .HasForeignKey("GuildId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("DevMania.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("DevMania.Domain.Guilds.GuildInvite", b =>
+                {
+                    b.HasOne("DevMania.Domain.Guilds.Guild", null)
+                        .WithMany()
+                        .HasForeignKey("GuildId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("DevMania.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("InvitedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("DevMania.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("DevMania.Domain.Guilds.GuildMember", b =>
+                {
+                    b.HasOne("DevMania.Domain.Guilds.Guild", null)
+                        .WithMany()
+                        .HasForeignKey("GuildId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("DevMania.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("DevMania.Domain.Guilds.GuildReward", b =>
+                {
                     b.HasOne("DevMania.Infrastructure.Identity.ApplicationUser", null)
                         .WithMany()
                         .HasForeignKey("UserId")

@@ -179,3 +179,9 @@
     display: none;
   }
 }
+.sidebar__item-icon--pixel {
+  image-rendering: pixelated;
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+}

@@ -1,5 +1,6 @@
 using DevMania.Api.Security;
 using DevMania.Application.Common;
+using DevMania.Application.Features.Guilds;
 using DevMania.Application.Features.Social;
 using DevMania.Application.Features.World;
 using Microsoft.AspNetCore.Authorization;
@@ -7,9 +8,9 @@ using Microsoft.AspNetCore.SignalR;
 
 namespace DevMania.Api.Realtime;
 
-// Salas multiplayer do mapa: a Taberna e as casas, onde só entram o anfitrião e os amigos dele.
+// Salas multiplayer do mapa: as salas por tema da Taberna (com chat) e as casas, onde só entram o anfitrião e os amigos dele.
 [Authorize]
-public sealed class WorldHub(WorldPresence presence, AvatarAppearanceService appearances, HouseService houses) : Hub
+public sealed class WorldHub(WorldPresence presence, AvatarAppearanceService appearances, HouseService houses, ChatService chat) : Hub
 {
     private Guid UserId => Context.User!.GetUserId();
 
@@ -46,6 +47,19 @@ public sealed class WorldHub(WorldPresence presence, AvatarAppearanceService app
         {
             await Clients.OthersInGroup(room).SendAsync("PlayerMoved", move);
         }
+    }
+
+    // Chat da sala da Taberna onde o jogador está.
+    public async Task SendChat(string text)
+    {
+        var room = presence.RoomOf(UserId);
+        if (!WorldPresence.IsTavern(room))
+        {
+            throw AppException.Conflict("no_chat_here", "O chat fica nas salas da Taberna.");
+        }
+
+        var line = await chat.SendAsync(UserId, room!, text, Context.ConnectionAborted);
+        await Clients.Group(room!).SendAsync("ChatMessage", line);
     }
 
     public Task LeaveRoom() => LeaveAsync();

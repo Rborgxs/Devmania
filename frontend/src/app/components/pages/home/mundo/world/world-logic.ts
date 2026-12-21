@@ -110,12 +110,11 @@ export function doorLabel(destino: string): string {
 
 // Telas inteiras do Angular, abertas fora do mapa.
 export const SCREENS: Record<string, string> = {
-  academia: '/academia'
+  academia: '/academia',
+  eventos: '/guilda'
 };
 
 // Telas do Angular que ainda não existem: o mapa só avisa.
 export const SOON: Record<string, string> = {
-  biblioteca: 'Biblioteca',
-  taberna: 'Salas da Taberna',
-  eventos: 'Eventos da guilda'
+  biblioteca: 'Biblioteca'
 };

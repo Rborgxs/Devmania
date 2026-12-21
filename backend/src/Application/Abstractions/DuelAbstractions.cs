@@ -80,3 +80,9 @@ public interface IValidationScheduler
 {
     void Schedule(Guid matchId, Func<Task> drain);
 }
+
+// Quem precisa saber do fim de uma partida, na mesma transação do fechamento (a chave do torneio).
+public interface IMatchFinishedListener
+{
+    Task MatchFinishedAsync(Match match, Guid? winnerId, DateTime nowUtc, CancellationToken cancellationToken);
+}

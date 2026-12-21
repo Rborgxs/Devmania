@@ -4,6 +4,7 @@ using DevMania.Application.Features.Auth;
 using DevMania.Application.Features.Duels;
 
 using DevMania.Application.Features.Fix;
+using DevMania.Application.Features.Guilds;
 
 using DevMania.Application.Features.Style;
 using DevMania.Application.Features.Leagues;
@@ -65,6 +66,12 @@ public static class DependencyInjection
         services.AddScoped<MentorService>();
         services.AddScoped<AcademyService>();
 
+        // Taberna e guildas (o GuildService fala com o hub: fica em AddLiveDuels).
+        services.AddSingleton<ChatThrottle>();
+        services.AddScoped<ChatService>();
+        services.AddScoped<GuildActivityRecorder>();
+        services.AddScoped<GuildEventService>();
+
         return services;
     }
 
@@ -78,6 +85,9 @@ public static class DependencyInjection
         services.AddSingleton<DuelCoordinator>();
         services.AddSingleton<MatchmakingService>();
         services.AddScoped<PlacementService>();
+
+        services.AddSingleton<GuildDuelBoard>();
+        services.AddScoped<GuildService>();
 
         return services;
     }

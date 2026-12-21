@@ -1,9 +1,11 @@
 using DevMania.Application.Abstractions;
 using DevMania.Application.Common;
 using DevMania.Application.Dtos;
+using DevMania.Application.Features.Guilds;
 using DevMania.Application.Features.Social;
 using DevMania.Domain.Entities;
 using DevMania.Domain.Enums;
+using DevMania.Domain.Guilds;
 using DevMania.Domain.Mentor;
 using DevMania.Domain.Rules;
 using Microsoft.Extensions.Logging;
@@ -23,6 +25,7 @@ public sealed class PracticeService(
     GameCalendar calendar,
     StreakService streaks,
     IMentorRepository mentor,
+    GuildActivityRecorder guildActivity,
     ILogger<PracticeService> logger)
 {
     public async Task<TodayResponse> GetTodayAsync(Guid userId, CancellationToken cancellationToken)
@@ -190,6 +193,8 @@ public sealed class PracticeService(
                 }
 
                 await streaks.RecordActivityAsync(userId, ct);
+                await guildActivity.RecordAsync(userId, GuildActivityRecorder.QuestKey(questId),
+                    GuildRules.QuestDamage(quest.Kind, quest.Difficulty, quest.DayLevel), now, ct);
                 await unitOfWork.SaveChangesAsync(ct);
 
                 return new RewardDto(gold, profile.GoldBalance, (long)duration.TotalSeconds, unlocks.Count,

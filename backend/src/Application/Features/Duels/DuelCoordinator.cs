@@ -26,7 +26,14 @@ public sealed class DuelCoordinator(
 {
     // ---------- Criação ----------
 
-    public async Task<Guid> CreateRankedMatchAsync(Guid userA, Guid userB, GameMode mode, CancellationToken cancellationToken)
+    public Task<Guid> CreateRankedMatchAsync(Guid userA, Guid userB, GameMode mode, CancellationToken cancellationToken) =>
+        CreateHeadToHeadAsync(userA, userB, mode, MatchKind.Ranked, cancellationToken);
+
+    // Duelo da guilda ou do torneio: mesmas regras, fechamento sem rating.
+    public Task<Guid> CreateUnrankedMatchAsync(Guid userA, Guid userB, GameMode mode, MatchKind kind, CancellationToken cancellationToken) =>
+        CreateHeadToHeadAsync(userA, userB, mode, kind, cancellationToken);
+
+    private async Task<Guid> CreateHeadToHeadAsync(Guid userA, Guid userB, GameMode mode, MatchKind kind, CancellationToken cancellationToken)
     {
         var now = calendar.UtcNow;
         await using var scope = scopes.CreateAsyncScope();
@@ -34,7 +41,9 @@ public sealed class DuelCoordinator(
 
         var (a, infoA) = await store.LoadParticipantAsync(userA, mode, cancellationToken);
         var (b, infoB) = await store.LoadParticipantAsync(userB, mode, cancellationToken);
-        var match = DuelMatch.CreateRanked(Guid.NewGuid(), a, b, mode);
+        var match = kind == MatchKind.Ranked
+            ? DuelMatch.CreateRanked(Guid.NewGuid(), a, b, mode)
+            : DuelMatch.CreateUnranked(Guid.NewGuid(), a, b, mode, kind);
         var recent = await store.GetRecentAsync([userA, userB], mode, cancellationToken);
         var background = match.League.ToString().ToLowerInvariant();
 
@@ -46,7 +55,7 @@ public sealed class DuelCoordinator(
         registry.Add(live);
 
         await WithGateAsync(live, () => ProcessAsync(live, match.Begin(), now, cancellationToken));
-        logger.LogInformation("Duelo {Mode} {MatchId} criado: {UserA} x {UserB} na liga {League}", mode, match.Id, userA, userB, match.League);
+        logger.LogInformation("Duelo {Kind} {Mode} {MatchId} criado: {UserA} x {UserB} na liga {League}", kind, mode, match.Id, userA, userB, match.League);
         return match.Id;
     }
 

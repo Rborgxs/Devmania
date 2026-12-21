@@ -14,8 +14,18 @@ public sealed record TavernMoveDto(Guid UserId, double X, double Y, string Direc
 public sealed class WorldPresence(GameCalendar calendar)
 {
     public const string Tavern = "taberna";
+    public const string TavernPrefix = "taberna:";
     public const string HousePrefix = "casa:";
     public const int MaxMovesPerSecond = 10;
+
+    // Salas por tema da Taberna ("taberna:<tema>").
+    public static readonly IReadOnlyDictionary<string, string> TavernThemes = new Dictionary<string, string>
+    {
+        ["javascript"] = "JavaScript",
+        ["html-css"] = "HTML e CSS",
+        ["carreira"] = "Carreira",
+        ["papo"] = "Papo livre"
+    };
 
     public static readonly IReadOnlySet<string> Directions = new HashSet<string> { "baixo", "esquerda", "direita", "cima" };
 
@@ -33,13 +43,16 @@ public sealed class WorldPresence(GameCalendar calendar)
     }
 
     // Tamanho de cada sala (frontend/public/game/maps/taberna.tmj e casa.tmj), em tiles.
-    public static (double Width, double Height) SizeOf(string room) => room == Tavern ? (20, 14) : (18, 14);
+    public static (double Width, double Height) SizeOf(string room) => IsTavern(room) ? (20, 14) : (18, 14);
 
-    // "taberna" ou "casa:<guid>"; devolve o anfitrião da casa.
+    public static bool IsTavern(string? room) =>
+        room is not null && room.StartsWith(TavernPrefix, StringComparison.Ordinal) && TavernThemes.ContainsKey(room[TavernPrefix.Length..]);
+
+    // "taberna:<tema>" ou "casa:<guid>"; devolve o anfitrião da casa.
     public static bool TryParse(string? room, out Guid? host)
     {
         host = null;
-        if (room == Tavern) return true;
+        if (IsTavern(room)) return true;
         if (room is not null && room.StartsWith(HousePrefix, StringComparison.Ordinal) && Guid.TryParse(room[HousePrefix.Length..], out var id))
         {
             host = id;
@@ -49,6 +62,10 @@ public sealed class WorldPresence(GameCalendar calendar)
     }
 
     public int Count(string room) => players.Values.Count(e => e.Room == room);
+
+    public string? RoomOf(Guid userId) => players.TryGetValue(userId, out var entry) ? entry.Room : null;
+
+    public TavernPlayerDto? PlayerOf(Guid userId) => players.TryGetValue(userId, out var entry) ? entry.Player : null;
 
     // Entrar numa sala tira o jogador da anterior (Previous), que precisa saber que ele saiu.
     public (IReadOnlyList<TavernPlayerDto> Others, TavernPlayerDto Me, bool Joined, string? Previous) Join(

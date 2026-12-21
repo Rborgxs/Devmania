@@ -143,6 +143,23 @@ builder.AddQuartz(quartz =>
         .WithCronSchedule("0 0 18 ? * *", cron => cron
             .InTimeZone(gameTimeZone)
             .WithMisfireInstruction(CronTriggerMisfireInstruction.DoNothing)));
+    // Guildas: paga o chefe e o desafio da semana que acabou e abre o chefe novo, no domingo à 0h05 e ao iniciar.
+    quartz.AddJob<WorldEventJob>(job => job
+        .WithIdentity(WorldEventJob.Key)
+        .StoreDurably()
+        .WithDescription("Fecha o evento e o desafio do clã da semana anterior e abre o chefe da semana."));
+
+    quartz.AddTrigger(trigger => trigger
+        .ForJob(WorldEventJob.Key)
+        .WithIdentity("world-event-sunday", "guilds")
+        .WithCronSchedule("0 5 0 ? * SUN", cron => cron
+            .InTimeZone(gameTimeZone)
+            .WithMisfireInstruction(CronTriggerMisfireInstruction.DoNothing)));
+
+    quartz.AddTrigger(trigger => trigger
+        .ForJob(WorldEventJob.Key)
+        .WithIdentity("world-event-startup", "guilds")
+        .StartNow());
 });
 
 builder.AddQuartzHostedService(options => options.WaitForJobsToComplete = true);

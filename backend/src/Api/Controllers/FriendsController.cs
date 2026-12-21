@@ -1,6 +1,7 @@
 using DevMania.Api.Security;
 using DevMania.Application.Dtos;
 using DevMania.Application.Features.Social;
+using DevMania.Application.Features.World;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -10,13 +11,21 @@ namespace DevMania.Api.Controllers;
 [Authorize]
 [Route("api/v1/friends")]
 [Produces("application/json")]
-public sealed class FriendsController(FriendService friends) : ControllerBase
+public sealed class FriendsController(FriendService friends, WorldPresence presence) : ControllerBase
 {
     [HttpGet]
     [EndpointSummary("Amigos, convites recebidos e convites enviados.")]
     [ProducesResponseType<FriendsDto>(StatusCodes.Status200OK)]
-    public Task<FriendsDto> List(CancellationToken cancellationToken) =>
-        friends.ListAsync(User.GetUserId(), cancellationToken);
+    public async Task<FriendsDto> List(CancellationToken cancellationToken) =>
+        WithPresence(await friends.ListAsync(User.GetUserId(), cancellationToken));
+
+    // "Na Taberna · JavaScript" para os amigos que estão numa sala da Taberna agora.
+    private FriendsDto WithPresence(FriendsDto dto) => dto with
+    {
+        Friends = dto.Friends.Select(f => presence.RoomOf(f.UserId) is { } room && WorldPresence.IsTavern(room)
+            ? f with { Where = $"Na Taberna · {WorldPresence.TavernThemes[room[WorldPresence.TavernPrefix.Length..]]}" }
+            : f).ToList()
+    };
 
     [HttpPost]
     [EndpointSummary("Convida um jogador pelo nome de usuário.")]

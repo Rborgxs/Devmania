@@ -3,7 +3,7 @@
 import { Difficulty, ExampleDto, League, TestResult } from './api.models';
 
 export type GameMode = 'Fit' | 'Fix' | 'Style';
-export type MatchKind = 'Ranked' | 'Placement' | 'Tournament';
+export type MatchKind = 'Ranked' | 'Placement' | 'Tournament' | 'Friendly';
 export type MatchStatus = 'InProgress' | 'Finished' | 'Annulled';
 export type MatchEndReason = 'RoundsWon' | 'Forfeit' | 'Disconnected' | 'Annulled' | 'PlacementCompleted';
 export type ReportReason = 'Offensive' | 'Cheating' | 'Abandonment' | 'Other';

@@ -17,6 +17,9 @@ import { Shop } from '../oficina/components/shop/shop';
 import { Veterinario } from '../veterinario/veterinario';
 import { SkinWardrobe } from './panels/skin-wardrobe/skin-wardrobe';
 import { HouseInvite } from './panels/house-invite/house-invite';
+import { TavernRooms } from './panels/tavern-rooms/tavern-rooms';
+import { TavernApi } from '../../../../core/api/tavern-api';
+import { ChatLine } from '../../../../core/api/world.models';
 import { WorldEvents } from './world/world-events';
 import { SCREENS, SOON } from './world/world-logic';
 import type { WorldBridge, WorldGame } from './world/world-game';
@@ -29,21 +32,22 @@ export const WORLD_GAME_FACTORY = new InjectionToken<WorldGameFactory>('WORLD_GA
 });
 
 // Telas que abrem por cima do jogo, pelo "abre" dos pontos de interação.
-export type WorldPanel = 'skins' | 'perfil' | 'loja' | 'pets' | 'convidar';
+export type WorldPanel = 'skins' | 'perfil' | 'loja' | 'pets' | 'convidar' | 'taberna';
 
 const PANEL_TITLES: Record<WorldPanel, string> = {
   skins: 'Guarda-roupa',
   perfil: 'Perfil',
   loja: 'Shopping',
   pets: 'Veterinário',
-  convidar: 'Convidar amigos'
+  convidar: 'Convidar amigos',
+  taberna: 'Salas da Taberna'
 };
 
 // O mapa em Phaser dentro da tela, com o HUD e os painéis por cima. Só no navegador.
 @Component({
   selector: 'app-mundo',
   standalone: true,
-  imports: [SheetPreview, SkinWardrobe, HouseInvite, AccountPanel, Shop, Veterinario],
+  imports: [SheetPreview, SkinWardrobe, HouseInvite, AccountPanel, Shop, Veterinario, TavernRooms],
   host: { id: 'mundo' },
   templateUrl: './mundo.html',
   styleUrl: './mundo.css'
@@ -71,6 +75,11 @@ export class Mundo {
   readonly notice = signal<string | null>(null);
   readonly prompt = signal<string | null>(null);
   readonly panel = signal<WorldPanel | null>(null);
+
+  // Taberna: sala por tema e o chat dela.
+  private readonly tavern = inject(TavernApi);
+  readonly tavernTheme = signal('papo');
+  readonly chatLines = signal<ChatLine[]>([]);
   readonly titles = PANEL_TITLES;
 
   private game: WorldGame | null = null;
@@ -109,7 +118,7 @@ export class Mundo {
 
   // Sala multiplayer de cada mapa: a Taberna e a casa (a minha ou a do anfitrião visitado).
   roomFor(map: string): string | null {
-    if (map === 'taberna') return 'taberna';
+    if (map === 'taberna') return `taberna:${this.tavernTheme()}`;
     if (map === 'casa') return `casa:${this.visiting ?? this.player()?.userId}`;
     return null;
   }
@@ -121,10 +130,28 @@ export class Mundo {
     }
     if (abre in PANEL_TITLES) {
       this.panel.set(abre as WorldPanel);
+      if (abre === 'taberna') this.loadChat();
       return;
     }
     this.showNotice(`${SOON[abre] ?? abre}: em breve.`);
     this.game?.resume();
+  }
+
+  chooseTavern(theme: string): void {
+    if (theme === this.tavernTheme()) return;
+    this.tavernTheme.set(theme);
+    this.game?.switchRoom(`taberna:${theme}`);
+    this.loadChat();
+  }
+
+  sendChat(text: string): void {
+    this.game?.sendChat(text).catch((err: unknown) =>
+      this.showNotice(err instanceof Error && err.message ? err.message.replace(/^.*HubException: /, '') : 'Não deu para enviar agora.'));
+  }
+
+  private loadChat(): void {
+    this.chatLines.set([]);
+    this.tavern.chat(this.tavernTheme()).subscribe({ next: lines => this.chatLines.set(lines), error: () => undefined });
   }
 
   closePanel(): void {
@@ -172,7 +199,10 @@ export class Mundo {
         savePosition: (map, position) => this.events.savePosition(map, position),
         lastPosition: map => this.events.lastPosition(map),
         connectWorld: () => new WorldClient(this.createChannel(HUBS.world)),
-        onError: message => this.showNotice(message)
+        onError: message => this.showNotice(message),
+        chat: line => {
+          if (line.channel === `taberna:${this.tavernTheme()}`) this.chatLines.update(lines => [...lines, line].slice(-50));
+        }
       };
 
       this.game = await this.createGame(this.host().nativeElement, bridge);

@@ -22,7 +22,8 @@ public sealed class DuelPersistence(
     ILedgerRepository ledger,
     LeagueService leagueService,
     StreakService streaks,
-    IUnitOfWork unitOfWork)
+    IUnitOfWork unitOfWork,
+    IEnumerable<IMatchFinishedListener> listeners)
 {
     public const string BotName = "Sombra de Treino";
     public const string BotAvatar = "assets/characters/rei_hello.png";
@@ -140,7 +141,7 @@ public sealed class DuelPersistence(
         CancellationToken cancellationToken)
     {
         var duel = live.Match;
-        if (duel.Kind != MatchKind.Placement)
+        if (duel.Kind == MatchKind.Ranked)
         {
             // A semana é criada fora da transação: duas partidas terminando juntas não brigam por ela.
             await leagueService.EnsureCurrentWeekAsync(now, cancellationToken);
@@ -151,9 +152,17 @@ public sealed class DuelPersistence(
             var match = await matches.GetAsync(duel.Id, ct)
                 ?? throw new InvalidOperationException($"Partida {duel.Id} não encontrada para fechar.");
 
-            var rewards = duel.Kind == MatchKind.Placement
-                ? await FinalizePlacementAsync(match, outcome, ct)
-                : await FinalizeRankedAsync(match, duel, outcome, now, ct);
+            var rewards = duel.Kind switch
+            {
+                MatchKind.Placement => await FinalizePlacementAsync(match, outcome, ct),
+                MatchKind.Ranked => await FinalizeRankedAsync(match, duel, outcome, now, ct),
+                _ => await FinalizeUnrankedAsync(match, duel, outcome, ct)
+            };
+
+            foreach (var listener in listeners)
+            {
+                await listener.MatchFinishedAsync(match, outcome.WinnerId, now, ct);
+            }
 
             foreach (var player in match.Players)
             {
@@ -230,6 +239,28 @@ public sealed class DuelPersistence(
                 outcome.Score, result.Gold, profile.GoldBalance, visible,
                 visible ? player.RatingBefore : null, visible ? rating.Rating : null, visible ? delta : null, null,
                 weekly.Bits, weekly.Counted);
+        }
+
+        return rewards;
+    }
+
+    // Guilda e torneio: vencedor e perdedor, sem ouro, rating, bits nem ofensiva.
+    private async Task<IReadOnlyDictionary<Guid, MatchRewardDto>> FinalizeUnrankedAsync(Match match, DuelMatch duel, DuelOutcome outcome,
+        CancellationToken cancellationToken)
+    {
+        var rewards = new Dictionary<Guid, MatchRewardDto>();
+        foreach (var player in match.Players)
+        {
+            var annulled = outcome.Reason == MatchEndReason.Annulled || outcome.WinnerId is null;
+            var isWinner = player.UserId == outcome.WinnerId;
+            var forfeited = !annulled && !isWinner && outcome.Reason is MatchEndReason.Forfeit or MatchEndReason.Disconnected;
+            player.UpdateProgress(duel.RoundsWon(player.UserId), duel.SkipsUsed(player.UserId));
+            player.Close(forfeited, null, 0);
+
+            var profile = await players.GetProfileAsync(player.UserId, cancellationToken);
+            var result = annulled ? DuelResult.Annulled : isWinner ? DuelResult.Victory : DuelResult.Defeat;
+            rewards[player.UserId] = new MatchRewardDto(match.Id, result, outcome.Reason, outcome.Score, 0, profile?.GoldBalance ?? 0,
+                false, null, null, null, null);
         }
 
         return rewards;

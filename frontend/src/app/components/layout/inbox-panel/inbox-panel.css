@@ -209,3 +209,8 @@
   font-family: var(--fonte-std);
   font-size: 0.85rem;
 }
+
+.friend__where {
+  font-size: 0.7rem;
+  color: var(--color-success);
+}

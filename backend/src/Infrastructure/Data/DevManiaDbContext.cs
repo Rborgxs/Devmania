@@ -1,5 +1,6 @@
 using DevMania.Domain.Academy;
 using DevMania.Domain.Entities;
+using DevMania.Domain.Guilds;
 using DevMania.Domain.Mentor;
 using DevMania.Infrastructure.Identity;
 using Microsoft.AspNetCore.Identity;
@@ -59,6 +60,13 @@ public class DevManiaDbContext(DbContextOptions<DevManiaDbContext> options)
     public DbSet<TrainingProblemTest> TrainingProblemTests => Set<TrainingProblemTest>();
     public DbSet<TrainingSession> TrainingSessions => Set<TrainingSession>();
     public DbSet<TrainingSessionItem> TrainingSessionItems => Set<TrainingSessionItem>();
+    public DbSet<Guild> Guilds => Set<Guild>();
+    public DbSet<GuildMember> GuildMembers => Set<GuildMember>();
+    public DbSet<GuildInvite> GuildInvites => Set<GuildInvite>();
+    public DbSet<GuildActivity> GuildActivities => Set<GuildActivity>();
+    public DbSet<GuildReward> GuildRewards => Set<GuildReward>();
+    public DbSet<WorldEvent> WorldEvents => Set<WorldEvent>();
+    public DbSet<ChatMessage> ChatMessages => Set<ChatMessage>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

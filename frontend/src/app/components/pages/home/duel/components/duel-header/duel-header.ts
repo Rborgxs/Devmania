@@ -24,6 +24,6 @@ export class DuelHeader {
   subtitle(player: DuelPlayerDto): string {
     if (player.isBot) return 'Bot de treino';
     if (!player.connected) return 'Desconectado';
-    return this.session.kind() === 'Ranked' ? `${player.skipsLeft} ${player.skipsLeft === 1 ? 'pulo' : 'pulos'}` : '';
+    return this.session.kind() !== 'Placement' ? `${player.skipsLeft} ${player.skipsLeft === 1 ? 'pulo' : 'pulos'}` : '';
   }
 }

@@ -81,6 +81,27 @@ public sealed class DuelMatch
         return new DuelMatch(id, MatchKind.Ranked, mode, DuelRules.MatchLeague(mode, a.Rating, b.Rating), [a, b], null);
     }
 
+    // Guilda (Friendly) e torneio: as regras do ranqueado, sem rating nem bits.
+    public static DuelMatch CreateUnranked(Guid id, DuelParticipant a, DuelParticipant b, GameMode mode, MatchKind kind)
+    {
+        if (kind is not (MatchKind.Friendly or MatchKind.Tournament))
+        {
+            throw new ArgumentException("Partida sem rating é de guilda ou de torneio.", nameof(kind));
+        }
+
+        if (a.UserId == b.UserId)
+        {
+            throw new ArgumentException("Um jogador não pode duelar contra si mesmo.");
+        }
+
+        if (a.IsBot || b.IsBot)
+        {
+            throw new ArgumentException("Bot só entra na colocação.");
+        }
+
+        return new DuelMatch(id, kind, mode, DuelRules.MatchLeague(mode, a.Rating, b.Rating), [a, b], null);
+    }
+
     public static DuelMatch CreatePlacement(Guid id, DuelParticipant player, DuelParticipant bot)
     {
         if (!bot.IsBot || player.IsBot)
@@ -393,7 +414,7 @@ public sealed class DuelMatch
     public IReadOnlyList<DuelEvent> RequestSkip(Guid playerId, DateTime now)
     {
         EnsurePlaying();
-        if (Kind != MatchKind.Ranked)
+        if (Kind == MatchKind.Placement)
         {
             throw new DomainException("Pular não está disponível nesta partida.", "skip_not_allowed");
         }
@@ -556,9 +577,12 @@ public sealed class DuelMatch
     public static DuelMatch Restore(Guid id, MatchKind kind, IReadOnlyList<DuelParticipant> participants,
         IReadOnlyDictionary<Guid, int> roundsWon, int round, DateTime now, GameMode mode = GameMode.Fit)
     {
-        var match = kind == MatchKind.Placement
-            ? CreatePlacement(id, participants.First(p => !p.IsBot), participants.First(p => p.IsBot))
-            : CreateRanked(id, participants[0], participants[1], mode);
+        var match = kind switch
+        {
+            MatchKind.Placement => CreatePlacement(id, participants.First(p => !p.IsBot), participants.First(p => p.IsBot)),
+            MatchKind.Ranked => CreateRanked(id, participants[0], participants[1], mode),
+            _ => CreateUnranked(id, participants[0], participants[1], mode, kind)
+        };
 
         foreach (var (playerId, won) in roundsWon)
         {

@@ -7,6 +7,8 @@ interface NavItem {
   label: string;
   icon: string;
   route: string;
+  // Ícone fora de assets/icons (os da CraftPix ficam em /game/ui).
+  iconUrl?: string;
 }
 
 @Component({
@@ -26,7 +28,8 @@ export class Sidebar {
   mainItems: NavItem[] = [
     { label: 'Masmorra', icon: 'main_icon_sidebar', route: '/masmorra' },
     { label: 'Arena', icon: 'arena_icon_sidebar', route: '/arena' },
-    { label: 'Mapa', icon: 'mapa_icon_sidebar', route: '/mundo' }
+    { label: 'Mapa', icon: 'mapa_icon_sidebar', route: '/mundo' },
+    { label: 'Guilda', icon: '', iconUrl: '/game/ui/icones/icon31-1.png', route: '/guilda' }
   ];
 
   bottomItems: NavItem[] = [{ label: 'Ajustes', icon: 'settings_icon_sidebar', route: '/configuracoes' }];
