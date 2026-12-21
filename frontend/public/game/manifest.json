@@ -1,0 +1,1227 @@
+{
+  "version": 2,
+  "tileSize": 16,
+  "skins": [
+    {
+      "id": "cavaleiro-1",
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "anims": {
+        "idle": {
+          "file": "/game/characters/skins/cavaleiro-1/idle.png",
+          "frames": 12,
+          "columns": 12,
+          "fps": 6,
+          "rows": [
+            "baixo",
+            "esquerda",
+            "direita",
+            "cima"
+          ],
+          "rowOffset": 0
+        },
+        "walk": {
+          "file": "/game/characters/skins/cavaleiro-1/walk.png",
+          "frames": 6,
+          "columns": 6,
+          "fps": 10,
+          "rows": [
+            "baixo",
+            "esquerda",
+            "direita",
+            "cima"
+          ],
+          "rowOffset": 0
+        },
+        "run": {
+          "file": "/game/characters/skins/cavaleiro-1/run.png",
+          "frames": 8,
+          "columns": 8,
+          "fps": 14,
+          "rows": [
+            "baixo",
+            "esquerda",
+            "direita",
+            "cima"
+          ],
+          "rowOffset": 0
+        }
+      }
+    },
+    {
+      "id": "monstro-1",
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "anims": {
+        "idle": {
+          "file": "/game/characters/skins/monstro-1/idle.png",
+          "frames": 4,
+          "columns": 4,
+          "fps": 6,
+          "rows": [
+            "baixo",
+            "esquerda",
+            "direita",
+            "cima"
+          ],
+          "rowOffset": 0
+        },
+        "walk": {
+          "file": "/game/characters/skins/monstro-1/walk.png",
+          "frames": 6,
+          "columns": 6,
+          "fps": 10,
+          "rows": [
+            "baixo",
+            "esquerda",
+            "direita",
+            "cima"
+          ],
+          "rowOffset": 0
+        },
+        "run": {
+          "file": "/game/characters/skins/monstro-1/run.png",
+          "frames": 8,
+          "columns": 8,
+          "fps": 14,
+          "rows": [
+            "baixo",
+            "esquerda",
+            "direita",
+            "cima"
+          ],
+          "rowOffset": 0
+        }
+      }
+    },
+    {
+      "id": "orc-1",
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "anims": {
+        "idle": {
+          "file": "/game/characters/skins/orc-1/idle.png",
+          "frames": 4,
+          "columns": 4,
+          "fps": 6,
+          "rows": [
+            "baixo",
+            "esquerda",
+            "direita",
+            "cima"
+          ],
+          "rowOffset": 0
+        },
+        "walk": {
+          "file": "/game/characters/skins/orc-1/walk.png",
+          "frames": 6,
+          "columns": 6,
+          "fps": 10,
+          "rows": [
+            "baixo",
+            "esquerda",
+            "direita",
+            "cima"
+          ],
+          "rowOffset": 0
+        },
+        "run": {
+          "file": "/game/characters/skins/orc-1/run.png",
+          "frames": 8,
+          "columns": 8,
+          "fps": 14,
+          "rows": [
+            "baixo",
+            "esquerda",
+            "direita",
+            "cima"
+          ],
+          "rowOffset": 0
+        }
+      }
+    },
+    {
+      "id": "cavaleiro-2",
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "anims": {
+        "idle": {
+          "file": "/game/characters/skins/cavaleiro-2/idle.png",
+          "frames": 12,
+          "columns": 12,
+          "fps": 6,
+          "rows": [
+            "baixo",
+            "esquerda",
+            "direita",
+            "cima"
+          ],
+          "rowOffset": 0
+        },
+        "walk": {
+          "file": "/game/characters/skins/cavaleiro-2/walk.png",
+          "frames": 6,
+          "columns": 6,
+          "fps": 10,
+          "rows": [
+            "baixo",
+            "esquerda",
+            "direita",
+            "cima"
+          ],
+          "rowOffset": 0
+        },
+        "run": {
+          "file": "/game/characters/skins/cavaleiro-2/run.png",
+          "frames": 8,
+          "columns": 8,
+          "fps": 14,
+          "rows": [
+            "baixo",
+            "esquerda",
+            "direita",
+            "cima"
+          ],
+          "rowOffset": 0
+        }
+      }
+    },
+    {
+      "id": "monstro-2",
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "anims": {
+        "idle": {
+          "file": "/game/characters/skins/monstro-2/idle.png",
+          "frames": 4,
+          "columns": 4,
+          "fps": 6,
+          "rows": [
+            "baixo",
+            "esquerda",
+            "direita",
+            "cima"
+          ],
+          "rowOffset": 0
+        },
+        "walk": {
+          "file": "/game/characters/skins/monstro-2/walk.png",
+          "frames": 6,
+          "columns": 6,
+          "fps": 10,
+          "rows": [
+            "baixo",
+            "esquerda",
+            "direita",
+            "cima"
+          ],
+          "rowOffset": 0
+        },
+        "run": {
+          "file": "/game/characters/skins/monstro-2/run.png",
+          "frames": 8,
+          "columns": 8,
+          "fps": 14,
+          "rows": [
+            "baixo",
+            "esquerda",
+            "direita",
+            "cima"
+          ],
+          "rowOffset": 0
+        }
+      }
+    },
+    {
+      "id": "orc-2",
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "anims": {
+        "idle": {
+          "file": "/game/characters/skins/orc-2/idle.png",
+          "frames": 4,
+          "columns": 4,
+          "fps": 6,
+          "rows": [
+            "baixo",
+            "esquerda",
+            "direita",
+            "cima"
+          ],
+          "rowOffset": 0
+        },
+        "walk": {
+          "file": "/game/characters/skins/orc-2/walk.png",
+          "frames": 6,
+          "columns": 6,
+          "fps": 10,
+          "rows": [
+            "baixo",
+            "esquerda",
+            "direita",
+            "cima"
+          ],
+          "rowOffset": 0
+        },
+        "run": {
+          "file": "/game/characters/skins/orc-2/run.png",
+          "frames": 8,
+          "columns": 8,
+          "fps": 14,
+          "rows": [
+            "baixo",
+            "esquerda",
+            "direita",
+            "cima"
+          ],
+          "rowOffset": 0
+        }
+      }
+    },
+    {
+      "id": "cavaleiro-3",
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "anims": {
+        "idle": {
+          "file": "/game/characters/skins/cavaleiro-3/idle.png",
+          "frames": 12,
+          "columns": 12,
+          "fps": 6,
+          "rows": [
+            "baixo",
+            "esquerda",
+            "direita",
+            "cima"
+          ],
+          "rowOffset": 0
+        },
+        "walk": {
+          "file": "/game/characters/skins/cavaleiro-3/walk.png",
+          "frames": 6,
+          "columns": 6,
+          "fps": 10,
+          "rows": [
+            "baixo",
+            "esquerda",
+            "direita",
+            "cima"
+          ],
+          "rowOffset": 0
+        },
+        "run": {
+          "file": "/game/characters/skins/cavaleiro-3/run.png",
+          "frames": 8,
+          "columns": 8,
+          "fps": 14,
+          "rows": [
+            "baixo",
+            "esquerda",
+            "direita",
+            "cima"
+          ],
+          "rowOffset": 0
+        }
+      }
+    },
+    {
+      "id": "monstro-3",
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "anims": {
+        "idle": {
+          "file": "/game/characters/skins/monstro-3/idle.png",
+          "frames": 4,
+          "columns": 4,
+          "fps": 6,
+          "rows": [
+            "baixo",
+            "esquerda",
+            "direita",
+            "cima"
+          ],
+          "rowOffset": 0
+        },
+        "walk": {
+          "file": "/game/characters/skins/monstro-3/walk.png",
+          "frames": 6,
+          "columns": 6,
+          "fps": 10,
+          "rows": [
+            "baixo",
+            "esquerda",
+            "direita",
+            "cima"
+          ],
+          "rowOffset": 0
+        },
+        "run": {
+          "file": "/game/characters/skins/monstro-3/run.png",
+          "frames": 8,
+          "columns": 8,
+          "fps": 14,
+          "rows": [
+            "baixo",
+            "esquerda",
+            "direita",
+            "cima"
+          ],
+          "rowOffset": 0
+        }
+      }
+    },
+    {
+      "id": "orc-3",
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "anims": {
+        "idle": {
+          "file": "/game/characters/skins/orc-3/idle.png",
+          "frames": 4,
+          "columns": 4,
+          "fps": 6,
+          "rows": [
+            "baixo",
+            "esquerda",
+            "direita",
+            "cima"
+          ],
+          "rowOffset": 0
+        },
+        "walk": {
+          "file": "/game/characters/skins/orc-3/walk.png",
+          "frames": 6,
+          "columns": 6,
+          "fps": 10,
+          "rows": [
+            "baixo",
+            "esquerda",
+            "direita",
+            "cima"
+          ],
+          "rowOffset": 0
+        },
+        "run": {
+          "file": "/game/characters/skins/orc-3/run.png",
+          "frames": 8,
+          "columns": 8,
+          "fps": 14,
+          "rows": [
+            "baixo",
+            "esquerda",
+            "direita",
+            "cima"
+          ],
+          "rowOffset": 0
+        }
+      }
+    }
+  ],
+  "npcs": [
+    {
+      "id": "morador",
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "anims": {
+        "idle": {
+          "file": "/game/characters/npcs/morador/idle.png",
+          "frames": 12,
+          "columns": 12,
+          "fps": 6,
+          "rows": [
+            "baixo",
+            "esquerda",
+            "direita",
+            "cima"
+          ],
+          "rowOffset": 0
+        },
+        "walk": {
+          "file": "/game/characters/npcs/morador/walk.png",
+          "frames": 6,
+          "columns": 6,
+          "fps": 10,
+          "rows": [
+            "baixo",
+            "esquerda",
+            "direita",
+            "cima"
+          ],
+          "rowOffset": 0
+        }
+      }
+    },
+    {
+      "id": "guarda",
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "anims": {
+        "idle": {
+          "file": "/game/characters/npcs/guarda/idle.png",
+          "frames": 12,
+          "columns": 12,
+          "fps": 6,
+          "rows": [
+            "baixo",
+            "esquerda",
+            "direita",
+            "cima"
+          ],
+          "rowOffset": 0
+        },
+        "walk": {
+          "file": "/game/characters/npcs/guarda/walk.png",
+          "frames": 6,
+          "columns": 6,
+          "fps": 10,
+          "rows": [
+            "baixo",
+            "esquerda",
+            "direita",
+            "cima"
+          ],
+          "rowOffset": 0
+        }
+      }
+    },
+    {
+      "id": "bibliotecario",
+      "frameWidth": 48,
+      "frameHeight": 48,
+      "anims": {
+        "idle": {
+          "file": "/game/characters/npcs/bibliotecario/idle.png",
+          "frames": 12,
+          "columns": 4,
+          "fps": 6,
+          "start": 0
+        },
+        "escrevendo": {
+          "file": "/game/characters/npcs/bibliotecario/escrevendo.png",
+          "frames": 4,
+          "columns": 4,
+          "fps": 8,
+          "start": 0
+        }
+      }
+    },
+    {
+      "id": "explorador",
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "anims": {
+        "idle": {
+          "file": "/game/characters/npcs/explorador/idle.png",
+          "frames": 10,
+          "columns": 5,
+          "fps": 6,
+          "start": 0
+        },
+        "explorando": {
+          "file": "/game/characters/npcs/explorador/explorando.png",
+          "frames": 10,
+          "columns": 5,
+          "fps": 8,
+          "start": 0
+        }
+      }
+    },
+    {
+      "id": "vendedor",
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "anims": {
+        "idle": {
+          "file": "/game/characters/npcs/vendedor/vendedor.png",
+          "frames": 12,
+          "columns": 12,
+          "fps": 6,
+          "start": 0
+        }
+      }
+    },
+    {
+      "id": "cliente",
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "anims": {
+        "idle": {
+          "file": "/game/characters/npcs/cliente/cliente.png",
+          "frames": 12,
+          "columns": 12,
+          "fps": 6,
+          "start": 0
+        }
+      }
+    },
+    {
+      "id": "mestre-vidreiro",
+      "frameWidth": 64,
+      "frameHeight": 80,
+      "anims": {
+        "idle": {
+          "file": "/game/characters/npcs/mestre-vidreiro/idle.png",
+          "frames": 12,
+          "columns": 12,
+          "fps": 6,
+          "start": 0
+        },
+        "trabalhando": {
+          "file": "/game/characters/npcs/mestre-vidreiro/trabalhando.png",
+          "frames": 33,
+          "columns": 6,
+          "fps": 8,
+          "start": 0
+        }
+      }
+    }
+  ],
+  "inimigos": [
+    {
+      "id": "cultista-1",
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "anims": {
+        "idle": {
+          "file": "/game/characters/inimigos/cultista-1/idle.png",
+          "frames": 12,
+          "columns": 12,
+          "fps": 6,
+          "rows": [
+            "baixo",
+            "esquerda",
+            "direita",
+            "cima"
+          ],
+          "rowOffset": 0
+        },
+        "walk": {
+          "file": "/game/characters/inimigos/cultista-1/walk.png",
+          "frames": 6,
+          "columns": 6,
+          "fps": 10,
+          "rows": [
+            "baixo",
+            "esquerda",
+            "direita",
+            "cima"
+          ],
+          "rowOffset": 0
+        },
+        "reza": {
+          "file": "/game/characters/inimigos/cultista-1/reza.png",
+          "frames": 12,
+          "columns": 12,
+          "fps": 8,
+          "start": 0
+        }
+      }
+    },
+    {
+      "id": "cultista-2",
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "anims": {
+        "idle": {
+          "file": "/game/characters/inimigos/cultista-2/idle.png",
+          "frames": 12,
+          "columns": 12,
+          "fps": 6,
+          "rows": [
+            "baixo",
+            "esquerda",
+            "direita",
+            "cima"
+          ],
+          "rowOffset": 0
+        },
+        "walk": {
+          "file": "/game/characters/inimigos/cultista-2/walk.png",
+          "frames": 6,
+          "columns": 6,
+          "fps": 10,
+          "rows": [
+            "baixo",
+            "esquerda",
+            "direita",
+            "cima"
+          ],
+          "rowOffset": 0
+        },
+        "reza": {
+          "file": "/game/characters/inimigos/cultista-2/reza.png",
+          "frames": 12,
+          "columns": 12,
+          "fps": 8,
+          "start": 0
+        }
+      }
+    },
+    {
+      "id": "cultista-3",
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "anims": {
+        "idle": {
+          "file": "/game/characters/inimigos/cultista-3/idle.png",
+          "frames": 12,
+          "columns": 12,
+          "fps": 6,
+          "rows": [
+            "baixo",
+            "esquerda",
+            "direita",
+            "cima"
+          ],
+          "rowOffset": 0
+        },
+        "walk": {
+          "file": "/game/characters/inimigos/cultista-3/walk.png",
+          "frames": 6,
+          "columns": 6,
+          "fps": 10,
+          "rows": [
+            "baixo",
+            "esquerda",
+            "direita",
+            "cima"
+          ],
+          "rowOffset": 0
+        },
+        "reza": {
+          "file": "/game/characters/inimigos/cultista-3/reza.png",
+          "frames": 12,
+          "columns": 12,
+          "fps": 8,
+          "start": 0
+        }
+      }
+    },
+    {
+      "id": "cultista-4",
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "anims": {
+        "idle": {
+          "file": "/game/characters/inimigos/cultista-4/idle.png",
+          "frames": 12,
+          "columns": 12,
+          "fps": 6,
+          "rows": [
+            "baixo",
+            "esquerda",
+            "direita",
+            "cima"
+          ],
+          "rowOffset": 0
+        },
+        "walk": {
+          "file": "/game/characters/inimigos/cultista-4/walk.png",
+          "frames": 6,
+          "columns": 6,
+          "fps": 10,
+          "rows": [
+            "baixo",
+            "esquerda",
+            "direita",
+            "cima"
+          ],
+          "rowOffset": 0
+        },
+        "reza": {
+          "file": "/game/characters/inimigos/cultista-4/reza.png",
+          "frames": 12,
+          "columns": 12,
+          "fps": 8,
+          "start": 0
+        }
+      }
+    },
+    {
+      "id": "cultista-5",
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "anims": {
+        "idle": {
+          "file": "/game/characters/inimigos/cultista-5/idle.png",
+          "frames": 12,
+          "columns": 12,
+          "fps": 6,
+          "rows": [
+            "baixo",
+            "esquerda",
+            "direita",
+            "cima"
+          ],
+          "rowOffset": 0
+        },
+        "walk": {
+          "file": "/game/characters/inimigos/cultista-5/walk.png",
+          "frames": 6,
+          "columns": 6,
+          "fps": 10,
+          "rows": [
+            "baixo",
+            "esquerda",
+            "direita",
+            "cima"
+          ],
+          "rowOffset": 0
+        },
+        "reza": {
+          "file": "/game/characters/inimigos/cultista-5/reza.png",
+          "frames": 12,
+          "columns": 12,
+          "fps": 8,
+          "start": 0
+        }
+      }
+    },
+    {
+      "id": "cultista-6",
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "anims": {
+        "idle": {
+          "file": "/game/characters/inimigos/cultista-6/idle.png",
+          "frames": 12,
+          "columns": 12,
+          "fps": 6,
+          "rows": [
+            "baixo",
+            "esquerda",
+            "direita",
+            "cima"
+          ],
+          "rowOffset": 0
+        },
+        "walk": {
+          "file": "/game/characters/inimigos/cultista-6/walk.png",
+          "frames": 6,
+          "columns": 6,
+          "fps": 10,
+          "rows": [
+            "baixo",
+            "esquerda",
+            "direita",
+            "cima"
+          ],
+          "rowOffset": 0
+        },
+        "reza": {
+          "file": "/game/characters/inimigos/cultista-6/reza.png",
+          "frames": 12,
+          "columns": 12,
+          "fps": 8,
+          "start": 0
+        }
+      }
+    },
+    {
+      "id": "lider",
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "anims": {
+        "idle": {
+          "file": "/game/characters/inimigos/lider/idle.png",
+          "frames": 12,
+          "columns": 12,
+          "fps": 6,
+          "rows": [
+            "baixo",
+            "esquerda",
+            "direita",
+            "cima"
+          ],
+          "rowOffset": 0
+        },
+        "walk": {
+          "file": "/game/characters/inimigos/lider/walk.png",
+          "frames": 6,
+          "columns": 6,
+          "fps": 10,
+          "rows": [
+            "baixo",
+            "esquerda",
+            "direita",
+            "cima"
+          ],
+          "rowOffset": 0
+        },
+        "invoca": {
+          "file": "/game/characters/inimigos/lider/invoca.png",
+          "frames": 14,
+          "columns": 5,
+          "fps": 8,
+          "start": 0
+        }
+      }
+    },
+    {
+      "id": "fantasma",
+      "frameWidth": 96,
+      "frameHeight": 128,
+      "anims": {
+        "idle": {
+          "file": "/game/characters/inimigos/fantasma/fantasma.png",
+          "frames": 5,
+          "columns": 5,
+          "fps": 6,
+          "start": 10
+        }
+      }
+    }
+  ],
+  "pets": [
+    {
+      "id": "touro",
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "anims": {
+        "idle": {
+          "file": "/game/pets/touro.png",
+          "frames": 6,
+          "columns": 6,
+          "fps": 6,
+          "rows": [
+            "baixo",
+            "cima",
+            "esquerda",
+            "direita"
+          ],
+          "rowOffset": 0
+        },
+        "walk": {
+          "file": "/game/pets/touro.png",
+          "frames": 4,
+          "columns": 6,
+          "fps": 10,
+          "rows": [
+            "baixo",
+            "cima",
+            "esquerda",
+            "direita"
+          ],
+          "rowOffset": 4
+        }
+      }
+    },
+    {
+      "id": "bezerro",
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "anims": {
+        "idle": {
+          "file": "/game/pets/bezerro.png",
+          "frames": 6,
+          "columns": 6,
+          "fps": 6,
+          "rows": [
+            "baixo",
+            "cima",
+            "esquerda",
+            "direita"
+          ],
+          "rowOffset": 0
+        },
+        "walk": {
+          "file": "/game/pets/bezerro.png",
+          "frames": 4,
+          "columns": 6,
+          "fps": 10,
+          "rows": [
+            "baixo",
+            "cima",
+            "esquerda",
+            "direita"
+          ],
+          "rowOffset": 4
+        }
+      }
+    },
+    {
+      "id": "pintinho",
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "anims": {
+        "idle": {
+          "file": "/game/pets/pintinho.png",
+          "frames": 6,
+          "columns": 6,
+          "fps": 6,
+          "rows": [
+            "baixo",
+            "cima",
+            "esquerda",
+            "direita"
+          ],
+          "rowOffset": 0
+        },
+        "walk": {
+          "file": "/game/pets/pintinho.png",
+          "frames": 4,
+          "columns": 6,
+          "fps": 10,
+          "rows": [
+            "baixo",
+            "cima",
+            "esquerda",
+            "direita"
+          ],
+          "rowOffset": 4
+        }
+      }
+    },
+    {
+      "id": "cordeiro",
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "anims": {
+        "idle": {
+          "file": "/game/pets/cordeiro.png",
+          "frames": 6,
+          "columns": 6,
+          "fps": 6,
+          "rows": [
+            "baixo",
+            "cima",
+            "esquerda",
+            "direita"
+          ],
+          "rowOffset": 0
+        },
+        "walk": {
+          "file": "/game/pets/cordeiro.png",
+          "frames": 4,
+          "columns": 6,
+          "fps": 10,
+          "rows": [
+            "baixo",
+            "cima",
+            "esquerda",
+            "direita"
+          ],
+          "rowOffset": 4
+        }
+      }
+    },
+    {
+      "id": "porquinho",
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "anims": {
+        "idle": {
+          "file": "/game/pets/porquinho.png",
+          "frames": 6,
+          "columns": 6,
+          "fps": 6,
+          "rows": [
+            "baixo",
+            "cima",
+            "esquerda",
+            "direita"
+          ],
+          "rowOffset": 0
+        },
+        "walk": {
+          "file": "/game/pets/porquinho.png",
+          "frames": 4,
+          "columns": 6,
+          "fps": 10,
+          "rows": [
+            "baixo",
+            "cima",
+            "esquerda",
+            "direita"
+          ],
+          "rowOffset": 4
+        }
+      }
+    },
+    {
+      "id": "galo",
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "anims": {
+        "idle": {
+          "file": "/game/pets/galo.png",
+          "frames": 6,
+          "columns": 6,
+          "fps": 6,
+          "rows": [
+            "baixo",
+            "cima",
+            "esquerda",
+            "direita"
+          ],
+          "rowOffset": 0
+        },
+        "walk": {
+          "file": "/game/pets/galo.png",
+          "frames": 4,
+          "columns": 6,
+          "fps": 10,
+          "rows": [
+            "baixo",
+            "cima",
+            "esquerda",
+            "direita"
+          ],
+          "rowOffset": 4
+        }
+      }
+    },
+    {
+      "id": "ovelha",
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "anims": {
+        "idle": {
+          "file": "/game/pets/ovelha.png",
+          "frames": 6,
+          "columns": 6,
+          "fps": 6,
+          "rows": [
+            "baixo",
+            "cima",
+            "esquerda",
+            "direita"
+          ],
+          "rowOffset": 0
+        },
+        "walk": {
+          "file": "/game/pets/ovelha.png",
+          "frames": 4,
+          "columns": 6,
+          "fps": 10,
+          "rows": [
+            "baixo",
+            "cima",
+            "esquerda",
+            "direita"
+          ],
+          "rowOffset": 4
+        }
+      }
+    },
+    {
+      "id": "peru",
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "anims": {
+        "idle": {
+          "file": "/game/pets/peru.png",
+          "frames": 6,
+          "columns": 6,
+          "fps": 6,
+          "rows": [
+            "baixo",
+            "cima",
+            "esquerda",
+            "direita"
+          ],
+          "rowOffset": 0
+        },
+        "walk": {
+          "file": "/game/pets/peru.png",
+          "frames": 4,
+          "columns": 6,
+          "fps": 10,
+          "rows": [
+            "baixo",
+            "cima",
+            "esquerda",
+            "direita"
+          ],
+          "rowOffset": 4
+        }
+      }
+    },
+    {
+      "id": "gato",
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "anims": {
+        "idle": {
+          "file": "/game/pets/gato.png",
+          "frames": 15,
+          "columns": 3,
+          "fps": 6,
+          "start": 39
+        },
+        "walk": {
+          "file": "/game/pets/gato.png",
+          "frames": 15,
+          "columns": 3,
+          "fps": 10,
+          "start": 39
+        }
+      }
+    }
+  ],
+  "objects": [
+    {
+      "id": "livro",
+      "frameWidth": 272,
+      "frameHeight": 272,
+      "scale": 0.12,
+      "anims": {
+        "abrir": {
+          "file": "/game/objects/livro/abrir.png",
+          "frames": 12,
+          "columns": 4,
+          "fps": 8,
+          "start": 0
+        },
+        "virar-esquerda": {
+          "file": "/game/objects/livro/virar-esquerda.png",
+          "frames": 16,
+          "columns": 4,
+          "fps": 8,
+          "start": 0
+        },
+        "virar-direita": {
+          "file": "/game/objects/livro/virar-direita.png",
+          "frames": 16,
+          "columns": 4,
+          "fps": 8,
+          "start": 0
+        }
+      }
+    }
+  ],
+  "maps": [
+    {
+      "id": "mundo",
+      "file": "/game/maps/mundo.tmj"
+    },
+    {
+      "id": "casa",
+      "file": "/game/maps/casa.tmj"
+    },
+    {
+      "id": "loja",
+      "file": "/game/maps/loja.tmj"
+    },
+    {
+      "id": "biblioteca",
+      "file": "/game/maps/biblioteca.tmj"
+    },
+    {
+      "id": "academia",
+      "file": "/game/maps/academia.tmj"
+    },
+    {
+      "id": "veterinario",
+      "file": "/game/maps/veterinario.tmj"
+    },
+    {
+      "id": "taberna",
+      "file": "/game/maps/taberna.tmj"
+    },
+    {
+      "id": "templo",
+      "file": "/game/maps/templo.tmj"
+    }
+  ]
+}
