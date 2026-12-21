@@ -4,7 +4,7 @@ import { PetApi } from '../../../../core/api/pet-api';
 import { toApiError } from '../../../../core/api/api-error';
 import { PetCareAction, PetDto } from '../../../../core/api/world.models';
 import { WalletService } from '../../../../services/wallet';
-import { SpritePortrait } from '../mundo/world/sprite-portrait';
+import { SheetPreview } from '../../../../shared/sheet-preview/sheet-preview';
 
 const RARITY: Record<string, string> = {
   Common: 'Comum',
@@ -18,7 +18,7 @@ const RARITY: Record<string, string> = {
 @Component({
   selector: 'app-veterinario',
   standalone: true,
-  imports: [RouterLink, SpritePortrait],
+  imports: [RouterLink, SheetPreview],
   host: { id: 'veterinario' },
   templateUrl: './veterinario.html',
   styleUrl: './veterinario.css'

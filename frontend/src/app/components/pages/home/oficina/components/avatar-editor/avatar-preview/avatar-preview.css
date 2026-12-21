@@ -3,7 +3,7 @@
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  height: 320px;
+  height: 380px;
   background: radial-gradient(circle at center, var(--color-purple) 0%, var(--color-black) 70%);
   border: 2px solid var(--color-brown-second);
   border-radius: 8px;

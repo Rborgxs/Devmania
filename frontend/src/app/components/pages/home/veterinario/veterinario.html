@@ -18,7 +18,7 @@
       <ul class="vet__list">
         @for (pet of pets; track pet.itemId) {
           <li class="vet__pet" [class.vet__pet--sad]="pet.sad">
-            <app-sprite-portrait [layers]="[{ kind: 'pet', itemId: pet.itemId }]" [label]="pet.name"></app-sprite-portrait>
+            <app-sheet-preview [sheetId]="pet.assetUrl" [height]="140" [label]="pet.name"></app-sheet-preview>
             <div class="vet__info">
               <h2 class="vet__name">{{ pet.name }} @if (pet.equipped) { <span class="vet__tag">Equipado</span> }</h2>
               <span class="vet__rarity">{{ rarity[pet.rarity] }}{{ pet.sad ? ' · Triste' : '' }}</span>

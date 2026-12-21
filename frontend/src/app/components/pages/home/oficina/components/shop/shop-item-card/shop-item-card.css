@@ -27,8 +27,11 @@
 .shop-item-card[data-rarity='mitica'] { border-color: var(--color-mythic); box-shadow: 0 0 12px rgba(209, 74, 143, 0.3); }
 
 .shop-item-card__image {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 100%;
-  height: 140px;
+  height: 210px;
   object-fit: cover;
   image-rendering: pixelated;
   background: var(--color-black);

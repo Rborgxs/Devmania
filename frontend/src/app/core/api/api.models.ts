@@ -56,6 +56,8 @@ export interface PlayerMe {
   ratings: PlayerRatingsDto;
   streak: PlayerStreakDto | null;
   unreadInbox: number;
+  // Id da skin equipada no manifest do jogo.
+  skin: string;
 }
 
 export interface PlayerStreakDto {

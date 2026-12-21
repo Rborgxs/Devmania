@@ -12,16 +12,17 @@ export class WorldClient {
     return this.channel.stop();
   }
 
-  joinTavern(x: number, y: number): Promise<TavernPlayerDto[]> {
-    return this.channel.invoke<TavernPlayerDto[]>('JoinTavern', x, y);
+  // Sala: "taberna" ou "casa:<anfitrião>".
+  joinRoom(room: string, x: number, y: number): Promise<TavernPlayerDto[]> {
+    return this.channel.invoke<TavernPlayerDto[]>('JoinRoom', room, x, y);
   }
 
   move(x: number, y: number, direction: WorldDirection, moving: boolean): Promise<void> {
     return this.channel.invoke('Move', x, y, direction, moving);
   }
 
-  leaveTavern(): Promise<void> {
-    return this.channel.invoke('LeaveTavern');
+  leaveRoom(): Promise<void> {
+    return this.channel.invoke('LeaveRoom');
   }
 
   onPlayerJoined(handler: (player: TavernPlayerDto) => void): void {

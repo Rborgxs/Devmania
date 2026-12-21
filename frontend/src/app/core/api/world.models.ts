@@ -20,11 +20,12 @@ export interface PetCareResultDto {
   wallet: WalletDto;
 }
 
-export type WorldDirection = 'SE' | 'SW' | 'NE' | 'NW';
+export type WorldDirection = 'baixo' | 'esquerda' | 'direita' | 'cima';
 
-// O personagem é a skin do jogador; a aparência leva só o pet.
+// Skin e pet equipados, pelos ids do manifest do jogo.
 export interface AvatarAppearanceDto {
-  petItemId: number | null;
+  skin: string;
+  pet: string | null;
   petSad: boolean;
 }
 

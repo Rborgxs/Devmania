@@ -1,7 +1,7 @@
 <div class="avatar-preview">
   <div class="avatar-preview__pedestal"></div>
-  <app-sprite-portrait class="avatar-preview__avatar" [layers]="layers()" label="Seu avatar"></app-sprite-portrait>
+  <app-sheet-preview class="avatar-preview__avatar" [sheetId]="skin()" [height]="300" label="Sua skin"></app-sheet-preview>
   @if (pet(); as pet) {
-    <app-sprite-portrait class="avatar-preview__pet" [layers]="pet" label="Seu pet"></app-sprite-portrait>
+    <app-sheet-preview class="avatar-preview__pet" [sheetId]="pet" [height]="110" label="Seu pet"></app-sheet-preview>
   }
 </div>

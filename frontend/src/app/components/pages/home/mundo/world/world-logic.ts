@@ -1,75 +1,20 @@
+// Regras do mapa top-down que não dependem do Phaser.
 import { WorldDirection } from '../../../../../core/api/world.models';
 
-export const TILE_WIDTH = 64;
-export const TILE_HEIGHT = 32;
-
-export const AVATAR_FRAME = 64;
-export const PET_FRAME = 32;
-export const SHEET_COLUMNS = 8;
-
-export const DIRECTIONS: readonly WorldDirection[] = ['SE', 'SW', 'NE', 'NW'];
-export const IDLE_FRAMES = 4;
-export const WALK_FRAMES = 8;
-
-export const SPEED_TILES_PER_SECOND = 4.5;
-
-export const DOOR_REACH = 1;
-
-export const SKIN_SIZE = 500;
-export const SKIN_FEET = 440 / SKIN_SIZE;
-export const SKIN_SCALE = 72 / (440 - 53);
-
-export interface Keys {
-  up: boolean;
-  down: boolean;
-  left: boolean;
-  right: boolean;
-}
+export const TILE = 16;
+// 6 tiles por segundo andando; correr multiplica.
+export const WALK_SPEED = 96;
+export const RUN_MULTIPLIER = 1.6;
+// Distância (px) até um ponto de interação para aparecer o "E".
+export const INTERACT_REACH = 20;
+// Portas só de perto: o jogador encosta e aperta E.
+export const DOOR_REACH = 14;
+// Pausa da pose de repouso entre um ciclo e outro do idle.
+export const IDLE_PAUSE_MS = 1800;
 
 export interface Vector {
   x: number;
   y: number;
-}
-
-export function keysToGrid(keys: Keys): Vector {
-  let x = 0;
-  let y = 0;
-  if (keys.up) { x -= 1; y -= 1; }
-  if (keys.down) { x += 1; y += 1; }
-  if (keys.left) { x -= 1; y += 1; }
-  if (keys.right) { x += 1; y -= 1; }
-  const length = Math.hypot(x, y);
-  return length === 0 ? { x: 0, y: 0 } : { x: x / length, y: y / length };
-}
-
-export function directionOf(delta: Vector, previous: WorldDirection): WorldDirection {
-  const ax = Math.abs(delta.x);
-  const ay = Math.abs(delta.y);
-  if (ax < 1e-6 && ay < 1e-6) return previous;
-  if (Math.abs(ax - ay) < 1e-6) {
-    if (delta.x < 0 && delta.y < 0) return 'NE';
-    if (delta.x > 0 && delta.y > 0) return 'SW';
-    return delta.x < 0 ? 'NW' : 'SE';
-  }
-  if (ax > ay) return delta.x > 0 ? 'SE' : 'NW';
-  return delta.y > 0 ? 'SW' : 'NE';
-}
-
-export function gridToScreen(grid: Vector, origin: Vector = { x: 0, y: 0 }): Vector {
-  return {
-    x: origin.x + (grid.x - grid.y) * (TILE_WIDTH / 2) + TILE_WIDTH / 2,
-    y: origin.y + (grid.x + grid.y) * (TILE_HEIGHT / 2)
-  };
-}
-
-export function tiledToGrid(x: number, y: number, tileHeight = TILE_HEIGHT): Vector {
-  return { x: x / tileHeight, y: y / tileHeight };
-}
-
-export function animationFrames(direction: WorldDirection, walking: boolean): number[] {
-  const row = DIRECTIONS.indexOf(direction) + (walking ? 4 : 0);
-  const count = walking ? WALK_FRAMES : IDLE_FRAMES;
-  return Array.from({ length: count }, (_, i) => row * SHEET_COLUMNS + i);
 }
 
 export interface Rect {
@@ -79,55 +24,94 @@ export interface Rect {
   height: number;
 }
 
-export function inside(point: Vector, rect: Rect): boolean {
-  return point.x >= rect.x && point.x < rect.x + rect.width && point.y >= rect.y && point.y < rect.y + rect.height;
+export interface Keys {
+  up: boolean;
+  down: boolean;
+  left: boolean;
+  right: boolean;
 }
 
-export function distanceTo(point: Vector, rect: Rect): number {
+// Velocidade normalizada; na diagonal a animação usa a direção horizontal.
+export function velocityOf(keys: Keys, run: boolean): Vector {
+  const x = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
+  const y = (keys.down ? 1 : 0) - (keys.up ? 1 : 0);
+  const length = Math.hypot(x, y);
+  if (!length) return { x: 0, y: 0 };
+  const speed = WALK_SPEED * (run ? RUN_MULTIPLIER : 1);
+  return { x: (x / length) * speed, y: (y / length) * speed };
+}
+
+export function directionOf(velocity: Vector, previous: WorldDirection): WorldDirection {
+  if (Math.abs(velocity.x) > 0.01) return velocity.x > 0 ? 'direita' : 'esquerda';
+  if (Math.abs(velocity.y) > 0.01) return velocity.y > 0 ? 'baixo' : 'cima';
+  return previous;
+}
+
+export function distanceToRect(point: Vector, rect: Rect): number {
   const dx = Math.max(rect.x - point.x, 0, point.x - (rect.x + rect.width));
   const dy = Math.max(rect.y - point.y, 0, point.y - (rect.y + rect.height));
   return Math.hypot(dx, dy);
 }
 
-export function nearestDoor<T extends Rect>(point: Vector, doors: readonly T[], reach = DOOR_REACH): T | null {
+export function inside(point: Vector, rect: Rect): boolean {
+  return point.x >= rect.x && point.x < rect.x + rect.width && point.y >= rect.y && point.y < rect.y + rect.height;
+}
+
+// O alvo de interação mais próximo ao alcance, ou nulo.
+export function nearest<T extends { area: Rect; reach?: number }>(point: Vector, targets: readonly T[], reach = INTERACT_REACH): T | null {
   let best: T | null = null;
-  let bestDistance = reach;
-  for (const door of doors) {
-    const distance = distanceTo(point, door);
-    if (distance <= bestDistance) {
-      best = door;
+  let bestDistance = Infinity;
+  for (const target of targets) {
+    const distance = distanceToRect(point, target.area);
+    if (distance <= (target.reach ?? reach) && distance < bestDistance) {
+      best = target;
       bestDistance = distance;
     }
   }
   return best;
 }
 
-export function facesLeft(direction: WorldDirection): boolean {
-  return direction === 'SW' || direction === 'NW';
+// Propriedades de um objeto do Tiled como dicionário.
+export function props(object: { properties?: { name: string; value: unknown }[] }): Record<string, string> {
+  return Object.fromEntries((object.properties ?? []).map(p => [p.name, String(p.value)]));
 }
 
-export type DoorTarget =
-  | { kind: 'route'; path: string }
-  | { kind: 'scene'; scene: 'World' | 'Tavern' }
-  | { kind: 'soon'; label: string };
-
-export function doorTarget(destino: string): DoorTarget | null {
-  switch (destino) {
-    case 'oficina':
-      return { kind: 'route', path: '/oficina' };
-    case 'veterinario':
-      return { kind: 'route', path: '/veterinario' };
-    case 'taberna':
-      return { kind: 'scene', scene: 'Tavern' };
-    case 'mundo':
-      return { kind: 'scene', scene: 'World' };
-    case 'academia':
-      return { kind: 'soon', label: 'Academia' };
-    case 'biblioteca':
-      return { kind: 'soon', label: 'Biblioteca' };
-    case 'casa':
-      return { kind: 'soon', label: 'Casa' };
-    default:
-      return null;
-  }
+// Pontos absolutos de uma polyline do Tiled.
+export function routePoints(object: { x: number; y: number; polyline?: Vector[] }): Vector[] {
+  return (object.polyline ?? []).map(p => ({ x: object.x + p.x, y: object.y + p.y }));
 }
+
+// Próximo alvo de quem anda por uma rota em laço: chegou perto do ponto atual, passa ao seguinte.
+export function nextWaypoint(position: Vector, points: readonly Vector[], index: number, arrive = 2): number {
+  if (!points.length) return 0;
+  const target = points[index % points.length];
+  return Math.hypot(target.x - position.x, target.y - position.y) <= arrive ? (index + 1) % points.length : index;
+}
+
+// Caminho da imagem de um tileset do .tmj (relativo a /game/maps/) → URL servida.
+export function assetUrl(relative: string): string {
+  return `/game/${relative.replace(/^(\.\.\/)+/, '')}`;
+}
+
+// Lugar com o artigo, para o aviso "E: entrar na Casa".
+export const PLACES: Record<string, string> = {
+  casa: 'na Casa',
+  loja: 'no Shopping',
+  biblioteca: 'na Biblioteca',
+  academia: 'na Academia',
+  veterinario: 'no Veterinário',
+  taberna: 'na Taberna',
+  templo: 'no Templo'
+};
+
+export function doorLabel(destino: string): string {
+  return destino === 'mundo' ? 'sair' : `entrar ${PLACES[destino] ?? destino}`;
+}
+
+// Telas do Angular que ainda não existem: o mapa só avisa.
+export const SOON: Record<string, string> = {
+  biblioteca: 'Biblioteca',
+  academia: 'Academia',
+  taberna: 'Salas da Taberna',
+  eventos: 'Eventos da guilda'
+};

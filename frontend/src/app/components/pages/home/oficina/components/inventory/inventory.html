@@ -16,7 +16,7 @@
           <span class="inventory__slot-equipped">
             {{ group.equipped ? 'Equipado: ' + group.equipped.name : 'Nada equipado' }}
           </span>
-          @if (group.equipped) {
+          @if (group.equipped && group.slot !== 'Skin') {
             <button class="inventory__btn inventory__btn--ghost" type="button"
                     [disabled]="shopService.busyItemId() !== null" (click)="shopService.unequip(group.slot)">
               Remover

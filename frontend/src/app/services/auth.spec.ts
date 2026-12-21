@@ -21,7 +21,7 @@ const player: PlayerMe = {
   league: { league: null, division: null, placementDone: false, ratingVisible: false, unlockedModes: [], canJoinTournaments: false },
   ratings: { fit: null, fix: null, style: null, overall: null },
   streak: null,
-  unreadInbox: 0
+  unreadInbox: 0, skin: 'cavaleiro-1'
 };
 
 function authResponse(hoursValid = 8): AuthResponse {

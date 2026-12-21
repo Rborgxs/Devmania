@@ -1,7 +1,7 @@
 // DTOs da loja e do inventário (backend/src/Application/Dtos/ShopDtos.cs).
 
 export type ItemType = 'Skin' | 'Pet';
-export type ItemSlot = 'Weapon' | 'Head' | 'Torso' | 'Back' | 'Feet' | 'Pet';
+export type ItemSlot = 'Weapon' | 'Head' | 'Torso' | 'Back' | 'Feet' | 'Pet' | 'Skin';
 export type ItemRarity = 'Common' | 'Uncommon' | 'Rare' | 'Epic' | 'Legendary' | 'Mythic';
 export type Currency = 'Gold' | 'Jewel';
 

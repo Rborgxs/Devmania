@@ -1,6 +1,6 @@
 <div class="shop-item-card" [attr.data-rarity]="rarity().slug">
-  @if (item().assetUrl; as asset) {
-    <img class="shop-item-card__image" [src]="asset" [alt]="item().name">
+  @if (hasSheet()) {
+    <app-sheet-preview class="shop-item-card__image" [sheetId]="item().assetUrl" [height]="item().slot === 'Skin' ? 180 : 120" [label]="item().name"></app-sheet-preview>
   } @else {
     <span class="shop-item-card__image shop-item-card__icon" aria-hidden="true">{{ slotIcon() }}</span>
   }
@@ -19,10 +19,10 @@
         class="shop-item-card__action-btn shop-item-card__action-btn--equip"
         [class.shop-item-card__action-btn--equipped]="item().equipped"
         type="button"
-        [disabled]="busy()"
+        [disabled]="busy() || (item().equipped && item().slot === 'Skin')"
         (click)="onActionClick()"
       >
-        {{ item().equipped ? 'Equipado · remover' : 'Equipar' }}
+        {{ item().equipped ? (item().slot === 'Skin' ? 'Equipada' : 'Equipado · remover') : 'Equipar' }}
       </button>
     } @else {
       <button

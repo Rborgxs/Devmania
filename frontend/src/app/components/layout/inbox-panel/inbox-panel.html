@@ -37,6 +37,11 @@
                 <p class="message__body">{{ message.body }}</p>
                 <time class="message__date">{{ message.createdAt | date: 'dd/MM HH:mm' }}</time>
 
+                @if (message.kind === 'HouseInvite' && message.refId) {
+                  <div class="message__actions">
+                    <button type="button" class="inbox__button" (click)="visit(message); $event.stopPropagation()">Visitar</button>
+                  </div>
+                }
                 @if (pendingInvite(message)) {
                   <div class="message__actions">
                     <button type="button" class="inbox__button" (click)="social.accept(message.refId!); $event.stopPropagation()">Aceitar</button>

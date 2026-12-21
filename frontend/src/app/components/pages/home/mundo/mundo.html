@@ -3,7 +3,7 @@
 
   @if (player(); as p) {
     <section class="hud" aria-label="Seu personagem">
-      <img class="hud__portrait" src="assets/icons/mainavatar_frame.png" alt="">
+      <div class="hud__portrait"><app-sheet-preview [sheetId]="p.skin" [height]="56" label="Sua skin"></app-sheet-preview></div>
       <div class="hud__info">
         <span class="hud__name">{{ p.displayName }}</span>
         <div class="hud__stats">
@@ -37,5 +37,28 @@
     <p class="mundo__prompt" role="status"><kbd>E</kbd>{{ text.slice(2) }}</p>
   }
 
-  <p class="mundo__help">Setas ou WASD para andar. Perto de uma porta, aperte E.</p>
+  <p class="mundo__help">Setas ou WASD para andar, Shift para correr, E para interagir.</p>
+
+  @if (panel(); as current) {
+    <div class="mundo__panel-overlay" (click)="closePanel()">
+      <section class="mundo__panel" role="dialog" [attr.aria-label]="titles[current]" (click)="$event.stopPropagation()">
+        <header class="mundo__panel-header">
+          <h2 class="mundo__panel-title">{{ titles[current] }}</h2>
+          <button type="button" class="mundo__panel-close" (click)="closePanel()" aria-label="Fechar">✕</button>
+        </header>
+        <div class="mundo__panel-body">
+          @switch (current) {
+            @case ('skins') { <app-skin-wardrobe></app-skin-wardrobe> }
+            @case ('perfil') {
+              <app-account-panel></app-account-panel>
+              <p class="mundo__panel-soon">Decoração da casa: em breve.</p>
+            }
+            @case ('loja') { <app-shop></app-shop> }
+            @case ('pets') { <app-veterinario></app-veterinario> }
+            @case ('convidar') { <app-house-invite></app-house-invite> }
+          }
+        </div>
+      </section>
+    </div>
+  }
 </div>

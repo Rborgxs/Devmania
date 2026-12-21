@@ -10,7 +10,7 @@ const player: PlayerMe = {
   userId: '1', userName: 'arthur', email: 'arthur@exemplo.com', displayName: 'Arthur', bio: null,
   preferredLanguage: 'JavaScript', master: null, gold: 50, jewels: 0,
   league: { league: null, division: null, placementDone: false, ratingVisible: false, unlockedModes: [], canJoinTournaments: false },
-  ratings: { fit: null, fix: null, style: null, overall: null }, streak: { current: 4, best: 9 }, unreadInbox: 2
+  ratings: { fit: null, fix: null, style: null, overall: null }, streak: { current: 4, best: 9 }, unreadInbox: 2, skin: 'cavaleiro-1'
 };
 
 const invite = { friendshipId: 'f1', userId: '2', displayName: 'Lancelot', avatarUrl: null, status: 'Pending', incoming: true, since: '' } as const;

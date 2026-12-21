@@ -3,6 +3,7 @@ import { ShopApi } from '../core/api/shop-api';
 import { toApiError } from '../core/api/api-error';
 import { InventoryDto, ItemRarity, ItemSlot, ShopItemDto } from '../core/api/shop.models';
 import { WalletService } from './wallet';
+import { AuthService } from './auth';
 
 export type OwnershipFilter = 'todos' | 'possuidos' | 'nao-possuidos';
 
@@ -12,10 +13,13 @@ export const SLOT_INFO: Record<ItemSlot, { label: string; icon: string }> = {
   Torso: { label: 'Corpo', icon: '🛡️' },
   Back: { label: 'Costas', icon: '🧣' },
   Feet: { label: 'Pés', icon: '🥾' },
-  Pet: { label: 'Pets', icon: '🐉' }
+  Pet: { label: 'Pets', icon: '🐾' },
+  Skin: { label: 'Skins', icon: '🧙' }
 };
 
-export const SLOTS: ItemSlot[] = ['Weapon', 'Head', 'Torso', 'Back', 'Feet', 'Pet'];
+// A loja vende skins e pets; os slots antigos (avatar em camadas) só aparecem no inventário de quem já tem.
+export const SLOTS: ItemSlot[] = ['Skin', 'Pet'];
+const LEGACY_SLOTS: ItemSlot[] = ['Weapon', 'Head', 'Torso', 'Back', 'Feet'];
 
 export const RARITY_INFO: Record<ItemRarity, { label: string; slug: string }> = {
   Common: { label: 'Comum', slug: 'comum' },
@@ -36,6 +40,7 @@ export function priceLabel(item: Pick<ShopItemDto, 'price' | 'currency'>): strin
 export class ShopService {
   private readonly api = inject(ShopApi);
   private readonly wallet = inject(WalletService);
+  private readonly auth = inject(AuthService);
 
   readonly items = signal<ShopItemDto[]>([]);
   readonly inventory = signal<InventoryDto | null>(null);
@@ -43,7 +48,7 @@ export class ShopService {
   readonly busyItemId = signal<number | null>(null);
   readonly message = signal<{ kind: 'success' | 'error'; text: string } | null>(null);
 
-  readonly activeCategory = signal<ItemSlot>('Weapon');
+  readonly activeCategory = signal<ItemSlot>('Skin');
   readonly activeRarity = signal<ItemRarity | 'todas'>('todas');
   readonly ownershipFilter = signal<OwnershipFilter>('todos');
 
@@ -66,7 +71,8 @@ export class ShopService {
 
   readonly inventoryBySlot = computed(() => {
     const owned = this.inventory()?.items ?? [];
-    return SLOTS.map(slot => ({
+    const slots = [...SLOTS, ...LEGACY_SLOTS.filter(slot => owned.some(i => i.item.slot === slot))];
+    return slots.map(slot => ({
       slot,
       ...SLOT_INFO[slot],
       equipped: owned.find(i => i.item.slot === slot && i.item.equipped)?.item ?? null,
@@ -158,5 +164,10 @@ export class ShopService {
     this.inventory.set(inventory);
     const equipped = new Set(inventory.equipped.map(e => e.itemId));
     this.items.update(items => items.map(i => ({ ...i, equipped: equipped.has(i.id) })));
+
+    // A skin equipada vai para o perfil na hora: o mapa troca a textura do jogador.
+    const skinSlot = inventory.equipped.find(e => e.slot === 'Skin');
+    const skin = inventory.items.find(i => i.item.id === skinSlot?.itemId)?.item.assetUrl;
+    if (skin) this.auth.player.update(player => (player && player.skin !== skin ? { ...player, skin } : player));
   }
 }

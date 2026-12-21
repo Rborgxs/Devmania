@@ -1,17 +1,24 @@
-import { Component, DestroyRef, ElementRef, InjectionToken, PLATFORM_ID, afterNextRender, inject, signal, viewChild } from '@angular/core';
+import { Component, DestroyRef, ElementRef, InjectionToken, PLATFORM_ID, afterNextRender, effect, inject, signal, viewChild } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
-import { Router } from '@angular/router';
+import { ActivatedRoute } from '@angular/router';
 import { forkJoin, firstValueFrom } from 'rxjs';
 import { ShopApi } from '../../../../core/api/shop-api';
 import { PetApi } from '../../../../core/api/pet-api';
 import { AvatarAppearanceDto } from '../../../../core/api/world.models';
 import { WorldClient } from '../../../../core/realtime/world-client';
 import { HUBS, REALTIME_CHANNEL_FACTORY } from '../../../../core/realtime/realtime-channel';
+import { GameManifestService } from '../../../../core/game/game-manifest';
 import { AuthService } from '../../../../services/auth';
 import { SocialService } from '../../../../services/social';
 import { WalletService } from '../../../../services/wallet';
+import { SheetPreview } from '../../../../shared/sheet-preview/sheet-preview';
+import { AccountPanel } from '../settings/components/account-panel/account-panel';
+import { Shop } from '../oficina/components/shop/shop';
+import { Veterinario } from '../veterinario/veterinario';
+import { SkinWardrobe } from './panels/skin-wardrobe/skin-wardrobe';
+import { HouseInvite } from './panels/house-invite/house-invite';
 import { WorldEvents } from './world/world-events';
-import { doorTarget } from './world/world-logic';
+import { SOON } from './world/world-logic';
 import type { WorldBridge, WorldGame } from './world/world-game';
 
 export type WorldGameFactory = (parent: HTMLElement, bridge: WorldBridge) => Promise<WorldGame>;
@@ -21,25 +28,40 @@ export const WORLD_GAME_FACTORY = new InjectionToken<WorldGameFactory>('WORLD_GA
   factory: () => async (parent, bridge) => (await import('./world/world-game')).createWorldGame(parent, bridge)
 });
 
-// O mapa em Phaser dentro da tela, com o HUD do jogador por cima. Só no navegador.
+// Telas que abrem por cima do jogo, pelo "abre" dos pontos de interação.
+export type WorldPanel = 'skins' | 'perfil' | 'loja' | 'pets' | 'convidar';
+
+const PANEL_TITLES: Record<WorldPanel, string> = {
+  skins: 'Guarda-roupa',
+  perfil: 'Perfil',
+  loja: 'Shopping',
+  pets: 'Veterinário',
+  convidar: 'Convidar amigos'
+};
+
+// O mapa em Phaser dentro da tela, com o HUD e os painéis por cima. Só no navegador.
 @Component({
   selector: 'app-mundo',
   standalone: true,
+  imports: [SheetPreview, SkinWardrobe, HouseInvite, AccountPanel, Shop, Veterinario],
   host: { id: 'mundo' },
   templateUrl: './mundo.html',
   styleUrl: './mundo.css'
 })
 export class Mundo {
-  private readonly router = inject(Router);
   private readonly auth = inject(AuthService);
   readonly social = inject(SocialService);
   readonly coins = inject(WalletService).coins;
   readonly player = this.auth.player;
   private readonly shopApi = inject(ShopApi);
   private readonly petApi = inject(PetApi);
+  private readonly manifest = inject(GameManifestService);
   private readonly events = inject(WorldEvents);
   private readonly createChannel = inject(REALTIME_CHANNEL_FACTORY);
   private readonly createGame = inject(WORLD_GAME_FACTORY);
+  private readonly route = inject(ActivatedRoute);
+  // Anfitrião da casa que o jogador está visitando (nulo: a própria casa).
+  private visiting: string | null = null;
 
   private readonly host = viewChild.required<ElementRef<HTMLElement>>('game');
 
@@ -47,36 +69,68 @@ export class Mundo {
   readonly error = signal<string | null>(null);
   readonly notice = signal<string | null>(null);
   readonly prompt = signal<string | null>(null);
+  readonly panel = signal<WorldPanel | null>(null);
+  readonly titles = PANEL_TITLES;
 
   private game: WorldGame | null = null;
+  private readonly destroyRef = inject(DestroyRef);
   private noticeTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor() {
-    const destroyRef = inject(DestroyRef);
-    const subscription = this.events.doors.subscribe(destino => this.onDoor(destino));
-    destroyRef.onDestroy(() => {
-      subscription.unsubscribe();
+    this.destroyRef.onDestroy(() => {
       if (this.noticeTimer) clearTimeout(this.noticeTimer);
       this.game?.destroy();
       this.game = null;
     });
 
+    // Trocou de skin (no guarda-roupa ou na loja): o jogador troca de textura na hora.
+    effect(() => {
+      const skin = this.player()?.skin;
+      if (skin) this.game?.changeSkin(skin);
+    });
+
     if (isPlatformBrowser(inject(PLATFORM_ID))) {
-      afterNextRender(() => void this.start());
+      afterNextRender(() => {
+        // "Visitar" no inbox abre o mapa na casa do anfitrião (mesmo com o mapa já aberto).
+        const subscription = this.route.queryParamMap.subscribe(params => {
+          const host = params.get('visitar');
+          if (host && host !== this.visiting) {
+            this.visiting = host;
+            void this.start({ map: 'casa', spawn: 'entrada' });
+          } else if (!this.game) {
+            void this.start();
+          }
+        });
+        this.destroyRef.onDestroy(() => subscription.unsubscribe());
+      });
     }
   }
 
-  onDoor(destino: string): void {
-    const target = doorTarget(destino);
-    if (!target) return;
-    if (target.kind === 'route') {
-      void this.router.navigateByUrl(target.path);
-    } else if (target.kind === 'soon') {
-      this.showNotice(`${target.label}: em breve.`);
-    }
+  // Sala multiplayer de cada mapa: a Taberna e a casa (a minha ou a do anfitrião visitado).
+  roomFor(map: string): string | null {
+    if (map === 'taberna') return 'taberna';
+    if (map === 'casa') return `casa:${this.visiting ?? this.player()?.userId}`;
+    return null;
   }
 
-  private async start(): Promise<void> {
+  onInteract(abre: string): void {
+    if (abre in PANEL_TITLES) {
+      this.panel.set(abre as WorldPanel);
+      return;
+    }
+    this.showNotice(`${SOON[abre] ?? abre}: em breve.`);
+    this.game?.resume();
+  }
+
+  closePanel(): void {
+    this.panel.set(null);
+    this.game?.resume();
+  }
+
+  private async start(start: { map: string; spawn: string | null } | null = null): Promise<void> {
+    this.game?.destroy();
+    this.game = null;
+    this.loading.set(true);
     try {
       const player = this.auth.player();
       if (!player) {
@@ -84,24 +138,34 @@ export class Mundo {
         return;
       }
 
-      const { inventory, pets } = await firstValueFrom(forkJoin({ inventory: this.shopApi.inventory(), pets: this.petApi.list() }));
-      const petId = inventory.equipped.find(e => e.slot === 'Pet')?.itemId ?? null;
+      const [manifest, { inventory, pets }] = await Promise.all([
+        this.manifest.load(),
+        firstValueFrom(forkJoin({ inventory: this.shopApi.inventory(), pets: this.petApi.list() }))
+      ]);
+      const petSlot = inventory.equipped.find(e => e.slot === 'Pet');
+      const petItem = inventory.items.find(i => i.item.id === petSlot?.itemId)?.item;
       const appearance: AvatarAppearanceDto = {
-        petItemId: petId,
-        petSad: pets.find(p => p.itemId === petId)?.sad ?? false
+        skin: player.skin,
+        pet: petItem?.assetUrl ?? null,
+        petSad: pets.find(p => p.itemId === petSlot?.itemId)?.sad ?? false
       };
 
       const bridge: WorldBridge = {
         me: { userId: player.userId, displayName: player.displayName },
         appearance,
-        startScene: this.events.scene(),
-        door: destino => this.events.door(destino),
+        manifest,
+        startMap: start?.map ?? this.events.map(),
+        startSpawn: start?.spawn ?? null,
         prompt: text => this.prompt.set(text),
-        savePosition: (scene, position) => {
-          this.events.scene.set(scene);
-          this.events.savePosition(scene, position);
+        interact: abre => this.onInteract(abre),
+        mapChanged: map => {
+          this.events.map.set(map);
+          // Saiu da casa visitada: a próxima casa é a própria.
+          if (map !== 'casa') this.visiting = null;
         },
-        lastPosition: scene => this.events.lastPosition(scene),
+        roomFor: map => this.roomFor(map),
+        savePosition: (map, position) => this.events.savePosition(map, position),
+        lastPosition: map => this.events.lastPosition(map),
         connectWorld: () => new WorldClient(this.createChannel(HUBS.world)),
         onError: message => this.showNotice(message)
       };

@@ -1,404 +1,511 @@
-// Mapa em Phaser 3, carregado só no navegador. Arte que falta vira provisória no mesmo formato.
+// Mapa top-down em Phaser 3, carregado só no navegador. Uma cena serve a todos os mapas.
 import * as Phaser from 'phaser';
 import { AvatarAppearanceDto, TavernPlayerDto, WorldDirection } from '../../../../../core/api/world.models';
 import { WorldClient } from '../../../../../core/realtime/world-client';
-import { TILESET_COLUMNS, TILESET_ROWS, drawPetSheet, drawTileset } from './placeholder-art';
-import { WorldSceneName } from './world-events';
-import {
-  DIRECTIONS,
-  PET_FRAME,
-  Rect,
-  SKIN_FEET,
-  SKIN_SCALE,
-  SPEED_TILES_PER_SECOND,
-  TILE_HEIGHT,
-  TILE_WIDTH,
-  Vector,
-  animationFrames,
-  directionOf,
-  doorTarget,
-  facesLeft,
-  gridToScreen,
-  keysToGrid,
-  nearestDoor,
-  tiledToGrid
-} from './world-logic';
+import { GameManifest, Sheet, animFrames, findSheet } from '../../../../../core/game/game-manifest';
+import { DOOR_REACH, IDLE_PAUSE_MS, Rect, TILE, Vector, assetUrl, directionOf, doorLabel, nearest, nextWaypoint, props, routePoints, velocityOf } from './world-logic';
 
 export interface WorldBridge {
   me: { userId: string; displayName: string };
   appearance: AvatarAppearanceDto;
-  startScene: WorldSceneName;
-  door(destino: string): void;
-  // Texto do aviso perto de uma porta ("E: entrar na Oficina"), ou nulo.
+  manifest: GameManifest;
+  startMap: string;
+  // Spawn de chegada no primeiro mapa (a visita a uma casa entra pela porta).
+  startSpawn: string | null;
   prompt(text: string | null): void;
-  savePosition(scene: WorldSceneName, position: Vector): void;
-  lastPosition(scene: WorldSceneName): Vector | null;
+  interact(abre: string): void;
+  mapChanged(map: string): void;
+  savePosition(map: string, position: Vector): void;
+  lastPosition(map: string): Vector | null;
+  // Sala multiplayer do mapa (taberna, casa:<anfitrião>) ou nula.
+  roomFor(map: string): string | null;
   connectWorld(): WorldClient;
   onError(message: string): void;
 }
 
 export interface WorldGame {
   destroy(): void;
+  changeSkin(id: string): void;
+  resume(): void;
 }
 
-const TILESET_KEY = 'tiles-mundo';
-const SKIN_KEY = 'skin';
-const MAPS: Record<WorldSceneName, string> = { World: 'map-mundo', Tavern: 'map-taberna' };
+const ZOOM = 3;
 const MOVE_INTERVAL_MS = 100;
+const ABOVE_DEPTH = 100000;
 
 export function createWorldGame(parent: HTMLElement, bridge: WorldBridge): WorldGame {
   const game = new Phaser.Game({
     type: Phaser.AUTO,
     parent,
-    backgroundColor: '#1d1a14',
+    backgroundColor: '#000000',
     pixelArt: true,
+    roundPixels: true,
+    physics: { default: 'arcade', arcade: { gravity: { x: 0, y: 0 }, debug: false } },
     scale: { mode: Phaser.Scale.RESIZE, width: parent.clientWidth || 960, height: parent.clientHeight || 600 },
-    scene: [new BootScene(bridge), new MapScene('World', bridge), new MapScene('Tavern', bridge)]
+    scene: [new PreloadScene(bridge), new WorldScene(bridge)]
   });
-  return { destroy: () => game.destroy(true) };
+  const world = () => game.scene.getScene('World') as WorldScene | null;
+  return {
+    destroy: () => game.destroy(true),
+    changeSkin: id => world()?.changeSkin(id),
+    resume: () => world()?.resume()
+  };
 }
 
-// ---------------------------------------------------------------- arte
+// ---------------------------------------------------------------- folhas e animações
 
-function ensurePlaceholder(scene: Phaser.Scene, key: string): void {
-  if (scene.textures.exists(key)) return;
-  const isTiles = key === TILESET_KEY;
-  const [width, height] = isTiles ? [TILESET_COLUMNS * 64, TILESET_ROWS * 64] : [PET_FRAME * 8, PET_FRAME * 8];
-  const texture = scene.textures.createCanvas(key, width, height);
-  if (!texture) return;
-  const ctx = texture.getContext();
-  if (isTiles) drawTileset(ctx);
-  else drawPetSheet(ctx, Number(key.split('-')[1]));
-  addGridFrames(texture, isTiles ? 64 : PET_FRAME, isTiles ? 64 : PET_FRAME, width, height);
-  texture.refresh();
+const textureKey = (file: string) => `sheet:${file}`;
+
+function animKey(sheet: Sheet, name: string, direction: WorldDirection = 'baixo'): string {
+  return sheet.anims[name]?.rows ? `${sheet.id}:${name}:${direction}` : `${sheet.id}:${name}`;
 }
 
-function addGridFrames(texture: Phaser.Textures.Texture, frameWidth: number, frameHeight: number, width: number, height: number): void {
-  let index = 0;
-  for (let y = 0; y + frameHeight <= height; y += frameHeight) {
-    for (let x = 0; x + frameWidth <= width; x += frameWidth) {
-      if (!texture.has(String(index))) texture.add(index, 0, x, y, frameWidth, frameHeight);
-      index++;
-    }
-  }
-}
-
-function ensureAnimations(scene: Phaser.Scene, key: string): void {
-  for (const direction of DIRECTIONS) {
-    for (const walking of [false, true]) {
-      const name = `${key}-${walking ? 'walk' : 'idle'}-${direction}`;
-      if (scene.anims.exists(name)) continue;
+function createAnimations(scene: Phaser.Scene, sheet: Sheet): void {
+  for (const [name, anim] of Object.entries(sheet.anims)) {
+    const directions: (WorldDirection | null)[] = anim.rows ? anim.rows : [null];
+    for (const direction of directions) {
+      const key = direction ? `${sheet.id}:${name}:${direction}` : `${sheet.id}:${name}`;
+      if (scene.anims.exists(key)) continue;
       scene.anims.create({
-        key: name,
-        frames: animationFrames(direction, walking).map(frame => ({ key, frame })),
-        frameRate: walking ? 10 : 4,
-        repeat: -1
+        key,
+        frames: animFrames(anim, direction ?? 'baixo').map(frame => ({ key: textureKey(anim.file), frame })),
+        frameRate: anim.fps,
+        repeat: -1,
+        // Na pose de repouso, uma pausa entre os ciclos.
+        repeatDelay: name === 'idle' ? IDLE_PAUSE_MS : 0
       });
     }
   }
 }
 
-// Carrega a folha do pet (ou desenha a provisória) e chama done.
-function loadPet(scene: Phaser.Scene, appearance: AvatarAppearanceDto, done: () => void): void {
-  if (!appearance.petItemId) {
-    done();
-    return;
-  }
-  const key = `pet-${appearance.petItemId}`;
-  const finish = () => {
-    ensurePlaceholder(scene, key);
-    ensureAnimations(scene, key);
-    done();
-  };
-  if (scene.textures.exists(key)) {
-    finish();
-    return;
-  }
-  scene.load.spritesheet(key, `assets/pets/${appearance.petItemId}.png`, { frameWidth: PET_FRAME, frameHeight: PET_FRAME });
-  scene.load.once(Phaser.Loader.Events.COMPLETE, finish);
-  scene.load.start();
+function play(sprite: Phaser.GameObjects.Sprite, sheet: Sheet, name: string, direction: WorldDirection = 'baixo'): void {
+  const chosen = sheet.anims[name] ? name : 'idle' in sheet.anims ? 'idle' : Object.keys(sheet.anims)[0];
+  sprite.play(animKey(sheet, chosen, direction), true);
 }
 
-// ---------------------------------------------------------------- personagem
-
-// A skin do jogador, com sombra, nome, passo com balanço e o pet seguindo.
-class Avatar {
-  private readonly body: Phaser.GameObjects.Image;
-  private readonly shadow: Phaser.GameObjects.Ellipse;
-  private readonly label: Phaser.GameObjects.Text;
-  private readonly pet: Phaser.GameObjects.Sprite | null;
-  private readonly trail: Vector[] = [];
-  private phase = 0;
-  private clock = Math.random() * 1000;
-
-  grid: Vector;
-  direction: WorldDirection = 'SE';
-  moving = false;
-
-  constructor(
-    private readonly scene: Phaser.Scene,
-    private readonly origin: Vector,
-    appearance: AvatarAppearanceDto,
-    name: string,
-    start: Vector
-  ) {
-    this.grid = { ...start };
-    this.shadow = scene.add.ellipse(0, 0, 34, 12, 0x000000, 0.3);
-    this.body = scene.add.image(0, 0, SKIN_KEY).setOrigin(0.485, SKIN_FEET).setScale(SKIN_SCALE);
-    this.pet = appearance.petItemId ? scene.add.sprite(0, 0, `pet-${appearance.petItemId}`, 0).setOrigin(0.5, 1) : null;
-    if (this.pet && appearance.petSad) this.pet.setTint(0x8f8fb0);
-    this.label = scene.add
-      .text(0, 0, name, { fontFamily: 'Arial', fontSize: '12px', color: '#f4ead5', stroke: '#1d1a14', strokeThickness: 3 })
-      .setOrigin(0.5, 1);
-    this.refresh(0);
-  }
-
-  get anchor(): Phaser.GameObjects.Image {
-    return this.body;
-  }
-
-  update(grid: Vector, direction: WorldDirection, moving: boolean, deltaMs: number): void {
-    this.grid = { ...grid };
-    this.direction = direction;
-    this.moving = moving;
-    this.refresh(deltaMs);
-  }
-
-  private refresh(deltaMs: number): void {
-    const screen = gridToScreen(this.grid, this.origin);
-    this.clock += deltaMs;
-    if (this.moving) this.phase += deltaMs * 0.016;
-    else this.phase = 0;
-
-    // Andando: sobe a cada passo, achata ao pisar e inclina um pouco. Parado: respira.
-    const step = Math.abs(Math.sin(this.phase));
-    const lift = this.moving ? step * 5 : 0;
-    const squash = this.moving ? 1 - (1 - step) * 0.06 : 1 + Math.sin(this.clock * 0.003) * 0.015;
-    const stretch = this.moving ? 1 + (1 - step) * 0.04 : 1;
-    this.body
-      .setPosition(screen.x, screen.y - lift)
-      .setScale(SKIN_SCALE * stretch, SKIN_SCALE * squash)
-      .setFlipX(facesLeft(this.direction))
-      .setRotation(this.moving ? Math.sin(this.phase) * 0.05 : 0)
-      .setDepth(screen.y);
-    this.shadow.setPosition(screen.x, screen.y).setScale(1 - lift * 0.03).setDepth(screen.y - 0.5);
-    this.label.setPosition(screen.x, screen.y - 76 - lift).setDepth(screen.y + 1);
-
-    if (this.pet) {
-      // O pet vai alguns passos atrás, onde o dono estava há ~12 quadros.
-      if (deltaMs > 0 && this.moving) this.trail.push({ ...this.grid });
-      if (this.trail.length > 12) this.trail.shift();
-      const target = this.trail[0] ?? { x: this.grid.x + 0.6, y: this.grid.y + 0.6 };
-      const petScreen = gridToScreen(target, this.origin);
-      const petDirection = directionOf({ x: this.grid.x - target.x, y: this.grid.y - target.y }, this.direction);
-      this.pet.setPosition(petScreen.x, petScreen.y).setDepth(petScreen.y);
-      this.pet.play(`${this.pet.texture.key}-${this.moving ? 'walk' : 'idle'}-${petDirection}`, true);
-    }
-  }
-
-  destroy(): void {
-    this.body.destroy();
-    this.shadow.destroy();
-    this.label.destroy();
-    this.pet?.destroy();
-  }
+function addSheetSprite(scene: Phaser.Scene, sheet: Sheet, x: number, y: number): Phaser.GameObjects.Sprite {
+  const first = Object.values(sheet.anims)[0];
+  const sprite = scene.add.sprite(x, y, textureKey(first.file), 0).setOrigin(0.5, sheet.feet);
+  if (sheet.scale) sprite.setScale(sheet.scale);
+  return sprite;
 }
 
-// ---------------------------------------------------------------- cenas
+const allSheets = (manifest: GameManifest) => [...manifest.skins, ...manifest.npcs, ...manifest.inimigos, ...manifest.pets, ...manifest.objects];
 
-class BootScene extends Phaser.Scene {
+class PreloadScene extends Phaser.Scene {
   constructor(private readonly bridge: WorldBridge) {
-    super('Boot');
+    super('Preload');
   }
 
   preload(): void {
-    this.load.tilemapTiledJSON(MAPS.World, 'assets/world/maps/mundo.json');
-    this.load.tilemapTiledJSON(MAPS.Tavern, 'assets/world/maps/taberna.json');
-    this.load.image(TILESET_KEY, 'assets/world/tilesets/mundo.png');
-    this.load.image(SKIN_KEY, 'assets/icons/mainavatar.png');
-    // Arte ainda não entregue não é erro: vira provisória.
-    this.load.on(Phaser.Loader.Events.FILE_LOAD_ERROR, (file: Phaser.Loader.File) => {
-      if (file.key.startsWith('map-')) this.bridge.onError(`Mapa ${file.key} não encontrado.`);
-    });
+    for (const sheet of allSheets(this.bridge.manifest)) {
+      for (const anim of Object.values(sheet.anims)) {
+        const key = textureKey(anim.file);
+        if (!this.textures.exists(key)) this.load.spritesheet(key, anim.file, { frameWidth: sheet.frameWidth, frameHeight: sheet.frameHeight });
+      }
+    }
+    this.load.on(Phaser.Loader.Events.FILE_LOAD_ERROR, (file: Phaser.Loader.File) => this.bridge.onError(`Arte não encontrada: ${file.src}`));
   }
 
   create(): void {
-    ensurePlaceholder(this, TILESET_KEY);
-    const tiles = this.textures.get(TILESET_KEY);
-    addGridFrames(tiles, 64, 64, tiles.getSourceImage().width, tiles.getSourceImage().height);
-    loadPet(this, this.bridge.appearance, () => this.scene.start(this.bridge.startScene));
+    allSheets(this.bridge.manifest).forEach(sheet => createAnimations(this, sheet));
+    this.scene.start('World', { map: this.bridge.startMap, spawn: this.bridge.startSpawn });
   }
 }
 
-interface Door extends Rect {
-  destino: string;
-  rotulo: string;
+// ---------------------------------------------------------------- objetos do .tmj
+
+interface TiledObject {
+  id: number;
+  name: string;
+  type: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  gid?: number;
+  point?: boolean;
+  polyline?: Vector[];
+  properties?: { name: string; value: unknown }[];
 }
 
-class MapScene extends Phaser.Scene {
-  private map!: Phaser.Tilemaps.Tilemap;
-  private origin: Vector = { x: 0, y: 0 };
-  private player!: Avatar;
-  private doors: Door[] = [];
-  private nearDoor: Door | null = null;
-  private keys!: Record<'up' | 'down' | 'left' | 'right' | 'w' | 'a' | 's' | 'd' | 'e', Phaser.Input.Keyboard.Key>;
+interface TiledTileset {
+  firstgid: number;
+  name: string;
+  image?: string;
+  tiles?: { id: number; image?: string; animation?: { tileid: number; duration: number }[]; properties?: { name: string; value: unknown }[] }[];
+}
 
-  // Taberna
+interface TiledMap {
+  width: number;
+  height: number;
+  layers: { name: string; type: string; objects?: TiledObject[] }[];
+  tilesets: TiledTileset[];
+}
+
+interface Door { area: Rect; destino: string; spawn: string }
+interface Interaction { area: Rect; abre: string; label: string; anchor: Vector; reach?: number; door?: Door }
+interface Walker { sprite: Phaser.GameObjects.Sprite; sheet: Sheet; points: Vector[]; index: number; direction: WorldDirection }
+interface AnimatedTile { tile: Phaser.Tilemaps.Tile; gids: number[]; durations: number[]; total: number }
+interface Other { sprite: Phaser.GameObjects.Sprite; label: Phaser.GameObjects.Text; sheet: Sheet; target: Vector; direction: WorldDirection; moving: boolean }
+
+class WorldScene extends Phaser.Scene {
+  private mapId = 'mundo';
+  private spawnName: string | null = null;
+  private raw!: TiledMap;
+  private player!: Phaser.Physics.Arcade.Sprite;
+  private playerLabel!: Phaser.GameObjects.Text;
+  private skin!: Sheet;
+  private direction: WorldDirection = 'baixo';
+  private pet: { sprite: Phaser.GameObjects.Sprite; sheet: Sheet; trail: Vector[]; direction: WorldDirection } | null = null;
+  private keys!: Record<'up' | 'down' | 'left' | 'right' | 'w' | 'a' | 's' | 'd' | 'e' | 'shift', Phaser.Input.Keyboard.Key>;
+  private interactions: Interaction[] = [];
+  private walkers: Walker[] = [];
+  private animatedTiles: AnimatedTile[] = [];
+  private hint!: Phaser.GameObjects.Container;
+  private focused: Interaction | null = null;
+  private frozen = false;
+  private leaving = false;
+  private ready = false;
   private world: WorldClient | null = null;
-  private others = new Map<string, { avatar: Avatar; target: Vector }>();
+  private room: string | null = null;
+  private others = new Map<string, Other>();
   private lastSent = 0;
   private lastSentState = '';
+  private saveTimer = 0;
 
-  constructor(
-    private readonly sceneName: WorldSceneName,
-    private readonly bridge: WorldBridge
-  ) {
-    super(sceneName);
+  constructor(private readonly bridge: WorldBridge) {
+    super('World');
   }
 
-  create(data: { from?: string }): void {
-    this.doors = [];
-    this.nearDoor = null;
+  init(data: { map?: string; spawn?: string | null }): void {
+    this.mapId = data.map ?? 'mundo';
+    this.spawnName = data.spawn ?? null;
+    this.ready = false;
+    this.leaving = false;
+    this.frozen = false;
+    this.interactions = [];
+    this.walkers = [];
+    this.animatedTiles = [];
     this.others.clear();
-    this.map = this.make.tilemap({ key: MAPS[this.sceneName] });
-    const tileset = this.map.addTilesetImage(this.map.tilesets[0]?.name ?? 'mundo', TILESET_KEY);
-    if (!tileset) {
-      this.bridge.onError('Tileset do mapa não encontrado.');
+    this.focused = null;
+    this.pet = null;
+  }
+
+  preload(): void {
+    const key = `map:${this.mapId}`;
+    if (!this.cache.tilemap.exists(key)) this.load.tilemapTiledJSON(key, `/game/maps/${this.mapId}.tmj`);
+  }
+
+  create(): void {
+    this.raw = this.cache.tilemap.get(`map:${this.mapId}`)?.data as TiledMap;
+    if (!this.raw) {
+      this.bridge.onError(`Mapa ${this.mapId} não encontrado.`);
       return;
     }
-
-    // A origem deixa o tile (0, altura−1), o mais à esquerda, encostado na borda.
-    this.origin = { x: (this.map.height - 1) * (TILE_WIDTH / 2), y: TILE_HEIGHT };
-    for (const name of ['chao', 'decoracao']) {
-      this.map.createLayer(name, tileset, this.origin.x, this.origin.y)?.setDepth(name === 'chao' ? -2 : -1);
+    // Imagens dos tilesets e dos objetos soltos que ainda não foram carregadas.
+    let pending = 0;
+    for (const ts of this.raw.tilesets) {
+      const images = ts.image ? [ts.image] : (ts.tiles ?? []).map(t => t.image).filter((i): i is string => !!i);
+      for (const image of images) {
+        const url = assetUrl(image);
+        if (!this.textures.exists(`img:${url}`)) {
+          this.load.image(`img:${url}`, url);
+          pending++;
+        }
+      }
     }
-    this.placeTallTiles('paredes');
-    this.placeElevated();
-    const spawn = this.readObjects();
-
-    const start = this.startPosition(spawn, data?.from);
-    this.player = new Avatar(this, this.origin, this.bridge.appearance, this.bridge.me.displayName, start);
-
-    const width = (this.map.width + this.map.height) * (TILE_WIDTH / 2);
-    const height = (this.map.width + this.map.height) * (TILE_HEIGHT / 2) + TILE_HEIGHT * 4;
-    this.cameras.main.setBounds(0, -TILE_HEIGHT * 2, width, height);
-    this.cameras.main.startFollow(this.player.anchor, true, 0.15, 0.15);
-
-    const keyboard = this.input.keyboard!;
-    const K = Phaser.Input.Keyboard.KeyCodes;
-    this.keys = keyboard.addKeys({ up: K.UP, down: K.DOWN, left: K.LEFT, right: K.RIGHT, w: K.W, a: K.A, s: K.S, d: K.D, e: K.E }) as MapScene['keys'];
-
-    if (this.sceneName === 'Tavern') void this.joinTavern(start);
-    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.leave());
+    if (pending) {
+      this.load.once(Phaser.Loader.Events.COMPLETE, () => this.build());
+      this.load.start();
+    } else {
+      this.build();
+    }
   }
 
-  override update(_time: number, deltaMs: number): void {
-    if (!this.player) return;
-    const delta = keysToGrid({
-      up: this.keys.up.isDown || this.keys.w.isDown,
-      down: this.keys.down.isDown || this.keys.s.isDown,
-      left: this.keys.left.isDown || this.keys.a.isDown,
-      right: this.keys.right.isDown || this.keys.d.isDown
+  private build(): void {
+    const map = this.make.tilemap({ key: `map:${this.mapId}` });
+    const tilesets = this.raw.tilesets
+      .filter(ts => ts.image)
+      .map(ts => map.addTilesetImage(ts.name, `img:${assetUrl(ts.image!)}`))
+      .filter((ts): ts is Phaser.Tilemaps.Tileset => !!ts);
+
+    // Tiles animados do Tiled (portas, fumaça, fogo): o Phaser não anima sozinho.
+    const animatedGids = new Map<number, { gids: number[]; durations: number[] }>();
+    for (const ts of this.raw.tilesets) {
+      for (const tile of ts.tiles ?? []) {
+        if (tile.animation?.length) {
+          animatedGids.set(ts.firstgid + tile.id, {
+            gids: tile.animation.map(f => ts.firstgid + f.tileid),
+            durations: tile.animation.map(f => f.duration)
+          });
+        }
+      }
+    }
+
+    const solids: Phaser.Tilemaps.TilemapLayer[] = [];
+    map.layers.forEach((data, i) => {
+      const layer = map.createLayer(data.name, tilesets, 0, 0);
+      if (!layer) return;
+      if (data.name.startsWith('Colisao')) {
+        layer.setVisible(false);
+        layer.setCollisionByProperty({ collides: true });
+        solids.push(layer);
+        return;
+      }
+      layer.setDepth(data.name.startsWith('Acima') ? ABOVE_DEPTH + i : -1000 + i);
+      layer.forEachTile(tile => {
+        const animation = animatedGids.get(tile.index);
+        if (animation) this.animatedTiles.push({ tile, ...animation, total: animation.durations.reduce((a, b) => a + b, 0) });
+      });
     });
-    const moving = delta.x !== 0 || delta.y !== 0;
-    const step = (SPEED_TILES_PER_SECOND * deltaMs) / 1000;
-    const next = { ...this.player.grid };
-    // Um eixo de cada vez: o personagem desliza junto à parede em vez de travar.
-    if (!this.blocked(next.x + delta.x * step, next.y)) next.x += delta.x * step;
-    if (!this.blocked(next.x, next.y + delta.y * step)) next.y += delta.y * step;
-    this.player.update(next, directionOf(delta, this.player.direction), moving, deltaMs);
 
-    this.bridge.savePosition(this.sceneName, next);
-    this.checkDoors(next);
-    if (this.nearDoor && Phaser.Input.Keyboard.JustDown(this.keys.e)) this.enter(this.nearDoor);
-    this.syncTavern(deltaMs);
+    const objects = this.raw.layers.find(l => l.type === 'objectgroup')?.objects ?? [];
+    const statics = this.physics.add.staticGroup();
+    const spawns = new Map<string, Vector>();
+    const routes = new Map(objects.filter(o => o.polyline).map(o => [o.name, routePoints(o)]));
+
+    for (const object of objects) {
+      const p = props(object);
+      if (object.gid) this.placeImage(object, statics);
+      else if (object.type === 'spawn') spawns.set(object.name, { x: object.x, y: object.y });
+      else if (object.type === 'porta') {
+        const door = { area: object, destino: p['destino'], spawn: p['spawn'] ?? 'entrada' };
+        this.interactions.push({ area: object, abre: '', label: doorLabel(door.destino), anchor: { x: object.x + object.width / 2, y: object.y }, reach: DOOR_REACH, door });
+      } else if (object.type === 'rotulo') this.placeLabel(object);
+      else if (object.type === 'interativo') {
+        this.interactions.push({ area: object, abre: p['abre'], label: object.name || p['abre'], anchor: { x: object.x + object.width / 2, y: object.y } });
+      } else if (object.type === 'npc') this.placeNpc(object, p, routes, statics);
+      else if (object.type === 'animado') this.placeAnimated(object, p);
+    }
+
+    // Jogador: a skin equipada, com a caixa de colisão só nos pés.
+    const start = this.startPosition(spawns);
+    this.skin = this.sheetOr(this.bridge.appearance.skin, 'cavaleiro-1', 'skins');
+    this.player = this.physics.add.sprite(start.x, start.y, textureKey(this.skin.anims['idle'].file), 0);
+    this.setupPlayerBody();
+    play(this.player, this.skin, 'idle', this.direction);
+    this.playerLabel = this.add.text(start.x, start.y, this.bridge.me.displayName, {
+      fontFamily: 'Arial', fontSize: '24px', color: '#f4ead5', stroke: '#1d1a14', strokeThickness: 5
+    }).setOrigin(0.5, 1).setScale(1 / ZOOM).setDepth(ABOVE_DEPTH * 2);
+    solids.forEach(layer => this.physics.add.collider(this.player, layer));
+    this.physics.add.collider(this.player, statics);
+    this.placePet(start);
+
+    // Aviso "E" sobre o ponto de interação.
+    const badge = this.add.rectangle(0, 0, 9, 9, 0x1d1a14, 0.9).setStrokeStyle(1, 0xecb158);
+    const letter = this.add.text(0, 0, 'E', { fontFamily: 'Arial', fontSize: '21px', color: '#ecb158' }).setOrigin(0.5).setScale(1 / ZOOM);
+    this.hint = this.add.container(0, 0, [badge, letter]).setDepth(ABOVE_DEPTH * 2).setVisible(false);
+
+    const camera = this.cameras.main;
+    camera.setBounds(0, 0, map.widthInPixels, map.heightInPixels);
+    camera.setZoom(ZOOM);
+    camera.startFollow(this.player, true, 0.2, 0.2);
+    camera.fadeIn(250);
+    this.physics.world.setBounds(0, 0, map.widthInPixels, map.heightInPixels);
+    this.player.setCollideWorldBounds(true);
+
+    const K = Phaser.Input.Keyboard.KeyCodes;
+    this.keys = this.input.keyboard!.addKeys({
+      up: K.UP, down: K.DOWN, left: K.LEFT, right: K.RIGHT, w: K.W, a: K.A, s: K.S, d: K.D, e: K.E, shift: K.SHIFT
+    }) as WorldScene['keys'];
+
+    this.room = this.bridge.roomFor(this.mapId);
+    if (this.room) void this.joinRoom(this.room);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.leaveRoom());
+    this.bridge.mapChanged(this.mapId);
+    this.ready = true;
   }
 
-  private blocked(x: number, y: number): boolean {
-    const tx = Math.floor(x);
-    const ty = Math.floor(y);
-    if (tx < 0 || ty < 0 || tx >= this.map.width || ty >= this.map.height) return true;
-    const layer = this.map.getLayer('colisao');
-    return !!layer && layer.data[ty][tx].index > 0;
+  private sheetOr(id: string | null | undefined, fallback: string, group: 'skins' | 'pets'): Sheet {
+    const manifest = this.bridge.manifest;
+    return (id ? findSheet(manifest, id) : undefined) ?? manifest[group].find(s => s.id === fallback) ?? manifest[group][0];
   }
 
-  private checkDoors(position: Vector): void {
-    const door = nearestDoor(position, this.doors);
-    if (door === this.nearDoor) return;
-    this.nearDoor = door;
-    this.bridge.prompt(door ? (door.destino === 'mundo' ? 'E: sair' : `E: entrar em ${door.rotulo}`) : null);
+  private setupPlayerBody(): void {
+    const { frameWidth, frameHeight, feet } = this.skin;
+    this.player.setOrigin(0.5, feet);
+    const body = this.player.body as Phaser.Physics.Arcade.Body;
+    body.setSize(12, 8);
+    body.setOffset((frameWidth - 12) / 2, feet * frameHeight - 8);
+  }
+
+  private startPosition(spawns: Map<string, Vector>): Vector {
+    if (this.spawnName && spawns.has(this.spawnName)) return spawns.get(this.spawnName)!;
+    const saved = this.bridge.lastPosition(this.mapId);
+    if (saved) return saved;
+    return spawns.get('spawn') ?? spawns.get('entrada') ?? { x: (this.raw.width * TILE) / 2, y: (this.raw.height * TILE) / 2 };
+  }
+
+  private placeImage(object: TiledObject, statics: Phaser.Physics.Arcade.StaticGroup): void {
+    const ts = [...this.raw.tilesets].reverse().find(t => t.firstgid <= object.gid!);
+    const tile = ts?.tiles?.find(t => t.id === object.gid! - ts.firstgid);
+    if (!tile?.image) return;
+    const image = this.add.image(object.x, object.y, `img:${assetUrl(tile.image)}`).setOrigin(0, 1).setDepth(object.y);
+    const base = Number(props(tile)['base'] ?? 0);
+    if (base > 0) {
+      const width = Math.min(image.width * 0.5, 20);
+      statics.add(this.add.zone(object.x + image.width / 2, object.y - base / 2, width, base));
+    }
+  }
+
+  private placeNpc(object: TiledObject, p: Record<string, string>, routes: Map<string, Vector[]>, statics: Phaser.Physics.Arcade.StaticGroup): void {
+    const sheet = findSheet(this.bridge.manifest, p['id']);
+    if (!sheet) return;
+    const sprite = addSheetSprite(this, sheet, object.x, object.y).setDepth(object.y);
+    const points = p['rota'] ? routes.get(p['rota']) ?? [] : [];
+    if (points.length > 1) {
+      this.walkers.push({ sprite, sheet, points, index: 1, direction: 'baixo' });
+      play(sprite, sheet, 'walk');
+    } else {
+      play(sprite, sheet, p['anim'] ?? 'idle');
+      statics.add(this.add.zone(object.x, object.y - 3, 12, 6));
+    }
+    if (p['abre']) {
+      this.interactions.push({
+        area: { x: object.x - 8, y: object.y - 16, width: 16, height: 16 },
+        abre: p['abre'],
+        label: object.name,
+        anchor: { x: object.x, y: object.y - sheet.frameHeight * sheet.feet * 0.6 }
+      });
+    }
+  }
+
+  // Nome da construção sobre o telhado.
+  private placeLabel(object: TiledObject): void {
+    this.add.text(object.x, object.y, object.name, {
+      fontFamily: 'Arial', fontSize: '30px', fontStyle: 'bold', color: '#ffd166', stroke: '#1d1a14', strokeThickness: 6
+    }).setOrigin(0.5, 1).setScale(1 / ZOOM).setDepth(ABOVE_DEPTH * 2);
+  }
+
+  private placeAnimated(object: TiledObject, p: Record<string, string>): void {
+    const sheet = findSheet(this.bridge.manifest, p['id']);
+    if (!sheet) return;
+    const sprite = addSheetSprite(this, sheet, object.x, object.y).setDepth(object.y + 1);
+    play(sprite, sheet, p['anim'] ?? Object.keys(sheet.anims)[0]);
+  }
+
+  private placePet(start: Vector): void {
+    const id = this.bridge.appearance.pet;
+    const sheet = id ? findSheet(this.bridge.manifest, id) : undefined;
+    if (!sheet) return;
+    const sprite = addSheetSprite(this, sheet, start.x + 10, start.y + 4);
+    if (this.bridge.appearance.petSad) sprite.setTint(0x8f8fb0);
+    play(sprite, sheet, 'idle');
+    this.pet = { sprite, sheet, trail: [], direction: 'baixo' };
+  }
+
+  changeSkin(id: string): void {
+    this.bridge.appearance = { ...this.bridge.appearance, skin: id };
+    if (!this.ready) return;
+    this.skin = this.sheetOr(id, 'cavaleiro-1', 'skins');
+    this.player.setTexture(textureKey(this.skin.anims['idle'].file), 0);
+    this.setupPlayerBody();
+    play(this.player, this.skin, 'idle', this.direction);
+  }
+
+  resume(): void {
+    this.frozen = false;
+  }
+
+  override update(time: number, deltaMs: number): void {
+    if (!this.ready) return;
+    this.animateTiles(time);
+    this.moveWalkers(deltaMs);
+    this.syncOthers(deltaMs);
+
+    const k = this.keys;
+    const velocity = this.frozen || this.leaving
+      ? { x: 0, y: 0 }
+      : velocityOf({ up: k.up.isDown || k.w.isDown, down: k.down.isDown || k.s.isDown, left: k.left.isDown || k.a.isDown, right: k.right.isDown || k.d.isDown }, k.shift.isDown);
+    this.player.setVelocity(velocity.x, velocity.y);
+    const moving = velocity.x !== 0 || velocity.y !== 0;
+    this.direction = directionOf(velocity, this.direction);
+    play(this.player, this.skin, moving ? (k.shift.isDown ? 'run' : 'walk') : 'idle', this.direction);
+    this.player.setDepth(this.player.y);
+    this.playerLabel.setPosition(this.player.x, this.player.y - this.skin.frameHeight * (this.skin.feet - 0.25));
+    this.followPet(moving);
+
+    const feet = { x: this.player.x, y: this.player.y };
+    this.saveTimer += deltaMs;
+    if (this.saveTimer > 500) {
+      this.saveTimer = 0;
+      this.bridge.savePosition(this.mapId, feet);
+    }
+
+    const target = this.frozen || this.leaving ? null : nearest(feet, this.interactions);
+    if (target !== this.focused) {
+      this.focused = target;
+      this.hint.setVisible(!!target);
+      if (target) this.hint.setPosition(target.anchor.x, target.anchor.y - 8);
+      this.bridge.prompt(target ? `E: ${target.label}` : null);
+    }
+    if (target?.door && Phaser.Input.Keyboard.JustDown(this.keys.e)) {
+      this.hint.setVisible(false);
+      this.focused = null;
+      this.enter(target.door);
+      return;
+    }
+    if (target && Phaser.Input.Keyboard.JustDown(this.keys.e)) {
+      this.frozen = true;
+      this.player.setVelocity(0, 0);
+      this.hint.setVisible(false);
+      this.focused = null;
+      this.bridge.prompt(null);
+      this.bridge.interact(target.abre);
+    }
+
+    this.sendTavernMove(deltaMs, moving);
   }
 
   private enter(door: Door): void {
-    const target = doorTarget(door.destino);
-    if (target?.kind === 'scene') {
-      this.bridge.prompt(null);
-      this.scene.start(target.scene, { from: this.sceneName === 'Tavern' ? 'taberna' : 'mundo' });
-      return;
-    }
-    this.bridge.door(door.destino);
+    this.leaving = true;
+    this.player.setVelocity(0, 0);
+    this.bridge.prompt(null);
+    this.cameras.main.fadeOut(250);
+    this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => this.scene.restart({ map: door.destino, spawn: door.spawn }));
   }
 
-  private startPosition(spawn: Vector, from?: string): Vector {
-    if (from === 'taberna') {
-      const tavernDoor = this.doors.find(d => d.destino === 'taberna');
-      if (tavernDoor) return { x: tavernDoor.x + tavernDoor.width / 2, y: tavernDoor.y + tavernDoor.height + 1.4 };
-    }
-    if (from === 'mundo') return spawn;
-    return this.bridge.lastPosition(this.sceneName) ?? spawn;
-  }
-
-  private readObjects(): Vector {
-    let spawn: Vector = { x: this.map.width / 2, y: this.map.height / 2 };
-    for (const object of this.map.getObjectLayer('objetos')?.objects ?? []) {
-      const position = tiledToGrid(object.x ?? 0, object.y ?? 0, this.map.tileHeight);
-      if (object.type === 'spawn' || object.name === 'spawn') {
-        spawn = position;
-        continue;
-      }
-      if (object.type !== 'porta') continue;
-      const destino = (object.properties as { name: string; value: unknown }[] | undefined)?.find(p => p.name === 'destino')?.value;
-      if (typeof destino !== 'string') continue;
-      const size = tiledToGrid(object.width ?? 0, object.height ?? 0, this.map.tileHeight);
-      const door: Door = { ...position, width: size.x, height: size.y, destino, rotulo: object.name || destino };
-      this.doors.push(door);
-      const label = gridToScreen({ x: door.x + door.width / 2, y: door.y + door.height / 2 }, this.origin);
-      this.add
-        .text(label.x, label.y - 40, object.name || destino, {
-          fontFamily: 'Arial', fontSize: '13px', color: '#ffd166', stroke: '#1d1a14', strokeThickness: 4
-        })
-        .setOrigin(0.5, 1)
-        .setDepth(100000);
-    }
-    return spawn;
-  }
-
-  private placeTallTiles(layerName: string): void {
-    const layer = this.map.getLayer(layerName);
-    if (!layer) return;
-    const firstGid = this.map.tilesets[0]?.firstgid ?? 1;
-    for (const row of layer.data) {
-      for (const tile of row) {
-        if (tile.index <= 0) continue;
-        const base = gridToScreen({ x: tile.x + 0.5, y: tile.y + 0.5 }, this.origin);
-        // O losango da base ocupa a metade de baixo do tile de 64×64: o centro dele fica a 3/4 da altura.
-        this.add.image(base.x, base.y, TILESET_KEY, tile.index - firstGid).setOrigin(0.5, 0.75).setDepth(base.y);
-      }
+  private animateTiles(time: number): void {
+    for (const anim of this.animatedTiles) {
+      let t = time % anim.total;
+      let i = 0;
+      while (i < anim.durations.length - 1 && t >= anim.durations[i]) t -= anim.durations[i++];
+      if (anim.tile.index !== anim.gids[i]) anim.tile.index = anim.gids[i];
     }
   }
 
-  private placeElevated(): void {
-    const firstGid = this.map.tilesets[0]?.firstgid ?? 1;
-    for (const object of this.map.getObjectLayer('elevados')?.objects ?? []) {
-      if (!object.gid) continue;
-      const base = gridToScreen(tiledToGrid(object.x ?? 0, object.y ?? 0, this.map.tileHeight), this.origin);
-      this.add.image(base.x, base.y, TILESET_KEY, object.gid - firstGid).setOrigin(0.5, 1).setDepth(base.y);
+  private moveWalkers(deltaMs: number): void {
+    const step = (40 * deltaMs) / 1000;
+    for (const walker of this.walkers) {
+      const position = { x: walker.sprite.x, y: walker.sprite.y };
+      walker.index = nextWaypoint(position, walker.points, walker.index);
+      const target = walker.points[walker.index];
+      const dx = target.x - position.x, dy = target.y - position.y;
+      const length = Math.hypot(dx, dy) || 1;
+      const vx = (dx / length) * Math.min(step, length), vy = (dy / length) * Math.min(step, length);
+      walker.sprite.setPosition(position.x + vx, position.y + vy).setDepth(position.y + vy);
+      walker.direction = directionOf({ x: vx, y: vy }, walker.direction);
+      play(walker.sprite, walker.sheet, 'walk', walker.direction);
     }
   }
 
-  // ---------------------------------------------------------------- Taberna (multiplayer)
+  private followPet(moving: boolean): void {
+    if (!this.pet) return;
+    const { sprite, sheet, trail } = this.pet;
+    if (moving) trail.push({ x: this.player.x, y: this.player.y });
+    if (trail.length > 14) trail.shift();
+    const target = trail[0] ?? { x: this.player.x + 12, y: this.player.y + 2 };
+    const dx = target.x - sprite.x, dy = target.y - sprite.y;
+    const walking = Math.hypot(dx, dy) > 0.5;
+    this.pet.direction = directionOf({ x: dx, y: dy }, this.pet.direction);
+    sprite.setPosition(target.x, target.y).setDepth(target.y);
+    play(sprite, sheet, walking ? 'walk' : 'idle', this.pet.direction);
+  }
 
-  private async joinTavern(start: Vector): Promise<void> {
+  // ---------------------------------------------------------------- salas multiplayer (Taberna e casas)
+
+  private async joinRoom(room: string): Promise<void> {
     try {
       const world = this.bridge.connectWorld();
       this.world = world;
@@ -406,56 +513,66 @@ class MapScene extends Phaser.Scene {
       world.onPlayerMoved(move => {
         const other = this.others.get(move.userId);
         if (!other) return;
-        other.target = { x: move.x, y: move.y };
-        other.avatar.direction = move.direction;
-        other.avatar.moving = move.moving;
+        other.target = { x: move.x * TILE, y: move.y * TILE };
+        other.direction = move.direction;
+        other.moving = move.moving;
       });
       world.onPlayerLeft(({ userId }) => {
-        this.others.get(userId)?.avatar.destroy();
+        const other = this.others.get(userId);
+        other?.sprite.destroy();
+        other?.label.destroy();
         this.others.delete(userId);
       });
       await world.start();
-      const present = await world.joinTavern(start.x, start.y);
+      const present = await world.joinRoom(room, this.player.x / TILE, this.player.y / TILE);
       present.forEach(player => this.addOther(player));
     } catch {
-      this.bridge.onError('Não foi possível entrar na Taberna agora. Os outros jogadores não vão aparecer.');
+      this.bridge.onError('Não foi possível conectar à sala agora. Os outros jogadores não vão aparecer.');
     }
   }
 
   private addOther(player: TavernPlayerDto): void {
     if (player.userId === this.bridge.me.userId || this.others.has(player.userId) || !this.sys.isActive()) return;
-    loadPet(this, player.appearance, () => {
-      if (!this.sys.isActive() || this.others.has(player.userId)) return;
-      const avatar = new Avatar(this, this.origin, player.appearance, player.displayName, { x: player.x, y: player.y });
-      avatar.direction = player.direction;
-      this.others.set(player.userId, { avatar, target: { x: player.x, y: player.y } });
-    });
+    const sheet = this.sheetOr(player.appearance.skin, 'cavaleiro-1', 'skins');
+    const x = player.x * TILE, y = player.y * TILE;
+    const sprite = addSheetSprite(this, sheet, x, y);
+    const label = this.add.text(x, y, player.displayName, {
+      fontFamily: 'Arial', fontSize: '24px', color: '#e9da9c', stroke: '#1d1a14', strokeThickness: 5
+    }).setOrigin(0.5, 1).setScale(1 / ZOOM).setDepth(ABOVE_DEPTH * 2);
+    this.others.set(player.userId, { sprite, label, sheet, target: { x, y }, direction: player.direction, moving: player.moving });
   }
 
-  private syncTavern(deltaMs: number): void {
-    if (this.sceneName !== 'Tavern') return;
-    for (const { avatar, target } of this.others.values()) {
-      const t = Math.min(1, deltaMs / 120);
-      const next = { x: avatar.grid.x + (target.x - avatar.grid.x) * t, y: avatar.grid.y + (target.y - avatar.grid.y) * t };
-      avatar.update(next, avatar.direction, avatar.moving, deltaMs);
+  private syncOthers(deltaMs: number): void {
+    const t = Math.min(1, deltaMs / 120);
+    for (const other of this.others.values()) {
+      const x = other.sprite.x + (other.target.x - other.sprite.x) * t;
+      const y = other.sprite.y + (other.target.y - other.sprite.y) * t;
+      other.sprite.setPosition(x, y).setDepth(y);
+      other.label.setPosition(x, y - other.sheet.frameHeight * (other.sheet.feet - 0.25));
+      play(other.sprite, other.sheet, other.moving ? 'walk' : 'idle', other.direction);
     }
+  }
 
+  private sendTavernMove(deltaMs: number, moving: boolean): void {
     if (!this.world) return;
     this.lastSent += deltaMs;
-    const { grid, direction, moving } = this.player;
-    const state = `${grid.x.toFixed(2)}|${grid.y.toFixed(2)}|${direction}|${moving}`;
+    const x = this.player.x / TILE, y = this.player.y / TILE;
+    const state = `${x.toFixed(2)}|${y.toFixed(2)}|${this.direction}|${moving}`;
     if (this.lastSent < MOVE_INTERVAL_MS || state === this.lastSentState) return;
     this.lastSent = 0;
     this.lastSentState = state;
-    void this.world.move(grid.x, grid.y, direction, moving).catch(() => undefined);
+    void this.world.move(x, y, this.direction, moving).catch(() => undefined);
   }
 
-  private leave(): void {
+  private leaveRoom(): void {
     this.bridge.prompt(null);
     const world = this.world;
     this.world = null;
-    this.others.forEach(o => o.avatar.destroy());
+    this.others.forEach(o => {
+      o.sprite.destroy();
+      o.label.destroy();
+    });
     this.others.clear();
-    if (world) void world.leaveTavern().catch(() => undefined).finally(() => world.stop());
+    if (world) void world.leaveRoom().catch(() => undefined).finally(() => world.stop());
   }
 }

@@ -10,7 +10,7 @@ const player: PlayerMe = {
   userId: '1', userName: 'arthur', email: 'arthur@exemplo.com', displayName: 'Arthur', bio: null,
   preferredLanguage: 'JavaScript', master: null, gold: 50, jewels: 0,
   league: { league: null, division: null, placementDone: false, ratingVisible: false, unlockedModes: [], canJoinTournaments: false },
-  ratings: { fit: null, fix: null, style: null, overall: null }, streak: null, unreadInbox: 0
+  ratings: { fit: null, fix: null, style: null, overall: null }, streak: null, unreadInbox: 0, skin: 'cavaleiro-1'
 };
 
 describe('AccountPanel', () => {
