@@ -37,6 +37,12 @@ public static class GameModeSeed
     ];
 }
 
+// O texto da seed não pode depender da quebra de linha do checkout (autocrlf): sempre \n, senão o modelo muda de máquina para máquina.
+internal static class SeedText
+{
+    public static string Raw(this System.Text.Json.JsonElement element) => element.GetRawText().ReplaceLineEndings("\n");
+}
+
 public static class TerminalCommandSeed
 {
     public static readonly TerminalCommand[] All =
@@ -54,7 +60,7 @@ public static class TerminalCommandSeed
               git branch          lista as branches
               ls                  lista os arquivos
               pwd                 mostra a pasta atual
-            """),
+            """.ReplaceLineEndings("\n")),
         new(2, "git status", "On branch main\nYour branch is up to date with 'origin/main'.\n\nnothing to commit, working tree clean"),
         new(3, "git add .", string.Empty),
         new(4, "git commit -m", "[main a1b2c3d] commit registrado\n 1 file changed", matchPrefix: true),

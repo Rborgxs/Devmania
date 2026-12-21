@@ -1,4 +1,4 @@
-export type InboxKind = 'Welcome' | 'WeekResult' | 'PetCare' | 'FriendInvite' | 'HouseInvite' | 'MentorReminder' | 'GuildInvite' | 'GuildReward';
+export type InboxKind = 'Welcome' | 'WeekResult' | 'PetCare' | 'FriendInvite' | 'HouseInvite' | 'MentorReminder' | 'GuildInvite' | 'GuildReward' | 'TournamentCancelled' | 'TournamentPrize';
 export type FriendshipStatus = 'Pending' | 'Accepted';
 
 export interface InboxMessageDto {

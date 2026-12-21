@@ -18,5 +18,8 @@ public enum LedgerReason
 
     GuildCreation = 10,
 
-    GuildReward = 11
+    GuildReward = 11,
+
+    // Joias do torneio semanal: a única fonte de joias enquanto o pagamento não existe.
+    TournamentPrize = 12
 }

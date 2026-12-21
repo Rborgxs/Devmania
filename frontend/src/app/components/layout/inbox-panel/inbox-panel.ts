@@ -15,7 +15,9 @@ const KIND_ICON: Record<InboxKind, string> = {
   HouseInvite: '🏠',
   MentorReminder: '📜',
   GuildInvite: '🛡️',
-  GuildReward: '⚔️'
+  GuildReward: '⚔️',
+  TournamentCancelled: '🏟️',
+  TournamentPrize: '💎'
 };
 
 @Component({

@@ -2,6 +2,7 @@ using DevMania.Domain.Academy;
 using DevMania.Domain.Entities;
 using DevMania.Domain.Guilds;
 using DevMania.Domain.Mentor;
+using DevMania.Domain.Tournaments;
 using DevMania.Infrastructure.Identity;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
@@ -67,6 +68,10 @@ public class DevManiaDbContext(DbContextOptions<DevManiaDbContext> options)
     public DbSet<GuildReward> GuildRewards => Set<GuildReward>();
     public DbSet<WorldEvent> WorldEvents => Set<WorldEvent>();
     public DbSet<ChatMessage> ChatMessages => Set<ChatMessage>();
+    public DbSet<Tournament> Tournaments => Set<Tournament>();
+    public DbSet<TournamentEntry> TournamentEntries => Set<TournamentEntry>();
+    public DbSet<TournamentMatch> TournamentMatches => Set<TournamentMatch>();
+    public DbSet<TournamentPrize> TournamentPrizes => Set<TournamentPrize>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

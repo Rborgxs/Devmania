@@ -160,6 +160,24 @@ builder.AddQuartz(quartz =>
         .ForJob(WorldEventJob.Key)
         .WithIdentity("world-event-startup", "guilds")
         .StartNow());
+
+    // Torneio semanal: cria, fecha inscrições, monta a chave, aplica W.O., avança e paga, a cada 5 minutos e ao iniciar.
+    quartz.AddJob<TournamentJob>(job => job
+        .WithIdentity(TournamentJob.Key)
+        .StoreDurably()
+        .WithDescription("Avança o torneio semanal: inscrições, chave, W.O., fases e prêmios em joias."));
+
+    quartz.AddTrigger(trigger => trigger
+        .ForJob(TournamentJob.Key)
+        .WithIdentity("tournament-every-5-minutes", "tournaments")
+        .WithCronSchedule("0 0/5 * ? * *", cron => cron
+            .InTimeZone(gameTimeZone)
+            .WithMisfireInstruction(CronTriggerMisfireInstruction.DoNothing)));
+
+    quartz.AddTrigger(trigger => trigger
+        .ForJob(TournamentJob.Key)
+        .WithIdentity("tournament-startup", "tournaments")
+        .StartNow());
 });
 
 builder.AddQuartzHostedService(options => options.WaitForJobsToComplete = true);

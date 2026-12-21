@@ -16273,6 +16273,175 @@ namespace DevMania.Infrastructure.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("DevMania.Domain.Tournaments.Tournament", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("char(36)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("EntryCount")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("FinishedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<DateTime>("FridayDate")
+                        .HasColumnType("date");
+
+                    b.Property<int>("Mode")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("PaidAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<DateTime>("QuarterStartsAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<DateTime>("RegistrationClosesAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("SeasonKey")
+                        .IsRequired()
+                        .HasMaxLength(7)
+                        .HasColumnType("varchar(7)");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FridayDate")
+                        .IsUnique();
+
+                    b.HasIndex("Status");
+
+                    b.ToTable("Tournaments", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Tournaments_EntryCount", "`EntryCount` BETWEEN 0 AND 8");
+                        });
+                });
+
+            modelBuilder.Entity("DevMania.Domain.Tournaments.TournamentEntry", b =>
+                {
+                    b.Property<Guid>("TournamentId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<int?>("Rating")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("RegisteredAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int?>("Seed")
+                        .HasColumnType("int");
+
+                    b.HasKey("TournamentId", "UserId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("TournamentEntries", (string)null);
+                });
+
+            modelBuilder.Entity("DevMania.Domain.Tournaments.TournamentMatch", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("char(36)");
+
+                    b.Property<Guid?>("MatchId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<Guid?>("PlayerAId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<Guid?>("PlayerBId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<bool>("ReadyA")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<bool>("ReadyB")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<bool>("Rematch")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<DateTime?>("ResolvedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("Result")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Round")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Slot")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("TournamentId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int");
+
+                    b.Property<Guid?>("WinnerId")
+                        .HasColumnType("char(36)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MatchId");
+
+                    b.HasIndex("PlayerAId");
+
+                    b.HasIndex("PlayerBId");
+
+                    b.HasIndex("WinnerId");
+
+                    b.HasIndex("TournamentId", "Round", "Slot")
+                        .IsUnique();
+
+                    b.ToTable("TournamentMatches", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_TournamentMatches_Round", "`Round` BETWEEN 1 AND 3");
+                        });
+                });
+
+            modelBuilder.Entity("DevMania.Domain.Tournaments.TournamentPrize", b =>
+                {
+                    b.Property<Guid>("TournamentId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<int>("Amount")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("Place")
+                        .HasColumnType("int");
+
+                    b.HasKey("TournamentId", "UserId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("TournamentPrizes", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_TournamentPrizes_Amount", "`Amount` > 0");
+                        });
+                });
+
             modelBuilder.Entity("DevMania.Infrastructure.Identity.ApplicationUser", b =>
                 {
                     b.Property<Guid>("Id")
@@ -16996,6 +17165,60 @@ namespace DevMania.Infrastructure.Data.Migrations
 
             modelBuilder.Entity("DevMania.Domain.Mentor.PlayerTopicStat", b =>
                 {
+                    b.HasOne("DevMania.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("DevMania.Domain.Tournaments.TournamentEntry", b =>
+                {
+                    b.HasOne("DevMania.Domain.Tournaments.Tournament", null)
+                        .WithMany()
+                        .HasForeignKey("TournamentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("DevMania.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("DevMania.Domain.Tournaments.TournamentMatch", b =>
+                {
+                    b.HasOne("DevMania.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("PlayerAId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("DevMania.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("PlayerBId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("DevMania.Domain.Tournaments.Tournament", null)
+                        .WithMany()
+                        .HasForeignKey("TournamentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("DevMania.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("WinnerId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("DevMania.Domain.Tournaments.TournamentPrize", b =>
+                {
+                    b.HasOne("DevMania.Domain.Tournaments.Tournament", null)
+                        .WithMany()
+                        .HasForeignKey("TournamentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("DevMania.Infrastructure.Identity.ApplicationUser", null)
                         .WithMany()
                         .HasForeignKey("UserId")

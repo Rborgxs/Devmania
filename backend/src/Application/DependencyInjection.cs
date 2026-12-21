@@ -15,6 +15,8 @@ using DevMania.Application.Features.Players;
 using DevMania.Application.Features.Practice;
 using DevMania.Application.Features.Shop;
 using DevMania.Application.Features.Social;
+using DevMania.Application.Features.Tournaments;
+using DevMania.Application.Abstractions;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
@@ -72,6 +74,10 @@ public static class DependencyInjection
         services.AddScoped<GuildActivityRecorder>();
         services.AddScoped<GuildEventService>();
 
+        // Torneios: o relógio roda no Workers; o fim do duelo grava o vencedor na chave.
+        services.AddScoped<TournamentScheduler>();
+        services.AddScoped<IMatchFinishedListener, TournamentMatchListener>();
+
         return services;
     }
 
@@ -88,6 +94,9 @@ public static class DependencyInjection
 
         services.AddSingleton<GuildDuelBoard>();
         services.AddScoped<GuildService>();
+
+        // O Pronto do torneio cria o duelo ao vivo.
+        services.AddScoped<TournamentService>();
 
         return services;
     }

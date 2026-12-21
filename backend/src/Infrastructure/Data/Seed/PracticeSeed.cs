@@ -62,7 +62,7 @@ public static class PracticeSeed
                 var test = p.Tests[i];
                 var order = i + 1;
                 data.Tests.Add(new QuestProblemTest(TestId(p.Id, order), p.Id, order,
-                    test.Input.GetRawText(), test.Expected.GetRawText(), test.Hidden));
+                    test.Input.Raw(), test.Expected.Raw(), test.Hidden));
             }
 
             foreach (var (language, code) in p.Starters)

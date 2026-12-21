@@ -59,7 +59,7 @@ public static class FixSeed
             {
                 var test = p.Tests[i];
                 var entity = new FixProjectTest(TestId(p.Id, i + 1), p.Id, i + 1, test.Module, test.Fn,
-                    test.Input.GetRawText(), test.Expected.GetRawText());
+                    test.Input.Raw(), test.Expected.Raw());
                 data.Tests.Add(entity);
                 full.Tests.Add(entity);
             }

@@ -9,5 +9,7 @@ public enum InboxKind
     HouseInvite = 5,
     MentorReminder = 6,
     GuildInvite = 7,
-    GuildReward = 8
+    GuildReward = 8,
+    TournamentCancelled = 9,
+    TournamentPrize = 10
 }

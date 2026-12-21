@@ -40,7 +40,7 @@ public static class TrainingSeed
             for (var i = 0; i < p.Tests.Count; i++)
             {
                 var test = p.Tests[i];
-                tests.Add(new TrainingProblemTest(TestId(p.Id, i + 1), p.Id, i + 1, test.Input.GetRawText(), test.Expected.GetRawText(), test.Hidden));
+                tests.Add(new TrainingProblemTest(TestId(p.Id, i + 1), p.Id, i + 1, test.Input.Raw(), test.Expected.Raw(), test.Hidden));
             }
         }
 

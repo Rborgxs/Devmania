@@ -21,6 +21,18 @@ public sealed class GameCalendar(TimeProvider timeProvider)
         return (LocalMidnightToUtc(start), LocalMidnightToUtc(start.AddDays(7)));
     }
 
+    // Uma hora do relógio de São Paulo, em UTC.
+    public static DateTime LocalToUtc(DateOnly date, TimeOnly time)
+    {
+        var local = date.ToDateTime(time, DateTimeKind.Unspecified);
+        while (GameTimeZone.IsInvalidTime(local))
+        {
+            local = local.AddHours(1);
+        }
+
+        return TimeZoneInfo.ConvertTimeToUtc(local, GameTimeZone);
+    }
+
     private static DateTime LocalMidnightToUtc(DateOnly date)
     {
         var midnight = date.ToDateTime(TimeOnly.MinValue, DateTimeKind.Unspecified);

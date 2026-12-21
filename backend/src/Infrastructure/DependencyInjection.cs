@@ -44,6 +44,7 @@ public static class DependencyInjection
         services.AddScoped<IAcademyRepository, AcademyRepository>();
         services.AddScoped<IGuildRepository, GuildRepository>();
         services.AddScoped<IChatRepository, ChatRepository>();
+        services.AddScoped<ITournamentRepository, TournamentRepository>();
         services.AddScoped<IFixRepository, FixRepository>();
         services.AddScoped<IStyleTemplateRepository, Style.StyleTemplateRepository>();
 

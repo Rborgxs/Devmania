@@ -4,6 +4,7 @@ import { ModeSelector } from './components/mode-selector/mode-selector';
 import { ArenaProfileBlock } from './components/arena-profile-block/arena-profile-block';
 import { DuelModeModal, DuelQueueType } from './components/duel-mode-modal/duel-mode-modal';
 import { DuelSearchModal } from './components/duel-search-modal/duel-search-modal';
+import { TournamentCard } from './components/tournament-card/tournament-card';
 import { AuthService } from '../../../../services/auth';
 import { BattleMode } from '../../../../services/arena-state';
 import { GameMode } from '../../../../core/api/duel.models';
@@ -13,7 +14,7 @@ const API_MODE: Record<BattleMode, GameMode> = { feat: 'Fit', fix: 'Fix', style:
 @Component({
   selector: 'app-arena',
   standalone: true,
-  imports: [ModeSelector, ArenaProfileBlock, DuelModeModal, DuelSearchModal],
+  imports: [ModeSelector, ArenaProfileBlock, DuelModeModal, DuelSearchModal, TournamentCard],
   host: { id: 'arena' },
   templateUrl: './arena.html',
   styleUrl: './arena.css'

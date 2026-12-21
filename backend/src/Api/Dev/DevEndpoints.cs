@@ -5,6 +5,7 @@ using DevMania.Application.Dtos;
 using DevMania.Application.Features.Leagues;
 using DevMania.Application.Features.Players;
 using DevMania.Application.Features.Shop;
+using DevMania.Application.Features.Tournaments;
 
 namespace DevMania.Api.Dev;
 
@@ -48,6 +49,13 @@ public static class DevEndpoints
             .WithDescription("Coloca o jogador logado direto numa divisão (e marca a colocação como feita), para testar o Fix " +
                 "(desde Safira) e o Style (desde Rubi) sem subir de liga.")
             .Produces<DevLeagueDto>();
+
+        group.MapPost("/tournaments/advance", async (TournamentScheduler scheduler, CancellationToken cancellationToken) =>
+                TypedResults.Ok(await scheduler.AdvanceClockAsync(cancellationToken)))
+            .WithSummary("Adiantar o relógio do torneio")
+            .WithDescription("Traz o próximo marco do torneio para agora (fechar inscrições, abrir a janela das 20h, o W.O. das 21h " +
+                "ou o fim às 23h) e roda o mesmo passo do TournamentJob. Chame várias vezes para ir da inscrição ao pagamento.")
+            .Produces<TournamentTickReportDto>();
 
         return app;
     }
