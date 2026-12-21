@@ -110,6 +110,13 @@ public sealed class TournamentService(
                 throw AppException.Forbidden("tournament_not_player", "Você não joga esta partida.");
             }
 
+            // Clique repetido com o duelo já criado: devolve o duelo em vez de erro.
+            if (match.MatchId is not null && !match.IsResolved)
+            {
+                createsDuel = false;
+                return;
+            }
+
             var wasReady = match.BothReady;
             match.MarkReady(userId, calendar.UtcNow, tournament.Window(match.Round));
             await unitOfWork.SaveChangesAsync(cancellationToken);

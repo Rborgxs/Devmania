@@ -90,7 +90,7 @@ describe('Mundo', () => {
 
   it('joins the tavern room and the house room of the player', async () => {
     const fixture = await open();
-    expect(bridge?.roomFor('taberna')).toBe('taberna');
+    expect(bridge?.roomFor('taberna')).toBe(`taberna:${fixture.componentInstance.tavernTheme()}`);
     expect(bridge?.roomFor('casa')).toBe('casa:u1');
     expect(bridge?.roomFor('mundo')).toBeNull();
     expect(bridge?.startSpawn).toBeNull();

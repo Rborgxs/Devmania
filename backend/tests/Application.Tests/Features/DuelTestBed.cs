@@ -39,6 +39,9 @@ public sealed class DuelTestBed
     public MatchRegistry Registry { get; } = new();
     public MatchmakingQueue Queue { get; } = new();
 
+    // Avisados no fechamento de cada partida (a chave do torneio).
+    public List<IMatchFinishedListener> Listeners { get; } = [];
+
     public DuelCoordinator Coordinator { get; }
     public MatchmakingService Matchmaking { get; }
     public PlacementService Placement { get; }
@@ -51,7 +54,7 @@ public sealed class DuelTestBed
         var scopes = new FakeScopeFactory(new Dictionary<Type, Func<object>>
         {
             [typeof(DuelPersistence)] = () => new DuelPersistence(Players, Masters, Matches, Problems, Recent, Reports, Submissions, Ledger,
-                new LeagueService(Leagues, Players, UnitOfWork), new StreakService(Social, Players, Ledger, calendar), UnitOfWork, []),
+                new LeagueService(Leagues, Players, UnitOfWork), new StreakService(Social, Players, Ledger, calendar), UnitOfWork, Listeners),
             [typeof(IFixRepository)] = () => Fixes,
             [typeof(FixVariantGenerator)] = () => FixGenerator,
             [typeof(IStyleRenderer)] = () => StyleRenderer,

@@ -187,9 +187,12 @@ public sealed class WorldPresenceTests
     public void MovingOutsideAnyRoom_IsIgnored() => Assert.Null(presence.Move(a, 1, 1, "baixo", false));
 
     [Theory]
-    [InlineData("taberna", true)]
+    [InlineData("taberna:javascript", true)]
+    [InlineData("taberna:papo", true)]
+    [InlineData("taberna", false)]
+    [InlineData("taberna:xadrez", false)]
     [InlineData("casa:6f9619ff-8b86-d011-b42d-00cf4fc964ff", true)]
     [InlineData("casa:x", false)]
     [InlineData("mundo", false)]
-    public void Rooms_AreTheTavernOrAHouse(string room, bool valid) => Assert.Equal(valid, WorldPresence.TryParse(room, out _));
+    public void Rooms_AreATavernThemeOrAHouse(string room, bool valid) => Assert.Equal(valid, WorldPresence.TryParse(room, out _));
 }
