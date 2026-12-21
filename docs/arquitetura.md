@@ -145,7 +145,11 @@ Pelo rating do modo: ±50, ±100, ±200, ±250 e depois +50 por minuto; cada fai
 
 Motivos do livro-razão: `SignupBonus`, `QuestReward`, `HintPurchase`, `DuelReward`, `ItemPurchase`, `DevGrant`, `PetFood`, `StreakReward`.
 
-**Loja**: 27 itens (12 skins e 15 pets), slots `Weapon`, `Head`, `Torso`, `Back`, `Feet` e `Pet`, um item por slot.
+**Skins e pets** (o id do manifest do jogo fica em `Items.AssetUrl`):
+
+- **Skins fixas**, uma equipada por vez no slot `Skin` (nunca vazio). Cavaleiro, Vampiro e Orc de nível 1 são **brinde** (`IsStarter`, sem preço e fora da loja), dados no cadastro com o Cavaleiro equipado. Nível 2 custa ouro e nível 3, joias.
+- **Pets**: os 9 animais (touro, bezerro, pintinho, cordeiro, porquinho, galo, ovelha, peru, gato), em ouro.
+- Os itens do antigo avatar em camadas e os pets sem arte estão inativos (`IsActive = false`): saíram da loja, mas continuam no inventário de quem já tinha.
 
 ### 4.8 Ofensiva
 
@@ -162,16 +166,26 @@ Motivos do livro-razão: `SignupBonus`, `QuestReward`, `HintPurchase`, `DuelRewa
 | Resultado da semana | No fechamento: subiu, desceu, continua ou fora do ranking |
 | Pet precisa de você | Pet triste, no máximo 1 aviso por pet por dia (`PetCareReminderJob`) |
 | Convite de amizade | Ao receber um convite; aceitar ou recusar marca como lida |
+| Convite de visita | Um amigo chama você para a casa dele; **Visitar** abre o mapa lá dentro |
 
 O inbox mostra as 50 mais recentes. **Amigos**: convite pelo nome de usuário; um vínculo por par, em qualquer sentido (índice único em `UserLow`, `UserHigh`); não se convida a si mesmo.
 
 ### 4.10 Pets e mapa
 
-- 15 pets. Fome e felicidade de 0 a 100, caem 2 por hora (calculado na leitura). Alimentar: +40, 5 de ouro. Brincar: +30, uma vez por hora. Abaixo de 30, fica triste (escurecido no mapa).
-- Mapa isométrico em Phaser: setas ou WASD, 4,5 tiles/s, colisão pela camada `colisao`, profundidade pelo y. Perto de uma porta (1 tile) aparece "E: entrar em …".
-- O personagem é a skin do jogador; o pet equipado o segue.
-- Portas: Oficina e Veterinário abrem a tela; Taberna troca de cena; Academia, Biblioteca e Casa mostram "em breve".
-- A **Taberna** é o único lugar multiplayer: presença em memória e posições pelo `WorldHub`.
+- Fome e felicidade de 0 a 100, caem 2 por hora (calculado na leitura). Alimentar: +40, 5 de ouro. Brincar: +30, uma vez por hora. Abaixo de 30, o pet fica triste (escurecido no mapa).
+- **Mapa top-down** (ortogonal, tiles 16×16, assets da CraftPix) em Phaser com Arcade Physics: setas ou WASD a 6 tiles/s, Shift corre (×1,6), caixa de colisão nos pés, profundidade pelo y, câmera com zoom 3.
+- O personagem é a skin equipada; o pet segue o jogador. O idle tem uma pausa entre os ciclos.
+- **Construções** (com o nome sobre o telhado): Casa, Shopping, Biblioteca, Academia, Veterinário, Taberna e Templo. Entra-se com **E**, perto da porta (até 14 px); a saída dos interiores também é com E.
+- **Pontos de interação** (E, até 20 px) abrem telas por cima do jogo e pausam o movimento:
+
+  | Onde | Abre |
+  |---|---|
+  | Casa: guarda-roupa / mesa / convites | Skins do jogador (troca na hora) / perfil / convidar amigos |
+  | Shopping: vendedor e balcão | A loja (skins e pets) |
+  | Veterinário: balcão | Os pets |
+  | Biblioteca, Academia, Taberna (mesas), Templo (altar) | "Em breve" |
+
+- **Salas multiplayer**: a Taberna e cada casa (`casa:<anfitrião>`), pelo `WorldHub`. Na casa entram só o dono e os amigos dele.
 
 ## 5. Tempo real
 
@@ -181,7 +195,7 @@ Hubs fora de `/api/v1`, com o JWT em `access_token`. O jogador é identificado p
 |---|---|---|
 | `/hubs/matchmaking` | `EnterQueue(mode)`, `LeaveQueue()` | `QueueStatus`, `MatchFound` |
 | `/hubs/duel` | `JoinMatch`, `Submit`, `SaveDraft`, `RequestSkip`, `AnswerSkip`, `Forfeit`, `SendChat`, `Report` | `RoundStarted`, `ValidationQueued`, `ValidationStarted`, `ValidationResult`, `FixProgress`, `StyleSubmitted`, `StyleEvaluating`, `StyleScores`, `SpectateSnapshot`, `RoundWon`, `SkipRequested`, `SkipAnswered`, `SkipExpired`, `OpponentDisconnected`, `OpponentReconnected`, `ChatMessage`, `MentorMessage`, `MatchEnded` |
-| `/hubs/world` | `JoinTavern(x, y)`, `Move(x, y, direção, andando)` (até 10/s), `LeaveTavern()` | `PlayerJoined`, `PlayerMoved`, `PlayerLeft` |
+| `/hubs/world` | `JoinRoom(sala, x, y)` (`taberna` ou `casa:<anfitrião>`), `Move(x, y, direção, andando)` (até 10/s), `LeaveRoom()` | `PlayerJoined`, `PlayerMoved`, `PlayerLeft` (só para a sala) |
 
 - O estado das partidas fica em memória (`MatchRegistry`, uma instância); cada evento importante é gravado no MySQL.
 - Queda: 30 s para voltar; `JoinMatch` devolve o estado e o último rascunho.
@@ -258,6 +272,7 @@ Prefixo `/api/v1` (menos `/health`). 🔒 exige `Authorization: Bearer`. Erros e
 | Loja 🔒 | `GET /shop/items`, `POST /shop/items/{id}/purchase`, `GET /inventory`, `PUT` e `DELETE /inventory/equipment/{slot}` |
 | Pets 🔒 | `GET /pets`, `POST /pets/{itemId}/care` (`Feed` ou `Play`) |
 | Inbox 🔒 | `GET /inbox`, `POST /inbox/{id}/read`, `POST /inbox/read-all` |
+| Casa 🔒 | `POST /house/invites` (`{ friendId }`, só amigos aceitos) |
 | Amigos 🔒 | `GET /friends`, `POST /friends` (`{ userName }`), `POST /friends/{id}/accept`, `POST /friends/{id}/decline`, `DELETE /friends/{id}` |
 | Dev 🔒 | `POST /dev/leagues/close-week`, `POST /dev/wallet/grant`, `POST /dev/players/league` (só Development e Testing) |
 | Saúde | `GET /health` (API, MySQL e sandbox) |
@@ -307,69 +322,31 @@ Variáveis: `ConnectionStrings__DefaultConnection`, `Jwt__Key`, `Jwt__Issuer`, `
 
 ## 11. Arte do mapa
 
-Enquanto um arquivo não existe, o jogo desenha uma arte provisória no mesmo formato: basta salvar o arquivo no caminho indicado. Caminhos a partir de `frontend/public/` (servido na raiz do site), menos os ícones, que ficam em `frontend/src/app/assets/`.
+Os pacotes da CraftPix ficam extraídos em `assets/craftpix/<pacote>/`, na raiz e **fora do Git** (regra `/assets/` no `.gitignore`). A licença não permite redistribuir os arquivos originais: só os PNGs listados em `tools/game/copy.mjs` entram no repositório, em `frontend/public/game/` (servido em `/game/...`).
 
-**Regras gerais**: PNG RGBA, pixel art sem suavização, tile 64×32. Registre origem e licença nos créditos (abaixo).
+`node tools/game/build.mjs [--preview <pasta>]`, na raiz:
 
-### 11.1 Personagem
+1. copia os PNGs (as versões com sombra, nomes em minúsculas; quando um `.tmx` do pacote depende da cópia em `Tiled_files`, usa essa);
+2. gera os mapas `.tmj` (`tools/game/maps/*.mjs`), partindo dos `.tmx` dos pacotes quando existem;
+3. confere cada mapa (`validate.mjs`): portas, interações e NPCs que abrem telas ao alcance do spawn;
+4. gera o `manifest.json`: grade de cada folha, quadros desenhados por direção (`framesByRow`), pés (`feet`) e o recorte do personagem (`bounds`).
 
-| Arquivo | Formato |
+| Pasta em `frontend/public/game/` | Conteúdo |
 |---|---|
-| `src/app/assets/icons/mainavatar.png` | A skin que anda no mapa e na Taberna: **500 × 500**, fundo transparente, olhando para a direita (o jogo espelha para a esquerda). O pé fica a 88% da altura; o jogo desenha o corpo com cerca de 72 px |
-| `src/app/assets/icons/mainavatar_frame.png` | O retrato com moldura do HUD do mapa: **500 × 500** |
+| `characters/skins/<id>/` | `idle.png`, `walk.png`, `run.png`: quadros 64×64, 4 linhas (baixo, esquerda, direita, cima) |
+| `characters/npcs/`, `characters/inimigos/` | NPCs e inimigos do Templo (grades no `tools/game/sheets.mjs`) |
+| `pets/<id>.png` | Animais: 6 colunas × 8 linhas (idle nas linhas 0–3, andando nas 4–7; baixo, cima, esquerda, direita) |
+| `tilesets/` | Tilesets 16×16 por pacote, mais `colisao.png` (o tile da camada `Colisao`) |
+| `objects/` | Árvores, arbustos e pedras soltos (coleção de imagens no Tiled) |
+| `ui/` | Interface de RPG e ícones |
+| `maps/*.tmj` | mundo (80×60), casa, loja, biblioteca, academia, veterinario, taberna, templo |
 
-### 11.2 Mapas (Tiled)
-
-| Campo | Valor |
-|---|---|
-| Orientação | Isométrica, tile **64 × 32**, Right Down |
-| Exportar | **JSON** com o tileset **embutido** (o Phaser não lê `.tsx`) |
-| `assets/world/maps/mundo.json` | **48 × 48** tiles |
-| `assets/world/maps/taberna.json` | **20 × 15** tiles (o `WorldHub` prende a posição nesse tamanho) |
-
-Camadas (nomes exatos):
-
-| Camada | Tipo | Uso |
-|---|---|---|
-| `chao` | Tiles | Chão |
-| `decoracao` | Tiles | Detalhes rentes ao chão |
-| `paredes` | Tiles | Cada tile vira um sprite ordenado pela altura |
-| `colisao` | Tiles | Qualquer tile bloqueia; invisível |
-| `elevados` | Objetos de tile | Árvores, mesas, cercas: base no ponto do objeto |
-| `objetos` | Objetos | Ponto de tipo `spawn` e retângulos de tipo `porta` com a propriedade `destino`; o nome do objeto é o rótulo |
-
-`destino`: no mundo, `academia`, `oficina`, `veterinario`, `taberna`, `biblioteca`, `casa`; na Taberna, `mundo`.
-
-### 11.3 Tileset
-
-`assets/world/tilesets/mundo.png`: **512 × 192** px, 8 colunas × 3 linhas de tiles **64 × 64**, sem margem nem espaçamento; nome `mundo` no Tiled, imagem `../tilesets/mundo.png`. O losango do chão ocupa a metade de baixo; a de cima é para o que tem altura. Índices dos mapas placeholder:
-
-| # | Tile | # | Tile | # | Tile |
-|---|---|---|---|---|---|
-| 0 | grama | 8 | mesa | 16 | ponte |
-| 1 | caminho | 9 | balcão | 17 | cerca |
-| 2 | parede | 10 | pedra | 18 | fonte |
-| 3 | água | 11 | flor | 19 | arbusto |
-| 4 | piso de madeira | 12 | tapete | 20 | lanterna |
-| 5 | árvore | 13 | barril | 21 | placa |
-| 6 | parede de casa | 14 | areia | 22 | telhado |
-| 7 | porta | 15 | grama escura | 23 | calçada |
-
-### 11.4 Pets e itens
-
-| Arquivo | Formato |
-|---|---|
-| `assets/pets/{itemId}.png` | **256 × 256**, quadros **32 × 32** em 8 × 8. Linhas 0–3 parado (4 quadros), 4–7 andando (8 quadros), nas direções SE, SW, NE, NW. Pets: ids 9 a 13 e 18 a 27 |
-| `assets/pets/{itemId}-icone.png` | **64 × 64** |
-| `assets/avatar/corpo.png` e `assets/avatar/itens/{itemId}.png` | Prévia em camadas da Oficina: **512 × 512**, quadros **64 × 64**, mesmo layout dos pets; ordem pelo `LayerOrder` (costas 10, pés 20, tronco 30, cabeça 40, arma 50) |
-| `assets/avatar/itens/{itemId}-icone.png` | **64 × 64** |
-| `src/app/assets/icons/mapa_icon_sidebar.png` | **500 × 500**, ícone do Mapa na barra lateral |
+As convenções de camadas e objetos e como editar no Tiled estão em [mapas.md](mapas.md). Para acrescentar skin, NPC, pet ou mapa: os PNGs, uma entrada em `tools/game/sheets.mjs` (e em `copy.mjs`) e, se for comprável, um item no seed.
 
 ## 12. Créditos
 
 | Arquivo ou pasta | Autor | Origem | Licença |
 |---|---|---|---|
-| `assets/world/maps/*.json` | Equipe DevMania | Gerados por script (placeholder) | Do projeto |
-| Skin, moldura e ícones (`src/app/assets/icons`) | insira aqui | insira aqui | insira aqui |
-| Pacotes de arte do mapa (tileset, pets) | insira aqui | insira aqui | insira aqui |
-| Fonte e logotipos | insira aqui | insira aqui | insira aqui |
+| `frontend/public/game/` (personagens, pets, tilesets, objetos, UI e ícones) | CraftPix | craftpix.net (pacotes listados em `tools/game/copy.mjs`) | Licença da CraftPix: uso em jogos permitido, sem redistribuir os arquivos originais |
+| Mapas `.tmj` | Equipe DevMania | Gerados por `tools/game` a partir dos mapas dos pacotes | Do projeto |
+| Mestres, logotipos e ícones de `src/app/assets` | insira aqui | insira aqui | insira aqui |

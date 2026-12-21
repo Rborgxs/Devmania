@@ -61,7 +61,7 @@ Você pode rodar: `dotnet build`, `dotnet test`, `ng build`, `ng test`.
 - Sandbox: executor local de Node.js agora; Piston auto-hospedado no deploy.
 - Playwright para .NET no avaliador do Style.
 - Serilog, health checks, Swagger, xUnit, WebApplicationFactory.
-- Front: Angular, Phaser 3 + Tiled (mapa isométrico 2,5D), GSAP,
+- Front: Angular, Phaser 3 + Tiled (mapa top-down 16×16, assets da CraftPix e skins fixas), GSAP,
   Monaco Editor, `@microsoft/signalr`.
 - Mestre **sem IA**: regras fixas, estatísticas e jobs do Quartz.NET.
 - Duelos sempre em JavaScript. A Prática roda só JavaScript enquanto o
