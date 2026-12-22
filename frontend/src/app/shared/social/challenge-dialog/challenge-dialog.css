@@ -30,7 +30,7 @@
 
 .label { margin: 24px 32px 10px; font-family: var(--font-ui); font-size: 0.9rem; font-weight: normal; letter-spacing: 0.3em; text-transform: uppercase; color: var(--px-muted); }
 
-.modes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; padding: 0 32px; }
+.modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; padding: 0 32px; }
 
 .mode {
   display: inline-flex;

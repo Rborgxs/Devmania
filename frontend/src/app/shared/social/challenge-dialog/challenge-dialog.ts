@@ -19,8 +19,6 @@ export interface ChallengeTarget {
 }
 
 interface ModeOption {
-  id: 'Overall' | GameMode;
-  label: string;
   mode: GameMode;
   locked: boolean;
 }
@@ -47,20 +45,14 @@ export class ChallengeDialog {
   private readonly now = signal(Date.now());
 
   readonly me = this.auth.player;
-  readonly choice = signal<'Overall' | GameMode>('Overall');
+  readonly choice = signal<GameMode>('Fit');
   readonly sending = signal(false);
 
   readonly options = computed<ModeOption[]>(() => {
     const mine = this.me()?.league.league ?? null;
     const theirs = this.target().league;
     const both = (mode: GameMode) => modeUnlocked(mine, mode) && modeUnlocked(theirs, mode);
-    // "Geral" não é um modo do servidor: o duelo geral é no Fit.
-    return [
-      { id: 'Overall', label: 'Geral', mode: 'Fit', locked: !both('Fit') },
-      { id: 'Fit', label: 'Fit', mode: 'Fit', locked: !both('Fit') },
-      { id: 'Fix', label: 'Fix', mode: 'Fix', locked: !both('Fix') },
-      { id: 'Style', label: 'Style', mode: 'Style', locked: !both('Style') }
-    ];
+    return (['Fit', 'Fix', 'Style'] as GameMode[]).map(mode => ({ mode, locked: !both(mode) }));
   });
 
   readonly colors = MODE_COLOR;
@@ -90,7 +82,7 @@ export class ChallengeDialog {
   }
 
   async send(): Promise<void> {
-    const option = this.options().find(o => o.id === this.choice());
+    const option = this.options().find(o => o.mode === this.choice());
     if (!option || option.locked || this.sending()) return;
     this.sending.set(true);
     try {

@@ -37,12 +37,12 @@
     } @else {
       <h3 class="label" id="mode-label">Modo</h3>
       <div class="modes" role="radiogroup" aria-labelledby="mode-label">
-        @for (o of options(); track o.id) {
-          <button type="button" role="radio" class="mode" [style.--mode]="colors[o.id]" [class.mode--on]="choice() === o.id"
-            [attr.aria-checked]="choice() === o.id" [disabled]="o.locked" (click)="choice.set(o.id)"
+        @for (o of options(); track o.mode) {
+          <button type="button" role="radio" class="mode" [style.--mode]="colors[o.mode]" [class.mode--on]="choice() === o.mode"
+            [attr.aria-checked]="choice() === o.mode" [disabled]="o.locked" (click)="choice.set(o.mode)"
             [attr.title]="o.locked ? 'Ainda não liberado para os dois' : null">
             @if (o.locked) { <app-px-icon name="lock" [size]="16" /> }
-            {{ o.label }}
+            {{ o.mode }}
           </button>
         }
       </div>
