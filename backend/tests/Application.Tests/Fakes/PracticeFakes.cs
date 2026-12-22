@@ -101,7 +101,8 @@ public sealed class InMemoryTerminal : ITerminalCommandRepository
     [
         new(1, "ajuda", "lista de comandos"),
         new(2, "git status", "nothing to commit"),
-        new(3, "git commit -m", "commit registrado", matchPrefix: true)
+        new(3, "git commit -m", "commit registrado", matchPrefix: true),
+        new(11, "git add", string.Empty, matchPrefix: true)
     ];
 
     public Task<IReadOnlyList<TerminalCommand>> ListAsync(CancellationToken cancellationToken) =>

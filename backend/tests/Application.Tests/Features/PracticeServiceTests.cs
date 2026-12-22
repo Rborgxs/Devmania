@@ -427,6 +427,116 @@ public class PracticeServiceTests
         var ex = await Assert.ThrowsAsync<AppException>(() => practice.GetQuestAsync(userId, 999, CancellationToken.None));
         Assert.Equal(AppErrorKind.NotFound, ex.Kind);
     }
+
+    // ---------- Nova tela da Prática: cronômetro, curtida, projeto e pop-up ----------
+
+    [Fact]
+    public async Task Start_FreezesTheOtherQuest_AndComingBackContinuesWhereItStopped()
+    {
+        var today = await practice.GetTodayAsync(userId, CancellationToken.None);
+        var easy = today.Daily.Single(q => q.Difficulty == Difficulty.Easy).Id;
+        var medium = today.Daily.Single(q => q.Difficulty == Difficulty.Medium).Id;
+
+        await practice.StartAsync(userId, easy, CancellationToken.None);
+        time.Advance(TimeSpan.FromMinutes(2));
+        var started = await practice.StartAsync(userId, medium, CancellationToken.None);
+        Assert.True(started.Running);
+
+        time.Advance(TimeSpan.FromMinutes(10));
+        var back = await practice.StartAsync(userId, easy, CancellationToken.None);
+        Assert.Equal(120_000, back.ElapsedMs);
+
+        time.Advance(TimeSpan.FromMinutes(1));
+        var detail = await practice.GetQuestAsync(userId, easy, CancellationToken.None);
+        Assert.Equal(180_000, detail.ElapsedMs);
+        Assert.False(progress.Sessions.Single(s => s.QuestId == medium).Running);
+    }
+
+    [Fact]
+    public async Task Pause_FreezesTheClock()
+    {
+        var easy = (await EasyQuestAsync()).Id;
+        await practice.StartAsync(userId, easy, CancellationToken.None);
+        time.Advance(TimeSpan.FromMinutes(3));
+        await practice.PauseAsync(userId, easy, CancellationToken.None);
+        time.Advance(TimeSpan.FromHours(1));
+
+        var detail = await practice.GetQuestAsync(userId, easy, CancellationToken.None);
+        Assert.Equal(180_000, detail.ElapsedMs);
+        Assert.False(detail.Running);
+    }
+
+    [Fact]
+    public async Task SecondSubmit_HasNoGold_ButReturnsTheFinalTime()
+    {
+        var easy = (await EasyQuestAsync()).Id;
+        await practice.StartAsync(userId, easy, CancellationToken.None);
+        time.Advance(TimeSpan.FromSeconds(272));
+
+        var first = await practice.SubmitAsync(userId, easy, Code(), CancellationToken.None);
+        Assert.True(first.FirstCompletion);
+        Assert.Equal(272, first.FinalDurationSeconds);
+
+        time.Advance(TimeSpan.FromMinutes(5));
+        var second = await practice.SubmitAsync(userId, easy, Code(), CancellationToken.None);
+        Assert.Null(second.Reward);
+        Assert.False(second.FirstCompletion);
+        Assert.Equal(272, second.FinalDurationSeconds);
+
+        // Resolvida, o cronômetro para no tempo final.
+        Assert.Equal(272_000, (await practice.GetQuestAsync(userId, easy, CancellationToken.None)).ElapsedMs);
+    }
+
+    [Fact]
+    public async Task PassingSubmit_RecordsOnePublicSolutionPerLanguage()
+    {
+        var easy = (await EasyQuestAsync()).Id;
+        await practice.SubmitAsync(userId, easy, Code(), CancellationToken.None);
+        await practice.SubmitAsync(userId, easy, new CodeRequest { Code = "function f(y) { return y; }", Language = ProgrammingLanguage.JavaScript }, CancellationToken.None);
+        await practice.SubmitAsync(userId, easy, Code(ProgrammingLanguage.Python), CancellationToken.None);
+
+        Assert.Equal(2, solutions.Solutions.Count);
+        Assert.Equal("function f(y) { return y; }", solutions.Solutions.Single(s => s.Language == ProgrammingLanguage.JavaScript).Code);
+
+        sandbox.Behavior = ScriptedSandbox.FailIds(303);
+        var other = (await practice.GetTodayAsync(userId, CancellationToken.None)).Daily.Single(q => q.Difficulty == Difficulty.Medium).Id;
+        await practice.SubmitAsync(userId, other, Code(), CancellationToken.None);
+        Assert.Equal(2, solutions.Solutions.Count);
+    }
+
+    [Fact]
+    public async Task ToggleLike_LikesAndUnlikesTheProblem()
+    {
+        var easy = (await EasyQuestAsync()).Id;
+        Assert.Equal(new QuestLikeResponse(1, true), await practice.ToggleLikeAsync(userId, easy, CancellationToken.None));
+        Assert.Equal(new QuestLikeResponse(0, false), await practice.ToggleLikeAsync(userId, easy, CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task WeeklyProject_SendsTheFiles_AndReadOnlyFilesComeFromTheServer()
+    {
+        var problem = quests.Problems.Single(p => p.Id == 104);
+        problem.Files.Add(new QuestProblemFile(104, "src/selos.js", "module.exports = {};", editable: true));
+        problem.Files.Add(new QuestProblemFile(104, "src/pilha.js", "class Pilha {}", editable: false));
+        var weekly = (await practice.GetTodayAsync(userId, CancellationToken.None)).Weekly!.Id;
+
+        var detail = await practice.GetQuestAsync(userId, weekly, CancellationToken.None);
+        Assert.Equal(["src/selos.js", "src/pilha.js"], detail.Files.Select(f => f.Path));
+
+        await practice.RunAsync(userId, weekly, new CodeRequest
+        {
+            Language = ProgrammingLanguage.JavaScript,
+            Files = new() { ["src/selos.js"] = "module.exports = { f: x => x };", ["src/pilha.js"] = "hackeado" }
+        }, CancellationToken.None);
+
+        var files = sandbox.Requests.Last().Files!;
+        Assert.Equal("module.exports = { f: x => x };", files["src/selos.js"]);
+        Assert.Equal("class Pilha {}", files["src/pilha.js"]);
+
+        var python = await Assert.ThrowsAsync<AppException>(() =>
+            practice.RunAsync(userId, weekly, new CodeRequest { Language = ProgrammingLanguage.Python, Files = [] }, CancellationToken.None));
+        Assert.Equal("language_not_available", python.Code);
+    }
 }
 
 public class TerminalServiceTests
@@ -438,6 +548,7 @@ public class TerminalServiceTests
     [InlineData("  git   status ", true, "nothing to commit")]
     [InlineData("git commit -m \"feat: runas\"", true, "commit registrado")]
     [InlineData("rm -rf /", false, null)]
+    [InlineData("git add solucao.js", true, "")]
     public async Task OnlyKnownCommandsAreAccepted(string command, bool accepted, string? output)
     {
         var response = await terminal.RunAsync(Guid.NewGuid(), new TerminalCommandRequest { Command = command }, CancellationToken.None);
@@ -451,5 +562,26 @@ public class TerminalServiceTests
         {
             Assert.Equal(TerminalService.NotAllowed, response.Output);
         }
+    }
+
+    [Fact]
+    public async Task LsAndCat_ShowTheQuestFiles()
+    {
+        var quests = new InMemoryQuests();
+        var problem = new QuestProblem(1, "P", "D", QuestKind.Daily, Difficulty.Easy, null, [], [], [], ReviewStatus.Approved);
+        problem.Starters.Add(new QuestProblemStarter(1, ProgrammingLanguage.JavaScript, "f", "function f() {}"));
+        quests.Problems.Add(problem);
+        quests.Add(Quest.CreateDaily(new DateOnly(2026, 12, 16), problem));
+        var questId = quests.Quests.Single().Id;
+        var withQuest = new TerminalService(new InMemoryTerminal(), quests);
+
+        var ls = await withQuest.RunAsync(Guid.NewGuid(), new TerminalCommandRequest { Command = "ls", QuestId = questId }, CancellationToken.None);
+        Assert.Equal("solucao.js", ls.Output);
+
+        var cat = await withQuest.RunAsync(Guid.NewGuid(), new TerminalCommandRequest { Command = "cat solucao.js", QuestId = questId }, CancellationToken.None);
+        Assert.Equal("function f() {}", cat.Output);
+
+        var missing = await withQuest.RunAsync(Guid.NewGuid(), new TerminalCommandRequest { Command = "cat segredo.txt", QuestId = questId }, CancellationToken.None);
+        Assert.False(missing.Accepted);
     }
 }

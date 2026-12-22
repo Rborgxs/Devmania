@@ -76,12 +76,22 @@ public static class PracticeSeed
                 var test = p.Tests[i];
                 var order = i + 1;
                 data.Tests.Add(new QuestProblemTest(TestId(p.Id, order), p.Id, order,
-                    test.Input.Raw(), test.Expected.Raw(), test.Hidden));
+                    test.Input.Raw(), test.Expected.Raw(), test.Hidden, project?.Module));
             }
 
-            foreach (var (language, code) in p.Starters)
+            if (project is not null)
             {
-                data.Starters.Add(new QuestProblemStarter(p.Id, language, p.Functions[language], code));
+                // Projeto é só JavaScript: o código inicial é o arquivo editável.
+                data.Files.AddRange(project.Files.Select(f => new QuestProblemFile(p.Id, f.Path, f.Content, f.Editable)));
+                var main = project.Files.First(f => f.Editable);
+                data.Starters.Add(new QuestProblemStarter(p.Id, ProgrammingLanguage.JavaScript, p.Functions[ProgrammingLanguage.JavaScript], main.Content));
+            }
+            else
+            {
+                foreach (var (language, code) in p.Starters)
+                {
+                    data.Starters.Add(new QuestProblemStarter(p.Id, language, p.Functions[language], code));
+                }
             }
 
             for (var i = 0; i < p.Hints.Count; i++)

@@ -193,12 +193,14 @@ public class PracticeSeedTests
         Assert.Equal(6, PracticeSeed.Problems.Count(p => p.Kind == QuestKind.Daily));
         Assert.Equal([1, 2, 3, 4, 5, 6, 7], PracticeSeed.Problems.Where(p => p.Kind == QuestKind.Weekly).Select(p => p.WeeklyLevel!.Value).Order());
         Assert.Equal(78, PracticeSeed.Tests.Count);
-        Assert.Equal(39, PracticeSeed.Starters.Count);
+
+        // Diárias nas 3 linguagens; semanais são projetos só em JavaScript.
+        Assert.Equal(6 * 3 + 7, PracticeSeed.Starters.Count);
         Assert.Equal(39, PracticeSeed.Hints.Count);
     }
 
     [Fact]
-    public void EveryProblemHasPublicAndHiddenTests_AndAllLanguages()
+    public void EveryProblemHasPublicAndHiddenTests_AndItsLanguages()
     {
         foreach (var problem in PracticeSeed.Problems)
         {
@@ -208,7 +210,9 @@ public class PracticeSeedTests
             Assert.Equal(tests.Count, tests.Select(t => t.Id).Distinct().Count());
 
             var languages = PracticeSeed.Starters.Where(s => s.QuestProblemId == problem.Id).Select(s => s.Language).Order();
-            Assert.Equal([ProgrammingLanguage.JavaScript, ProgrammingLanguage.Python, ProgrammingLanguage.CSharp], languages);
+            Assert.Equal(problem.Kind == QuestKind.Weekly
+                ? [ProgrammingLanguage.JavaScript]
+                : [ProgrammingLanguage.JavaScript, ProgrammingLanguage.Python, ProgrammingLanguage.CSharp], languages);
 
             foreach (var test in tests)
             {
@@ -217,5 +221,21 @@ public class PracticeSeedTests
                 JsonDocument.Parse(test.ExpectedJson).Dispose();
             }
         }
+    }
+
+    [Fact]
+    public void WeeklyChallenges_AreProjects_WithOneEditableFileThatTheTestsCall()
+    {
+        foreach (var problem in PracticeSeed.Problems.Where(p => p.Kind == QuestKind.Weekly))
+        {
+            var files = PracticeSeed.Files.Where(f => f.QuestProblemId == problem.Id).ToList();
+            Assert.True(files.Count >= 2, $"{problem.Title}: o projeto precisa de arquivos de apoio.");
+            var editable = Assert.Single(files, f => f.Editable);
+            Assert.All(PracticeSeed.Tests.Where(t => t.QuestProblemId == problem.Id), t => Assert.Equal(editable.Path, t.Module));
+            Assert.Equal(editable.Content, PracticeSeed.Starters.Single(s => s.QuestProblemId == problem.Id).StarterCode);
+        }
+
+        Assert.DoesNotContain(PracticeSeed.Tests.Where(t => PracticeSeed.Problems.Single(p => p.Id == t.QuestProblemId).Kind == QuestKind.Daily),
+            t => t.Module is not null);
     }
 }
