@@ -30,8 +30,6 @@
               <app-account-panel></app-account-panel>
               <p class="mundo__panel-soon">Decoração da casa: em breve.</p>
             }
-            @case ('loja') { <app-shop></app-shop> }
-            @case ('pets') { <app-veterinario></app-veterinario> }
             @case ('convidar') { <app-house-invite></app-house-invite> }
             @case ('taberna') {
               <app-tavern-rooms [current]="tavernTheme()" [lines]="chatLines()" [myId]="player()?.userId ?? null"
@@ -46,5 +44,7 @@
   @switch (building()) {
     @case ('biblioteca') { <app-biblioteca (closed)="closeBuilding()" /> }
     @case ('academia') { <app-academia mode="map" (closed)="closeBuilding()" /> }
+    @case ('pets') { <app-veterinario mode="map" (closed)="closeBuilding()" (openShop)="openShopPets()" /> }
+    @case ('loja') { <app-shopping [initialTab]="shopTab()" (closed)="closeBuilding()" /> }
   }
 </div>

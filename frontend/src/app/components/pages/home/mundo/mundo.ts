@@ -10,13 +10,13 @@ import { HUBS, REALTIME_CHANNEL_FACTORY } from '../../../../core/realtime/realti
 import { GameManifestService } from '../../../../core/game/game-manifest';
 import { AuthService } from '../../../../services/auth';
 import { AccountPanel } from '../settings/components/account-panel/account-panel';
-import { Shop } from '../oficina/components/shop/shop';
 import { Veterinario } from '../veterinario/veterinario';
 import { SkinWardrobe } from './panels/skin-wardrobe/skin-wardrobe';
 import { HouseInvite } from './panels/house-invite/house-invite';
 import { TavernRooms } from './panels/tavern-rooms/tavern-rooms';
 import { Biblioteca } from '../biblioteca/biblioteca';
 import { Academia } from '../academia/academia';
+import { Shopping, ShoppingTab } from '../shopping/shopping';
 import { TavernApi } from '../../../../core/api/tavern-api';
 import { ChatLine } from '../../../../core/api/world.models';
 import { WorldEvents } from './world/world-events';
@@ -32,16 +32,14 @@ export const WORLD_GAME_FACTORY = new InjectionToken<WorldGameFactory>('WORLD_GA
 
 // Telas de prédio: camada em tela cheia por cima do jogo (pausado), sem recarregar o Phaser.
 export type WorldBuilding = 'biblioteca' | 'academia' | 'pets' | 'loja';
-export const BUILDINGS: readonly WorldBuilding[] = ['biblioteca', 'academia'];
+export const BUILDINGS: readonly WorldBuilding[] = ['biblioteca', 'academia', 'pets', 'loja'];
 
 // Telas que abrem por cima do jogo, pelo "abre" dos pontos de interação.
-export type WorldPanel = 'skins' | 'perfil' | 'loja' | 'pets' | 'convidar' | 'taberna';
+export type WorldPanel = 'skins' | 'perfil' | 'convidar' | 'taberna';
 
 const PANEL_TITLES: Record<WorldPanel, string> = {
   skins: 'Guarda-roupa',
   perfil: 'Perfil',
-  loja: 'Shopping',
-  pets: 'Veterinário',
   convidar: 'Convidar amigos',
   taberna: 'Salas da Taberna'
 };
@@ -50,7 +48,7 @@ const PANEL_TITLES: Record<WorldPanel, string> = {
 @Component({
   selector: 'app-mundo',
   standalone: true,
-  imports: [SkinWardrobe, HouseInvite, AccountPanel, Shop, Veterinario, TavernRooms, Biblioteca, Academia],
+  imports: [SkinWardrobe, HouseInvite, AccountPanel, Veterinario, TavernRooms, Biblioteca, Academia, Shopping],
   host: { id: 'mundo' },
   templateUrl: './mundo.html',
   styleUrl: './mundo.css'
@@ -77,6 +75,7 @@ export class Mundo {
   readonly prompt = signal<string | null>(null);
   readonly panel = signal<WorldPanel | null>(null);
   readonly building = signal<WorldBuilding | null>(null);
+  readonly shopTab = signal<ShoppingTab>('skins');
 
   // Taberna: sala por tema e o chat dela.
   private readonly tavern = inject(TavernApi);
@@ -140,6 +139,7 @@ export class Mundo {
 
   onInteract(abre: string): void {
     if ((BUILDINGS as readonly string[]).includes(abre)) {
+      this.shopTab.set('skins');
       this.building.set(abre as WorldBuilding);
       return;
     }
@@ -177,6 +177,12 @@ export class Mundo {
   promptLabel(text: string): string {
     const label = text.replace(/^E:\s*/, '');
     return label.charAt(0).toUpperCase() + label.slice(1);
+  }
+
+  // "Ir ao Shopping" no Veterinário sem pets: troca de prédio direto na aba Animais.
+  openShopPets(): void {
+    this.shopTab.set('pets');
+    this.building.set('loja');
   }
 
   // "Voltar ao mapa": o jogador continua em frente ao balcão.

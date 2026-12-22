@@ -1,0 +1,112 @@
+<app-building-shell scene="shopping" heading="Shopping" [speech]="speech()" [showJewels]="true" (back)="closed.emit()">
+  <div class="shopping">
+    <div class="tabs" role="tablist" aria-label="Seções do Shopping">
+      <button type="button" role="tab" class="tab" data-tab="skins" [attr.aria-selected]="tab() === 'skins'" [attr.tabindex]="tab() === 'skins' ? 0 : -1"
+        (click)="selectTab('skins')" (keydown)="onTabKey($event)">Skins</button>
+      <button type="button" role="tab" class="tab" data-tab="pets" [attr.aria-selected]="tab() === 'pets'" [attr.tabindex]="tab() === 'pets' ? 0 : -1"
+        (click)="selectTab('pets')" (keydown)="onTabKey($event)">Animais</button>
+    </div>
+
+    <div class="panel">
+      <section class="showcase" aria-live="polite">
+        @if (selected(); as item) {
+          <div class="stage">
+            <span class="rarity" [attr.data-rarity]="item.rarity">{{ rarity[item.rarity] }}</span>
+            <app-sheet-preview [sheetId]="item.assetUrl" [height]="item.slot === 'Pet' ? 180 : 300" [label]="item.name" />
+          </div>
+          <h2 class="showcase__name">{{ item.name }}</h2>
+          <p class="showcase__desc">{{ item.description }}</p>
+          <p class="showcase__note">
+            @if (item.slot === 'Pet') {
+              Chega com humor <strong>100</strong>. Ele cai com o tempo, então visite o <strong>Veterinário</strong> para alimentar e brincar.
+            } @else if (!item.owned) {
+              Você usa <strong>{{ equippedSkinName() }}</strong>. Ao comprar, a nova skin fica no seu baú e pode ser equipada quando quiser.
+            } @else {
+              Já é sua. Troque quando quiser.
+            }
+          </p>
+
+          <div class="showcase__buy">
+            @if (item.owned) {
+              <button type="button" class="buy" [disabled]="item.equipped || isBusy(item) || item.slot === 'Pet'" (click)="equip(item)">
+                {{ item.slot === 'Pet' ? 'Já é seu' : item.equipped ? 'Equipada' : 'Equipar' }}
+              </button>
+            } @else if (canAfford(item)) {
+              <button type="button" class="buy" [disabled]="isBusy(item)" (click)="buy(item)">
+                Comprar por <app-px-icon [name]="item.currency === 'Gold' ? 'coin' : 'gem'" [size]="24" /> {{ item.price }}
+              </button>
+            } @else {
+              <button type="button" class="buy" disabled>{{ missing(item) }}</button>
+            }
+          </div>
+        } @else {
+          <p class="showcase__empty" role="status">Abrindo a vitrine...</p>
+        }
+        @if (shop.message(); as m) {
+          <p class="showcase__msg" [attr.data-kind]="m.kind" [attr.role]="m.kind === 'error' ? 'alert' : 'status'">{{ m.text }}</p>
+        }
+      </section>
+
+      <section class="catalog" role="tabpanel" [attr.aria-label]="tab() === 'skins' ? 'Skins' : 'Animais'">
+        @if (tab() === 'skins') {
+          <h2 class="catalog__title">Skins de personagem</h2>
+          <p class="catalog__sub">Cada personagem tem 3 níveis: o 1 vem de brinde na conta nova, o 2 custa ouro e o 3 custa joias.</p>
+          <div class="families">
+            @for (f of families(); track f.prefix) {
+              <div class="family">
+                <div class="family__name"><strong>{{ f.name }}</strong><span>3 níveis</span></div>
+                @for (item of f.levels; track $index; let lvl = $index) {
+                  @if (item) {
+                    <button type="button" class="item" [class.item--on]="selectedItemId() === item.id" (click)="selectedId.set(item.id)"
+                      [attr.aria-pressed]="selectedItemId() === item.id">
+                      <span class="item__top"><span class="item__lvl">NV {{ lvl + 1 }}</span><span class="rarity" [attr.data-rarity]="item.rarity">{{ rarity[item.rarity] }}</span></span>
+                      <app-sheet-preview [sheetId]="item.assetUrl" [height]="72" />
+                      <span class="item__name">{{ item.name }}</span>
+                      @if (item.owned) {
+                        @if (item.equipped) { <span class="item__badge">Equipada</span> } @else { <span class="item__mine">Já é sua · trocar</span> }
+                      } @else {
+                        <span class="item__price" [attr.data-currency]="item.currency">
+                          <app-px-icon [name]="item.currency === 'Gold' ? 'coin' : 'gem'" [size]="18" /> {{ item.price }}
+                        </span>
+                      }
+                    </button>
+                  } @else {
+                    <div class="item item--soon"><span class="item__lvl">NV {{ lvl + 1 }}</span><span class="item__mine">em breve</span></div>
+                  }
+                }
+              </div>
+            }
+          </div>
+        } @else {
+          <header class="catalog__head">
+            <h2 class="catalog__title">Animais da fazenda</h2>
+            <span class="catalog__count">Todos em ouro · {{ ownedPets() }} de {{ allPets().length }} são seus</span>
+          </header>
+          <div class="chips" role="radiogroup" aria-label="Filtro">
+            @for (f of petFilters; track f.id) {
+              <button type="button" role="radio" class="chip" [class.chip--on]="petFilter() === f.id" [attr.aria-checked]="petFilter() === f.id"
+                (click)="petFilter.set(f.id); selectedId.set(null)">{{ f.label }}</button>
+            }
+          </div>
+          <div class="grid">
+            @for (item of pets(); track item.id) {
+              <button type="button" class="animal" [attr.data-rarity]="item.rarity" [class.animal--owned]="item.owned"
+                [class.item--on]="selectedItemId() === item.id" [attr.aria-pressed]="selectedItemId() === item.id" (click)="selectedId.set(item.id)">
+                <span class="animal__rarity rarity" [attr.data-rarity]="item.rarity">{{ rarity[item.rarity] }}</span>
+                <app-sheet-preview [sheetId]="item.assetUrl" [height]="64" />
+                <span class="item__name">{{ item.name }}</span>
+                @if (item.owned) {
+                  <span class="item__badge">Já é seu</span>
+                } @else {
+                  <span class="item__price"><app-px-icon name="coin" [size]="18" /> {{ item.price }}</span>
+                }
+              </button>
+            } @empty {
+              <p class="catalog__empty">Nenhum animal com esse filtro.</p>
+            }
+          </div>
+        }
+      </section>
+    </div>
+  </div>
+</app-building-shell>

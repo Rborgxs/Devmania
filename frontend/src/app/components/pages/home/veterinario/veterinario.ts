@@ -1,69 +1,127 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, input, output, signal } from '@angular/core';
+import { Location } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { PetApi } from '../../../../core/api/pet-api';
+import { ShopApi } from '../../../../core/api/shop-api';
 import { toApiError } from '../../../../core/api/api-error';
 import { PetCareAction, PetDto } from '../../../../core/api/world.models';
 import { WalletService } from '../../../../services/wallet';
+import { BuildingShell } from '../../../../shared/building-shell/building-shell';
 import { SheetPreview } from '../../../../shared/sheet-preview/sheet-preview';
+import { FEED_COST, SAD_BELOW, humor, mood, petSpeech, playCooldownMinutes, species } from './veterinario.logic';
 
-const RARITY: Record<string, string> = {
-  Common: 'Comum',
-  Uncommon: 'Incomum',
-  Rare: 'Rara',
-  Epic: 'Épica',
-  Legendary: 'Lendária',
-  Mythic: 'Mítica'
-};
+export type VetMode = 'map' | 'route';
 
+// Veterinário: os pets do jogador, o humor de cada um e os cuidados (alimentar, brincar, levar comigo).
 @Component({
   selector: 'app-veterinario',
   standalone: true,
-  imports: [RouterLink, SheetPreview],
+  imports: [BuildingShell, SheetPreview, RouterLink],
   host: { id: 'veterinario' },
   templateUrl: './veterinario.html',
   styleUrl: './veterinario.css'
 })
 export class Veterinario implements OnInit {
+  readonly mode = input<VetMode>('route');
+  readonly closed = output<void>();
+  readonly openShop = output<void>();
+
   private readonly api = inject(PetApi);
-  private readonly wallet = inject(WalletService);
+  private readonly shop = inject(ShopApi);
+  private readonly location = inject(Location);
+  readonly wallet = inject(WalletService);
 
   readonly pets = signal<PetDto[] | null>(null);
-  readonly busy = signal<number | null>(null);
-  readonly message = signal<{ tone: 'info' | 'error'; text: string } | null>(null);
-  readonly rarity = RARITY;
+  readonly selectedId = signal<number | null>(null);
+  readonly busy = signal(false);
+  readonly error = signal<string | null>(null);
+
+  readonly sadBelow = SAD_BELOW;
+  readonly feedCost = FEED_COST;
+  readonly humor = humor;
+  readonly mood = mood;
+  readonly species = species;
+
+  readonly pet = computed(() => {
+    const list = this.pets() ?? [];
+    return list.find(p => p.itemId === this.selectedId()) ?? list[0] ?? null;
+  });
+
+  readonly petId = computed(() => this.pet()?.itemId ?? null);
+
+  readonly speech = computed(() => {
+    const list = this.pets();
+    if (list === null) return 'Deixa eu ver quem está aqui...';
+    if (list.length === 0) return 'Você ainda não tem pets. Passe no Shopping, na aba Animais!';
+    const sad = list.find(p => mood(p) === 'Triste');
+    if (sad) return `O ${sad.name} está tristinho. Uma comida e um pouco de brincadeira resolvem!`;
+    return 'Todos bem cuidados! Volte de vez em quando para dar um carinho.';
+  });
+
+  readonly petLine = computed(() => {
+    const pet = this.pet();
+    return pet ? petSpeech(pet) : '';
+  });
+
+  readonly cooldown = computed(() => {
+    const pet = this.pet();
+    return pet ? playCooldownMinutes(pet) : null;
+  });
 
   ngOnInit(): void {
     this.api.list().subscribe({
-      next: pets => this.pets.set(pets),
-      error: error => this.message.set({ tone: 'error', text: toApiError(error).message })
-    });
-  }
-
-  care(pet: PetDto, action: PetCareAction): void {
-    if (this.busy() !== null) return;
-    this.busy.set(pet.itemId);
-    this.message.set(null);
-    this.api.care(pet.itemId, action).subscribe({
-      next: result => {
-        this.pets.update(list => list?.map(p => (p.itemId === pet.itemId ? result.pet : p)) ?? null);
-        this.wallet.setBalance(result.wallet.gold, result.wallet.jewels);
-        this.message.set({ tone: 'info', text: action === 'Feed' ? `${pet.name} comeu (−5 de ouro).` : `${pet.name} brincou!` });
-        this.busy.set(null);
+      next: pets => {
+        this.pets.set(pets);
+        this.selectedId.set((pets.find(p => mood(p) === 'Triste') ?? pets.find(p => p.equipped) ?? pets[0])?.itemId ?? null);
       },
-      error: error => {
-        this.message.set({ tone: 'error', text: toApiError(error).message });
-        this.busy.set(null);
+      error: err => {
+        this.pets.set([]);
+        this.error.set(toApiError(err).message);
       }
     });
   }
 
-  canPlay(pet: PetDto): boolean {
-    return pet.canPlayAt === null || Date.parse(pet.canPlayAt) <= Date.now();
+  care(action: PetCareAction): void {
+    const pet = this.pet();
+    if (!pet || this.busy()) return;
+    this.busy.set(true);
+    this.error.set(null);
+    this.api.care(pet.itemId, action).subscribe({
+      next: result => {
+        this.pets.update(list => list?.map(p => (p.itemId === pet.itemId ? result.pet : p)) ?? null);
+        this.wallet.setBalance(result.wallet.gold, result.wallet.jewels);
+        this.busy.set(false);
+      },
+      error: err => {
+        this.error.set(toApiError(err).message);
+        this.busy.set(false);
+      }
+    });
   }
 
-  playLabel(pet: PetDto): string {
-    if (this.canPlay(pet)) return 'Brincar';
-    const minutes = Math.max(1, Math.ceil((Date.parse(pet.canPlayAt!) - Date.now()) / 60_000));
-    return `Brincar (em ${minutes} min)`;
+  takeAlong(): void {
+    const pet = this.pet();
+    if (!pet || pet.equipped || this.busy()) return;
+    this.busy.set(true);
+    this.error.set(null);
+    this.shop.equip('Pet', pet.itemId).subscribe({
+      next: () => {
+        this.pets.update(list => list?.map(p => ({ ...p, equipped: p.itemId === pet.itemId })) ?? null);
+        this.busy.set(false);
+      },
+      error: err => {
+        this.error.set(toApiError(err).message);
+        this.busy.set(false);
+      }
+    });
+  }
+
+  goShop(): void {
+    this.openShop.emit();
+  }
+
+  back(): void {
+    if (this.mode() === 'map') this.closed.emit();
+    else this.location.back();
   }
 }

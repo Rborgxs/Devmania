@@ -1,44 +1,78 @@
-<div class="vet">
-  <header class="vet__header">
-    <h1 class="vet__title">Veterinário</h1>
-    <p class="vet__subtitle">Fome e felicidade caem 2 pontos por hora. Abaixo de 30, o pet fica triste.</p>
-  </header>
+<app-building-shell scene="veterinario" heading="Veterinário" [speech]="speech()"
+  [backLabel]="mode() === 'map' ? 'Voltar ao mapa' : 'Voltar'" (back)="back()">
+  <div class="vet">
+    <section class="list" aria-labelledby="pets-title">
+      <h2 id="pets-title" class="list__title">Seus pets</h2>
+      @if (pets() === null) {
+        <p class="list__empty" role="status">Chamando os bichinhos...</p>
+      } @else if (pets()!.length === 0) {
+        <div class="list__empty">
+          <p>Nenhum pet por aqui ainda.</p>
+          @if (mode() === 'map') {
+            <button type="button" class="px-btn px-btn--green" (click)="goShop()">Ir ao Shopping</button>
+          } @else {
+            <a class="px-btn px-btn--green" routerLink="/mundo">Ir ao Shopping no mapa</a>
+          }
+        </div>
+      } @else {
+        <ul class="pets" role="listbox" aria-label="Escolha o pet">
+          @for (p of pets(); track p.itemId) {
+            <li role="option" [attr.aria-selected]="p.itemId === petId()">
+              <button type="button" class="pet" [class.pet--on]="p.itemId === petId()" (click)="selectedId.set(p.itemId)">
+                <span class="pet__sprite"><app-sheet-preview [sheetId]="p.assetUrl" [height]="56" [label]="p.name" /></span>
+                <span class="pet__info">
+                  <span class="pet__name">
+                    {{ p.name }}
+                    @if (p.equipped) { <span class="pet__with">Com você</span> }
+                  </span>
+                  <span class="pet__kind">{{ species(p) }} · <span [attr.data-mood]="mood(p)">{{ mood(p) }}</span></span>
+                  <span class="pet__bar"><span class="pet__fill" [attr.data-mood]="mood(p)" [style.width.%]="humor(p)"></span></span>
+                </span>
+              </button>
+            </li>
+          }
+        </ul>
+      }
+    </section>
 
-  @if (message(); as message) {
-    <p class="vet__message" [attr.data-tone]="message.tone" role="status">{{ message.text }}</p>
-  }
+    <section class="stage" aria-live="polite">
+      @if (pet(); as p) {
+        <h2 class="stage__name">{{ p.name }}</h2>
+        <div class="stage__scene">
+          <p class="stage__speech">“{{ petLine() }}”</p>
+          <app-sheet-preview [sheetId]="p.assetUrl" [height]="220" [label]="p.name" />
+        </div>
 
-  @if (pets(); as pets) {
-    @if (pets.length === 0) {
-      <div class="vet__empty">
-        <p>Você ainda não tem pets.</p>
-        <a class="vet__btn" routerLink="/oficina">Comprar na Oficina</a>
-      </div>
-    } @else {
-      <ul class="vet__list">
-        @for (pet of pets; track pet.itemId) {
-          <li class="vet__pet" [class.vet__pet--sad]="pet.sad">
-            <app-sheet-preview [sheetId]="pet.assetUrl" [height]="140" [label]="pet.name"></app-sheet-preview>
-            <div class="vet__info">
-              <h2 class="vet__name">{{ pet.name }} @if (pet.equipped) { <span class="vet__tag">Equipado</span> }</h2>
-              <span class="vet__rarity">{{ rarity[pet.rarity] }}{{ pet.sad ? ' · Triste' : '' }}</span>
-              <div class="vet__bar" role="meter" aria-label="Fome" aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="pet.hunger">
-                <span>Fome</span><div class="vet__track"><div class="vet__fill vet__fill--hunger" [style.width.%]="pet.hunger"></div></div><b>{{ pet.hunger }}</b>
-              </div>
-              <div class="vet__bar" role="meter" aria-label="Felicidade" aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="pet.happiness">
-                <span>Felicidade</span><div class="vet__track"><div class="vet__fill vet__fill--happy" [style.width.%]="pet.happiness"></div></div><b>{{ pet.happiness }}</b>
-              </div>
-              <div class="vet__actions">
-                <button type="button" class="vet__btn" [disabled]="busy() !== null || pet.hunger >= 100" (click)="care(pet, 'Feed')">Alimentar (5 de ouro)</button>
-                <button type="button" class="vet__btn vet__btn--ghost" [disabled]="busy() !== null || !canPlay(pet)" (click)="care(pet, 'Play')">{{ playLabel(pet) }}</button>
-              </div>
-            </div>
-          </li>
-        }
-      </ul>
-      <a class="vet__link" routerLink="/oficina">Comprar mais pets na Oficina</a>
-    }
-  } @else if (!message()) {
-    <p class="vet__subtitle" role="status">Chamando seus pets…</p>
-  }
-</div>
+        <div class="humor">
+          <div class="humor__head">
+            <span class="humor__label">Humor</span>
+            <span class="humor__value" [attr.data-mood]="mood(p)">{{ mood(p) }} <strong>{{ humor(p) }}/100</strong></span>
+          </div>
+          <div class="humor__track" role="meter" aria-label="Humor" aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="humor(p)">
+            <span class="humor__fill" [attr.data-mood]="mood(p)" [style.width.%]="humor(p)"></span>
+            <span class="humor__mark" [style.left.%]="sadBelow" aria-hidden="true"></span>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button type="button" class="action action--feed" [disabled]="busy() || !wallet.hasEnough(feedCost)" (click)="care('Feed')">
+            <span class="action__name">Alimentar</span>
+            <span class="action__hint">+40 · {{ feedCost }} de ouro</span>
+          </button>
+          <button type="button" class="action action--play" [disabled]="busy() || cooldown() !== null" (click)="care('Play')">
+            <span class="action__name">Brincar</span>
+            <span class="action__hint">{{ cooldown() !== null ? 'de novo em ' + cooldown() + ' min' : '+30 · grátis' }}</span>
+          </button>
+          @if (!p.equipped) {
+            <button type="button" class="action action--take" [disabled]="busy()" (click)="takeAlong()">
+              <span class="action__name">Levar comigo</span>
+            </button>
+          }
+        </div>
+      }
+      @if (error(); as message) {
+        <p class="stage__error" role="alert">{{ message }}</p>
+      }
+    </section>
+  </div>
+</app-building-shell>
