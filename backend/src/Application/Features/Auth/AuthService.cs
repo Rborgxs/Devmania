@@ -116,26 +116,11 @@ public sealed partial class AuthService(
 
         var userId = await unitOfWork.ExecuteInTransactionAsync(async ct =>
         {
-            var created = await identity.CreateUserAsync(email, userName, request.Password, ct);
-            if (!created.Succeeded)
-            {
-                throw AppException.Validation("invalid_account", "Não foi possível criar a conta. Confira os campos.", created.Errors);
-            }
-
-            var now = calendar.UtcNow;
-            var profile = PlayerProfile.Create(created.UserId, request.DisplayName, request.MasterId, now);
-            players.Add(profile);
-            ledger.Add(profile.GrantSignupBonus(now));
-            players.AddRatings(PlayerModeRating.CreateInitial(created.UserId));
-            players.Add(PlayerLeague.CreateUnplaced(created.UserId));
-            await GrantStarterSkinsAsync(created.UserId, now, ct);
-            social.Add(await WelcomeAsync(created.UserId, request.DisplayName, request.MasterId, now, ct));
-
+            var id = await CreateAccountAsync(email, userName, request.Password, request.DisplayName, request.MasterId, ct);
             var verification = await verificationCodes.GetLatestAsync(email, ct);
-            verification?.Consume(now);
-
+            verification?.Consume(calendar.UtcNow);
             await unitOfWork.SaveChangesAsync(ct);
-            return created.UserId;
+            return id;
         }, cancellationToken);
 
         logger.LogInformation("Conta criada para o usuário {UserId}", userId);
@@ -204,6 +189,28 @@ public sealed partial class AuthService(
             ? $"Código incorreto. Você ainda tem {left} tentativa(s)."
             : "Código incorreto. As tentativas acabaram: peça um novo código.";
         throw AppException.Validation("wrong_code", message);
+    }
+
+    // Cria a conta com tudo o que um jogador novo recebe (bônus, ratings, liga sem colocação, skins de brinde e a
+    // mensagem de boas-vindas). Chamado dentro da transação de quem cadastra: o cadastro e o seed de dev.
+    public async Task<Guid> CreateAccountAsync(string email, string userName, string password, string displayName, int? masterId,
+        CancellationToken cancellationToken)
+    {
+        var created = await identity.CreateUserAsync(email, userName, password, cancellationToken);
+        if (!created.Succeeded)
+        {
+            throw AppException.Validation("invalid_account", "Não foi possível criar a conta. Confira os campos.", created.Errors);
+        }
+
+        var now = calendar.UtcNow;
+        var profile = PlayerProfile.Create(created.UserId, displayName, masterId, now);
+        players.Add(profile);
+        ledger.Add(profile.GrantSignupBonus(now));
+        players.AddRatings(PlayerModeRating.CreateInitial(created.UserId));
+        players.Add(PlayerLeague.CreateUnplaced(created.UserId));
+        await GrantStarterSkinsAsync(created.UserId, now, cancellationToken);
+        social.Add(await WelcomeAsync(created.UserId, displayName, masterId, now, cancellationToken));
+        return created.UserId;
     }
 
     // Troca a senha e devolve um token novo: a sessão atual continua e as outras caem.

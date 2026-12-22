@@ -430,7 +430,7 @@ Prefixo `/api/v1` (menos `/health`). 🔒 exige `Authorization: Bearer`. Erros e
 | Guildas 🔒 | `GET /guilds/mine`, `GET /guilds`, `POST /guilds`, `POST /guilds/invites`, `POST /guilds/invites/{id}/accept` e `/decline`, `POST /guilds/leave`, `DELETE /guilds/members/{userId}`, `PUT /guilds/members/{userId}/role`, `GET /guilds/chat`, `POST /guilds/duels`, `POST /guilds/duels/{id}/accept` e `/decline` |
 | Torneios 🔒 | `GET /tournaments` (temporada, torneio em andamento e próximo), `POST` e `DELETE /tournaments/{id}/entry`, `POST /tournaments/matches/{id}/ready` |
 | Amigos 🔒 | `GET /friends` (com presença e liga), `POST /friends` (`{ userName }`), `POST /friends/{id}/accept`, `POST /friends/{id}/decline`, `DELETE /friends/{id}`, `POST /friends/{userId}/duels` (`{ mode }`), `POST /friends/duels/{id}/accept`, `POST /friends/duels/{id}/decline` |
-| Dev 🔒 | `POST /dev/leagues/close-week`, `POST /dev/wallet/grant`, `POST /dev/players/league`, `POST /dev/tournaments/advance` (adianta o relógio do torneio até o próximo marco e roda o job) (só Development e Testing) |
+| Dev 🔒 | `POST /dev/leagues/close-week`, `POST /dev/wallet/grant`, `POST /dev/players/league`, `POST /dev/tournaments/advance` (adianta o relógio do torneio até o próximo marco e roda o job), `POST /dev/players/seed` (sem login; `{ count, prefix, password, league, division, gold, jewels, friends }`: cria até 20 contas `teste1`, `teste2`… com senha `teste1234`, já com liga, saldo e amigas entre si e de quem chamou, se estiver logado) (só Development e Testing) |
 | Saúde | `GET /health` (API, MySQL e sandbox) |
 
 Swagger em `/swagger`; coleção e ambientes do Postman em `docs/postman/`.

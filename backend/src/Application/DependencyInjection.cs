@@ -34,6 +34,7 @@ public static class DependencyInjection
         services.AddScoped<PlayerService>();
         services.AddScoped<PlayerOverviewService>();
         services.AddScoped<AccountService>();
+        services.AddScoped<DevSeedService>();
         services.AddScoped<LedgerDescriber>();
         services.AddScoped<QuestScheduler>();
         services.AddScoped<PracticeService>();

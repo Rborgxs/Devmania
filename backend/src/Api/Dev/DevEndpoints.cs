@@ -50,6 +50,18 @@ public static class DevEndpoints
                 "(desde Safira) e o Style (desde Rubi) sem subir de liga.")
             .Produces<DevLeagueDto>();
 
+        group.MapPost("/players/seed", async (DevSeedRequest? request, ClaimsPrincipal user, DevSeedService seed,
+                CancellationToken cancellationToken) =>
+            {
+                Guid? caller = user.Identity?.IsAuthenticated == true ? user.GetUserId() : null;
+                return TypedResults.Ok(await seed.SeedAsync(request ?? new DevSeedRequest(), caller, cancellationToken));
+            })
+            .AllowAnonymous()
+            .WithSummary("Contas de teste em lote")
+            .WithDescription("Cria de 1 a 20 contas (teste1, teste2… com senha teste1234 por padrão), já com liga, ouro e joias, " +
+                "amigas entre si e de quem chamou a rota (se estiver logado). Não precisa de código de e-mail.")
+            .Produces<DevSeedResultDto>();
+
         group.MapPost("/tournaments/advance", async (TournamentScheduler scheduler, CancellationToken cancellationToken) =>
                 TypedResults.Ok(await scheduler.AdvanceClockAsync(cancellationToken)))
             .WithSummary("Adiantar o relógio do torneio")
