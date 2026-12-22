@@ -76,6 +76,17 @@ Os projetos e namespaces se chamam `DevMania.*`; as pastas não têm o prefixo.
 - **Pop-up de recompensa**: baú em pixel art, "+X ouro" e a plaquinha do tempo.
 - **Soluções** (`/quests/:id/solucoes`): Mestre, filtros e linguagem à esquerda; cartões com o código e a conversa no centro; Próxima quest e a lista à direita. As colunas laterais recolhem pela alcinha (escolha salva no navegador).
 
+**Tela do duelo** (`/duelo/:id`, mesmo tema; você em azul `#4a7fd0`, o oponente em vermelho `#c9503f`):
+
+- **Header**: retrato da skin (o bot e quem não tem skin aparecem como silhueta), "VOCÊ", nome, selo da liga, rating (só a partir de Safira) e os quadradinhos das rodadas ganhas; no centro, "RODADA N" e o cronômetro, que fica vermelho e pisca no último minuto; do lado do oponente, um balão com a última mensagem dele no chat por 5 s.
+- **Três colunas** (300 | 1fr | 380): pergaminho do problema (no Style, a imagem de referência) com Chat (gaveta) e Denunciar (uma por partida); o editor com uma aba (no Fix, uma por arquivo) e a barra de status com o progresso do oponente ("Oponente: 1/3 testes", "1/3 bugs", "entregou" ou "editando"); o Output do último Testar ou Enviar (no Style, a prévia), Pular e Desistir com confirmação, Testar e Enviar.
+- **Cenas de embate** (`shared/battle-scene`), sem texto: duas faixas inclinadas a −9° (oponente em cima, você embaixo), personagens grandes cortados na cintura, plaquinha de pergaminho no meio e botões só com ícone. Com `prefers-reduced-motion`, nada se move.
+  - **Procurando** (na Arena, no lugar do diálogo da fila): faixa de cima escura com silhuetas e "?", plaquinha com o tempo de espera e × para sair da fila.
+  - **Encontrado**: na primeira entrada da partida (rodada 1, sem reconexão, fora da colocação), 3 s com as duas skins antes de mostrar a tela.
+  - **Resultado**: o vencedor com a faixa brilhando; o perdedor cinza e caído; selos ▲N/▼N do rating (só quando ele é visível); a plaquinha com troféu, placar, bits e ouro. Na derrota os lados se invertem. No duelo de guilda e no torneio, sem selos nem bits. ▶ volta para a Arena (ou para a guilda).
+  - **Desistência ou queda**: a faixa de quem saiu desbota, com a bandeira branca e poeira; o selo só aparece se a saída contou (a partir da 2ª rodada).
+  - Colocação e partida anulada continuam com o cartão de resultado.
+
 ## 4. Regras do jogo
 
 ### 4.1 Prática
@@ -112,6 +123,7 @@ Sempre em JavaScript, melhor de 3 rodadas (MD3); a última é a mais difícil.
 - **Dificuldades** por liga: Madeira F-F-M, Pedra F-M-M, Safira F-M-D, Rubi M-M-D, Ametista M-D-D, Diamante e Cristal D-D-D.
 - **Tempo**: Fit e Fix 10 min; Style 12/15/20/25 min (Rubi/Ametista/Diamante/Cristal). Ninguém terminou: o desafio troca e o tempo recomeça.
 - **Pular**: até 2 por jogador, depois de 30 s; o adversário tem 15 s para aceitar.
+- **Testar** (Fit e Fix): roda só os testes públicos (no Fix, os do projeto), fora da fila de validação, sem contar para a rodada nem para o progresso; um a cada 3 s por jogador. O resultado vai só para quem testou; no Fit, o oponente recebe só a contagem (`OpponentProgress`), também a cada envio. No Style não existe: a prévia já é local.
 - **Desistir**: na 1ª rodada quem sai não perde rating nem ganha ouro e a partida não conta para a semana nem para a ofensiva; depois, é derrota normal. Queda sem volta em 30 s conta igual.
 - **Ouro**: vitória 30, derrota 10. Os 3 últimos desafios de cada jogador, por modo, não se repetem.
 - **Style, nota**: pixel a pixel com tolerância (até 32 por canal, a até 2 px, nos dois sentidos), só nos pixels com desenho. Só um entregou: vence com nota ≥ 50.
@@ -274,12 +286,13 @@ Hubs fora de `/api/v1`, com o JWT em `access_token`. O jogador é identificado p
 | Hub | Cliente → servidor | Servidor → cliente |
 |---|---|---|
 | `/hubs/matchmaking` | `EnterQueue(mode)`, `LeaveQueue()` | `QueueStatus`, `MatchFound` |
-| `/hubs/duel` | `JoinMatch`, `Submit`, `SaveDraft`, `RequestSkip`, `AnswerSkip`, `Forfeit`, `SendChat`, `Report` | `RoundStarted`, `ValidationQueued`, `ValidationStarted`, `ValidationResult`, `FixProgress`, `StyleSubmitted`, `StyleEvaluating`, `StyleScores`, `SpectateSnapshot`, `RoundWon`, `SkipRequested`, `SkipAnswered`, `SkipExpired`, `OpponentDisconnected`, `OpponentReconnected`, `ChatMessage`, `MentorMessage`, `MatchEnded` |
+| `/hubs/duel` | `JoinMatch`, `Submit`, `Test` (devolve o resultado), `SaveDraft`, `RequestSkip`, `AnswerSkip`, `Forfeit`, `SendChat`, `Report` | `RoundStarted`, `ValidationQueued`, `ValidationStarted`, `ValidationResult`, `OpponentProgress`, `FixProgress`, `StyleSubmitted`, `StyleEvaluating`, `StyleScores`, `SpectateSnapshot`, `RoundWon`, `SkipRequested`, `SkipAnswered`, `SkipExpired`, `OpponentDisconnected`, `OpponentReconnected`, `ChatMessage`, `MentorMessage`, `MatchEnded` |
 | `/hubs/world` | `JoinRoom(sala, x, y)` (`taberna:<tema>` ou `casa:<anfitrião>`), `Move(x, y, direção, andando)` (até 10/s), `SendChat(texto)` (só na Taberna), `LeaveRoom()` | `PlayerJoined`, `PlayerMoved`, `PlayerLeft`, `ChatMessage` (só para a sala) |
 | `/hubs/guild` | `Rejoin()` (depois de entrar numa guilda), `SendChat(texto)` | `ChatMessage` (para o clã), `GuildChanged`, `DuelChallenged`, `DuelStarted` |
 
 - O estado das partidas fica em memória (`MatchRegistry`, uma instância); cada evento importante é gravado no MySQL.
 - Queda: 30 s para voltar; `JoinMatch` devolve o estado e o último rascunho.
+- Cada jogador do estado (`DuelPlayerDto`) traz `skin`, `league`, `division` e `rating` (nulo abaixo de Safira; o bot usa a skin `silhueta`). O `MatchEnded` (`MatchRewardDto`) traz `opponentId` e `opponentRatingDelta`, este só quando o rating é visível.
 - Regra violada volta como `HubException` com mensagem em português.
 
 ## 6. Sandbox e avaliador do Style
