@@ -1,3 +1,4 @@
+using DevMania.Domain.Enums;
 using DevMania.Api.Security;
 using DevMania.Application.Dtos;
 using DevMania.Application.Features.Players;
@@ -10,8 +11,32 @@ namespace DevMania.Api.Controllers;
 [Authorize]
 [Route("api/v1/players")]
 [Produces("application/json")]
-public sealed class PlayersController(PlayerService players) : ControllerBase
+public sealed class PlayersController(PlayerService players, PlayerOverviewService overview) : ControllerBase
 {
+    [HttpGet("me/profile")]
+    [EndpointSummary("Pop-up do perfil: ratings, vitórias e derrotas, quests resolvidas, ofensiva, mestre, pet e guilda.")]
+    [ProducesResponseType<PlayerProfileDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public Task<PlayerProfileDto> GetProfile(CancellationToken cancellationToken) =>
+        overview.GetProfileAsync(User.GetUserId(), cancellationToken);
+
+    [HttpGet("me/streak")]
+    [EndpointSummary("Calendário da ofensiva no mês (padrão: o mês atual): dias da sequência, recompensas e a próxima.")]
+    [ProducesResponseType<StreakCalendarDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public Task<StreakCalendarDto> GetStreak([FromQuery] int? year, [FromQuery] int? month, CancellationToken cancellationToken) =>
+        overview.GetStreakCalendarAsync(User.GetUserId(), year, month, cancellationToken);
+
+    [HttpGet("me/ledger")]
+    [EndpointSummary("Histórico do livro-razão, mais recente primeiro, com filtro por moeda e o motivo em texto.")]
+    [ProducesResponseType<LedgerPageDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public Task<LedgerPageDto> GetLedger([FromQuery] Currency? currency, CancellationToken cancellationToken, [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 10) =>
+        overview.GetLedgerAsync(User.GetUserId(), currency, page, pageSize, cancellationToken);
+
     [HttpGet("me")]
     [EndpointSummary("Perfil, saldos, liga e ratings.")]
     [ProducesResponseType<PlayerMeResponse>(StatusCodes.Status200OK)]

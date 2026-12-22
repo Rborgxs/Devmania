@@ -2,6 +2,7 @@ using DevMania.Application.Abstractions;
 using DevMania.Application.Common;
 using DevMania.Application.Dtos;
 using DevMania.Application.Features.Shop;
+using DevMania.Domain.Entities;
 using DevMania.Domain.Enums;
 using DevMania.Domain.Rules;
 
@@ -29,16 +30,7 @@ public sealed class PlayerService(
 
         // Sem liga (antes da colocação) o jogador conta como base: rating oculto.
         var leagueDto = PlayerLeagueDto.From(league);
-        var ratingVisible = leagueDto.RatingVisible;
-        var byMode = ratings.ToDictionary(r => r.Mode, r => r.Rating);
-
-        var ratingsDto = ratingVisible
-            ? new PlayerRatingsDto(
-                RatingOf(byMode, GameMode.Fit),
-                RatingOf(byMode, GameMode.Fix),
-                RatingOf(byMode, GameMode.Style),
-                Math.Round(OverallRating.Calculate(byMode), 1))
-            : new PlayerRatingsDto(null, null, null, null);
+        var ratingsDto = BuildRatings(ratings, leagueDto.RatingVisible);
 
         return new PlayerMeResponse(
             account.Id,
@@ -104,6 +96,21 @@ public sealed class PlayerService(
 
     public async Task<IReadOnlyList<MasterDto>> ListMastersAsync(CancellationToken cancellationToken) =>
         (await masters.ListAsync(cancellationToken)).Select(MasterDto.From).ToList();
+
+    public static PlayerRatingsDto BuildRatings(IReadOnlyList<PlayerModeRating> ratings, bool visible)
+    {
+        if (!visible)
+        {
+            return new PlayerRatingsDto(null, null, null, null);
+        }
+
+        var byMode = ratings.ToDictionary(r => r.Mode, r => r.Rating);
+        return new PlayerRatingsDto(
+            RatingOf(byMode, GameMode.Fit),
+            RatingOf(byMode, GameMode.Fix),
+            RatingOf(byMode, GameMode.Style),
+            Math.Round(OverallRating.Calculate(byMode), 1));
+    }
 
     private static int RatingOf(IReadOnlyDictionary<GameMode, int> ratings, GameMode mode) =>
         ratings.TryGetValue(mode, out var rating) ? rating : EloCalculator.InitialRating;

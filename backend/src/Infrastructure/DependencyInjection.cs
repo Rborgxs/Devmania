@@ -27,6 +27,7 @@ public static class DependencyInjection
         services.AddScoped<IUnitOfWork, UnitOfWork>();
         services.AddScoped<IPlayerRepository, PlayerRepository>();
         services.AddScoped<ILedgerRepository, LedgerRepository>();
+        services.AddScoped<IPlayerOverviewQueries, PlayerOverviewQueries>();
         services.AddScoped<IMasterRepository, MasterRepository>();
         services.AddScoped<IEmailVerificationRepository, EmailVerificationRepository>();
         services.AddScoped<IQuestRepository, QuestRepository>();

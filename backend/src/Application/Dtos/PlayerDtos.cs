@@ -67,3 +67,31 @@ public sealed record UpdatePlayerRequest
 
     public int? MasterId { get; init; }
 }
+
+// ---------- Home: ofensiva, Tesouro e perfil ----------
+
+public sealed record StreakCalendarDto(int Year, int Month, DateOnly Today, int Current, int Best, IReadOnlyList<DateOnly> ActiveDays,
+    IReadOnlyList<DateOnly> RewardDays, DateOnly NextRewardDate, int RewardGold);
+
+public sealed record LedgerItemDto(long Id, DateTime CreatedAt, Currency Currency, int Amount, LedgerReason Reason, string Description);
+
+public sealed record LedgerPageDto(IReadOnlyList<LedgerItemDto> Items, int Page, int PageSize, int Total);
+
+public sealed record ProfilePetDto(int ItemId, string Name, string? AssetUrl, bool Sad, DateTime LastCaredAt);
+
+public sealed record PlayerProfileDto(
+    Guid UserId,
+    string DisplayName,
+    string? Bio,
+    string Skin,
+    PlayerLeagueDto League,
+    string? GuildTag,
+    PlayerRatingsDto Ratings,
+    int Wins,
+    int Losses,
+    int QuestsSolved,
+    PlayerStreakDto Streak,
+    MasterDto? Master,
+    DateTime MasterSince,
+    ProfilePetDto? Pet,
+    DateTime CreatedAt);
