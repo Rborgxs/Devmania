@@ -4,6 +4,7 @@ import { toApiError } from '../core/api/api-error';
 import { InventoryDto, ItemRarity, ItemSlot, ShopItemDto } from '../core/api/shop.models';
 import { WalletService } from './wallet';
 import { AuthService } from './auth';
+import { SoundService } from './sfx';
 
 export type OwnershipFilter = 'todos' | 'possuidos' | 'nao-possuidos';
 
@@ -40,6 +41,7 @@ export function priceLabel(item: Pick<ShopItemDto, 'price' | 'currency'>): strin
 export class ShopService {
   private readonly api = inject(ShopApi);
   private readonly wallet = inject(WalletService);
+  private readonly sound = inject(SoundService);
   private readonly auth = inject(AuthService);
 
   readonly items = signal<ShopItemDto[]>([]);
@@ -124,6 +126,7 @@ export class ShopService {
       next: result => {
         this.busyItemId.set(null);
         this.wallet.setBalance(result.wallet.gold, result.wallet.jewels);
+        this.sound.play('buy');
         this.items.update(items => items.map(i => (i.id === item.id ? { ...i, owned: true } : i)));
         this.message.set({
           kind: 'success',
@@ -135,6 +138,7 @@ export class ShopService {
       },
       error: error => {
         this.busyItemId.set(null);
+        this.sound.play('error');
         this.message.set({ kind: 'error', text: toApiError(error).message });
       }
     });

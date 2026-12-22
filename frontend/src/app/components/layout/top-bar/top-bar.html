@@ -12,6 +12,10 @@
   </button>
 
   <div class="top__right">
+    <button type="button" class="top__sound" (click)="toggleMute()" [attr.aria-pressed]="muted()" data-testid="toggle-sound"
+      [attr.aria-label]="muted() ? 'Ligar o som' : 'Desligar o som'" [title]="muted() ? 'Ligar o som' : 'Desligar o som'">
+      <app-px-icon [name]="muted() ? 'sound-off' : 'sound'" [size]="24" />
+    </button>
     <button type="button" class="top__inbox" [class.top__inbox--open]="social.open()" (click)="social.toggle()"
       aria-haspopup="dialog" [attr.aria-expanded]="social.open()" data-testid="open-inbox"
       [attr.aria-label]="social.unread() > 0 ? 'Inbox, ' + social.unread() + ' não lidas' : 'Inbox'">

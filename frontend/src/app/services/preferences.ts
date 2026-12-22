@@ -9,6 +9,8 @@ export type EditorTheme = 'masmorra' | 'pergaminho' | 'contraste';
 export interface Preferences {
   music: number;
   effects: number;
+  // Mudo geral: silencia música e efeitos sem mexer nos volumes.
+  muted: boolean;
   fullscreen: boolean;
   editorTheme: EditorTheme;
   reduceMotion: boolean;
@@ -47,7 +49,7 @@ export class PreferencesService {
 
   defaults(): Preferences {
     const reduce = this.browser && typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    return { music: 60, effects: 80, fullscreen: false, editorTheme: 'masmorra', reduceMotion: reduce, largeText: false, highContrast: false };
+    return { music: 60, effects: 80, muted: false, fullscreen: false, editorTheme: 'masmorra', reduceMotion: reduce, largeText: false, highContrast: false };
   }
 
   set<K extends keyof Preferences>(key: K, value: Preferences[K]): void {

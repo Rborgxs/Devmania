@@ -18,6 +18,8 @@ const PATHS: Record<string, string> = {
   trash: 'M4 7h16 M9 7V4h6v3 M6 7l1 13h10l1-13',
   focus: 'M4 9V4h5 M15 4h5v5 M20 15v5h-5 M9 20H4v-5',
   play: 'M7 5l12 7-12 7z',
+  sound: 'M4 9h4l5-4v14l-5-4H4z M16 9a4 4 0 0 1 0 6 M18.5 6.5a8 8 0 0 1 0 11',
+  'sound-off': 'M4 9h4l5-4v14l-5-4H4z M16 9l6 6 M22 9l-6 6',
   timer: 'M12 8v5l3 2 M9 2h6 M12 4a9 9 0 1 0 0 18a9 9 0 1 0 0-18z',
   close: 'M6 6l12 12 M18 6L6 18',
   check: 'M5 12l5 5 9-10',

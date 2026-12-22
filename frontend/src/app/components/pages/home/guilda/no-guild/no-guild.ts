@@ -7,6 +7,7 @@ import { WalletService } from '../../../../../services/wallet';
 import { PxIcon } from '../../../../../shared/px-icon/px-icon';
 import { GuildEmblem } from '../emblem/emblem';
 import { PriceShortfall, formatPrice, shortfallTitle } from '../../../../../shared/price/price';
+import { SoundService } from '../../../../../services/sfx';
 
 // Sem guilda: convites recebidos, a busca de guildas e a criação (100 de ouro, nome e tag únicos, emblema).
 @Component({
@@ -22,6 +23,7 @@ export class NoGuild implements OnInit {
   private readonly checks = new Subject<{ name: string; tag: string }>();
 
   readonly creationCost = input(100);
+  private readonly sound = inject(SoundService);
   readonly joined = output<MyGuild>();
 
   readonly icons = EMBLEM_ICONS;
@@ -98,10 +100,12 @@ export class NoGuild implements OnInit {
       next: mine => {
         this.busy.set(false);
         this.wallet.setBalance(this.wallet.coins() - this.creationCost());
+        this.sound.play('buy');
         this.joined.emit(mine);
       },
       error: err => {
         this.busy.set(false);
+        this.sound.play('error');
         this.error.set(toApiError(err).message);
       }
     });

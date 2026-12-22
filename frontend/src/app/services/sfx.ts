@@ -2,6 +2,7 @@ import { Injectable, PLATFORM_ID, effect, inject } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { PreferencesService } from './preferences';
 import { SOUND_FACTORY, SoundHandle } from './sfx-token';
+import { AudioHub } from './audio-context';
 
 export { SOUND_FACTORY } from './sfx-token';
 export type { SoundFactory, SoundHandle, SoundOptions } from './sfx-token';
@@ -22,26 +23,46 @@ export const SFX_FILES = {
   tick: 'tick.wav',
   chat: 'chat.wav',
   victory: 'victory.ogg',
-  defeat: 'defeat.ogg'
+  defeat: 'defeat.ogg',
+  // Sons da interface (fora do duelo), com os mesmos pacotes do Kenney.
+  buy: 'test-pass.wav',
+  error: 'test-fail.wav',
+  reward: 'round-won.ogg'
 } as const;
 
-export type SfxName = keyof typeof SFX_FILES;
-export const SFX = Object.keys(SFX_FILES) as SfxName[];
+// Abrir e fechar telas não têm arquivo adequado no pacote: viram blips curtos gerados com Web Audio.
+export const SYNTH_SOUNDS = {
+  open: [523.25, 783.99],
+  close: [783.99, 523.25]
+} as const;
+
+export type FileSoundName = keyof typeof SFX_FILES;
+export type SynthSoundName = keyof typeof SYNTH_SOUNDS;
+export type SfxName = FileSoundName | SynthSoundName;
+export type SoundName = SfxName;
+export const SFX = [...Object.keys(SFX_FILES), ...Object.keys(SYNTH_SOUNDS)] as SfxName[];
+const SYNTH_GAIN = 0.12;
 
 export const SFX_BASE = '/game/sfx';
 export const SFX_THROTTLE_MS = 80;
 
 // Volume relativo de cada som; o hover fica baixo para não cansar.
-const GAIN: Partial<Record<SfxName, number>> = { hover: 0.35, tick: 0.6, click: 0.7 };
+const GAIN: Partial<Record<FileSoundName, number>> = { hover: 0.35, tick: 0.6, click: 0.7, error: 0.6, buy: 0.8, reward: 0.8 };
 
-// Efeitos sonoros do jogo. Arquivo faltando ou que falhou vira silêncio.
+function isSynth(name: SfxName): name is SynthSoundName {
+  return name in SYNTH_SOUNDS;
+}
+
+// Central de efeitos sonoros: play('click' | 'open' | 'close' | 'buy' | 'error' | 'reward' | sons do duelo).
+// Respeita o volume de Efeitos e o mudo das Configurações. Arquivo faltando ou que falhou vira silêncio.
 @Injectable({ providedIn: 'root' })
-export class SfxService {
+export class SoundService {
+  private readonly hub = inject(AudioHub);
   private readonly prefs = inject(PreferencesService);
   private readonly factory = inject(SOUND_FACTORY);
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
-  private readonly sounds = new Map<SfxName, Promise<SoundHandle | null>>();
-  private readonly broken = new Set<SfxName>();
+  private readonly sounds = new Map<FileSoundName, Promise<SoundHandle | null>>();
+  private readonly broken = new Set<FileSoundName>();
   private readonly lastPlayed = new Map<SfxName, number>();
 
   constructor() {
@@ -53,20 +74,28 @@ export class SfxService {
   }
 
   play(name: SfxName): void {
-    if (!this.browser || this.broken.has(name)) return;
+    if (!this.browser) return;
     const master = this.master();
     if (master <= 0) return;
     const now = Date.now();
     if (now - (this.lastPlayed.get(name) ?? -Infinity) < SFX_THROTTLE_MS) return;
+    if (isSynth(name)) {
+      this.lastPlayed.set(name, now);
+      this.hub.blip(SYNTH_SOUNDS[name], master * SYNTH_GAIN);
+      return;
+    }
+    if (this.broken.has(name)) return;
     this.lastPlayed.set(name, now);
     void this.load(name, master).then(sound => sound?.play());
   }
 
   private master(): number {
-    return Math.max(0, Math.min(100, this.prefs.prefs().effects)) / 100;
+    const prefs = this.prefs.prefs();
+    if (prefs.muted) return 0;
+    return Math.max(0, Math.min(100, prefs.effects)) / 100;
   }
 
-  private load(name: SfxName, master: number): Promise<SoundHandle | null> {
+  private load(name: FileSoundName, master: number): Promise<SoundHandle | null> {
     let sound = this.sounds.get(name);
     if (!sound) {
       sound = this.factory({
@@ -82,3 +111,6 @@ export class SfxService {
     return sound;
   }
 }
+
+// Nome antigo (duelo e diretiva appSfx): a mesma central.
+export { SoundService as SfxService };

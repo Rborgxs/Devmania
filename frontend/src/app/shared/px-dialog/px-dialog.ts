@@ -1,6 +1,7 @@
 import { AfterViewInit, Component, ElementRef, OnDestroy, PLATFORM_ID, inject, input, output, viewChild } from '@angular/core';
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { PxIcon } from '../px-icon/px-icon';
+import { SoundService } from '../../services/sfx';
 
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
@@ -32,15 +33,19 @@ export class PxDialog implements AfterViewInit, OnDestroy {
   private readonly document = inject(DOCUMENT);
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
   private opener: HTMLElement | null = null;
+  private readonly sound = inject(SoundService);
 
   ngAfterViewInit(): void {
     if (!this.browser) return;
+    this.sound.play('open');
     this.opener = this.document.activeElement as HTMLElement | null;
     const first = this.focusables()[1] ?? this.focusables()[0];
     (first ?? this.box().nativeElement).focus();
   }
 
   ngOnDestroy(): void {
+    // Fechar por ×, Esc, clique fora ou Voltar: todos passam por aqui.
+    if (this.browser) this.sound.play('close');
     if (this.browser && this.opener?.isConnected) {
       this.opener.focus();
     }

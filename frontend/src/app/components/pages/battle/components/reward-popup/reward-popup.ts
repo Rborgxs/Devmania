@@ -1,7 +1,8 @@
-import { Component, ElementRef, HostListener, computed, effect, inject, viewChild } from '@angular/core';
+import { Component, ElementRef, HostListener, computed, effect, inject, untracked, viewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { BattleStateService } from '../../../../../services/battle-state';
 import { PxIcon } from '../../../../../shared/px-icon/px-icon';
+import { SoundService } from '../../../../../services/sfx';
 
 // Pop-up de quest concluída: ouro (só na primeira vez) e o tempo final. Fechar leva às soluções.
 @Component({
@@ -14,6 +15,7 @@ import { PxIcon } from '../../../../../shared/px-icon/px-icon';
 export class RewardPopup {
   readonly battleState = inject(BattleStateService);
   private readonly router = inject(Router);
+  private readonly sound = inject(SoundService);
   private readonly dialog = viewChild<ElementRef<HTMLElement>>('dialog');
 
   // Só nas quests: o treino da Academia continua com o próprio fluxo.
@@ -30,6 +32,10 @@ export class RewardPopup {
     // Foco no diálogo ao abrir, para o Esc e o leitor de tela.
     effect(() => {
       if (this.open()) queueMicrotask(() => this.dialog()?.nativeElement.focus());
+    });
+    // Quest concluída: o som de recompensa (uma vez por abertura).
+    effect(() => {
+      if (this.open()) untracked(() => this.sound.play('reward'));
     });
   }
 

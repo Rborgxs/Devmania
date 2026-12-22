@@ -1,14 +1,18 @@
 import { TestBed } from '@angular/core/testing';
-import { SFX_THROTTLE_MS, SOUND_FACTORY, SfxService, SoundOptions } from './sfx';
+import { SFX_THROTTLE_MS, SOUND_FACTORY, SfxService, SoundOptions, SoundService } from './sfx';
 import { PreferencesService } from './preferences';
+import { AUDIO_CONTEXT_FACTORY } from './audio-context';
+import { FakeAudioContext } from '../testing/fake-audio-context';
 
 describe('SfxService', () => {
   function setup(fail = false) {
+    const ctx = new FakeAudioContext();
     const created: SoundOptions[] = [];
     const plays: string[] = [];
     const volumes: number[] = [];
     TestBed.configureTestingModule({
       providers: [
+        { provide: AUDIO_CONTEXT_FACTORY, useValue: () => ctx },
         {
           provide: SOUND_FACTORY,
           useValue: (options: SoundOptions) => {
@@ -21,7 +25,7 @@ describe('SfxService', () => {
     });
     const sfx = TestBed.inject(SfxService);
     const prefs = TestBed.inject(PreferencesService);
-    return { sfx, prefs, created, plays, volumes };
+    return { sfx, prefs, created, plays, volumes, ctx };
   }
 
   const flush = () => new Promise(resolve => setTimeout(resolve));
@@ -79,5 +83,44 @@ describe('SfxService', () => {
     TestBed.tick();
     await flush();
     expect(volumes.at(-1)).toBeCloseTo(0.2);
+  });
+
+  it('is the central SoundService: click, buy, error and reward come from the Kenney files', async () => {
+    const { sfx, created } = setup();
+    expect(sfx).toBe(TestBed.inject(SoundService));
+    for (const name of ['click', 'buy', 'error', 'reward'] as const) sfx.play(name);
+    await flush();
+    expect(created.map(c => c.src[0])).toEqual(['/game/sfx/click.wav', '/game/sfx/test-pass.wav', '/game/sfx/test-fail.wav', '/game/sfx/round-won.ogg']);
+  });
+
+  it('open and close are short synthesized blips (rising and falling), at the effects volume', () => {
+    const { sfx, prefs, ctx, created } = setup();
+    prefs.set('effects', 100);
+    sfx.play('open');
+    expect(created).toHaveLength(0);
+    const open = ctx.oscillators.map(o => o.frequency.value);
+    expect(open[0]).toBeLessThan(open[1]);
+
+    sfx.play('close');
+    const close = ctx.oscillators.slice(2).map(o => o.frequency.value);
+    expect(close[0]).toBeGreaterThan(close[1]);
+  });
+
+  it('mute silences every sound, files and blips, without changing the volume', async () => {
+    const { sfx, prefs, ctx, created, plays } = setup();
+    prefs.set('effects', 80);
+    prefs.set('muted', true);
+    sfx.play('click');
+    sfx.play('open');
+    await flush();
+    expect(created).toHaveLength(0);
+    expect(plays).toHaveLength(0);
+    expect(ctx.oscillators).toHaveLength(0);
+    expect(prefs.prefs().effects).toBe(80);
+
+    prefs.set('muted', false);
+    sfx.play('click');
+    await flush();
+    expect(plays).toEqual(['/game/sfx/click.wav']);
   });
 });

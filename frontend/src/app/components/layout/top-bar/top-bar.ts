@@ -3,6 +3,7 @@ import { AuthService } from '../../../services/auth';
 import { WalletService } from '../../../services/wallet';
 import { SocialService } from '../../../services/social';
 import { HomeDialogs } from '../../../services/home-dialogs';
+import { PreferencesService } from '../../../services/preferences';
 import { PxIcon } from '../../../shared/px-icon/px-icon';
 import { SheetPreview } from '../../../shared/sheet-preview/sheet-preview';
 import { leagueLabel, thousands } from '../../../shared/league-label';
@@ -20,6 +21,8 @@ export class TopBar {
   readonly wallet = inject(WalletService);
   readonly social = inject(SocialService);
   readonly dialogs = inject(HomeDialogs);
+  private readonly prefs = inject(PreferencesService);
+  readonly muted = computed(() => this.prefs.prefs().muted);
 
   readonly player = this.auth.player;
   readonly fmt = thousands;
@@ -29,4 +32,9 @@ export class TopBar {
     const league = this.player()?.league;
     return leagueLabel(league?.league, league?.division);
   });
+
+  // Mudo geral (música e efeitos); os volumes ficam nas Configurações.
+  toggleMute(): void {
+    this.prefs.set('muted', !this.muted());
+  }
 }

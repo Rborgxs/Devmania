@@ -8,6 +8,7 @@ import { WalletService } from '../../../../../../services/wallet';
 import { PxIcon } from '../../../../../../shared/px-icon/px-icon';
 import { PriceShortfall, formatPrice, shortfallTitle } from '../../../../../../shared/price/price';
 import { DIFFICULTY_LABEL, TopicCard, trainingTotal } from '../../academia.logic';
+import { SoundService } from '../../../../../../services/sfx';
 
 // Tela 2 da Academia: dificuldade, quantidade, o treino grátis do mestre e o total.
 @Component({
@@ -50,6 +51,7 @@ export class AcademyConfig {
   }
 
   private touchedFree = false;
+  private readonly sound = inject(SoundService);
 
   pricePer(difficulty: Difficulty): number {
     return this.overview().prices.find(p => p.difficulty === difficulty)?.pricePerQuestion ?? 0;
@@ -107,11 +109,13 @@ export class AcademyConfig {
     this.api.start(request).subscribe({
       next: session => {
         if (price > 0) this.wallet.setBalance(this.wallet.coins() - price);
+        this.sound.play(price > 0 ? 'buy' : 'click');
         this.busy.set(false);
         this.started.emit(session.id);
         void this.router.navigate(['/treino', session.id]);
       },
       error: err => {
+        this.sound.play('error');
         this.error.set(toApiError(err).message);
         this.busy.set(false);
       }

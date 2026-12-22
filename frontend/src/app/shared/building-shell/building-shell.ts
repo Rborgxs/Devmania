@@ -2,6 +2,7 @@ import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, PLATFORM_ID, c
 import { isPlatformBrowser } from '@angular/common';
 import { AuthService } from '../../services/auth';
 import { WalletService } from '../../services/wallet';
+import { SoundService } from '../../services/sfx';
 import { LayoutService } from '../../services/layout';
 import { PxIcon } from '../px-icon/px-icon';
 import { thousands } from '../league-label';
@@ -39,8 +40,11 @@ export class BuildingShell implements OnInit, AfterViewInit, OnDestroy {
   readonly masterName = computed(() => this.auth.player()?.master?.name ?? 'Mestre');
   readonly masterImage = computed(() => masterProfileSrc(this.auth.player()?.master?.imageUrl));
 
+  private readonly sound = inject(SoundService);
+
   ngOnInit(): void {
     this.layout.hideHud();
+    if (this.browser) this.sound.play('open');
   }
 
   ngAfterViewInit(): void {
@@ -49,6 +53,8 @@ export class BuildingShell implements OnInit, AfterViewInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.layout.showHud();
+    // Voltar ao mapa, Sair ou Esc: a tela do prédio fecha com o mesmo som.
+    if (this.browser) this.sound.play('close');
   }
 
   onEscape(event: Event): void {

@@ -91,6 +91,13 @@
         }
 
         @case ('som') {
+          <div class="row">
+            <span class="row__label" id="mute-label">Mudo <span class="row__hint">Silencia música e efeitos sem mudar os volumes</span></span>
+            <span class="row__control">
+              <button type="button" role="switch" class="switch" aria-labelledby="mute-label" [attr.aria-checked]="prefs.prefs().muted"
+                (click)="setPref('muted', !prefs.prefs().muted)"><span class="switch__knob"></span></button>
+            </span>
+          </div>
           @for (s of [{ key: 'music', label: 'Música' }, { key: 'effects', label: 'Efeitos' }]; track s.key) {
             <div class="row">
               <label class="row__label" [for]="'vol-' + s.key">{{ s.label }}</label>

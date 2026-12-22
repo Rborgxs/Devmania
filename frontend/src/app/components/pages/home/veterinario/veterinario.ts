@@ -12,6 +12,7 @@ import { PxIcon } from '../../../../shared/px-icon/px-icon';
 import { PetNameDialog } from '../../../../shared/pet-name-dialog/pet-name-dialog';
 import { PriceShortfall, shortfallTitle } from '../../../../shared/price/price';
 import { FEED_COST, SAD_BELOW, humor, mood, petSpeech, playCooldownMinutes, species } from './veterinario.logic';
+import { SoundService } from '../../../../services/sfx';
 
 export type VetMode = 'map' | 'route';
 
@@ -33,6 +34,7 @@ export class Veterinario implements OnInit {
   private readonly shop = inject(ShopApi);
   private readonly location = inject(Location);
   readonly wallet = inject(WalletService);
+  private readonly sound = inject(SoundService);
 
   readonly pets = signal<PetDto[] | null>(null);
   readonly selectedId = signal<number | null>(null);
@@ -95,9 +97,11 @@ export class Veterinario implements OnInit {
       next: result => {
         this.pets.update(list => list?.map(p => (p.itemId === pet.itemId ? result.pet : p)) ?? null);
         this.wallet.setBalance(result.wallet.gold, result.wallet.jewels);
+        if (action === 'Feed') this.sound.play('buy');
         this.busy.set(false);
       },
       error: err => {
+        this.sound.play('error');
         this.error.set(toApiError(err).message);
         this.busy.set(false);
       }
