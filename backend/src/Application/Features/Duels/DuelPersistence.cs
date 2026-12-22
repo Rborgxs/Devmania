@@ -1,6 +1,7 @@
 using System.Text.Json;
 using DevMania.Application.Abstractions;
 using DevMania.Application.Common;
+using DevMania.Application.Features.Shop;
 using DevMania.Application.Dtos;
 using DevMania.Application.Features.Leagues;
 using DevMania.Application.Features.Social;
@@ -23,7 +24,8 @@ public sealed class DuelPersistence(
     LeagueService leagueService,
     StreakService streaks,
     IUnitOfWork unitOfWork,
-    IEnumerable<IMatchFinishedListener> listeners)
+    IEnumerable<IMatchFinishedListener> listeners,
+    IShopRepository shop)
 {
     public const string BotName = "Sombra de Treino";
     public const string BotAvatar = "assets/characters/rei_hello.png";
@@ -35,12 +37,19 @@ public sealed class DuelPersistence(
         var ratings = await players.GetRatingsAsync(userId, cancellationToken);
         var rating = ratings.FirstOrDefault(r => r.Mode == mode)?.Rating ?? EloCalculator.InitialRating;
         var master = profile.MasterId is { } masterId ? await masters.GetAsync(masterId, cancellationToken) : null;
+        var league = await players.GetLeagueAsync(userId, cancellationToken);
+        var skin = await EquippedSkin.ResolveAsync(shop, userId, cancellationToken);
+        int? visible = league?.League is { } current && LeagueRules.IsRatingVisible(current) ? rating : null;
 
-        return (new DuelParticipant(userId, profile.DisplayName, rating), new DuelPlayerInfo(profile.DisplayName, master?.ImageUrl));
+        return (new DuelParticipant(userId, profile.DisplayName, rating),
+            new DuelPlayerInfo(profile.DisplayName, master?.ImageUrl, skin, league?.League, league?.Division, visible));
     }
 
     public static (DuelParticipant Participant, DuelPlayerInfo Info) Bot() =>
-        (new DuelParticipant(Guid.Empty, BotName, EloCalculator.InitialRating, IsBot: true), new DuelPlayerInfo(BotName, BotAvatar));
+        (new DuelParticipant(Guid.Empty, BotName, EloCalculator.InitialRating, IsBot: true), new DuelPlayerInfo(BotName, BotAvatar, BotSkin));
+
+    // O bot não tem skin: as telas mostram uma silhueta.
+    public const string BotSkin = "silhueta";
 
     public Task<PlayerLeague?> GetLeagueAsync(Guid userId, CancellationToken cancellationToken) =>
         players.GetLeagueAsync(userId, cancellationToken);
@@ -199,6 +208,7 @@ public sealed class DuelPersistence(
             : DuelRules.ForfeitOutcome(outcome.EndedInRound);
 
         var ratingsBefore = match.Players.ToDictionary(p => p.UserId, p => p.RatingBefore);
+        var deltas = new Dictionary<Guid, int?>();
 
         foreach (var player in match.Players)
         {
@@ -212,6 +222,7 @@ public sealed class DuelPersistence(
             var rating = ratings.Single(r => r.Mode == match.Mode);
 
             int? delta = result.AffectsRating ? rating.ApplyRankedResult(opponentRating, result.Won, now) : null;
+            deltas[player.UserId] = delta;
             if (result.Gold > 0)
             {
                 ledger.Add(profile.Post(Currency.Gold, result.Gold, LedgerReason.DuelReward, "Match", match.Id.ToString(), now));
@@ -239,6 +250,17 @@ public sealed class DuelPersistence(
                 outcome.Score, result.Gold, profile.GoldBalance, visible,
                 visible ? player.RatingBefore : null, visible ? rating.Rating : null, visible ? delta : null, null,
                 weekly.Bits, weekly.Counted);
+        }
+
+        // Cada um vê também o selo do oponente, com a mesma regra de visibilidade que o próprio.
+        foreach (var (userId, reward) in rewards.ToList())
+        {
+            var opponentId = match.Players.Single(p => p.UserId != userId).UserId;
+            rewards[userId] = reward with
+            {
+                OpponentId = opponentId,
+                OpponentRatingDelta = reward.RatingVisible ? deltas.GetValueOrDefault(opponentId) : null
+            };
         }
 
         return rewards;

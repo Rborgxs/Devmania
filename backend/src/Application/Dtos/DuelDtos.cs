@@ -11,8 +11,13 @@ public sealed record MatchFoundDto(Guid MatchId, MatchKind Kind);
 
 // ---------- Estado do duelo ----------
 
+// Skin, liga e rating para o placar e as cenas; o rating só vem a partir de Safira (regra de visibilidade).
 public sealed record DuelPlayerDto(Guid UserId, string DisplayName, string? AvatarUrl, bool IsBot, bool Connected, int RoundsWon, int SkipsLeft,
-    int? QueuePosition, int FixSolved = 0, bool StyleSubmitted = false);
+    int? QueuePosition, int FixSolved = 0, bool StyleSubmitted = false, string? Skin = null, League? League = null, int? Division = null,
+    int? Rating = null);
+
+// Progresso do oponente: só a contagem dos testes públicos, nunca o código.
+public sealed record OpponentProgressDto(Guid PlayerId, int Passed, int Total);
 
 public sealed record DuelProblemViewDto(int Id, string Title, string Description, string FunctionName, string StarterCode,
     IReadOnlyList<ExampleDto> Examples, Difficulty Difficulty, int TestCount);
@@ -85,7 +90,9 @@ public sealed record MatchRewardDto(
     int? RatingDelta,
     PlacementResultDto? Placement,
     decimal Bits = 0m,
-    bool BitsCounted = false);
+    bool BitsCounted = false,
+    Guid? OpponentId = null,
+    int? OpponentRatingDelta = null);
 
 public sealed record PlacementResultDto(int Points, League League, int Division, IReadOnlyList<Difficulty> Solved);
 

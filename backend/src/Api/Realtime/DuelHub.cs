@@ -49,6 +49,10 @@ public sealed class DuelHub(DuelCoordinator coordinator, DuelConnectionTracker c
     public Task Submit(Guid matchId, string code) =>
         coordinator.SubmitAsync(UserId, matchId, code ?? string.Empty, Context.ConnectionAborted);
 
+    // Testar: só os testes públicos, fora da fila; o resultado volta para quem chamou.
+    public Task<DuelValidationResultDto> Test(Guid matchId, string code) =>
+        coordinator.TestAsync(UserId, matchId, code ?? string.Empty, Context.ConnectionAborted);
+
     public Task SaveDraft(Guid matchId, string code)
     {
         if ((code ?? string.Empty).Length > Domain.Entities.Submission.MaxCodeLength)

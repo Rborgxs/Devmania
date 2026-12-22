@@ -8,7 +8,8 @@ using DevMania.Domain.Rules;
 
 namespace DevMania.Application.Features.Duels;
 
-public sealed record DuelPlayerInfo(string DisplayName, string? AvatarUrl);
+public sealed record DuelPlayerInfo(string DisplayName, string? AvatarUrl, string? Skin = null, League? League = null, int? Division = null,
+    int? VisibleRating = null);
 
 public sealed class LiveMatch(DuelMatch match, GameMode mode, string backgroundId, IReadOnlyDictionary<Guid, DuelPlayerInfo> info,
     IReadOnlySet<int> recentProblemIds, IReadOnlyList<int>? placementProblemIds)
@@ -32,6 +33,9 @@ public sealed class LiveMatch(DuelMatch match, GameMode mode, string backgroundI
     public StyleChallenge? CurrentStyle { get; set; }
     public List<int> UsedProblemIds { get; } = [];
     public List<ChatMessageDto> Chat { get; } = [];
+
+    // Último Testar de cada jogador: um a cada 3 segundos.
+    public System.Collections.Concurrent.ConcurrentDictionary<Guid, DateTime> LastTestAt { get; } = new();
 
     public int Draining;
 

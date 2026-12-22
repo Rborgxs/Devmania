@@ -47,6 +47,8 @@ public sealed class DuelTestBed
     public PlacementService Placement { get; }
     public FixVariantGenerator FixGenerator { get; }
 
+    public InMemoryShop Shop { get; } = new();
+
     public DuelTestBed()
     {
         var calendar = new GameCalendar(Time);
@@ -54,7 +56,7 @@ public sealed class DuelTestBed
         var scopes = new FakeScopeFactory(new Dictionary<Type, Func<object>>
         {
             [typeof(DuelPersistence)] = () => new DuelPersistence(Players, Masters, Matches, Problems, Recent, Reports, Submissions, Ledger,
-                new LeagueService(Leagues, Players, UnitOfWork), new StreakService(Social, Players, Ledger, calendar), UnitOfWork, Listeners),
+                new LeagueService(Leagues, Players, UnitOfWork), new StreakService(Social, Players, Ledger, calendar), UnitOfWork, Listeners, Shop),
             [typeof(IFixRepository)] = () => Fixes,
             [typeof(FixVariantGenerator)] = () => FixGenerator,
             [typeof(IStyleRenderer)] = () => StyleRenderer,

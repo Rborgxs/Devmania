@@ -118,6 +118,75 @@ public sealed class DuelCoordinator(
         validationScheduler.Schedule(matchId, () => DrainValidationsAsync(matchId, CancellationToken.None));
     }
 
+    public static readonly TimeSpan TestInterval = TimeSpan.FromSeconds(3);
+
+    // Testar: só os testes públicos (no Fix, os do projeto), fora da fila e sem contar para a rodada.
+    // O resultado vai só para quem testou; o oponente recebe a contagem (OpponentProgress).
+    public async Task<DuelValidationResultDto> TestAsync(Guid userId, Guid matchId, string code, CancellationToken cancellationToken)
+    {
+        var live = GetLive(matchId, userId);
+        if (code.Length > Submission.MaxCodeLength)
+        {
+            throw AppException.Validation("code_too_long", "O código passou do tamanho máximo de 50 mil caracteres.");
+        }
+
+        if (live.Mode == GameMode.Style)
+        {
+            throw AppException.Validation("test_not_available", "No Style, a prévia ao lado já mostra a sua tela.");
+        }
+
+        if (live.Match.IsFinished || live.Match.AwaitingProblem)
+        {
+            throw AppException.Conflict("round_not_ready", "Espere a rodada começar.");
+        }
+
+        var now = calendar.UtcNow;
+        var last = live.LastTestAt.GetValueOrDefault(userId);
+        if (now - last < TestInterval || !live.LastTestAt.TryUpdate(userId, now, last) && !live.LastTestAt.TryAdd(userId, now))
+        {
+            throw new AppException(AppErrorKind.TooManyRequests, "test_too_fast", "Calma: um teste a cada 3 segundos.");
+        }
+
+        SandboxRequest request;
+        List<TestCaseInfo> cases;
+        if (live.Mode == GameMode.Fix)
+        {
+            var challenge = live.CurrentFix ?? throw AppException.Conflict("round_not_ready", "Espere a rodada começar.");
+            var files = ParseProjectFiles(code, challenge);
+            var tests = challenge.Project.Tests.OrderBy(t => t.Order).ToList();
+            request = FixVariantGenerator.BuildRequest(files, tests);
+            cases = tests.Select(t => new TestCaseInfo(t.Id, t.Order, true, t.InputJson, t.ExpectedJson)).ToList();
+        }
+        else
+        {
+            var problem = live.CurrentProblem ?? throw AppException.Conflict("round_not_ready", "Espere a rodada começar.");
+            var tests = problem.Tests.Where(t => !t.Hidden).OrderBy(t => t.Order).ToList();
+            request = new SandboxRequest(ProgrammingLanguage.JavaScript, code, problem.FunctionName,
+                tests.Select(t => new SandboxTest(t.Id, t.InputJson, t.ExpectedJson, Debug: true)).ToList());
+            cases = tests.Select(t => new TestCaseInfo(t.Id, t.Order, false, t.InputJson, t.ExpectedJson)).ToList();
+        }
+
+        var result = await sandbox.RunAsync(request, cancellationToken);
+        if (result.Status == SandboxStatus.Unavailable)
+        {
+            throw new AppException(AppErrorKind.Unavailable, "sandbox_unavailable", "O avaliador de código está fora do ar. Tente de novo em instantes.");
+        }
+
+        var mapped = TestResultMapper.Map(cases, result);
+        var passedCount = mapped.Count(t => t.Passed);
+        var allPassed = result.Status == SandboxStatus.Completed && mapped.Count > 0 && passedCount == mapped.Count;
+        var message = result.Status == SandboxStatus.CompileError
+            ? TestResultMapper.CompileMessage(result)
+            : $"{passedCount}/{mapped.Count} testes {(live.Mode == GameMode.Fix ? "do projeto" : "públicos")} passaram. Envie para valer.";
+
+        if (live.Mode == GameMode.Fit)
+        {
+            await notifier.ToMatchAsync(matchId, DuelEvents.OpponentProgress, new OpponentProgressDto(userId, passedCount, mapped.Count));
+        }
+
+        return new DuelValidationResultDto(allPassed, result.Status == SandboxStatus.CompileError, message, passedCount, mapped.Count, mapped);
+    }
+
     public async Task SaveDraftAsync(Guid userId, Guid matchId, string code)
     {
         var live = GetLive(matchId, userId);
@@ -316,6 +385,11 @@ public sealed class DuelCoordinator(
 
         if (result.Status != SandboxStatus.Unavailable)
         {
+            // O oponente vê só a contagem dos públicos, como no Testar.
+            var publicTests = mapped.Where(t => !t.Hidden).ToList();
+            await notifier.ToMatchAsync(live.Match.Id, DuelEvents.OpponentProgress,
+                new OpponentProgressDto(ticket.PlayerId, publicTests.Count(t => t.Passed), publicTests.Count));
+
             await using var scope = scopes.CreateAsyncScope();
             await scope.ServiceProvider.GetRequiredService<DuelPersistence>().RecordSubmissionAsync(ticket.PlayerId, live.Match.Id, ticket.Code,
                 mapped.Count(t => t.Passed), mapped.Count, TestResultMapper.FirstError(result, mapped),
@@ -862,7 +936,7 @@ public sealed class DuelCoordinator(
             var info = live.Info[id];
             return new DuelPlayerDto(id, info.DisplayName, info.AvatarUrl, participant.IsBot, match.IsConnected(id), match.RoundsWon(id),
                 DuelRules.MaxSkipsPerPlayer - match.SkipsUsed(id), match.QueuePosition(id), match.FixSolved(id),
-                match.StyleSubmissionOf(id) is not null);
+                match.StyleSubmissionOf(id) is not null, info.Skin, info.League, info.Division, info.VisibleRating);
         }).ToList();
 
         return new MatchStateDto(match.Id, match.Kind, match.League, live.BackgroundId, you, match.Round, DuelRules.MaxRounds, players,
@@ -895,6 +969,7 @@ public static class DuelEvents
     public const string ValidationFinished = nameof(ValidationFinished);
     public const string ValidationDiscarded = nameof(ValidationDiscarded);
     public const string FixProgress = nameof(FixProgress);
+    public const string OpponentProgress = nameof(OpponentProgress);
     public const string StyleSubmitted = nameof(StyleSubmitted);
     public const string StyleEvaluating = nameof(StyleEvaluating);
     public const string StyleScores = nameof(StyleScores);
