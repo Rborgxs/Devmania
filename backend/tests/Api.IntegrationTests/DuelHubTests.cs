@@ -52,6 +52,7 @@ public class DuelHubTests(DevManiaApiFactory factory)
         var secondRound = ExpectWhere<RoundStartedDto>(duelA, "RoundStarted", r => r.Round == 2);
         var endedA = Expect<MatchRewardDto>(duelA, "MatchEnded");
         var endedB = Expect<MatchRewardDto>(duelB, "MatchEnded");
+        var progressB = Expect<OpponentProgressDto>(duelB, "OpponentProgress");
         await duelA.StartAsync();
         await duelB.StartAsync();
 
@@ -63,8 +64,16 @@ public class DuelHubTests(DevManiaApiFactory factory)
         Assert.NotNull(stateA.Problem);
         Assert.Equal(stateA.Problem!.Id, stateB.Problem!.Id);
         Assert.True(stateA.RoundDeadline > stateA.ServerTime);
+        Assert.All(stateA.Players, p => Assert.False(string.IsNullOrEmpty(p.Skin)));
 
-        // Rodada 1: A testa e passa.
+        // Testar: só para quem testou, e o oponente vê apenas a contagem.
+        var test = await duelA.InvokeAsync<DuelValidationResultDto>("Test", matchId, "function solve() { return 1; }");
+        Assert.All(test.Tests, t => Assert.False(t.Hidden));
+        var progress = await progressB.Task.WaitAsync(Timeout);
+        Assert.Equal((a.UserId, test.PassedTests, test.TotalTests), (progress.PlayerId, progress.Passed, progress.Total));
+        Assert.False(resultA.Task.IsCompleted);
+
+        // Rodada 1: A envia e passa.
         await duelA.InvokeAsync("Submit", matchId, "function solve() { return 1; }");
         Assert.True((await resultA.Task.WaitAsync(Timeout)).Passed);
         var won = await firstRoundWon.Task.WaitAsync(Timeout);
