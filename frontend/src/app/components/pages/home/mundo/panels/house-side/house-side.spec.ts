@@ -44,4 +44,10 @@ describe('HouseSide', () => {
     expect(el.querySelector('.side__title')!.textContent).toContain('Casa de Arthur');
     expect(el.querySelector('.side__invite')).toBeNull();
   });
+
+  it('no longer shows the "em breve" decoration note', () => {
+    const { el } = open(true);
+    expect(el.textContent).not.toContain('em breve');
+    expect(el.querySelector('.side__soon')).toBeNull();
+  });
 });

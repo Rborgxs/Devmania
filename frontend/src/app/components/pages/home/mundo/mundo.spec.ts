@@ -1,11 +1,12 @@
 import { TestBed } from '@angular/core/testing';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideHttpClient } from '@angular/common/http';
-import { provideRouter } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
 import { Mundo, WORLD_GAME_FACTORY } from './mundo';
 import { AuthService } from '../../../../services/auth';
 import { LayoutService } from '../../../../services/layout';
 import type { WorldBridge } from './world/world-game';
+import { WORLD_SESSION_PREFIX } from './world/world-events';
 
 const manifest = { version: 2, tileSize: 16, skins: [], npcs: [], inimigos: [], pets: [], objects: [], maps: [] };
 
@@ -19,6 +20,7 @@ describe('Mundo', () => {
   let sent: [string, string][];
 
   beforeEach(() => {
+    sessionStorage.clear();
     bridge = null;
     destroyed = false;
     resumed = 0;
@@ -271,5 +273,80 @@ describe('Mundo', () => {
     TestBed.inject(AuthService).player.update(p => ({ ...p!, skin: 'cavaleiro-3' }));
     fixture.detectChanges();
     expect(skins).toContain('cavaleiro-3');
+  });
+
+  // Depois do F5 o perfil ainda não chegou: o mapa espera o /me em vez de dar erro.
+  it('after a reload waits for the player and then starts the game', async () => {
+    localStorage.setItem('devmania.session', JSON.stringify({ token: 't', expiresAt: new Date(Date.now() + 3_600_000).toISOString() }));
+    try {
+      const fixture = TestBed.createComponent(Mundo);
+      fixture.detectChanges();
+      await fixture.whenStable();
+      const http = TestBed.inject(HttpTestingController);
+      http.expectOne(r => r.url.endsWith('/players/me')).flush({ userId: 'u1', displayName: 'Arthur', skin: 'orc-2', gold: 0, jewels: 0 });
+      await new Promise(resolve => setTimeout(resolve));
+      http.expectOne('/game/manifest.json').flush(manifest);
+      http.expectOne(r => r.url.endsWith('/inventory')).flush({ items: [], equipped: [] });
+      http.expectOne(r => r.url.endsWith('/pets')).flush([]);
+      await fixture.whenStable();
+      await new Promise(resolve => setTimeout(resolve));
+      expect(bridge).not.toBeNull();
+      expect(fixture.componentInstance.error()).toBeNull();
+    } finally {
+      localStorage.removeItem('devmania.session');
+    }
+  });
+
+  it('reopens the map saved in this tab (F5 inside the tavern)', async () => {
+    sessionStorage.setItem(`${WORLD_SESSION_PREFIX}u1`, JSON.stringify({ map: 'taberna', positions: { taberna: { x: 40, y: 50 } } }));
+    await open();
+    expect(bridge?.startMap).toBe('taberna');
+    expect(bridge?.lastPosition('taberna')).toEqual({ x: 40, y: 50 });
+  });
+
+  it('keeps the open building in the URL and reopens it from ?predio=', async () => {
+    const fixture = await open();
+    const router = TestBed.inject(Router);
+    bridge?.interact('academia');
+    await fixture.whenStable();
+    expect(router.url).toContain('predio=academia');
+    fixture.componentInstance.closeBuilding();
+    await fixture.whenStable();
+    expect(router.url).not.toContain('predio');
+
+    await router.navigateByUrl('/?predio=pets');
+    fixture.detectChanges();
+    expect(fixture.componentInstance.building()).toBe('pets');
+  });
+
+  it('destroys a game that finishes loading after the screen is gone', async () => {
+    let finish: (() => void) | null = null;
+    let lateDestroyed = false;
+    TestBed.overrideProvider(WORLD_GAME_FACTORY, {
+      useValue: () => new Promise(resolve => (finish = () => resolve({ destroy: () => (lateDestroyed = true) } as never)))
+    });
+    const fixture = await open();
+    fixture.destroy();
+    finish!();
+    await new Promise(resolve => setTimeout(resolve));
+    expect(lateDestroyed).toBe(true);
+  });
+
+  it('Esc closes the top layer first: friends, then the building', async () => {
+    const fixture = await open();
+    const mundo = fixture.componentInstance;
+    bridge?.interact('academia');
+    mundo.friendsOpen.set(true);
+    fixture.detectChanges();
+
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    fixture.detectChanges();
+    expect(mundo.friendsOpen()).toBe(false);
+    expect(mundo.building()).toBe('academia');
+
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    fixture.detectChanges();
+    expect(mundo.building()).toBeNull();
+    expect(resumed).toBe(2);
   });
 });

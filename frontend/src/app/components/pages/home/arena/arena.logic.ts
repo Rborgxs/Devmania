@@ -45,10 +45,12 @@ export function rankingItems(league: MyLeagueDto, maxTop = 6, maxBottom = 3): Ra
   return items;
 }
 
+// Um banner por modo, sem repetir: o foco mostra o trecho marcante da imagem no card estreito.
 export const MODE_CARDS = [
-  { mode: 'Fit' as const, title: 'Fit', text: 'Escreva a solução do zero.', bits: '×1.0', image: '/assets/backgrounds/bg_quest_3.jpeg', color: '#6fd46f' },
-  { mode: 'Fix' as const, title: 'Fix', text: 'Ache e conserte o bug.', bits: '×1.2', image: '/assets/backgrounds/bg_quest_2.jpeg', color: '#5b8fe0' },
-  { mode: 'Style' as const, title: 'Style', text: 'Recrie o layout pedido.', bits: '×1.1', image: '/assets/backgrounds/bg_quest_1.jpeg', color: '#a77ef0' }
+  { mode: 'Fit' as const, title: 'Fit', text: 'Escreva a solução do zero.', bits: '×1.0', image: '/assets/backgrounds/bg_quest_1.jpeg', focus: '58% 60%', color: '#6fd46f' },
+  { mode: 'Fix' as const, title: 'Fix', text: 'Ache e conserte o bug.', bits: '×1.2', image: '/assets/backgrounds/bg_quest_2.jpeg', focus: '53% 40%', color: '#5b8fe0' },
+  { mode: 'Style' as const, title: 'Style', text: 'Recrie o layout pedido.', bits: '×1.1', image: '/assets/backgrounds/bg_quest_3.jpeg', focus: '64% 35%', color: '#a77ef0' }
 ];
 
-export const TOURNAMENT_IMAGE = '/assets/backgrounds/bg_desafio.jpeg';
+export const TOURNAMENT_IMAGE = '/assets/backgrounds/landscape_bg.png';
+export const TOURNAMENT_FOCUS = '10% 45%';

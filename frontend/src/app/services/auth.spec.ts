@@ -113,4 +113,24 @@ describe('AuthService', () => {
     expect(service.player()).toBeNull();
     expect(TestBed.inject(WalletService).coins()).toBe(0);
   });
+
+  it('whenPlayer shares one /me for every caller after a reload', async () => {
+    localStorage.setItem('devmania.session', JSON.stringify({ token: 't', expiresAt: new Date(Date.now() + 3_600_000).toISOString() }));
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(withInterceptors([authInterceptor])), provideHttpClientTesting(), provideRouter([{ path: 'login', children: [] }])]
+    });
+    const fresh = TestBed.inject(AuthService);
+    http = TestBed.inject(HttpTestingController);
+    const a = fresh.whenPlayer();
+    const b = fresh.whenPlayer();
+    http.expectOne('/api/v1/players/me').flush(player);
+    expect((await a)?.userName).toBe('arthur');
+    expect((await b)?.userName).toBe('arthur');
+    expect(await fresh.whenPlayer()).toBe(fresh.player());
+  });
+
+  it('whenPlayer is null without a session', async () => {
+    expect(await service.whenPlayer()).toBeNull();
+  });
 });

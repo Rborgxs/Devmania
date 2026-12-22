@@ -13,7 +13,7 @@
 
 .masmorra__left {
   display: grid;
-  grid-template-rows: minmax(0, 360fr) minmax(0, 250fr);
+  grid-template-rows: minmax(min(240px, 100%), 360fr) minmax(min(170px, 100%), 250fr);
   gap: clamp(12px, 2.4dvh, 28px);
   min-height: 0;
 }

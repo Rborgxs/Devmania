@@ -294,6 +294,35 @@ describe('Guilda', () => {
     expect(channel.calls('Rejoin').length).toBeGreaterThanOrEqual(1);
   });
 
+  it('without a guild: "Procurar guildas" and "Criar guilda" side by side, and no invites block without invites', async () => {
+    const { el } = await open(withGuild(null));
+    const grid = el.querySelector<HTMLElement>('.none__grid')!;
+    const columns = Array.from(grid.children).map(c => c.querySelector('.block__head')!.textContent!.trim());
+    expect(columns.length).toBe(2);
+    expect(columns[0]).toBe('Procurar guildas');
+    expect(columns[1]).toContain('Criar guilda');
+    expect(getComputedStyle(grid).display).toBe('grid');
+    expect(getComputedStyle(grid).gridTemplateColumns).toBe('repeat(2, minmax(0, 1fr))');
+    expect(el.querySelector('.block--invites')).toBeNull();
+  });
+
+  it('without a guild: received invites come above the two columns', async () => {
+    const fixture = TestBed.createComponent(Guilda);
+    fixture.detectChanges();
+    http.expectOne(r => r.url.endsWith('/guilds/mine')).flush(withGuild(null));
+    fixture.detectChanges();
+    http.expectOne(r => r.url.endsWith('/guilds/invites')).flush([
+      { id: 'i1', guildId: 'g1', name: 'OPV', tag: 'OPV', emblemIcon: 'shield', emblemColor: 'azul', members: 6, maxMembers: 20, fromName: 'Luna', createdAt: '2026-12-22T00:00:00Z' }
+    ]);
+    http.expectOne(r => r.url.endsWith('/guilds') && r.method === 'GET').flush([]);
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const invites = el.querySelector('.block--invites')!;
+    expect(invites.textContent).toContain('Convites recebidos · 1');
+    expect(invites.compareDocumentPosition(el.querySelector('.none__grid')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
   it('without a guild: says when the name or the tag is taken', async () => {
     vi.useFakeTimers();
     try {

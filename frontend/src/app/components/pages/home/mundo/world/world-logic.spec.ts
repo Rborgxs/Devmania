@@ -1,4 +1,4 @@
-import { assetUrl, directionOf, distanceToRect, doorLabel, nearest, nextWaypoint, props, routePoints, velocityOf, WALK_SPEED, RUN_MULTIPLIER } from './world-logic';
+import { assetUrl, cameraBounds, directionOf, distanceToRect, doorLabel, nearest, nextWaypoint, props, routePoints, velocityOf, WALK_SPEED, RUN_MULTIPLIER } from './world-logic';
 
 const none = { up: false, down: false, left: false, right: false };
 
@@ -40,5 +40,14 @@ describe('world-logic', () => {
     expect(nextWaypoint({ x: 26, y: 20 }, [{ x: 10, y: 20 }, { x: 26, y: 20 }], 1)).toBe(0);
     expect(nextWaypoint({ x: 0, y: 0 }, [{ x: 10, y: 20 }, { x: 26, y: 20 }], 1)).toBe(1);
     expect(assetUrl('../tilesets/casa/exterior.png')).toBe('/game/tilesets/casa/exterior.png');
+  });
+
+  it('centers a map smaller than the screen and lets a big map scroll', () => {
+    // Casa 320×240 numa tela 1920×1080 com zoom 3 (640×360 de mundo): limites = a tela, centrada no mapa.
+    expect(cameraBounds(320, 240, 1920, 1080, 3)).toEqual({ x: -160, y: -60, width: 640, height: 360 });
+    // Mundo grande: o mapa inteiro.
+    expect(cameraBounds(2000, 1500, 1920, 1080, 3)).toEqual({ x: 0, y: 0, width: 2000, height: 1500 });
+    // Só um eixo menor: centra nele e segue no outro.
+    expect(cameraBounds(300, 1500, 1920, 1080, 3)).toEqual({ x: -170, y: 0, width: 640, height: 1500 });
   });
 });

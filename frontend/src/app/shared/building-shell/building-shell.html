@@ -15,7 +15,7 @@
 
   <aside class="building__mentor">
     @if (speech()) {
-      <p class="building__speech" aria-live="polite">{{ speech() }}</p>
+      <p class="building__speech" aria-live="polite"><span class="building__speech-text">{{ speech() }}</span></p>
     }
     <img class="building__portrait" [src]="masterImage()" alt="">
     <div class="building__counter" aria-hidden="true"></div>

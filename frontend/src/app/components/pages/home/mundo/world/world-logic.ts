@@ -114,3 +114,20 @@ export const SCREENS: Record<string, string> = {
 
 // Telas do Angular que ainda não existem: o mapa só avisa.
 export const SOON: Record<string, string> = {};
+
+export interface Bounds {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+// Limites da câmera: num eixo em que o mapa é menor que a tela, os limites viram a própria tela centrada no mapa
+// (a câmera fica parada no meio); no outro eixo, o mapa inteiro, e a câmera segue o jogador.
+export function cameraBounds(mapWidth: number, mapHeight: number, viewWidth: number, viewHeight: number, zoom: number): Bounds {
+  const viewW = viewWidth / zoom;
+  const viewH = viewHeight / zoom;
+  const x = mapWidth < viewW ? (mapWidth - viewW) / 2 : 0;
+  const y = mapHeight < viewH ? (mapHeight - viewH) / 2 : 0;
+  return { x, y, width: Math.max(mapWidth, viewW), height: Math.max(mapHeight, viewH) };
+}

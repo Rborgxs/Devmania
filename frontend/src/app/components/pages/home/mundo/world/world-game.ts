@@ -3,7 +3,7 @@ import * as Phaser from 'phaser';
 import { AvatarAppearanceDto, ChatLine, TavernPlayerDto, WorldDirection } from '../../../../../core/api/world.models';
 import { WorldClient } from '../../../../../core/realtime/world-client';
 import { GameManifest, Sheet, animFrames, findSheet } from '../../../../../core/game/game-manifest';
-import { DOOR_REACH, IDLE_PAUSE_MS, Rect, TILE, Vector, assetUrl, directionOf, doorLabel, nearest, nextWaypoint, props, routePoints, velocityOf } from './world-logic';
+import { DOOR_REACH, cameraBounds, IDLE_PAUSE_MS, Rect, TILE, Vector, assetUrl, directionOf, doorLabel, nearest, nextWaypoint, props, routePoints, velocityOf } from './world-logic';
 
 export interface WorldBridge {
   me: { userId: string; displayName: string };
@@ -212,6 +212,7 @@ class WorldScene extends Phaser.Scene {
   private frozen = false;
   private leaving = false;
   private ready = false;
+  private mapSize = { width: 0, height: 0 };
   private world: WorldClient | null = null;
   private room: string | null = null;
   private others = new Map<string, Other>();
@@ -348,7 +349,7 @@ class WorldScene extends Phaser.Scene {
     this.hint = this.add.container(0, 0, [badge, letter]).setDepth(ABOVE_DEPTH * 2).setVisible(false);
 
     const camera = this.cameras.main;
-    camera.setBounds(0, 0, map.widthInPixels, map.heightInPixels);
+    this.mapSize = { width: map.widthInPixels, height: map.heightInPixels };
     camera.setZoom(ZOOM);
     camera.startFollow(this.player, true, 0.2, 0.2);
     camera.fadeIn(250);
@@ -512,6 +513,8 @@ class WorldScene extends Phaser.Scene {
     if (!this.ready || !this.player || width <= 0 || height <= 0) return;
     const camera = this.cameras.main;
     camera.setSize(width, height);
+    const bounds = cameraBounds(this.mapSize.width, this.mapSize.height, width, height, ZOOM);
+    camera.setBounds(bounds.x, bounds.y, bounds.width, bounds.height);
     camera.centerOn(this.player.x, this.player.y);
     camera.startFollow(this.player, true, 0.2, 0.2);
   }

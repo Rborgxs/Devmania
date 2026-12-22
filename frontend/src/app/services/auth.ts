@@ -1,6 +1,6 @@
 import { Injectable, PLATFORM_ID, computed, inject, signal } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
-import { Observable, tap } from 'rxjs';
+import { Observable, firstValueFrom, tap } from 'rxjs';
 import { AuthApi } from '../core/api/auth-api';
 import { AuthResponse, PlayerMe, RegisterRequest } from '../core/api/api.models';
 import { WalletService } from './wallet';
@@ -38,6 +38,19 @@ export class AuthService {
   refreshPlayer(): Observable<PlayerMe> {
     return this.api.me().pipe(tap(player => this.setPlayer(player)));
   }
+
+  // O player já carregado, ou um /me só, compartilhado por quem pedir (reload: a tela abre antes do perfil chegar).
+  whenPlayer(): Promise<PlayerMe | null> {
+    const current = this.player();
+    if (current) return Promise.resolve(current);
+    if (!this.isAuthenticated()) return Promise.resolve(null);
+    this.pending ??= firstValueFrom(this.refreshPlayer())
+      .catch(() => null)
+      .finally(() => (this.pending = null));
+    return this.pending;
+  }
+
+  private pending: Promise<PlayerMe | null> | null = null;
 
   setPlayer(player: PlayerMe): void {
     this.player.set(player);

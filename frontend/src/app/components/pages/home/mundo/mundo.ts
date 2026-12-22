@@ -1,4 +1,4 @@
-import { Component, DestroyRef, ElementRef, InjectionToken, PLATFORM_ID, afterNextRender, computed, effect, inject, signal, untracked, viewChild } from '@angular/core';
+import { Component, DestroyRef, ElementRef, InjectionToken, Injector, PLATFORM_ID, afterNextRender, computed, effect, inject, signal, untracked, viewChild } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { forkJoin, firstValueFrom } from 'rxjs';
@@ -65,7 +65,7 @@ interface HouseHost {
   selector: 'app-mundo',
   standalone: true,
   imports: [SkinWardrobe, Veterinario, TavernRooms, TavernChat, HouseSide, FriendsDialog, PxIcon, Biblioteca, Academia, Shopping],
-  host: { id: 'mundo', '(window:resize)': 'refit()' },
+  host: { id: 'mundo', '(window:resize)': 'refit()', '(document:keydown.escape)': 'onEscape($event)' },
   templateUrl: './mundo.html',
   styleUrl: './mundo.css'
 })
@@ -148,12 +148,18 @@ export class Mundo {
   readonly titles = PANEL_TITLES;
 
   private game: WorldGame | null = null;
+  private destroyed = false;
+  // Cada start() recebe um número; um start mais novo descarta o anterior que ainda estava carregando.
+  private startRun = 0;
   private readonly destroyRef = inject(DestroyRef);
+  private readonly injector = inject(Injector);
+  private readonly el = inject(ElementRef).nativeElement as HTMLElement;
   private noticeTimer: ReturnType<typeof setTimeout> | null = null;
   private resizeObserver: ResizeObserver | null = null;
 
   constructor() {
     this.destroyRef.onDestroy(() => {
+      this.destroyed = true;
       if (this.noticeTimer) clearTimeout(this.noticeTimer);
       this.resizeObserver?.disconnect();
       this.game?.destroy();
@@ -183,6 +189,8 @@ export class Mundo {
           this.roomPlayers.set(new Map());
           this.friendsOpen.set(false);
         }
+        // O jogo muda de coluna (ou volta à tela toda): ajusta ao tamanho novo depois do render.
+        if (this.browser) afterNextRender(() => this.refit(), { injector: this.injector });
       });
     });
     this.destroyRef.onDestroy(() => this.layout.showHud());
@@ -209,6 +217,8 @@ export class Mundo {
           if (building && (BUILDINGS as readonly string[]).includes(building)) {
             this.shopTab.set(params.get('aba') === 'animais' ? 'pets' : 'skins');
             this.building.set(building as WorldBuilding);
+          } else if (!building && this.building()) {
+            this.building.set(null);
           }
           const host = params.get('visitar');
           if (host && host !== this.visiting) {
@@ -218,7 +228,8 @@ export class Mundo {
             // "Trocar skin" no perfil: a própria casa, onde fica o guarda-roupa.
             this.visiting = null;
             void this.start({ map: 'casa', spawn: 'entrada' });
-          } else if (!this.game) {
+          } else if (this.startRun === 0) {
+            // Primeira abertura (ou F5): uma vez só; mudar só o ?predio= não recria o jogo.
             void this.start();
           }
         });
@@ -236,8 +247,7 @@ export class Mundo {
 
   onInteract(abre: string): void {
     if ((BUILDINGS as readonly string[]).includes(abre)) {
-      this.shopTab.set('skins');
-      this.building.set(abre as WorldBuilding);
+      this.openBuilding(abre as WorldBuilding, 'skins');
       return;
     }
     if (abre in SCREENS) {
@@ -275,8 +285,9 @@ export class Mundo {
   }
 
   closeFriends(): void {
+    if (!this.friendsOpen()) return;
     this.friendsOpen.set(false);
-    this.game?.resume();
+    this.backToGame();
   }
 
   // Dono da casa aberta: eu mesmo, ou o anfitrião visitado (nome e pet pelo perfil dele).
@@ -341,15 +352,41 @@ export class Mundo {
 
   // "Ir ao Shopping" no Veterinário sem pets: troca de prédio direto na aba Animais.
   openShopPets(): void {
-    this.shopTab.set('pets');
-    this.building.set('loja');
+    this.openBuilding('loja', 'pets');
+  }
+
+  // O prédio aberto fica na URL (?predio=): o F5 reabre a mesma tela.
+  private openBuilding(building: WorldBuilding, tab: ShoppingTab): void {
+    this.shopTab.set(tab);
+    this.building.set(building);
+    this.setBuildingParam(building, tab);
+  }
+
+  private setBuildingParam(building: WorldBuilding | null, tab: ShoppingTab = 'skins'): void {
+    const queryParams = { predio: building, aba: building === 'loja' && tab === 'pets' ? 'animais' : null };
+    void this.router.navigate([], { relativeTo: this.route, queryParams, queryParamsHandling: 'merge', replaceUrl: true });
   }
 
   // "Voltar ao mapa": o jogador continua em frente ao balcão.
   closeBuilding(): void {
     this.building.set(null);
+    this.setBuildingParam(null);
+    this.backToGame();
+  }
+
+  // Esc fecha só a camada de cima: Amigos, depois o painel, depois a tela do prédio.
+  onEscape(event: Event): void {
+    // Pop-ups (Amigos, nome do pet, ...) usam o PxDialog, que fecha a si mesmo com o mesmo Esc.
+    if (this.el.querySelector('app-px-dialog')) return;
+    if (this.panel()) this.closePanel();
+    else if (this.building()) this.closeBuilding();
+    else return;
+    event.preventDefault();
+  }
+
+  private backToGame(): void {
     this.game?.resume();
-    this.host().nativeElement.focus();
+    if (this.browser) this.host().nativeElement.focus();
     this.refit();
   }
 
@@ -358,26 +395,33 @@ export class Mundo {
     if (!this.browser) return;
     requestAnimationFrame(() => {
       const box = this.host().nativeElement.getBoundingClientRect();
-      this.game?.resize(Math.floor(box.width), Math.floor(box.height));
+      // Escondido (ou ainda sem layout): mantém o tamanho atual.
+      if (box.width > 0 && box.height > 0) this.game?.resize(Math.floor(box.width), Math.floor(box.height));
     });
   }
 
   closePanel(): void {
     this.panel.set(null);
-    this.game?.resume();
-    this.refit();
+    this.backToGame();
   }
 
   private async start(start: { map: string; spawn: string | null } | null = null): Promise<void> {
     this.game?.destroy();
     this.game = null;
+    const run = ++this.startRun;
+    const stale = () => this.destroyed || run !== this.startRun;
     this.loading.set(true);
+    this.error.set(null);
     try {
-      const player = this.auth.player();
+      // Depois do F5 o perfil ainda está chegando: espera por ele em vez de dar erro.
+      const player = await this.auth.whenPlayer();
+      if (stale()) return;
       if (!player) {
         this.error.set('Entre na sua conta para abrir o mapa.');
         return;
       }
+      // Mapa e posição da última visita nesta aba (F5 dentro da Taberna ou da casa volta para lá).
+      this.events.restore();
 
       const [manifest, { inventory, pets }] = await Promise.all([
         this.manifest.load(),
@@ -434,11 +478,19 @@ export class Mundo {
         presence: event => this.onPresence(event)
       };
 
-      this.game = await this.createGame(this.host().nativeElement, bridge);
+      if (stale()) return;
+      const game = await this.createGame(this.host().nativeElement, bridge);
+      // A tela saiu (ou outro start começou) enquanto o Phaser carregava: este jogo não fica.
+      if (stale()) {
+        game.destroy();
+        return;
+      }
+      this.game = game;
+      this.refit();
     } catch {
-      this.error.set('Não foi possível abrir o mapa agora. Tente de novo em instantes.');
+      if (!stale()) this.error.set('Não foi possível abrir o mapa agora. Tente de novo em instantes.');
     } finally {
-      this.loading.set(false);
+      if (run === this.startRun) this.loading.set(false);
     }
   }
 

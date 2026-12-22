@@ -89,13 +89,3 @@
   background: var(--px-parchment);
   border: 2px solid var(--px-wood-border);
 }
-
-.side__soon {
-  margin-top: auto;
-  padding: 10px 12px;
-  font-family: var(--font-ui);
-  font-size: 0.9rem;
-  color: #d8c8f0;
-  background: rgba(123, 91, 181, 0.25);
-  border: 3px solid var(--px-purple);
-}

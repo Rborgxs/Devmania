@@ -4,53 +4,51 @@
 
   @if (error(); as message) { <p class="none__error" role="alert">{{ message }}</p> }
 
-  <div class="none__grid">
-    <div class="none__col">
-      <section class="block" aria-labelledby="none-invites">
-        <h3 id="none-invites" class="block__head">Convites recebidos · {{ invites().length }}</h3>
-        <ul class="list">
-          @for (i of invites(); track i.id) {
-            <li class="card">
-              <app-guild-emblem [icon]="i.emblemIcon" [color]="i.emblemColor" [tag]="i.tag" [size]="48" />
-              <span class="card__info">
-                <span class="card__name">{{ i.name }} <span class="card__tag">[{{ i.tag }}]</span></span>
-                <span class="card__meta">{{ i.members }}/{{ i.maxMembers }} membros · convite de {{ i.fromName }}</span>
-              </span>
-              <button type="button" class="px-icon-btn card__ok" [disabled]="busy()" (click)="answer(i, true)" [attr.aria-label]="'Aceitar convite de ' + i.name">
-                <app-px-icon name="check" [size]="18" />
-              </button>
-              <button type="button" class="px-icon-btn card__no" [disabled]="busy()" (click)="answer(i, false)" [attr.aria-label]="'Recusar convite de ' + i.name">
-                <app-px-icon name="close" [size]="18" />
-              </button>
-            </li>
-          } @empty {
-            <li class="empty">Nenhum convite por enquanto.</li>
-          }
-        </ul>
-      </section>
+  @if (invites().length > 0) {
+    <section class="block block--invites" aria-labelledby="none-invites">
+      <h3 id="none-invites" class="block__head">Convites recebidos · {{ invites().length }}</h3>
+      <ul class="list">
+        @for (i of invites(); track i.id) {
+          <li class="card">
+            <app-guild-emblem [icon]="i.emblemIcon" [color]="i.emblemColor" [tag]="i.tag" [size]="48" />
+            <span class="card__info">
+              <span class="card__name">{{ i.name }} <span class="card__tag">[{{ i.tag }}]</span></span>
+              <span class="card__meta">{{ i.members }}/{{ i.maxMembers }} membros · convite de {{ i.fromName }}</span>
+            </span>
+            <button type="button" class="px-icon-btn card__ok" [disabled]="busy()" (click)="answer(i, true)" [attr.aria-label]="'Aceitar convite de ' + i.name">
+              <app-px-icon name="check" [size]="18" />
+            </button>
+            <button type="button" class="px-icon-btn card__no" [disabled]="busy()" (click)="answer(i, false)" [attr.aria-label]="'Recusar convite de ' + i.name">
+              <app-px-icon name="close" [size]="18" />
+            </button>
+          </li>
+        }
+      </ul>
+    </section>
+  }
 
-      <section class="block" aria-labelledby="none-search">
-        <h3 id="none-search" class="block__head">Procurar guildas</h3>
-        <form class="search" (submit)="$event.preventDefault(); search()">
-          <label class="sr" for="guild-search">Buscar pelo nome ou tag</label>
-          <input id="guild-search" class="input" type="search" placeholder="Nome ou tag" [value]="query()" (input)="query.set($any($event.target).value)">
-          <button type="submit" class="px-btn"><app-px-icon name="search" [size]="16" /> Buscar</button>
-        </form>
-        <ul class="list">
-          @for (r of results(); track r.id) {
-            <li class="card">
-              <app-guild-emblem [icon]="r.emblemIcon" [color]="r.emblemColor" [tag]="r.tag" [size]="48" />
-              <span class="card__info">
-                <span class="card__name">{{ r.name }} <span class="card__tag">[{{ r.tag }}]</span></span>
-                <span class="card__meta">{{ r.members }}/{{ r.maxMembers }} membros · liga média {{ r.averageLeague ?? '—' }}</span>
-              </span>
-            </li>
-          } @empty {
-            <li class="empty">Nenhuma guilda encontrada.</li>
-          }
-        </ul>
-      </section>
-    </div>
+  <div class="none__grid">
+    <section class="block block--search" aria-labelledby="none-search">
+      <h3 id="none-search" class="block__head">Procurar guildas</h3>
+      <form class="search" (submit)="$event.preventDefault(); search()">
+        <label class="sr" for="guild-search">Buscar pelo nome ou tag</label>
+        <input id="guild-search" class="input" type="search" placeholder="Nome ou tag" [value]="query()" (input)="query.set($any($event.target).value)">
+        <button type="submit" class="px-btn"><app-px-icon name="search" [size]="16" /> Buscar</button>
+      </form>
+      <ul class="list">
+        @for (r of results(); track r.id) {
+          <li class="card">
+            <app-guild-emblem [icon]="r.emblemIcon" [color]="r.emblemColor" [tag]="r.tag" [size]="48" />
+            <span class="card__info">
+              <span class="card__name">{{ r.name }} <span class="card__tag">[{{ r.tag }}]</span></span>
+              <span class="card__meta">{{ r.members }}/{{ r.maxMembers }} membros · liga média {{ r.averageLeague ?? '—' }}</span>
+            </span>
+          </li>
+        } @empty {
+          <li class="empty">Nenhuma guilda encontrada.</li>
+        }
+      </ul>
+    </section>
 
     <section class="block block--create" aria-labelledby="none-create">
       <h3 id="none-create" class="block__head">Criar guilda · {{ creationCost() }} de ouro</h3>

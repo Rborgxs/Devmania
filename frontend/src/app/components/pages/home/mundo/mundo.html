@@ -37,11 +37,7 @@
   }
   @if (prompt(); as text) {
     <p class="mundo__prompt" role="status"><kbd>E</kbd>{{ promptLabel(text) }}</p>
-  }
-
-  @if (sideMode()) {
-    <p class="mundo__help mundo__help--tavern">Ande com <strong>WASD</strong> · {{ houseMode() ? 'E para interagir' : 'converse pelo chat ao lado' }}</p>
-  }
+  }
   </div>
 
   @if (tavernMode()) {

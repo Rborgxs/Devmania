@@ -30,6 +30,7 @@ export class BuildingShell implements OnInit, AfterViewInit, OnDestroy {
   private readonly auth = inject(AuthService);
   private readonly layout = inject(LayoutService);
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
+  private readonly el = inject(ElementRef).nativeElement as HTMLElement;
   readonly wallet = inject(WalletService);
   readonly fmt = thousands;
 
@@ -53,6 +54,8 @@ export class BuildingShell implements OnInit, AfterViewInit, OnDestroy {
   onEscape(event: Event): void {
     // Um diálogo aberto por cima (o inbox, por exemplo) trata o próprio Esc.
     if ((event.target as Element | null)?.closest?.('[role="dialog"]')) return;
+    // No mapa, o Mundo fecha a camada de cima (uma por Esc).
+    if (this.el.closest('#mundo')) return;
     event.preventDefault();
     this.back.emit();
   }

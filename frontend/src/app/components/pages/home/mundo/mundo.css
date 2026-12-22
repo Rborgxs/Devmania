@@ -14,6 +14,7 @@
 .mundo__stage {
   position: absolute;
   inset: 0;
+  overflow: hidden;
 }
 
 .mundo__game {
@@ -35,14 +36,19 @@
   background: repeating-linear-gradient(90deg, #2a1d14 0 120px, #241810 120px 124px);
 }
 
-.mundo--taberna .mundo__rooms { grid-column: 1; grid-row: 1 / -1; min-height: 0; }
-.mundo--taberna .mundo__chat { grid-column: 3; grid-row: 1 / -1; min-height: 0; margin-top: 76px; }
+.mundo--taberna .mundo__rooms { position: relative; z-index: 2; grid-column: 1; grid-row: 1 / -1; min-width: 0; min-height: 0; }
+.mundo--taberna .mundo__chat { position: relative; z-index: 2; grid-column: 3; grid-row: 1 / -1; min-width: 0; min-height: 0; margin-top: 76px; }
 
+/* O canvas fica só na coluna do meio: o contêiner tem o tamanho da coluna e corta o que passar. */
 .mundo--taberna .mundo__stage {
   position: relative;
+  z-index: 1;
   grid-column: 2;
   grid-row: 2;
+  min-width: 0;
   min-height: 0;
+  overflow: hidden;
+  contain: strict;
   border: 4px solid var(--px-wood-border);
   border-top: 0;
   box-shadow: 0 6px 0 var(--px-shadow);
@@ -83,19 +89,8 @@
 .mundo__table-name { flex: 1; margin: 0; font-family: var(--font-ui); font-size: clamp(1.4rem, 3dvh, 1.9rem); font-weight: normal; color: var(--px-parchment); }
 .mundo__table-count { font-family: var(--font-num); font-size: 1.6rem; color: #6fd46f; }
 
-.mundo__help--tavern {
-  bottom: 14px;
-  left: 14px;
-  padding: 8px 16px;
-  font-size: 1rem;
-  color: var(--px-text);
-  background: rgba(13, 9, 7, 0.75);
-  border: 3px solid var(--px-wood-border);
-}
-
 .mundo__overlay,
-.mundo__notice,
-.mundo__help {
+.mundo__notice {
   position: absolute;
   font-family: var(--fonte-std);
   color: var(--color-yellow-secundary);
@@ -121,17 +116,6 @@
   padding: 0.5rem 1rem;
   background: var(--color-brown-primary);
   border: 1px solid var(--color-yellow-primary);
-}
-
-.mundo__help {
-  bottom: 44px;
-  left: 18px;
-  margin: 0;
-  padding: 4px 10px;
-  font-family: var(--font-ui);
-  font-size: 0.85rem;
-  color: rgba(241, 227, 192, 0.75);
-  background: rgba(13, 9, 7, 0.45);
 }
 
 /* Aviso de interação: pergaminho centralizado acima da HUD. */
@@ -223,3 +207,8 @@
 }
 
 .mundo__table-icon--house { color: #eef2ff; background: var(--px-blue); }
+
+/* Telas estreitas: as colunas de salas e de chat encolhem antes de encostar no jogo. */
+@media (max-width: 1100px) {
+  .mundo--taberna { grid-template-columns: 190px minmax(0, 1fr) 270px; gap: 0 12px; padding-inline: 12px; }
+}

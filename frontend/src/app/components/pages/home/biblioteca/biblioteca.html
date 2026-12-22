@@ -9,53 +9,57 @@
           <span class="progress__bar"><span class="progress__fill" [style.width.%]="percent(t)"></span></span>
           <span class="progress__count">{{ doneCount(t) }}/{{ t.modules.length }}</span>
         </div>
-        <ol class="roadmap">
+        <div class="roadmap" role="list" aria-label="Módulos da trilha">
+          <svg class="roadmap__svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+            <path class="roadmap__path" [attr.d]="path()" />
+            <path class="roadmap__path roadmap__path--lit" [attr.d]="litPath()" />
+          </svg>
           @for (m of t.modules; track $index; let i = $index) {
-            <li>
-              <button type="button" class="step" [attr.data-status]="status(i)" [class.step--selected]="i === selected()"
-                [attr.aria-current]="i === selected() ? 'step' : null" (click)="selected.set(i)">
-                <span class="step__num">{{ i + 1 }}</span>
-                <span class="step__title">{{ m.title }}</span>
-                <span class="step__mark" [attr.aria-label]="status(i) === 'done' ? 'concluído' : status(i) === 'current' ? 'estudando' : 'a fazer'">
-                  {{ status(i) === 'done' ? '✓' : status(i) === 'current' ? '•' : '○' }}
-                </span>
+            <div class="milestone" role="listitem" [attr.data-status]="status(i)" [class.milestone--selected]="i === selected()"
+              [style.left.%]="points()[i].x" [style.top.%]="points()[i].y">
+              @if (status(i) === 'current' && skin()) {
+                <span class="milestone__hero"><app-sheet-preview [sheetId]="skin()" [height]="40" label="Você está aqui" /></span>
+              }
+              <button type="button" class="milestone__btn" [attr.aria-current]="i === selected() ? 'step' : null"
+                [attr.aria-label]="'Módulo ' + (i + 1) + ': ' + m.title + ' (' + statusLabel(i) + ')'" (click)="selected.set(i)">
+                <span class="milestone__dot">{{ status(i) === 'done' ? '✓' : i + 1 }}</span>
+                <span class="milestone__title">{{ m.title }}</span>
               </button>
-            </li>
+            </div>
           }
-        </ol>
+        </div>
       </section>
 
       <section class="page page--right" aria-labelledby="module-title">
         @if (module(); as m) {
-          <p class="kicker">Módulo {{ selected() + 1 }} · {{ progress.isDone(t.id, selected()) ? '✓ concluído' : '• estudando' }}</p>
+          <p class="kicker">Módulo {{ selected() + 1 }} · {{ status(selected()) === 'done' ? '✓ concluído' : seenCount() + ' de ' + totalCount() + ' vistos' }}</p>
           <h2 id="module-title" class="title">{{ m.title }}</h2>
           <p class="summary">{{ m.summary }}</p>
-          @for (section of sections(); track section.title) {
-            <h3 class="section">{{ section.title }}</h3>
-            <ul class="links">
-              @for (link of section.links; track link.url + link.label) {
-                <li>
-                  @if (isInternal(link)) {
-                    <a class="link" [routerLink]="link.url">
-                      <span class="tag" [attr.data-tag]="link.tag">{{ link.tag }}</span>
-                      <span class="link__label">{{ link.label }}</span>
-                      <app-px-icon name="chevron-right" [size]="18" />
-                    </a>
-                  } @else {
-                    <a class="link" [href]="link.url" target="_blank" rel="noopener">
-                      <span class="tag" [attr.data-tag]="link.tag">{{ link.tag }}</span>
-                      <span class="link__label">{{ link.label }}</span>
-                      <span class="link__external" aria-label="abre em nova aba">↗</span>
-                    </a>
-                  }
-                </li>
-              }
-            </ul>
-          }
-          <button type="button" class="px-btn done-btn" [class.px-btn--green]="!progress.isDone(t.id, selected())"
-            [attr.aria-pressed]="progress.isDone(t.id, selected())" (click)="toggleDone()">
-            {{ progress.isDone(t.id, selected()) ? 'Concluído ✓ (desfazer)' : 'Marcar como concluído' }}
-          </button>
+          <div class="module-items">
+            @for (section of sections(); track section.title) {
+              <h3 class="section">{{ section.title }}</h3>
+              <ul class="links">
+                @for (item of section.items; track item.key) {
+                  <li class="card" [class.card--seen]="isSeen(item)" [attr.data-kind]="item.link.kind">
+                    <label class="card__check">
+                      <input type="checkbox" [checked]="isSeen(item)" (change)="toggleSeen(item)"
+                        [attr.aria-label]="(isSeen(item) ? 'Desmarcar ' : 'Marcar como visto: ') + item.link.title" />
+                      <span class="card__box" aria-hidden="true">{{ isSeen(item) ? '✓' : '' }}</span>
+                    </label>
+                    @if (item.internal) {
+                      <a class="card__link" [routerLink]="item.url" (click)="opened(item)">
+                        <ng-container *ngTemplateOutlet="preview; context: { $implicit: item }" />
+                      </a>
+                    } @else {
+                      <a class="card__link" [href]="item.url" target="_blank" rel="noopener" (click)="opened(item)" (auxclick)="opened(item)">
+                        <ng-container *ngTemplateOutlet="preview; context: { $implicit: item }" />
+                      </a>
+                    }
+                  </li>
+                }
+              </ul>
+            }
+          </div>
         }
       </section>
     } @else {
@@ -102,4 +106,28 @@
       </button>
     </footer>
   </article>
+</ng-template>
+
+<ng-template #preview let-item>
+  @if (item.link.kind === 'video') {
+    <img class="card__thumb" [src]="item.thumb" alt="" loading="lazy" width="96" height="54" />
+    <span class="card__body">
+      <span class="card__title">{{ item.link.title }}</span>
+      <span class="card__meta"><span class="tag" data-tag="YOUTUBE">YOUTUBE</span> {{ item.link.channel }}</span>
+    </span>
+  } @else {
+    <span class="card__icon">
+      @if (iconBroken(item.favicon)) {
+        <app-px-icon [name]="item.internal ? 'terminal' : 'doc'" [size]="20" />
+      } @else {
+        <img [src]="item.favicon" alt="" width="20" height="20" loading="lazy" (error)="iconFailed(item.favicon)" />
+      }
+    </span>
+    <span class="card__body">
+      <span class="card__title">{{ item.link.title }}</span>
+      <span class="card__meta"><span class="tag" [attr.data-tag]="item.link.tag">{{ item.link.tag }}</span> {{ item.domain }}</span>
+      <span class="card__desc">{{ item.link.description }}</span>
+    </span>
+  }
+  <span class="card__external" [attr.aria-label]="item.internal ? null : 'abre em nova aba'">{{ item.internal ? '▸' : '↗' }}</span>
 </ng-template>

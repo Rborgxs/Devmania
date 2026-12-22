@@ -50,8 +50,6 @@ export class MainLayout implements OnInit {
 
   ngOnInit(): void {
     // Sessão salva: busca saldo, ofensiva e inbox atualizados.
-    if (this.auth.isAuthenticated() && this.auth.player() === null) {
-      this.auth.refreshPlayer().subscribe({ error: () => undefined });
-    }
+    if (this.auth.isAuthenticated() && this.auth.player() === null) void this.auth.whenPlayer();
   }
 }

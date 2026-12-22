@@ -342,3 +342,6 @@ html.prefs-reduce-motion #duel :is(.px-btn, .duel-dialog__btn, .skip__btn, .duel
 @media (prefers-reduced-motion: reduce) {
   #duel :is(.px-btn, .duel-dialog__btn, .skip__btn, .duel-chat__send, .duel-chat__icon-btn, .duel-chat__emoji, .action, .duel__notice):is(:hover, :active) { transform: none; }
 }
+
+/* Canvas do Phaser no Mapa: nunca maior que o contêiner (o Phaser cria o canvas fora do template). */
+#mundo .mundo__game canvas { display: block; max-width: 100%; max-height: 100%; }
