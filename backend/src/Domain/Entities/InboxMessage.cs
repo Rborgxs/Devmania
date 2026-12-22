@@ -17,8 +17,17 @@ public class InboxMessage
     public string Title { get; private set; } = string.Empty;
     public string Body { get; private set; } = string.Empty;
 
-    // Convite de amigo: o id da amizade.
+    // FriendInvite: id da amizade. HouseInvite: id do anfitrião. GuildInvite: id do convite. Os demais: nulo.
     public Guid? RefId { get; private set; }
+
+    // Recompensa da guilda (ouro) e prêmio do torneio (joias).
+    public int? Amount { get; private set; }
+    public Currency? Currency { get; private set; }
+
+    public WeeklyOutcome? WeekOutcome { get; private set; }
+
+    // PetCare: o item do pet.
+    public int? ItemId { get; private set; }
 
     public DateTime CreatedAt { get; private set; }
     public DateTime? ReadAt { get; private set; }
@@ -40,6 +49,25 @@ public class InboxMessage
             RefId = refId,
             CreatedAt = nowUtc
         };
+    }
+
+    public InboxMessage WithReward(int amount, Currency currency)
+    {
+        Amount = amount;
+        Currency = currency;
+        return this;
+    }
+
+    public InboxMessage WithOutcome(WeeklyOutcome outcome)
+    {
+        WeekOutcome = outcome;
+        return this;
+    }
+
+    public InboxMessage WithItem(int itemId)
+    {
+        ItemId = itemId;
+        return this;
     }
 
     public void MarkRead(DateTime nowUtc) => ReadAt ??= nowUtc;

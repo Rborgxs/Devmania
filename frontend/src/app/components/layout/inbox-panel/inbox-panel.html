@@ -1,109 +1,116 @@
 @if (social.open()) {
-  <div class="inbox__overlay" (click)="social.close()">
-    <section class="inbox" role="dialog" aria-label="Inbox" (click)="$event.stopPropagation()">
-      <header class="inbox__header">
-        <nav class="inbox__tabs">
-          <button type="button" class="inbox__tab" [class.inbox__tab--active]="social.tab() === 'mensagens'" (click)="social.tab.set('mensagens')">
-            Mensagens
-            @if (social.unread() > 0) {
-              <span class="inbox__badge">{{ social.unread() }}</span>
-            }
-          </button>
-          <button type="button" class="inbox__tab" [class.inbox__tab--active]="social.tab() === 'amigos'" (click)="social.tab.set('amigos')">
-            Amigos
-            @if (social.friends().incoming.length > 0) {
-              <span class="inbox__badge">{{ social.friends().incoming.length }}</span>
-            }
-          </button>
-        </nav>
-        <button type="button" class="inbox__close" (click)="social.close()" aria-label="Fechar">✕</button>
-      </header>
-
-      @if (social.error(); as error) {
-        <p class="form-feedback form-feedback--error" role="alert">{{ error }}</p>
+  <div class="inbox__overlay" data-testid="inbox-overlay" (click)="social.close()"></div>
+  <section class="inbox" role="dialog" aria-label="Inbox">
+    <header class="inbox__top">
+      <h2 #title class="inbox__title" tabindex="-1">Inbox</h2>
+      @if (social.unread() > 0) {
+        <span class="inbox__new">{{ social.unread() }} {{ social.unread() === 1 ? 'nova' : 'novas' }}</span>
+        <button type="button" class="inbox__read-all" (click)="social.markAllRead()">Marcar todas como lidas</button>
       }
+      <button type="button" class="inbox__close" (click)="social.close()" aria-label="Fechar">
+        <app-px-icon name="close" [size]="18" />
+      </button>
+    </header>
 
-      @if (social.tab() === 'mensagens') {
-        <div class="inbox__body">
-          @if (social.unread() > 0) {
-            <button type="button" class="inbox__link" (click)="social.markAllRead()">Marcar todas como lidas</button>
-          }
-          @if (guildError(); as message) {
-            <p class="inbox__empty" role="alert">{{ message }}</p>
-          }
+    <nav class="inbox__filters" aria-label="Filtrar mensagens">
+      @for (f of filters; track f.key) {
+        <button type="button" class="inbox__filter" [class.inbox__filter--active]="social.filter() === f.key"
+          [attr.aria-pressed]="social.filter() === f.key" (click)="social.filter.set(f.key)">
+          {{ f.label }}
+          @if (f.key === 'convites' && pendingCount() > 0) { {{ pendingCount() }} }
+        </button>
+      }
+    </nav>
 
-          @for (message of social.messages(); track message.id) {
-            <article class="message" [class.message--unread]="!message.read" (click)="social.markRead(message)">
-              <span class="message__icon" aria-hidden="true">{{ icon(message.kind) }}</span>
-              <div class="message__content">
-                <h3 class="message__title">{{ message.title }}</h3>
-                <p class="message__body">{{ message.body }}</p>
-                <time class="message__date">{{ message.createdAt | date: 'dd/MM HH:mm' }}</time>
+    @if (social.error(); as error) {
+      <p class="inbox__error" role="alert">{{ error }}</p>
+    }
 
-                @if (message.kind === 'HouseInvite' && message.refId) {
-                  <div class="message__actions">
-                    <button type="button" class="inbox__button" (click)="visit(message); $event.stopPropagation()">Visitar</button>
-                  </div>
+    <div class="inbox__list">
+      @for (group of groups(); track group.key) {
+        <h3 class="inbox__group">{{ group.label }}</h3>
+        @for (message of group.messages; track message.id) {
+          <article class="msg" [class.msg--unread]="!message.read" [attr.data-kind]="message.kind" (click)="read(message)">
+            <span class="msg__icon" [attr.data-tone]="tone(message)" aria-hidden="true">
+              @switch (look(message.kind).kind) {
+                @case ('master') { <img class="msg__portrait" [src]="masterImage()" alt=""> }
+                @case ('pet') {
+                  @if (message.petAsset) { <app-sheet-preview [sheetId]="message.petAsset" [height]="40" /> }
+                  @else { <app-px-icon name="heart" [size]="24" /> }
                 }
-                @if (pendingGuildInvite(message)) {
-                  <div class="message__actions">
-                    <button type="button" class="inbox__button" (click)="answerGuild(message, true); $event.stopPropagation()">Aceitar</button>
-                    <button type="button" class="inbox__button inbox__button--ghost" (click)="answerGuild(message, false); $event.stopPropagation()">Recusar</button>
-                  </div>
+                @default {
+                  <app-px-icon [name]="message.kind === 'WeekResult' ? weekIcon(message) : look(message.kind).icon" [size]="24" />
                 }
-                @if (pendingInvite(message)) {
-                  <div class="message__actions">
-                    <button type="button" class="inbox__button" (click)="social.accept(message.refId!); $event.stopPropagation()">Aceitar</button>
-                    <button type="button" class="inbox__button inbox__button--ghost" (click)="social.decline(message.refId!); $event.stopPropagation()">Recusar</button>
-                  </div>
-                }
+              }
+            </span>
+
+            <div class="msg__content">
+              <div class="msg__head">
+                <h4 class="msg__title">
+                  {{ message.title }}
+                  @if (message.amount) {
+                    <span class="msg__amount" [class.msg__amount--gem]="message.currency === 'Jewel'">
+                      <app-px-icon [name]="message.currency === 'Jewel' ? 'gem' : 'coin'" [size]="16" />+{{ message.amount }}
+                    </span>
+                  }
+                </h4>
+                <time class="msg__time" [attr.datetime]="message.createdAt">{{ time(message) }}</time>
+                @if (!message.read) { <span class="msg__dot" aria-label="Não lida"></span> }
               </div>
-            </article>
-          } @empty {
-            <p class="inbox__empty">{{ social.loading() ? 'Abrindo o inbox...' : 'Nenhuma mensagem por aqui.' }}</p>
-          }
-        </div>
-      } @else {
-        <div class="inbox__body">
-          <form class="inbox__invite" (ngSubmit)="invite()">
-            <input class="inbox__input" name="userName" placeholder="Nome de usuário" autocomplete="off"
-              [ngModel]="userName()" (ngModelChange)="userName.set($event)">
-            <button type="submit" class="inbox__button" [disabled]="!userName().trim()">Convidar</button>
-          </form>
+              <p class="msg__body">{{ message.body }}</p>
 
-          @if (social.friends().incoming.length > 0) {
-            <h3 class="inbox__section">Convites recebidos</h3>
-            @for (friend of social.friends().incoming; track friend.friendshipId) {
-              <div class="friend">
-                <span class="friend__name">{{ friend.displayName }}</span>
-                <button type="button" class="inbox__button" (click)="social.accept(friend.friendshipId)">Aceitar</button>
-                <button type="button" class="inbox__button inbox__button--ghost" (click)="social.decline(friend.friendshipId)">Recusar</button>
-              </div>
-            }
-          }
-
-          <h3 class="inbox__section">Amigos</h3>
-          @for (friend of social.friends().friends; track friend.friendshipId) {
-            <div class="friend">
-              <span class="friend__name">{{ friend.displayName }}</span>
-              @if (friend.where) { <span class="friend__where">{{ friend.where }}</span> }
-              <button type="button" class="inbox__button inbox__button--ghost" (click)="social.remove(friend.friendshipId)">Desfazer</button>
+              @switch (message.kind) {
+                @case ('HouseInvite') {
+                  @if (message.refId && pending(message)) {
+                    <div class="msg__actions">
+                      <button type="button" class="px-btn px-btn--blue msg__btn" (click)="visit(message); $event.stopPropagation()">Visitar</button>
+                      <button type="button" class="px-btn msg__btn" (click)="read(message); $event.stopPropagation()">Agora não</button>
+                    </div>
+                  }
+                }
+                @case ('FriendInvite') {
+                  @if (message.refId) {
+                    @switch (friendState(message)) {
+                      @case ('pending') {
+                        <div class="msg__actions">
+                          <button type="button" class="px-btn px-btn--green msg__btn" (click)="social.answerFriend(message, true); $event.stopPropagation()">Aceitar</button>
+                          <button type="button" class="px-btn msg__btn" (click)="social.answerFriend(message, false); $event.stopPropagation()">Recusar</button>
+                        </div>
+                      }
+                      @case ('accepted') { <p class="msg__done">Agora vocês são amigos</p> }
+                      @default { <p class="msg__done">Convite recusado</p> }
+                    }
+                  }
+                }
+                @case ('GuildInvite') {
+                  @if (pending(message)) {
+                    <div class="msg__actions">
+                      <button type="button" class="px-btn px-btn--green msg__btn" (click)="social.answerGuild(message, true); $event.stopPropagation()">Aceitar</button>
+                      <button type="button" class="px-btn msg__btn" (click)="social.answerGuild(message, false); $event.stopPropagation()">Recusar</button>
+                    </div>
+                  }
+                }
+                @case ('PetCare') {
+                  <div class="msg__actions">
+                    <button type="button" class="px-btn px-btn--blue msg__btn" (click)="goToVet(message); $event.stopPropagation()">Ir ao Veterinário</button>
+                  </div>
+                }
+              }
             </div>
-          } @empty {
-            <p class="inbox__empty">Convide alguém pelo nome de usuário.</p>
-          }
-
-          @if (social.friends().outgoing.length > 0) {
-            <h3 class="inbox__section">Convites enviados</h3>
-            @for (friend of social.friends().outgoing; track friend.friendshipId) {
-              <div class="friend">
-                <span class="friend__name">{{ friend.displayName }}</span>
-                <button type="button" class="inbox__button inbox__button--ghost" (click)="social.remove(friend.friendshipId)">Cancelar</button>
-              </div>
-            }
-          }
-        </div>
+          </article>
+        }
+      } @empty {
+        @if (social.loading()) {
+          <p class="inbox__empty-text">Abrindo o inbox...</p>
+        } @else {
+          <div class="inbox__empty">
+            <img class="inbox__empty-portrait" [src]="masterImage()" [alt]="masterName()">
+            <p class="inbox__empty-text">Nada por aqui. Vá treinar!</p>
+          </div>
+        }
       }
-    </section>
-  </div>
+    </div>
+
+    <footer class="inbox__footer">Mostrando as 50 mensagens mais recentes</footer>
+  </section>
 }

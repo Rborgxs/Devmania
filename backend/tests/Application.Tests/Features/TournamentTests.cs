@@ -274,7 +274,11 @@ public class TournamentTests
         var entries = bed.Ledger.Entries.Where(e => e.Reason == LedgerReason.TournamentPrize).ToList();
         Assert.Equal(4, entries.Count);
         Assert.All(entries, e => Assert.Equal((Currency.Jewel, "Tournament", Current.Id.ToString()), (e.Currency, e.RefType, e.RefId)));
-        Assert.Equal(4, bed.Social.Messages.Count(m => m.Kind == InboxKind.TournamentPrize));
+        var prizes = bed.Social.Messages.Where(m => m.Kind == InboxKind.TournamentPrize).ToList();
+        Assert.Equal(4, prizes.Count);
+        Assert.All(prizes, m => Assert.Equal(Currency.Jewel, m.Currency));
+        Assert.Equal(50, prizes.Single(m => m.UserId == p[1]).Amount);
+        Assert.Equal(25, prizes.Single(m => m.UserId == p[0]).Amount);
 
         var board = await service.GetBoardAsync(p[1], ct);
         Assert.Equal([1, 2, 3, 3], board.Live!.Prizes.Select(x => x.Place));

@@ -25,6 +25,8 @@ export interface WorldBridge {
   chat(line: ChatLine): void;
   // Quem está na sala: a lista ao entrar e cada entrada ou saída (chat e contagem da Taberna).
   presence?(event: PresenceEvent): void;
+  // Uma tela do Angular cobre o jogo (prédio aberto pelo inbox): o jogador não anda nem interage.
+  blocked?(): boolean;
 }
 
 export interface PresencePlayer {
@@ -444,7 +446,7 @@ class WorldScene extends Phaser.Scene {
     this.syncOthers(deltaMs);
 
     const k = this.keys;
-    const velocity = this.frozen || this.leaving
+    const velocity = this.frozen || this.leaving || this.bridge.blocked?.()
       ? { x: 0, y: 0 }
       : velocityOf({ up: k.up.isDown || k.w.isDown, down: k.down.isDown || k.s.isDown, left: k.left.isDown || k.a.isDown, right: k.right.isDown || k.d.isDown }, k.shift.isDown);
     this.player.setVelocity(velocity.x, velocity.y);
@@ -463,7 +465,7 @@ class WorldScene extends Phaser.Scene {
       this.bridge.savePosition(this.mapId, feet);
     }
 
-    const target = this.frozen || this.leaving ? null : nearest(feet, this.interactions);
+    const target = this.frozen || this.leaving || this.bridge.blocked?.() ? null : nearest(feet, this.interactions);
     if (target !== this.focused) {
       this.focused = target;
       this.hint.setVisible(!!target);

@@ -237,7 +237,7 @@ Motivos do livro-razão: `SignupBonus`, `QuestReward`, `HintPurchase`, `DuelRewa
 | Torneio cancelado | Menos de 4 inscritos no fechamento das inscrições |
 | Prêmio do torneio | Joias pagas ao fim do torneio |
 
-O inbox mostra as 50 mais recentes. **Amigos**: convite pelo nome de usuário; um vínculo por par, em qualquer sentido (índice único em `UserLow`, `UserHigh`); não se convida a si mesmo.
+O inbox mostra as 50 mais recentes, agrupadas em hoje, esta semana e antes, com filtros Convites (amizade, visita, guilda), Recompensas (guilda e torneio, com o valor em `Amount` e `Currency`) e Avisos. O resultado da semana guarda o `WeekOutcome`, e o aviso do pet guarda o `ItemId`, para o painel mostrar o desenho dele. **Amigos**: convite pelo nome de usuário; um vínculo por par, em qualquer sentido (índice único em `UserLow`, `UserHigh`); não se convida a si mesmo.
 
 - **Preferências de aviso** (`PlayerSettings`, tudo ligado por padrão): conselhos do mestre, convites (amizade, visita, guilda), eventos e torneios, pet com fome. Desligado, o aviso não é criado (`NotificationGate`), mas a pendência continua (o convite segue em Amigos e na Guilda). Boas-vindas, resultado da semana e recompensa da guilda sempre chegam.
 - **Excluir conta**: anonimiza em uma transação (nome de exibição "Jogador excluído", sem bio; login, e-mail e senha trocados; entrada travada), desfaz as amizades, tira da guilda e encerra as sessões. Partidas e livro-razão ficam para não quebrar o histórico dos outros. Recusa durante uma partida e para o líder de uma guilda com outros membros.

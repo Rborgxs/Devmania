@@ -3,9 +3,11 @@ using DevMania.Domain.Enums;
 
 namespace DevMania.Application.Dtos;
 
-public sealed record InboxMessageDto(Guid Id, InboxKind Kind, string Title, string Body, Guid? RefId, DateTime CreatedAt, bool Read)
+public sealed record InboxMessageDto(Guid Id, InboxKind Kind, string Title, string Body, Guid? RefId, DateTime CreatedAt, bool Read,
+    int? Amount, Currency? Currency, WeeklyOutcome? WeekOutcome, string? PetAsset)
 {
-    public static InboxMessageDto From(InboxMessage m) => new(m.Id, m.Kind, m.Title, m.Body, m.RefId, m.CreatedAt, m.ReadAt is not null);
+    public static InboxMessageDto From(InboxMessage m, string? petAsset = null) => new(m.Id, m.Kind, m.Title, m.Body, m.RefId, m.CreatedAt,
+        m.ReadAt is not null, m.Amount, m.Currency, m.WeekOutcome, petAsset);
 }
 
 public sealed record InboxDto(IReadOnlyList<InboxMessageDto> Messages, int Unread);

@@ -12,7 +12,30 @@ export interface InboxMessageDto {
   refId: string | null;
   createdAt: string;
   read: boolean;
+  // Recompensa da guilda (ouro) e prêmio do torneio (joias).
+  amount?: number | null;
+  currency?: 'Gold' | 'Jewel' | null;
+  weekOutcome?: WeekOutcome | null;
+  // PetCare: id do pet no manifest do jogo.
+  petAsset?: string | null;
 }
+
+export type WeekOutcome = 'NotRanked' | 'Promoted' | 'Stays' | 'Relegated';
+
+export type InboxFilter = 'todas' | 'convites' | 'recompensas' | 'avisos';
+
+export const KIND_FILTER: Record<InboxKind, Exclude<InboxFilter, 'todas'>> = {
+  FriendInvite: 'convites',
+  HouseInvite: 'convites',
+  GuildInvite: 'convites',
+  GuildReward: 'recompensas',
+  TournamentPrize: 'recompensas',
+  Welcome: 'avisos',
+  WeekResult: 'avisos',
+  PetCare: 'avisos',
+  MentorReminder: 'avisos',
+  TournamentCancelled: 'avisos'
+};
 
 export interface InboxDto {
   messages: InboxMessageDto[];

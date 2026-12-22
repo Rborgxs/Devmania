@@ -38,13 +38,14 @@ describe('SocialService', () => {
     expect(social.unread()).toBe(2);
   });
 
-  it('opens on the chosen tab and loads inbox and friends', () => {
-    social.show('amigos');
+  it('opens on all messages and loads inbox and friends', () => {
+    social.filter.set('avisos');
+    social.show();
     http.expectOne('/api/v1/inbox').flush(inbox(1));
     http.expectOne('/api/v1/friends').flush({ friends: [], incoming: [invite], outgoing: [] } satisfies FriendsDto);
 
     expect(social.open()).toBe(true);
-    expect(social.tab()).toBe('amigos');
+    expect(social.filter()).toBe('todas');
     expect(social.unread()).toBe(1);
     expect(social.friends().incoming.length).toBe(1);
   });
@@ -57,6 +58,16 @@ describe('SocialService', () => {
     http.expectOne('/api/v1/inbox').flush(inbox(0));
 
     expect(social.friends().friends[0].displayName).toBe('Lancelot');
+    expect(social.unread()).toBe(0);
+  });
+
+  it('answering a friend invite from the inbox marks the message as read', () => {
+    social.answerFriend(inbox(1).messages[0], true);
+    http.expectOne('/api/v1/friends/f1/accept').flush({ friends: [{ ...invite, status: 'Accepted' }], incoming: [], outgoing: [] } satisfies FriendsDto);
+    const read = http.expectOne('/api/v1/inbox/m1/read');
+    expect(read.request.method).toBe('POST');
+    read.flush(inbox(0));
+
     expect(social.unread()).toBe(0);
   });
 

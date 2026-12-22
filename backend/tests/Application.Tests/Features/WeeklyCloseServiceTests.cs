@@ -36,6 +36,9 @@ public sealed class WeeklyCloseServiceTests
         Assert.Equal("Você continua em Pedra 2", bed.Social.Messages.Single(m => m.UserId == ids[10]).Title);
         Assert.Equal("Você desceu para Pedra 3", bed.Social.Messages.Single(m => m.UserId == ids[29]).Title);
         Assert.Contains("30º lugar", bed.Social.Messages.Single(m => m.UserId == ids[29]).Body);
+        Assert.Equal(WeeklyOutcome.Promoted, bed.Social.Messages.Single(m => m.UserId == ids[0]).WeekOutcome);
+        Assert.Equal(WeeklyOutcome.Stays, bed.Social.Messages.Single(m => m.UserId == ids[10]).WeekOutcome);
+        Assert.Equal(WeeklyOutcome.Relegated, bed.Social.Messages.Single(m => m.UserId == ids[29]).WeekOutcome);
     }
 
     [Fact]

@@ -4,7 +4,7 @@ using DevMania.Application.Dtos;
 
 namespace DevMania.Application.Features.Social;
 
-public sealed class InboxService(ISocialRepository social, IUnitOfWork unitOfWork, GameCalendar calendar)
+public sealed class InboxService(ISocialRepository social, IShopRepository shop, IUnitOfWork unitOfWork, GameCalendar calendar)
 {
     public const int Kept = 50;
 
@@ -12,7 +12,11 @@ public sealed class InboxService(ISocialRepository social, IUnitOfWork unitOfWor
     {
         var messages = await social.GetInboxAsync(userId, Kept, cancellationToken);
         var unread = await social.CountUnreadAsync(userId, cancellationToken);
-        return new InboxDto(messages.Select(InboxMessageDto.From).ToList(), unread);
+        var itemIds = messages.Where(m => m.ItemId is not null).Select(m => m.ItemId!.Value).Distinct().ToList();
+        var assets = itemIds.Count == 0
+            ? new Dictionary<int, string?>()
+            : (await shop.GetItemsAsync(itemIds, cancellationToken)).ToDictionary(i => i.Id, i => i.AssetUrl);
+        return new InboxDto(messages.Select(m => InboxMessageDto.From(m, m.ItemId is { } id ? assets.GetValueOrDefault(id) : null)).ToList(), unread);
     }
 
     public async Task<InboxDto> MarkReadAsync(Guid userId, Guid messageId, CancellationToken cancellationToken)

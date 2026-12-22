@@ -12,7 +12,8 @@
   </button>
 
   <div class="top__right">
-    <button type="button" class="top__inbox" (click)="social.show()"
+    <button type="button" class="top__inbox" [class.top__inbox--open]="social.open()" (click)="social.toggle()"
+      aria-haspopup="dialog" [attr.aria-expanded]="social.open()" data-testid="open-inbox"
       [attr.aria-label]="social.unread() > 0 ? 'Inbox, ' + social.unread() + ' não lidas' : 'Inbox'">
       <app-px-icon name="mail" [size]="26" />
       @if (social.unread() > 0) {

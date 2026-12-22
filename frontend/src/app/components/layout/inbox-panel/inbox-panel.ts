@@ -1,79 +1,130 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, ElementRef, PLATFORM_ID, afterRenderEffect, computed, inject, signal, viewChild } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { Router } from '@angular/router';
-import { DatePipe } from '@angular/common';
-import { FormsModule } from '@angular/forms';
 import { SocialService } from '../../../services/social';
-import { InboxKind, InboxMessageDto } from '../../../core/api/social.models';
-import { GuildApi } from '../../../core/api/guild-api';
-import { toApiError } from '../../../core/api/api-error';
+import { AuthService } from '../../../services/auth';
+import { InboxFilter, InboxKind, InboxMessageDto } from '../../../core/api/social.models';
+import { PxIcon } from '../../../shared/px-icon/px-icon';
+import { SheetPreview } from '../../../shared/sheet-preview/sheet-preview';
+import { masterProfileSrc } from '../../pages/home/duel/duel-format';
+import { FriendInviteState, friendInviteState, groupByDay, isPendingInvite, matchesFilter, pendingInvites, timeLabel } from './inbox-format';
 
-const KIND_ICON: Record<InboxKind, string> = {
-  Welcome: '👑',
-  WeekResult: '🏆',
-  PetCare: '🐾',
-  FriendInvite: '🤝',
-  HouseInvite: '🏠',
-  MentorReminder: '📜',
-  GuildInvite: '🛡️',
-  GuildReward: '⚔️',
-  TournamentCancelled: '🏟️',
-  TournamentPrize: '💎'
+// O que o refId guarda: FriendInvite = id da amizade (POST /friends/{id}/accept|decline);
+// HouseInvite = id do anfitrião (/mundo?visitar=<id>); GuildInvite = id do convite (POST /guilds/invites/{id}/accept|decline).
+// Os demais tipos não usam refId; o PetCare traz o pet em petAsset.
+
+type IconKind = 'icon' | 'master' | 'pet';
+
+interface MessageLook {
+  tone: string;
+  kind: IconKind;
+  icon: string;
+}
+
+const LOOK: Record<InboxKind, MessageLook> = {
+  HouseInvite: { tone: 'blue', kind: 'icon', icon: 'home' },
+  FriendInvite: { tone: 'brown', kind: 'icon', icon: 'user' },
+  GuildInvite: { tone: 'purple', kind: 'icon', icon: 'shield' },
+  TournamentPrize: { tone: 'purple', kind: 'icon', icon: 'trophy' },
+  GuildReward: { tone: 'gold', kind: 'icon', icon: 'shield' },
+  PetCare: { tone: 'red', kind: 'pet', icon: 'heart' },
+  WeekResult: { tone: 'neutral', kind: 'icon', icon: 'flag' },
+  MentorReminder: { tone: 'master', kind: 'master', icon: 'chat' },
+  Welcome: { tone: 'master', kind: 'master', icon: 'chat' },
+  TournamentCancelled: { tone: 'gray', kind: 'icon', icon: 'trophy' }
 };
 
+export const FILTERS: { key: InboxFilter; label: string }[] = [
+  { key: 'todas', label: 'Todas' },
+  { key: 'convites', label: 'Convites' },
+  { key: 'recompensas', label: 'Recompensas' },
+  { key: 'avisos', label: 'Avisos' }
+];
+
+// Painel do inbox, ancorado no botão do topo.
 @Component({
   selector: 'app-inbox-panel',
   standalone: true,
-  imports: [DatePipe, FormsModule],
+  imports: [PxIcon, SheetPreview],
+  host: { '(document:keydown.escape)': 'onEscape()' },
   templateUrl: './inbox-panel.html',
   styleUrl: './inbox-panel.css'
 })
 export class InboxPanel {
   readonly social = inject(SocialService);
-  readonly userName = signal('');
+  private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
-  private readonly guilds = inject(GuildApi);
-  readonly guildError = signal<string | null>(null);
+  private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
 
-  icon(kind: InboxKind): string {
-    return KIND_ICON[kind];
+  readonly filters = FILTERS;
+  readonly now = signal(new Date());
+  readonly masterImage = computed(() => masterProfileSrc(this.auth.player()?.master?.imageUrl));
+  readonly masterName = computed(() => this.auth.player()?.master?.name ?? 'O mestre');
+
+  readonly groups = computed(() => {
+    const filter = this.social.filter();
+    return groupByDay(this.social.messages().filter(m => matchesFilter(m.kind, filter)), this.now());
+  });
+  readonly pendingCount = computed(() => pendingInvites(this.social.messages(), this.social.friends()));
+
+  private readonly title = viewChild<ElementRef<HTMLElement>>('title');
+
+  constructor() {
+    // Ao abrir: o foco vai para o título e o "agora" dos horários é atualizado.
+    let wasOpen = false;
+    afterRenderEffect(() => {
+      const open = this.social.open();
+      const title = this.title();
+      if (open && !wasOpen && title && this.browser) {
+        this.now.set(new Date());
+        title.nativeElement.focus();
+      }
+      wasOpen = open && !!title;
+    });
   }
 
-  // Convite ainda pendente: a mensagem mostra Aceitar e Recusar.
-  pendingInvite(message: InboxMessageDto): boolean {
-    return message.kind === 'FriendInvite' && this.social.friends().incoming.some(f => f.friendshipId === message.refId);
+  look(kind: InboxKind): MessageLook {
+    return LOOK[kind];
   }
 
-  // Convite de visita: abre o mapa direto na casa do anfitrião.
+  tone(message: InboxMessageDto): string {
+    if (message.kind !== 'WeekResult') return LOOK[message.kind].tone;
+    return message.weekOutcome === 'Promoted' ? 'green' : message.weekOutcome === 'Relegated' ? 'red' : 'neutral';
+  }
+
+  weekIcon(message: InboxMessageDto): string {
+    return message.weekOutcome === 'Promoted' ? 'arrow-up' : message.weekOutcome === 'Relegated' ? 'arrow-down' : 'flag';
+  }
+
+  time(message: InboxMessageDto): string {
+    return timeLabel(message.createdAt, this.now());
+  }
+
+  friendState(message: InboxMessageDto): FriendInviteState {
+    return friendInviteState(message, this.social.friends());
+  }
+
+  pending(message: InboxMessageDto): boolean {
+    return isPendingInvite(message, this.social.friends());
+  }
+
+  onEscape(): void {
+    if (this.social.open()) this.social.close();
+  }
+
+  read(message: InboxMessageDto): void {
+    this.social.markRead(message);
+  }
+
   visit(message: InboxMessageDto): void {
     this.social.markRead(message);
     this.social.close();
     void this.router.navigate(['/mundo'], { queryParams: { visitar: message.refId } });
   }
 
-  // Convite de guilda ainda não respondido (responder marca a mensagem como lida).
-  pendingGuildInvite(message: InboxMessageDto): boolean {
-    return message.kind === 'GuildInvite' && !message.read && !!message.refId;
-  }
-
-  answerGuild(message: InboxMessageDto, accept: boolean): void {
-    this.guildError.set(null);
-    const request = accept ? this.guilds.acceptInvite(message.refId!) : this.guilds.declineInvite(message.refId!);
-    request.subscribe({
-      next: () => {
-        this.social.markRead(message);
-        if (accept) {
-          this.social.close();
-          void this.router.navigateByUrl('/guilda');
-        }
-      },
-      error: err => this.guildError.set(toApiError(err).message)
-    });
-  }
-
-  invite(): void {
-    const name = this.userName().trim();
-    if (name) {
-      this.social.invite(name, () => this.userName.set(''));
-    }
+  goToVet(message: InboxMessageDto): void {
+    this.social.markRead(message);
+    this.social.close();
+    void this.router.navigate(['/mundo'], { queryParams: { predio: 'pets' } });
   }
 }

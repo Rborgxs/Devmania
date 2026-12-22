@@ -1,24 +1,31 @@
-import { Injectable, computed, inject, signal } from '@angular/core';
+import { Injectable, PLATFORM_ID, computed, inject, signal } from '@angular/core';
+import { DOCUMENT, isPlatformBrowser } from '@angular/common';
+import { Router } from '@angular/router';
 import { Observable } from 'rxjs';
 import { InboxApi } from '../core/api/inbox-api';
 import { FriendsApi } from '../core/api/friends-api';
 import { toApiError } from '../core/api/api-error';
-import { FriendsDto, InboxDto, InboxMessageDto } from '../core/api/social.models';
+import { GuildApi } from '../core/api/guild-api';
+import { FriendsDto, InboxDto, InboxFilter, InboxMessageDto } from '../core/api/social.models';
 import { AuthService } from './auth';
-
-export type InboxTab = 'mensagens' | 'amigos';
 
 const NO_FRIENDS: FriendsDto = { friends: [], incoming: [], outgoing: [] };
 
-// Inbox e amigos: o painel abre pelo cabeçalho ou pelo HUD do mapa.
+// Inbox (painel do topo) e a lista de amigos (painel da Arena).
 @Injectable({ providedIn: 'root' })
 export class SocialService {
   private readonly inboxApi = inject(InboxApi);
   private readonly friendsApi = inject(FriendsApi);
+  private readonly guildApi = inject(GuildApi);
   private readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
+  private readonly document = inject(DOCUMENT);
+  private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
+  // Quem abriu o painel (o botão do topo) recebe o foco de volta ao fechar.
+  private opener: HTMLElement | null = null;
 
   readonly open = signal(false);
-  readonly tab = signal<InboxTab>('mensagens');
+  readonly filter = signal<InboxFilter>('todas');
   readonly messages = signal<InboxMessageDto[]>([]);
   readonly friends = signal<FriendsDto>(NO_FRIENDS);
   readonly loading = signal(false);
@@ -30,14 +37,23 @@ export class SocialService {
   readonly unread = computed(() => this.loadedUnread() ?? this.auth.player()?.unreadInbox ?? 0);
   readonly streak = computed(() => this.auth.player()?.streak?.current ?? 0);
 
-  show(tab: InboxTab = 'mensagens'): void {
-    this.tab.set(tab);
+  show(): void {
+    if (this.browser) this.opener = this.document.activeElement as HTMLElement | null;
+    this.filter.set('todas');
     this.open.set(true);
     this.refresh();
   }
 
+  toggle(): void {
+    if (this.open()) this.close();
+    else this.show();
+  }
+
   close(): void {
+    if (!this.open()) return;
     this.open.set(false);
+    if (this.opener?.isConnected) this.opener.focus();
+    this.opener = null;
   }
 
   refresh(): void {
@@ -77,6 +93,27 @@ export class SocialService {
     this.run(this.friendsApi.decline(friendshipId), friends => this.afterAnswer(friends));
   }
 
+  // Convite de amizade pelo inbox: responde e marca a mensagem como lida.
+  answerFriend(message: InboxMessageDto, accept: boolean): void {
+    const request = accept ? this.friendsApi.accept(message.refId!) : this.friendsApi.decline(message.refId!);
+    this.run(request, friends => {
+      this.setFriends(friends);
+      this.markReadOrReload(message);
+    });
+  }
+
+  // Convite de guilda: aceitar leva à tela da Guilda.
+  answerGuild(message: InboxMessageDto, accept: boolean): void {
+    const request = accept ? this.guildApi.acceptInvite(message.refId!) : this.guildApi.declineInvite(message.refId!);
+    this.run(request, () => {
+      this.markReadOrReload(message);
+      if (accept) {
+        this.close();
+        void this.router.navigateByUrl('/guilda');
+      }
+    });
+  }
+
   remove(friendshipId: string): void {
     this.run(this.friendsApi.remove(friendshipId), friends => this.setFriends(friends));
   }
@@ -85,6 +122,14 @@ export class SocialService {
   private afterAnswer(friends: FriendsDto): void {
     this.setFriends(friends);
     this.inboxApi.list().subscribe({ next: inbox => this.setInbox(inbox), error: e => this.fail(e) });
+  }
+
+  private markReadOrReload(message: InboxMessageDto): void {
+    if (message.read) {
+      this.inboxApi.list().subscribe({ next: inbox => this.setInbox(inbox), error: e => this.fail(e) });
+    } else {
+      this.run(this.inboxApi.markRead(message.id), inbox => this.setInbox(inbox));
+    }
   }
 
   private run<T>(request: Observable<T>, next: (value: T) => void): void {

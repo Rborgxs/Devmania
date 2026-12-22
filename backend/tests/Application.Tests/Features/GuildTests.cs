@@ -164,6 +164,10 @@ public class GuildTests
         Assert.Equal(4, bed.Ledger.Entries.Count(e => e.Reason == LedgerReason.GuildReward));
         Assert.Equal(GuildRules.EventReward + GuildRules.ChallengeReward,
             bed.Ledger.Entries.Where(e => e.Reason == LedgerReason.GuildReward && e.UserId == member).Sum(e => e.Amount));
+        var rewards = bed.Social.Messages.Where(m => m.Kind == InboxKind.GuildReward).ToList();
+        Assert.All(rewards, m => Assert.Equal(Currency.Gold, m.Currency));
+        Assert.Contains(rewards, m => m.Amount == GuildRules.EventReward);
+        Assert.Contains(rewards, m => m.Amount == GuildRules.ChallengeReward);
         Assert.NotNull(lastWeek.ClosedAt);
     }
 

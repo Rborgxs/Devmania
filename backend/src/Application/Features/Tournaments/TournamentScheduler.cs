@@ -330,7 +330,7 @@ public sealed class TournamentScheduler(
             tournaments.Add(new TournamentPrize(tournament.Id, userId, place, amount, now));
             var label = place switch { 1 => "foi campeão", 2 => "foi vice-campeão", _ => "chegou à semifinal" };
             await social.AddNoticeAsync(InboxMessage.Create(userId, InboxKind.TournamentPrize, $"Torneio de {tournament.FridayDate:dd/MM}",
-                $"Você {label} e ganhou {amount} joias.", now), cancellationToken);
+                $"Você {label} e ganhou {amount} joias.", now).WithReward(amount, Currency.Jewel), cancellationToken);
             paid++;
         }
 

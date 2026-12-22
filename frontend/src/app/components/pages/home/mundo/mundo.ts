@@ -157,7 +157,13 @@ export class Mundo {
         this.resizeObserver.observe(this.host().nativeElement);
 
         // "Visitar" no inbox abre o mapa na casa do anfitrião (mesmo com o mapa já aberto).
+        // "Ir ao Veterinário" chega com ?predio=pets e abre a tela do prédio por cima do mapa.
         const subscription = this.route.queryParamMap.subscribe(params => {
+          const building = params.get('predio');
+          if (building && (BUILDINGS as readonly string[]).includes(building)) {
+            this.shopTab.set('skins');
+            this.building.set(building as WorldBuilding);
+          }
           const host = params.get('visitar');
           if (host && host !== this.visiting) {
             this.visiting = host;
@@ -295,6 +301,7 @@ export class Mundo {
       };
 
       const bridge: WorldBridge = {
+        blocked: () => this.building() !== null,
         me: { userId: player.userId, displayName: player.displayName },
         appearance,
         manifest,

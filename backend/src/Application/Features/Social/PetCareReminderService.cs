@@ -23,7 +23,7 @@ public sealed class PetCareReminderService(ISocialRepository social, IShopReposi
         {
             var name = names.GetValueOrDefault(pet.ItemId, "Seu pet");
             await social.AddNoticeAsync(InboxMessage.Create(pet.UserId, InboxKind.PetCare, $"{name} precisa de você",
-                $"{name} está com fome ({pet.HungerNow(now)}) ou triste ({pet.HappinessNow(now)}). Passe no Veterinário.", now), cancellationToken);
+                $"{name} está com fome ({pet.HungerNow(now)}) ou triste ({pet.HappinessNow(now)}). Passe no Veterinário.", now).WithItem(pet.ItemId), cancellationToken);
             pet.CareNoticeSent(now);
         }
 

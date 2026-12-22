@@ -90,7 +90,7 @@ public sealed class WeeklyCloseService(
                 member.SkipRanking();
                 social.Add(InboxMessage.Create(member.UserId, InboxKind.WeekResult, "Semana encerrada: fora do ranking",
                     $"Você jogou {member.MatchesPlayed} de {LeagueRules.MinimumMatchesPerWeek} duelos e continua em {Label(member.League, member.Division)}.",
-                    now));
+                    now).WithOutcome(WeeklyOutcome.NotRanked));
             }
 
             week.Close(now);
@@ -204,7 +204,7 @@ public sealed class WeeklyCloseService(
             WeeklyOutcome.Relegated => $"Você desceu para {label}",
             _ => $"Você continua em {label}"
         };
-        return InboxMessage.Create(userId, InboxKind.WeekResult, title, $"Você terminou a semana em {position}º lugar.", now);
+        return InboxMessage.Create(userId, InboxKind.WeekResult, title, $"Você terminou a semana em {position}º lugar.", now).WithOutcome(outcome);
     }
 
     private static string Label(League league, int division) => league == League.Cristal ? "Cristal" : $"{league} {division}";

@@ -133,7 +133,7 @@ public sealed class GuildEventService(
 
             ledger.Add(profile.Post(Currency.Gold, gold, LedgerReason.GuildReward, "Guild", periodKey, now));
             guilds.Add(new GuildReward(userId, kind, periodKey, guildId, gold, now));
-            social.Add(InboxMessage.Create(userId, InboxKind.GuildReward, title, $"Você participou e ganhou {gold} de ouro.", now));
+            social.Add(InboxMessage.Create(userId, InboxKind.GuildReward, title, $"Você participou e ganhou {gold} de ouro.", now).WithReward(gold, Currency.Gold));
             paid++;
         }
 

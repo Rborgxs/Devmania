@@ -77,12 +77,12 @@ public sealed class InboxAndFriendsTests
         social = new InMemorySocial(shop);
         var calendar = new GameCalendar(time);
         friends = new FriendService(social, players, identity, unitOfWork, calendar);
-        inbox = new InboxService(social, unitOfWork, calendar);
+        inbox = new InboxService(social, shop, unitOfWork, calendar);
         reminders = new PetCareReminderService(social, shop, unitOfWork, calendar);
 
         arthur = Seed("arthur", "Arthur");
         lancelot = Seed("lancelot", "Lancelot");
-        shop.Items.Add(Item.Create(19, "Sapo Compilador", "Coaxa.", ItemType.Pet, ItemSlot.Pet, ItemRarity.Common, 30, 0));
+        shop.Items.Add(Item.Create(19, "Sapo Compilador", "Coaxa.", ItemType.Pet, ItemSlot.Pet, ItemRarity.Common, 30, 0, "sapo"));
     }
 
     private Guid Seed(string userName, string displayName)
@@ -200,6 +200,9 @@ public sealed class InboxAndFriendsTests
         var message = Assert.Single(social.Messages);
         Assert.Equal((arthur, InboxKind.PetCare), (message.UserId, message.Kind));
         Assert.Contains("Sapo Compilador", message.Title);
+        Assert.Equal(19, message.ItemId);
+        var listed = Assert.Single((await inbox.ListAsync(arthur, CancellationToken.None)).Messages);
+        Assert.Equal("sapo", listed.PetAsset);
 
         time.Advance(TimeSpan.FromDays(1));
         Assert.Equal(1, await reminders.SendAsync(CancellationToken.None));
