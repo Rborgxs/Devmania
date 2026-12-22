@@ -15,6 +15,7 @@ import {
 import { isPlatformBrowser } from '@angular/common';
 import type { editor } from 'monaco-editor';
 import { BlockedAction, guardClipboard } from '../clipboard-guard';
+import { PreferencesService } from '../../services/preferences';
 import { MONACO_LOADER } from './monaco-token';
 
 export type MonacoLanguage = 'javascript' | 'html' | 'python' | 'csharp';
@@ -61,6 +62,7 @@ export class MonacoEditor {
   private readonly destroyRef = inject(DestroyRef);
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
   private readonly loadMonaco = inject(MONACO_LOADER);
+  private readonly prefs = inject(PreferencesService);
 
   private instance: editor.IStandaloneCodeEditor | null = null;
   private monaco: Awaited<ReturnType<typeof this.loadMonaco>> | null = null;
@@ -86,6 +88,12 @@ export class MonacoEditor {
       this.instance?.updateOptions({ readOnly: this.readOnly() });
     });
 
+    // Tema do editor escolhido nas Configurações.
+    effect(() => {
+      const theme = this.prefs.monacoTheme();
+      if (this.instance && this.monaco) this.monaco.editor.setTheme(theme);
+    });
+
     effect(() => {
       const language = this.language();
       const model = this.instance?.getModel();
@@ -106,7 +114,7 @@ export class MonacoEditor {
       const instance = monaco.editor.create(this.container().nativeElement, {
         value: this.value(),
         language: this.language(),
-        theme: 'vs-dark',
+        theme: this.prefs.monacoTheme(),
         automaticLayout: true,
         minimap: { enabled: false },
         fontSize: 14,

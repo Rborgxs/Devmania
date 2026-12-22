@@ -265,3 +265,28 @@ table {
   background: rgba(176, 42, 42, 0.25);
   color: #ffd2c9;
 }
+
+/* ---------- Preferências de acessibilidade (Configurações → Acessibilidade) ---------- */
+
+/* Texto maior: a escala vem do PreferencesService (variável na raiz). */
+html { font-size: calc(100% * var(--font-scale, 1)); }
+
+/* Reduzir animações: desliga brilhos, pulsos e transições em todo o app. */
+html.prefs-reduce-motion *,
+html.prefs-reduce-motion *::before,
+html.prefs-reduce-motion *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* Alto contraste: texto secundário e bordas mais fortes. */
+html.prefs-high-contrast {
+  --px-muted: #e8dcc0;
+  --px-text: #fff8e6;
+  --px-wood-border: #000;
+  --px-wood-inner: #a8865e;
+  --px-parchment-inner: #6a5434;
+  --color-gray: #e8dcc0;
+}

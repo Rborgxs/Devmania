@@ -53,6 +53,23 @@ export class AuthService {
     }
   }
 
+  // Token novo depois de trocar a senha: a sessão continua neste navegador.
+  replaceSession(response: AuthResponse): void {
+    this.start(response);
+  }
+
+  // Quando esta sessão começou (o "iat" do token), para "Conectado desde".
+  sessionStartedAt(): Date | null {
+    const token = this.token();
+    if (!token) return null;
+    try {
+      const payload = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))) as { iat?: number };
+      return payload.iat ? new Date(payload.iat * 1000) : null;
+    } catch {
+      return null;
+    }
+  }
+
   private start(response: AuthResponse): void {
     const session: StoredSession = { token: response.accessToken, expiresAt: response.expiresAt };
     this.session.set(session);

@@ -1,14 +1,181 @@
 <div class="settings">
-  <header class="settings__header">
-    <h1 class="settings__title">Ajustes</h1>
-    <p class="settings__subtitle">Seu perfil, sua linguagem e seu mestre.</p>
+  <header class="settings__head">
+    <h1 class="settings__title">Configurações</h1>
+    <p class="settings__subtitle">As mudanças são salvas automaticamente.</p>
   </header>
 
-  <div class="settings__accordions">
-    <app-accordion-section icon="👤" title="Conta" [startOpen]="true">
-      <app-account-panel></app-account-panel>
-    </app-accordion-section>
-  </div>
+  <div class="settings__body">
+    <nav class="menu" aria-label="Seções das configurações">
+      @for (s of sections; track s.id) {
+        <a class="menu__item" routerLink="." [queryParams]="{ secao: s.id }" [class.menu__item--on]="section() === s.id"
+          [attr.aria-current]="section() === s.id ? 'page' : null">
+          {{ s.label }} <app-px-icon name="chevron-right" [size]="16" />
+        </a>
+      }
+    </nav>
 
-  <button type="button" class="px-btn settings__logout" (click)="logout()">Sair da conta</button>
+    <section class="panel" aria-labelledby="section-title">
+      <h2 id="section-title" class="panel__title">{{ sectionLabel() }}</h2>
+
+      @switch (section()) {
+        @case ('conta') {
+          <div class="row">
+            <span class="row__label">Nome de usuário</span>
+            <span class="row__control"><span class="readonly">&#64;{{ player()?.userName }}</span></span>
+          </div>
+          <div class="row">
+            <label class="row__label" for="display-name">Nome de exibição</label>
+            <span class="row__control">
+              <ng-container *ngTemplateOutlet="status; context: { $implicit: 'displayName' }" />
+              <input id="display-name" class="input" type="text" maxlength="40" [value]="displayName()"
+                (input)="typeText('displayName', $any($event.target).value)">
+            </span>
+          </div>
+          <div class="row row--top">
+            <label class="row__label" for="bio">Bio <span class="row__hint">Aparece no seu perfil e no dos amigos</span></label>
+            <span class="row__control row__control--col">
+              <textarea id="bio" class="input input--area" maxlength="280" rows="3" [value]="bio()" (input)="typeText('bio', $any($event.target).value)"></textarea>
+              <span class="row__meta">
+                <ng-container *ngTemplateOutlet="status; context: { $implicit: 'bio' }" />
+                <span class="count">{{ bio().length }}/280</span>
+              </span>
+            </span>
+          </div>
+          <div class="row">
+            <span class="row__label">E-mail <span class="row__hint">Usado para entrar e recuperar a conta</span></span>
+            <span class="row__control"><span class="readonly">{{ player()?.email }}</span></span>
+          </div>
+          <div class="row">
+            <span class="row__label">Senha</span>
+            <span class="row__control"><button type="button" class="px-btn" (click)="dialog.set('password')">Trocar senha</button></span>
+          </div>
+        }
+
+        @case ('jogo') {
+          <div class="row">
+            <span class="row__label" id="lang-label">Linguagem preferida <span class="row__hint">Usada ao abrir quests e duelos</span></span>
+            <span class="row__control">
+              <ng-container *ngTemplateOutlet="status; context: { $implicit: 'language' }" />
+              <span class="segmented" role="radiogroup" aria-labelledby="lang-label">
+                @for (l of languages; track l.id) {
+                  <button type="button" role="radio" class="segmented__item" [attr.aria-checked]="player()?.preferredLanguage === l.id"
+                    (click)="savePlayer('language', { preferredLanguage: l.id })">{{ l.label }}</button>
+                }
+              </span>
+            </span>
+          </div>
+          <div class="row">
+            <span class="row__label">Mestre <span class="row__hint">Aparece nos balcões do mapa e assina os conselhos</span></span>
+            <span class="row__control">
+              <ng-container *ngTemplateOutlet="status; context: { $implicit: 'master' }" />
+              @if (player()?.master; as m) {
+                <img class="master" [src]="masterImage()" alt="">
+                <span class="master__name">{{ m.name }}, {{ m.title }}</span>
+              } @else {
+                <span class="master__name">Sem mestre</span>
+              }
+              <button type="button" class="px-btn" (click)="dialog.set('master')">Trocar</button>
+            </span>
+          </div>
+          <div class="row">
+            <label class="row__label" for="editor-theme">Tema do editor</label>
+            <span class="row__control">
+              <ng-container *ngTemplateOutlet="status; context: { $implicit: 'editorTheme' }" />
+              <select id="editor-theme" class="input input--select" [value]="prefs.prefs().editorTheme" (change)="editorTheme($any($event.target).value)">
+                <option value="masmorra">Masmorra escuro</option>
+                <option value="pergaminho">Pergaminho claro</option>
+                <option value="contraste">Alto contraste</option>
+              </select>
+            </span>
+          </div>
+        }
+
+        @case ('som') {
+          @for (s of [{ key: 'music', label: 'Música' }, { key: 'effects', label: 'Efeitos' }]; track s.key) {
+            <div class="row">
+              <label class="row__label" [for]="'vol-' + s.key">{{ s.label }}</label>
+              <span class="row__control">
+                <input [id]="'vol-' + s.key" class="slider" type="range" min="0" max="100" step="5"
+                  [value]="s.key === 'music' ? prefs.prefs().music : prefs.prefs().effects"
+                  (input)="setPref($any(s.key), +$any($event.target).value)">
+                <span class="pct">{{ s.key === 'music' ? prefs.prefs().music : prefs.prefs().effects }}%</span>
+              </span>
+            </div>
+          }
+          <div class="row">
+            <span class="row__label" id="fs-label">Tela cheia
+              @if (!prefs.fullscreenSupported) { <span class="row__hint">Este navegador não permite tela cheia</span> }
+            </span>
+            <span class="row__control">
+              <button type="button" role="switch" class="switch" aria-labelledby="fs-label" [attr.aria-checked]="prefs.prefs().fullscreen"
+                [disabled]="!prefs.fullscreenSupported" (click)="setPref('fullscreen', !prefs.prefs().fullscreen)"><span class="switch__knob"></span></button>
+            </span>
+          </div>
+        }
+
+        @case ('notificacoes') {
+          <p class="panel__lead">O que gera aviso no inbox.</p>
+          @for (n of notifications; track n.key) {
+            <div class="row">
+              <span class="row__label" [id]="'n-' + n.key">{{ n.label }} <span class="row__hint">{{ n.hint }}</span></span>
+              <span class="row__control">
+                <ng-container *ngTemplateOutlet="status; context: { $implicit: n.key }" />
+                <button type="button" role="switch" class="switch" [attr.aria-labelledby]="'n-' + n.key" [attr.aria-checked]="notify()?.[n.key] ?? true"
+                  [disabled]="!notify()" (click)="setNotify(n.key, !(notify()?.[n.key] ?? true))"><span class="switch__knob"></span></button>
+              </span>
+            </div>
+          }
+        }
+
+        @case ('acessibilidade') {
+          @for (a of [
+            { key: 'reduceMotion', label: 'Reduzir animações', hint: 'Desliga brilhos e transições' },
+            { key: 'largeText', label: 'Texto maior', hint: 'Aumenta a letra em todo o jogo' },
+            { key: 'highContrast', label: 'Alto contraste', hint: 'Texto secundário e bordas mais fortes' }
+          ]; track a.key) {
+            <div class="row">
+              <span class="row__label" [id]="'a-' + a.key">{{ a.label }} <span class="row__hint">{{ a.hint }}</span></span>
+              <span class="row__control">
+                <button type="button" role="switch" class="switch" [attr.aria-labelledby]="'a-' + a.key" [attr.aria-checked]="$any(prefs.prefs())[a.key]"
+                  (click)="setPref($any(a.key), !$any(prefs.prefs())[a.key])"><span class="switch__knob"></span></button>
+              </span>
+            </div>
+          }
+        }
+
+        @case ('sessao') {
+          <div class="row">
+            <span class="row__label">Conectado desde {{ since() }} · Neste navegador</span>
+            <span class="row__control"><button type="button" class="px-btn" (click)="logout()">Sair da conta</button></span>
+          </div>
+          <div class="row">
+            <span class="row__label">Sair de todos os dispositivos <span class="row__hint">Inclusive este; você precisa entrar de novo</span></span>
+            <span class="row__control"><button type="button" class="px-btn" (click)="logoutAll()">Sair de todos</button></span>
+          </div>
+          @if (sessionError(); as message) { <p class="row__error" role="alert">{{ message }}</p> }
+          <div class="danger">
+            <h3 class="danger__title">Zona de perigo</h3>
+            <div class="row row--danger">
+              <span class="row__label">Excluir conta <span class="row__hint">Apaga seu progresso para sempre</span></span>
+              <span class="row__control"><button type="button" class="px-btn danger__btn" (click)="dialog.set('delete')">Excluir</button></span>
+            </div>
+          </div>
+        }
+      }
+    </section>
+  </div>
 </div>
+
+<ng-template #status let-key>
+  @if (rows()[key]; as r) {
+    <span class="status" [attr.data-state]="r.state" [attr.role]="r.state === 'error' ? 'alert' : 'status'">
+      {{ r.state === 'saving' ? 'Salvando…' : r.state === 'saved' ? 'Salvo' : r.text }}
+    </span>
+  }
+</ng-template>
+
+@switch (dialog()) {
+  @case ('password') { <app-password-dialog (closed)="dialog.set(null)" /> }
+  @case ('master') { <app-master-dialog [current]="player()?.master?.id ?? null" (closed)="dialog.set(null)" (choose)="chooseMaster($event)" /> }
+  @case ('delete') { <app-delete-dialog [userName]="player()?.userName ?? ''" (closed)="dialog.set(null)" (deleted)="onDeleted()" /> }
+}

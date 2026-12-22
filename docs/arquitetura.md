@@ -34,7 +34,7 @@ flowchart LR
 |---|---|
 | API | ASP.NET Core Web API, C#, .NET 10 |
 | Banco | MySQL 8 (`utf8mb4`), EF Core 10 com `MySql.EntityFrameworkCore` (Oracle), code-first |
-| Autenticação | ASP.NET Core Identity, JWT de 8 h, verificação de e-mail por código (MailKit) |
+| Autenticação | ASP.NET Core Identity, JWT de 8 h com o `SecurityStamp` (claim `sst`, conferido a cada requisição com cache de 15 s), verificação de e-mail por código (MailKit) |
 | Tempo real | SignalR (`/hubs/matchmaking`, `/hubs/duel`, `/hubs/world`, `/hubs/guild`) |
 | Jobs | Quartz.NET 4 com store no MySQL |
 | Sandbox | Processo `node` local (Development) ou Piston auto-hospedado |
@@ -90,6 +90,12 @@ Os projetos e namespaces se chamam `DevMania.*`; as pastas não têm o prefixo.
 - **Pop-ups** (`shared/px-dialog`): fundo escurecido, ×, Esc e clique fora; foco preso dentro e devolvido a quem abriu.
   - **Perfil** (`GET /players/me/profile`): skin grande, liga, tag da guilda, bio, "Editar perfil" (Configurações) e "Trocar skin" (`/mundo?casa=1`, a própria casa); barras de rating (Geral, Fit, Fix e Style até 1100, cadeado no modo bloqueado, número só a partir de Safira), vitórias/derrotas ranqueadas, quests resolvidas, ofensiva atual e melhor, mestre e pet equipado, data de entrada.
   - **Tesouro** (`GET /players/me/ledger`): saldos, histórico com as abas Histórico / Só ouro / Só joias (7 por página), mercado de joias desativado ("Em breve") e como ganhar ouro e joias.
+
+**Configurações** (`/configuracoes?secao=…`, tela principal): menu de seções à esquerda (Conta, Jogo, Som e tela, Notificações, Acessibilidade, Sessão; a seção fica na URL) e linhas com o controle à direita. Tudo salva sozinho (texto com espera de 500 ms), com "Salvo" ou o erro da API na própria linha.
+
+- **No servidor** (`PUT /players/me`): nome de exibição, bio, linguagem preferida e mestre; e os avisos do inbox (`/players/me/settings`).
+- **No navegador** (`PreferencesService`, `localStorage` em `devmania:prefs:<userId>`): volume de música e efeitos, tela cheia, tema do editor (Masmorra escuro, Pergaminho claro, Alto contraste, aplicado no Monaco) e acessibilidade. Reduzir animações (padrão: `prefers-reduced-motion` do sistema) e alto contraste viram classes na raiz (`prefs-reduce-motion`, `prefs-high-contrast`); texto maior muda `--font-scale`.
+- **Sessão**: sair da conta; sair de todos os dispositivos (troca o `SecurityStamp`: todo token emitido antes cai, inclusive o atual); trocar senha (mesma política do cadastro, devolve um token novo e derruba as outras sessões); excluir conta (confirmação digitando o nome de usuário).
 
 **Arena** (`/arena`, tela principal, sem rolagem):
 
@@ -233,6 +239,8 @@ Motivos do livro-razão: `SignupBonus`, `QuestReward`, `HintPurchase`, `DuelRewa
 
 O inbox mostra as 50 mais recentes. **Amigos**: convite pelo nome de usuário; um vínculo por par, em qualquer sentido (índice único em `UserLow`, `UserHigh`); não se convida a si mesmo.
 
+- **Preferências de aviso** (`PlayerSettings`, tudo ligado por padrão): conselhos do mestre, convites (amizade, visita, guilda), eventos e torneios, pet com fome. Desligado, o aviso não é criado (`NotificationGate`), mas a pendência continua (o convite segue em Amigos e na Guilda). Boas-vindas, resultado da semana e recompensa da guilda sempre chegam.
+- **Excluir conta**: anonimiza em uma transação (nome de exibição "Jogador excluído", sem bio; login, e-mail e senha trocados; entrada travada), desfaz as amizades, tira da guilda e encerra as sessões. Partidas e livro-razão ficam para não quebrar o histórico dos outros. Recusa durante uma partida e para o líder de uma guilda com outros membros.
 - **Presença** (só para amizades aceitas): `InDuel` se o amigo tem partida ativa, `Online` se tem alguma conexão em tempo real aberta (o front mantém uma conexão leve com `/hubs/guild` enquanto há sessão), senão `Offline` com o "visto por último" (`PlayerProfiles.LastSeenAt`, gravado quando a última conexão cai; contagem em `OnlinePresence`). A lista de amigos traz `Presence`, `LastSeenAt`, liga e divisão; o `Where` ("Na Taberna · sala") continua.
 - **Perfil de amigo** (`GET /players/{id}/profile`, 403 `not_friends` para quem não é amigo): o mesmo do pop-up do perfil, mais guilda, presença, "amigos desde", aproveitamento e o placar dos amistosos entre os dois.
 - **Duelo amistoso entre amigos**: as mesmas regras do duelo de guilda (`FriendlyDuelService`: modo liberado para os dois, os dois livres, convite de 2 minutos em memória, partida `Friendly` sem rating, bits nem ouro). `DuelChallenged` (com `kind = "Friend"`) chega a quem foi desafiado; `DuelStarted` ou `DuelDeclined` a quem desafiou, por qualquer conexão do jogador. O aviso de desafio recebido aparece em qualquer tela.
@@ -372,7 +380,7 @@ erDiagram
 
 | Grupo | Tabelas |
 |---|---|
-| Identidade e perfil | `Users` (+ tabelas do Identity), `PlayerProfiles`, `Masters` (7), `EmailVerificationCodes` (só o hash) |
+| Identidade e perfil | `Users` (+ tabelas do Identity), `PlayerProfiles` (com `LastSeenAt`), `PlayerSettings` (avisos do inbox), `Masters` (7), `EmailVerificationCodes` (só o hash) |
 | Competição | `PlayerModeRatings`, `PlayerLeagues`, `GameModes`, `LeagueWeeks`, `LeagueGroups`, `LeagueGroupMembers` |
 | Duelos | `DuelProblems` (129, 3 de colocação), `DuelProblemTests`, `PlacementChallenges`, `Matches`, `MatchPlayers`, `MatchRounds`, `RecentChallenges`, `PlayerReports` |
 | Fix e Style | `FixProjects` (9), `FixProjectFiles`, `FixProjectTests`, `FixVariants`, `StyleTemplates` (16, PNG em `mediumblob`) |
@@ -405,8 +413,8 @@ Prefixo `/api/v1` (menos `/health`). 🔒 exige `Authorization: Bearer`. Erros e
 
 | Área | Rotas |
 |---|---|
-| Cadastro | `POST /auth/email-code`, `POST /auth/email-code/verify`, `GET /auth/username-available`, `POST /auth/register`, `POST /auth/login`, `GET /masters` |
-| Perfil 🔒 | `GET /players/me` (saldos, liga, ratings, ofensiva, não lidas), `PUT /players/me`, `GET /players/me/profile` (pop-up do perfil), `GET /players/me/streak` (`year`, `month`; calendário da ofensiva), `GET /players/me/ledger` (`currency` = `Gold` ou `Jewel`, `page`, `pageSize` até 50; motivo em texto), `GET /players/{id}/profile` (só amigos) |
+| Cadastro | `POST /auth/email-code`, `POST /auth/email-code/verify`, `GET /auth/username-available`, `POST /auth/register`, `POST /auth/login`, `GET /masters`, `POST /auth/password` 🔒 (`{ currentPassword, newPassword }`; devolve token novo), `POST /auth/logout-all` 🔒 |
+| Perfil 🔒 | `GET /players/me` (saldos, liga, ratings, ofensiva, não lidas), `PUT /players/me`, `GET /players/me/profile` (pop-up do perfil), `GET /players/me/streak` (`year`, `month`; calendário da ofensiva), `GET /players/me/ledger` (`currency` = `Gold` ou `Jewel`, `page`, `pageSize` até 50; motivo em texto), `GET /players/{id}/profile` (só amigos), `GET` e `PUT /players/me/settings` (avisos do inbox), `DELETE /players/me` (`{ userName }`) |
 | Prática 🔒 | `GET /quests/today`, `GET /quests/{id}`, `POST /quests/{id}/start`, `/pause`, `/like`, `/run`, `/submit` (no projeto, `files`), `/hints/{ordem}`, `POST /terminal/commands` (`{ command, questId? }`) |
 | Soluções 🔒 | `GET /quests/{id}/solutions` (`filter` = `Likes`, `Used` ou `Mine`; `language`, `page`, `pageSize`), `POST /solutions/{id}/like`, `GET` e `POST /solutions/{id}/comments` |
 | Duelos 🔒 | `GET /placement`, `POST /placement/start`, `GET /matches/history`, `GET /matches/{id}`, `POST /matches/{id}/report`, `GET /style-templates/{id}/image` |

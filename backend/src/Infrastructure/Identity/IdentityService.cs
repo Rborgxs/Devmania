@@ -115,7 +115,8 @@ public sealed class IdentityService(UserManager<ApplicationUser> userManager, Ti
         user.EmailConfirmed = false;
         user.PasswordHash = null;
         user.LockoutEnabled = true;
-        user.LockoutEnd = DateTimeOffset.MaxValue;
+        // Data distante, mas dentro da faixa do MySQL (DateTimeOffset.MaxValue estoura a coluna).
+        user.LockoutEnd = new DateTimeOffset(9999, 1, 1, 0, 0, 0, TimeSpan.Zero);
         await userManager.UpdateNormalizedUserNameAsync(user);
         await userManager.UpdateNormalizedEmailAsync(user);
         await userManager.UpdateAsync(user);

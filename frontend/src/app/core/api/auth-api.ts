@@ -41,4 +41,16 @@ export class AuthApi {
   updateMe(request: UpdatePlayerRequest): Observable<PlayerMe> {
     return this.http.put<PlayerMe>(`${API_BASE}/players/me`, request);
   }
+
+  changePassword(currentPassword: string, newPassword: string): Observable<AuthResponse> {
+    return this.http.post<AuthResponse>(`${API_BASE}/auth/password`, { currentPassword, newPassword });
+  }
+
+  logoutAll(): Observable<void> {
+    return this.http.post<void>(`${API_BASE}/auth/logout-all`, null);
+  }
+
+  deleteAccount(userName: string): Observable<void> {
+    return this.http.delete<void>(`${API_BASE}/players/me`, { body: { userName } });
+  }
 }

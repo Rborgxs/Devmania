@@ -327,3 +327,10 @@ export interface FriendProfileDto {
   winRate: number | null;
   headToHead: HeadToHeadDto;
 }
+
+export interface PlayerSettingsDto {
+  mentorTips: boolean;
+  invites: boolean;
+  events: boolean;
+  petCare: boolean;
+}
