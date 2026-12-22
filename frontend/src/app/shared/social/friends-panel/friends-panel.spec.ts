@@ -87,7 +87,7 @@ describe('FriendsPanel', () => {
     const el = fixture.nativeElement as HTMLElement;
 
     expect(el.querySelector('.friends--wide')).not.toBeNull();
-    expect(el.querySelector('.friends__side #friends-title')!.textContent).toContain('Amigos');
+    expect(el.querySelector('.friends__side .friends__title')!.textContent).toContain('Amigos');
     expect(el.querySelector('.friends__side .add')).not.toBeNull();
     expect(el.querySelector('.friends__main .friends__count')!.textContent!.trim()).toBe('3');
     expect(el.querySelector('.pending__meta')!.textContent).toContain('quer ser seu amigo');
