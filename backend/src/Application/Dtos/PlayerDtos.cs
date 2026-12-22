@@ -79,6 +79,19 @@ public sealed record LedgerPageDto(IReadOnlyList<LedgerItemDto> Items, int Page,
 
 public sealed record ProfilePetDto(int ItemId, string Name, string? AssetUrl, bool Sad, DateTime LastCaredAt);
 
+public sealed record HeadToHeadDto(int MyWins, int TheirWins);
+
+// Perfil de um amigo (só para amizade aceita): o mesmo do meu perfil, mais presença, amizade e o placar dos amistosos.
+public sealed record FriendProfileDto(
+    PlayerProfileDto Profile,
+    string? GuildName,
+    DevMania.Application.Features.Social.FriendPresence Presence,
+    string? Where,
+    DateTime? LastSeenAt,
+    DateTime FriendsSince,
+    double? WinRate,
+    HeadToHeadDto HeadToHead);
+
 public sealed record PlayerProfileDto(
     Guid UserId,
     string DisplayName,

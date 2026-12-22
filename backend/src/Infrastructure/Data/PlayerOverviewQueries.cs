@@ -76,6 +76,22 @@ public sealed class PlayerOverviewQueries(DevManiaDbContext db) : IPlayerOvervie
             .Join(db.Guilds, m => m.GuildId, g => g.Id, (m, g) => g.Tag)
             .FirstOrDefaultAsync(cancellationToken);
 
+    public Task<GuildRef?> GetGuildAsync(Guid userId, CancellationToken cancellationToken) =>
+        db.GuildMembers
+            .Where(m => m.UserId == userId)
+            .Join(db.Guilds, m => m.GuildId, g => g.Id, (m, g) => new GuildRef(g.Name, g.Tag))
+            .FirstOrDefaultAsync(cancellationToken);
+
+    public async Task<(int AWins, int BWins)> CountFriendlyResultsAsync(Guid a, Guid b, CancellationToken cancellationToken)
+    {
+        var winners = await db.Matches
+            .Where(m => m.Kind == MatchKind.Friendly && m.Status == MatchStatus.Finished && m.WinnerId != null
+                && m.Players.Any(p => p.UserId == a) && m.Players.Any(p => p.UserId == b))
+            .Select(m => m.WinnerId)
+            .ToListAsync(cancellationToken);
+        return (winners.Count(w => w == a), winners.Count(w => w == b));
+    }
+
     private IQueryable<LedgerEntry> Ledger(Guid userId, Currency? currency) =>
         db.LedgerEntries.Where(e => e.UserId == userId && (currency == null || e.Currency == currency));
 }

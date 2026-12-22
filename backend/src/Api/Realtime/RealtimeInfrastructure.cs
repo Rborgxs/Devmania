@@ -1,3 +1,4 @@
+using DevMania.Application.Features.Social;
 using System.Collections.Concurrent;
 using DevMania.Application.Abstractions;
 using DevMania.Application.Common;
@@ -14,6 +15,42 @@ public sealed class SubUserIdProvider : IUserIdProvider
 
 public sealed class GameHubFilter(ILogger<GameHubFilter> logger) : IHubFilter
 {
+    // Presença dos amigos: qualquer hub conectado conta como online; a última conexão que cai grava o "visto por último".
+    public async Task OnConnectedAsync(HubLifetimeContext context, Func<HubLifetimeContext, Task> next)
+    {
+        if (UserIdOf(context) is { } userId)
+        {
+            context.ServiceProvider.GetRequiredService<PresenceService>().Connected(userId);
+        }
+
+        await next(context);
+    }
+
+    public async Task OnDisconnectedAsync(HubLifetimeContext context, Exception? exception, Func<HubLifetimeContext, Exception?, Task> next)
+    {
+        try
+        {
+            await next(context, exception);
+        }
+        finally
+        {
+            if (UserIdOf(context) is { } userId)
+            {
+                try
+                {
+                    await context.ServiceProvider.GetRequiredService<PresenceService>().DisconnectedAsync(userId, CancellationToken.None);
+                }
+                catch (Exception ex)
+                {
+                    logger.LogWarning(ex, "Não foi possível gravar o visto por último de {UserId}", userId);
+                }
+            }
+        }
+    }
+
+    private static Guid? UserIdOf(HubLifetimeContext context) =>
+        Guid.TryParse(context.Context.UserIdentifier, out var id) ? id : null;
+
     public async ValueTask<object?> InvokeMethodAsync(HubInvocationContext context, Func<HubInvocationContext, ValueTask<object?>> next)
     {
         try

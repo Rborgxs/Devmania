@@ -1,3 +1,4 @@
+using DevMania.Application.Features.Duels;
 using DevMania.Application.Common;
 using DevMania.Application.Dtos;
 using DevMania.Application.Features.Guilds;
@@ -25,8 +26,8 @@ public class GuildTests
         var calendar = new GameCalendar(bed.Time);
         events = new GuildEventService(guilds, bed.Players, bed.Ledger, bed.Social, bed.UnitOfWork, calendar,
             NullLogger<GuildEventService>.Instance);
-        service = new GuildService(guilds, bed.Players, bed.Ledger, bed.Social, identity, bed.UnitOfWork, events, new GuildDuelBoard(),
-            bed.Registry, bed.Coordinator, notifier, calendar);
+        var friendly = new FriendlyDuelService(bed.Players, bed.Registry, new FriendlyDuelBoard(), bed.Coordinator, calendar);
+        service = new GuildService(guilds, bed.Players, bed.Ledger, bed.Social, identity, bed.UnitOfWork, events, friendly, notifier, calendar);
     }
 
     private Guid Player(string userName, int gold = 0)

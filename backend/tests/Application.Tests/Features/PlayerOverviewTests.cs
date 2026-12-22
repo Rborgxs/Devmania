@@ -260,4 +260,12 @@ public sealed class FakeOverviewQueries : IPlayerOverviewQueries
     public Task<int> CountQuestsSolvedAsync(Guid userId, CancellationToken cancellationToken) => Task.FromResult(Solved);
 
     public Task<string?> GetGuildTagAsync(Guid userId, CancellationToken cancellationToken) => Task.FromResult(GuildTag);
+
+    public string? GuildName { get; set; }
+    public (int AWins, int BWins) Friendly { get; set; }
+
+    public Task<GuildRef?> GetGuildAsync(Guid userId, CancellationToken cancellationToken) =>
+        Task.FromResult(GuildTag is null ? null : new GuildRef(GuildName ?? "Guilda", GuildTag));
+
+    public Task<(int AWins, int BWins)> CountFriendlyResultsAsync(Guid a, Guid b, CancellationToken cancellationToken) => Task.FromResult(Friendly);
 }

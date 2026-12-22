@@ -25,7 +25,7 @@ public sealed class PlayerRepository(DevManiaDbContext db) : IPlayerRepository
         var ids = userIds.Distinct().ToList();
         return await db.PlayerProfiles.AsNoTracking()
             .Where(p => ids.Contains(p.UserId))
-            .Select(p => new PlayerCard(p.UserId, p.DisplayName, p.Master != null ? p.Master.ImageUrl : null))
+            .Select(p => new PlayerCard(p.UserId, p.DisplayName, p.Master != null ? p.Master.ImageUrl : null, p.LastSeenAt))
             .ToDictionaryAsync(c => c.UserId, cancellationToken);
     }
 

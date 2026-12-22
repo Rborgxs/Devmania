@@ -2,6 +2,8 @@ using DevMania.Application.Abstractions;
 using DevMania.Application.Common;
 using DevMania.Application.Dtos;
 using DevMania.Application.Features.Shop;
+using DevMania.Application.Features.Social;
+using DevMania.Application.Features.World;
 using DevMania.Domain.Enums;
 using DevMania.Domain.Rules;
 
@@ -15,7 +17,9 @@ public sealed class PlayerOverviewService(
     IShopRepository shop,
     IPlayerOverviewQueries queries,
     LedgerDescriber describer,
-    GameCalendar calendar)
+    GameCalendar calendar,
+    PresenceService? presence = null,
+    WorldPresence? world = null)
 {
     public const int MaxPageSize = 50;
 
@@ -96,6 +100,38 @@ public sealed class PlayerOverviewService(
             await PetAsync(userId, cancellationToken),
             profile.CreatedAt);
     }
+
+    public async Task<FriendProfileDto> GetFriendProfileAsync(Guid viewerId, Guid friendId, CancellationToken cancellationToken)
+    {
+        var friendship = await social.FindFriendshipAsync(viewerId, friendId, cancellationToken);
+        if (friendship?.Status != FriendshipStatus.Accepted)
+        {
+            throw AppException.Forbidden("not_friends", "Só dá para ver o perfil de um amigo.");
+        }
+
+        var profile = await GetProfileAsync(friendId, cancellationToken);
+        var guild = await queries.GetGuildAsync(friendId, cancellationToken);
+        var (theirWins, myWins) = await queries.CountFriendlyResultsAsync(friendId, viewerId, cancellationToken);
+        var status = presence?.StatusOf(friendId) ?? FriendPresence.Offline;
+        var lastSeen = status == FriendPresence.Offline ? (await players.GetProfileAsync(friendId, cancellationToken))?.LastSeenAt : null;
+        var games = profile.Wins + profile.Losses;
+
+        return new FriendProfileDto(
+            profile,
+            guild?.Name,
+            status,
+            TavernLabel(friendId),
+            lastSeen,
+            friendship.RespondedAt ?? friendship.CreatedAt,
+            games > 0 ? Math.Round((double)profile.Wins / games, 3) : null,
+            new HeadToHeadDto(myWins, theirWins));
+    }
+
+    // "Na Taberna · JavaScript" quando o amigo está numa sala da Taberna.
+    private string? TavernLabel(Guid userId) =>
+        world?.RoomOf(userId) is { } room && WorldPresence.IsTavern(room)
+            ? $"Na Taberna · {WorldPresence.TavernThemes[room[WorldPresence.TavernPrefix.Length..]]}"
+            : null;
 
     private async Task<ProfilePetDto?> PetAsync(Guid userId, CancellationToken cancellationToken)
     {

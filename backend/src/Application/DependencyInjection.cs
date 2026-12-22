@@ -100,7 +100,11 @@ public static class DependencyInjection
         services.AddSingleton<MatchmakingService>();
         services.AddScoped<PlacementService>();
 
-        services.AddSingleton<GuildDuelBoard>();
+        services.AddSingleton<FriendlyDuelBoard>();
+        services.AddSingleton<OnlinePresence>();
+        services.AddScoped<PresenceService>();
+        services.AddScoped<FriendDuelService>();
+        services.AddScoped<FriendlyDuelService>();
         services.AddScoped<GuildService>();
 
         // O Pronto do torneio cria o duelo ao vivo.

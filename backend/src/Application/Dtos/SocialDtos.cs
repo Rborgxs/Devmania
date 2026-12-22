@@ -10,8 +10,11 @@ public sealed record InboxMessageDto(Guid Id, InboxKind Kind, string Title, stri
 
 public sealed record InboxDto(IReadOnlyList<InboxMessageDto> Messages, int Unread);
 
+// Presence: Online, InDuel ou Offline (com LastSeenAt). Where: "Na Taberna · sala", preenchido pela API.
 public sealed record FriendDto(Guid FriendshipId, Guid UserId, string DisplayName, string? AvatarUrl, FriendshipStatus Status, bool Incoming,
-    DateTime Since, string? Where = null);
+    DateTime Since, string? Where = null, League? League = null, int? Division = null,
+    DevMania.Application.Features.Social.FriendPresence Presence = DevMania.Application.Features.Social.FriendPresence.Offline,
+    DateTime? LastSeenAt = null);
 
 public sealed record FriendsDto(IReadOnlyList<FriendDto> Friends, IReadOnlyList<FriendDto> Incoming, IReadOnlyList<FriendDto> Outgoing);
 
@@ -25,3 +28,18 @@ public sealed record HouseInviteRequest
     [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Escolha o amigo.")]
     public Guid? FriendId { get; init; }
 }
+
+// ---------- Duelo amistoso entre amigos ----------
+
+public sealed record FriendDuelRequest
+{
+    [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Escolha o modo.")]
+    public GameMode? Mode { get; init; }
+}
+
+public sealed record FriendDuelChallengeDto(Guid Id, Guid FromUserId, string FromName, Guid ToUserId, string ToName, GameMode Mode,
+    DateTime ExpiresAt);
+
+public sealed record FriendDuelStartedDto(Guid ChallengeId, Guid MatchId);
+
+public sealed record FriendDuelDeclinedDto(Guid ChallengeId, Guid ByUserId);

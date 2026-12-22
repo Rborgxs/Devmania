@@ -11,7 +11,7 @@ namespace DevMania.Api.Controllers;
 [Authorize]
 [Route("api/v1/friends")]
 [Produces("application/json")]
-public sealed class FriendsController(FriendService friends, WorldPresence presence) : ControllerBase
+public sealed class FriendsController(FriendService friends, FriendDuelService duels, WorldPresence presence) : ControllerBase
 {
     [HttpGet]
     [EndpointSummary("Amigos, convites recebidos e convites enviados.")]
@@ -51,6 +51,32 @@ public sealed class FriendsController(FriendService friends, WorldPresence prese
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public Task<FriendsDto> Decline(Guid id, CancellationToken cancellationToken) =>
         friends.RemoveAsync(User.GetUserId(), id, cancellationToken);
+
+    [HttpPost("{userId:guid}/duels")]
+    [EndpointSummary("Desafia um amigo para um duelo amistoso (melhor de 3, sem rating, bits nem ouro). O convite vale 2 minutos.")]
+    [ProducesResponseType<FriendDuelChallengeDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public Task<FriendDuelChallengeDto> Challenge(Guid userId, FriendDuelRequest request, CancellationToken cancellationToken) =>
+        duels.ChallengeAsync(User.GetUserId(), userId, request.Mode!.Value, cancellationToken);
+
+    [HttpPost("duels/{id:guid}/accept")]
+    [EndpointSummary("Aceita o desafio de um amigo e cria a partida amistosa.")]
+    [ProducesResponseType<FriendDuelStartedDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public Task<FriendDuelStartedDto> AcceptDuel(Guid id, CancellationToken cancellationToken) =>
+        duels.AcceptAsync(User.GetUserId(), id, cancellationToken);
+
+    [HttpPost("duels/{id:guid}/decline")]
+    [EndpointSummary("Recusa um desafio recebido ou cancela um enviado.")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> DeclineDuel(Guid id, CancellationToken cancellationToken)
+    {
+        await duels.DeclineAsync(User.GetUserId(), id, cancellationToken);
+        return NoContent();
+    }
 
     [HttpDelete("{id:guid}")]
     [EndpointSummary("Cancela um convite enviado ou desfaz a amizade.")]

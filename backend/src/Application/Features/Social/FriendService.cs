@@ -11,19 +11,26 @@ public sealed class FriendService(
     IPlayerRepository players,
     IIdentityService identity,
     IUnitOfWork unitOfWork,
-    GameCalendar calendar)
+    GameCalendar calendar,
+    PresenceService? presence = null)
 {
     public async Task<FriendsDto> ListAsync(Guid userId, CancellationToken cancellationToken)
     {
         var friendships = await social.GetFriendshipsAsync(userId, cancellationToken);
-        var cards = await players.GetCardsAsync(friendships.Select(f => f.OtherThan(userId)), cancellationToken);
+        var ids = friendships.Select(f => f.OtherThan(userId)).ToList();
+        var cards = await players.GetCardsAsync(ids, cancellationToken);
+        var leagues = await players.GetLeaguesAsync(ids, cancellationToken);
 
         FriendDto ToDto(Friendship f)
         {
             var other = f.OtherThan(userId);
             var card = cards.GetValueOrDefault(other);
+            var league = leagues.GetValueOrDefault(other);
+            // Status só para amizades aceitas: convites pendentes não revelam se o outro está online.
+            var status = f.Status == FriendshipStatus.Accepted ? presence?.StatusOf(other) ?? FriendPresence.Offline : FriendPresence.Offline;
             return new FriendDto(f.Id, other, card?.DisplayName ?? "Jogador", card?.AvatarUrl, f.Status, f.AddresseeId == userId,
-                f.RespondedAt ?? f.CreatedAt);
+                f.RespondedAt ?? f.CreatedAt, null, league?.League, league?.Division, status,
+                f.Status == FriendshipStatus.Accepted && status == FriendPresence.Offline ? card?.LastSeenAt : null);
         }
 
         return new FriendsDto(

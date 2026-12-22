@@ -20,6 +20,14 @@ public sealed class PlayersController(PlayerService players, PlayerOverviewServi
     public Task<PlayerProfileDto> GetProfile(CancellationToken cancellationToken) =>
         overview.GetProfileAsync(User.GetUserId(), cancellationToken);
 
+    [HttpGet("{userId:guid}/profile")]
+    [EndpointSummary("Perfil de um amigo: o mesmo do pop-up do perfil, mais presença, amizade e o placar dos amistosos.")]
+    [ProducesResponseType<FriendProfileDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    public Task<FriendProfileDto> GetFriendProfile(Guid userId, CancellationToken cancellationToken) =>
+        overview.GetFriendProfileAsync(User.GetUserId(), userId, cancellationToken);
+
     [HttpGet("me/streak")]
     [EndpointSummary("Calendário da ofensiva no mês (padrão: o mês atual): dias da sequência, recompensas e a próxima.")]
     [ProducesResponseType<StreakCalendarDto>(StatusCodes.Status200OK)]

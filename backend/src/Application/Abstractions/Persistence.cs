@@ -31,7 +31,7 @@ public interface IPlayerRepository
     Task<IReadOnlyList<Guid>> GetUserIdsInLeagueAsync(League league, CancellationToken cancellationToken);
 }
 
-public sealed record PlayerCard(Guid UserId, string DisplayName, string? AvatarUrl);
+public sealed record PlayerCard(Guid UserId, string DisplayName, string? AvatarUrl, DateTime? LastSeenAt = null);
 
 public interface ILedgerRepository
 {

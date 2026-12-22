@@ -57,7 +57,7 @@ public sealed class InMemoryPlayers : IPlayerRepository
         var ids = userIds.ToHashSet();
         return Task.FromResult<IReadOnlyDictionary<Guid, PlayerCard>>(Profiles
             .Where(p => ids.Contains(p.UserId))
-            .ToDictionary(p => p.UserId, p => new PlayerCard(p.UserId, p.DisplayName, null)));
+            .ToDictionary(p => p.UserId, p => new PlayerCard(p.UserId, p.DisplayName, null, p.LastSeenAt)));
     }
 
     public Task<IReadOnlyDictionary<Guid, IReadOnlyDictionary<GameMode, int>>> GetRatingsAsync(IEnumerable<Guid> userIds,

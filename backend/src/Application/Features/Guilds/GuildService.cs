@@ -18,9 +18,7 @@ public sealed class GuildService(
     IIdentityService identity,
     IUnitOfWork unitOfWork,
     GuildEventService events,
-    GuildDuelBoard board,
-    MatchRegistry registry,
-    DuelCoordinator coordinator,
+    FriendlyDuelService friendly,
     IGuildNotifier notifier,
     GameCalendar calendar)
 {
@@ -212,12 +210,7 @@ public sealed class GuildService(
     {
         var opponentId = request.OpponentId!.Value;
         var (me, _) = await PairAsync(userId, opponentId, cancellationToken);
-        await EnsureModeAsync(userId, request.Mode, cancellationToken);
-        await EnsureModeAsync(opponentId, request.Mode, cancellationToken);
-        EnsureFree(userId);
-        EnsureFree(opponentId);
-
-        var challenge = board.Add(me.GuildId, userId, opponentId, request.Mode, calendar.UtcNow);
+        var challenge = await friendly.CreateAsync(me.GuildId, userId, opponentId, request.Mode, cancellationToken);
         var dto = await ToDtoAsync(challenge, cancellationToken);
         await notifier.ToGuildAsync(me.GuildId, DuelChallengedEvent, dto);
         return dto;
@@ -225,29 +218,23 @@ public sealed class GuildService(
 
     public async Task<GuildDuelStartedDto> AcceptDuelAsync(Guid userId, Guid challengeId, CancellationToken cancellationToken)
     {
-        var challenge = board.Take(challengeId, calendar.UtcNow);
-        if (challenge is null || challenge.ToUserId != userId)
-        {
-            throw AppException.NotFound("challenge_not_found", "O desafio expirou ou não é para você.");
-        }
-
-        EnsureFree(challenge.FromUserId);
-        EnsureFree(userId);
-        var matchId = await coordinator.CreateUnrankedMatchAsync(challenge.FromUserId, userId, challenge.Mode, MatchKind.Friendly,
-            cancellationToken);
+        var (challenge, matchId) = await friendly.AcceptAsync(userId, challengeId, cancellationToken);
         var started = new GuildDuelStartedDto(challenge.Id, matchId);
         await notifier.ToPlayerAsync(challenge.FromUserId, DuelStartedEvent, started);
-        await notifier.ToGuildAsync(challenge.GuildId, ChangedEvent, new { challenge.GuildId });
+        if (challenge.GuildId is { } guildId) await notifier.ToGuildAsync(guildId, ChangedEvent, new { GuildId = guildId });
         return started;
     }
 
     public async Task DeclineDuelAsync(Guid userId, Guid challengeId, CancellationToken cancellationToken)
     {
-        var challenge = board.ForGuild((await RequireMembershipAsync(userId, cancellationToken)).GuildId, calendar.UtcNow)
-            .SingleOrDefault(c => c.Id == challengeId && (c.ToUserId == userId || c.FromUserId == userId))
-            ?? throw AppException.NotFound("challenge_not_found", "O desafio expirou.");
-        board.Take(challenge.Id, calendar.UtcNow);
-        await notifier.ToGuildAsync(challenge.GuildId, ChangedEvent, new { challenge.GuildId });
+        var guildId = (await RequireMembershipAsync(userId, cancellationToken)).GuildId;
+        if (!friendly.Board.ForGuild(guildId, calendar.UtcNow).Any(c => c.Id == challengeId))
+        {
+            throw AppException.NotFound("challenge_not_found", "O desafio expirou.");
+        }
+
+        friendly.Decline(userId, challengeId);
+        await notifier.ToGuildAsync(guildId, ChangedEvent, new { GuildId = guildId });
     }
 
     private async Task<GuildDetailDto> DetailAsync(GuildMember me, CancellationToken cancellationToken)
@@ -261,7 +248,7 @@ public sealed class GuildService(
             cards.GetValueOrDefault(m.UserId)?.AvatarUrl, m.Role, m.JoinedAt, contributions.GetValueOrDefault(m.UserId))).ToList();
 
         var duels = new List<GuildDuelChallengeDto>();
-        foreach (var challengeItem in board.ForGuild(guild.Id, calendar.UtcNow))
+        foreach (var challengeItem in friendly.Board.ForGuild(guild.Id, calendar.UtcNow))
         {
             duels.Add(await ToDtoAsync(challengeItem, cancellationToken));
         }
@@ -273,7 +260,7 @@ public sealed class GuildService(
             GuildRules.MaxMembers, memberDtos, challenge, worldEvent, duels, modes);
     }
 
-    private async Task<GuildDuelChallengeDto> ToDtoAsync(GuildDuelChallenge c, CancellationToken cancellationToken)
+    private async Task<GuildDuelChallengeDto> ToDtoAsync(FriendlyDuelChallenge c, CancellationToken cancellationToken)
     {
         var cards = await players.GetCardsAsync([c.FromUserId, c.ToUserId], cancellationToken);
         return new GuildDuelChallengeDto(c.Id, c.FromUserId, cards.GetValueOrDefault(c.FromUserId)?.DisplayName ?? "Jogador",
@@ -300,23 +287,6 @@ public sealed class GuildService(
     private async Task<GuildMember> RequireMembershipAsync(Guid userId, CancellationToken cancellationToken) =>
         await guilds.GetMembershipAsync(userId, cancellationToken)
         ?? throw AppException.NotFound("not_in_guild", "Você não está numa guilda.");
-
-    private async Task EnsureModeAsync(Guid userId, GameMode mode, CancellationToken cancellationToken)
-    {
-        var league = await players.GetLeagueAsync(userId, cancellationToken);
-        if (league?.League is not { } current || !LeagueRules.UnlockedModes(current).Contains(mode))
-        {
-            throw AppException.Conflict("mode_locked", $"O modo {mode} ainda não está liberado para os dois.");
-        }
-    }
-
-    private void EnsureFree(Guid userId)
-    {
-        if (registry.ActiveMatchOf(userId) is not null)
-        {
-            throw AppException.Conflict("in_match", "Um dos dois já está numa partida.");
-        }
-    }
 
     private async Task<string> NameOfAsync(Guid userId, CancellationToken cancellationToken) =>
         (await players.GetCardsAsync([userId], cancellationToken)).GetValueOrDefault(userId)?.DisplayName ?? "Um jogador";

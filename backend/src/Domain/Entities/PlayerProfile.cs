@@ -23,6 +23,9 @@ public class PlayerProfile
     public int Version { get; private set; }
     public DateTime CreatedAt { get; private set; }
 
+    // Quando a última conexão em tempo real caiu ("visto há 2 h" para os amigos).
+    public DateTime? LastSeenAt { get; private set; }
+
     public Master? Master { get; private set; }
 
     public static PlayerProfile Create(Guid userId, string displayName, int? masterId, DateTime nowUtc)
@@ -37,6 +40,8 @@ public class PlayerProfile
         profile.Rename(displayName);
         return profile;
     }
+
+    public void MarkSeen(DateTime nowUtc) => LastSeenAt = nowUtc;
 
     public void Rename(string displayName)
     {
