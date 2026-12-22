@@ -2,7 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { API_BASE } from './api-error';
-import { LedgerCurrency, LedgerPageDto, PlayerProfileDto, StreakCalendarDto } from './api.models';
+import { FriendProfileDto, LedgerCurrency, LedgerPageDto, PlayerProfileDto, StreakCalendarDto } from './api.models';
 
 // Dados da Home: pop-up do perfil, calendário da ofensiva e histórico do Tesouro.
 @Injectable({ providedIn: 'root' })
@@ -11,6 +11,10 @@ export class PlayerApi {
 
   profile(): Observable<PlayerProfileDto> {
     return this.http.get<PlayerProfileDto>(`${API_BASE}/players/me/profile`);
+  }
+
+  friendProfile(userId: string): Observable<FriendProfileDto> {
+    return this.http.get<FriendProfileDto>(`${API_BASE}/players/${userId}/profile`);
   }
 
   streak(year?: number, month?: number): Observable<StreakCalendarDto> {

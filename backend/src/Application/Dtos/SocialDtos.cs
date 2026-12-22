@@ -37,8 +37,9 @@ public sealed record FriendDuelRequest
     public GameMode? Mode { get; init; }
 }
 
+// Kind = "Friend": o cliente separa do desafio de guilda, que usa o mesmo evento DuelChallenged.
 public sealed record FriendDuelChallengeDto(Guid Id, Guid FromUserId, string FromName, Guid ToUserId, string ToName, GameMode Mode,
-    DateTime ExpiresAt);
+    DateTime ExpiresAt, string Kind = "Friend");
 
 public sealed record FriendDuelStartedDto(Guid ChallengeId, Guid MatchId);
 

@@ -13803,6 +13803,9 @@ namespace DevMania.Infrastructure.Data.Migrations
                     b.Property<int>("JewelBalance")
                         .HasColumnType("int");
 
+                    b.Property<DateTime?>("LastSeenAt")
+                        .HasColumnType("datetime(6)");
+
                     b.Property<int?>("MasterId")
                         .HasColumnType("int");
 

@@ -1,0 +1,75 @@
+<app-px-dialog labelledBy="friend-title" width="min(1100px, 94vw)" (closed)="closed.emit()">
+  <div class="friend">
+    @if (p(); as p) {
+      <section class="hero">
+        <div class="hero__skin"><app-sheet-preview [sheetId]="p.skin" [height]="260" [label]="'Skin de ' + p.displayName" /></div>
+        <span class="hero__league">{{ league().toUpperCase() }}</span>
+        @if (p.ratings.overall !== null) {
+          <span class="hero__rating">Rating {{ p.ratings.overall | number: '1.0-0' }}</span>
+        }
+        <div class="hero__pair">
+          @if (p.master) {
+            <span class="pair"><img [src]="masterImage()" alt=""> Mestre {{ p.master.name }}</span>
+          }
+          @if (p.pet) {
+            <span class="pair"><app-sheet-preview [sheetId]="p.pet.assetUrl" [height]="34" /> {{ p.pet.name }}</span>
+          }
+        </div>
+      </section>
+
+      <section class="info">
+        <h2 id="friend-title" class="info__name">
+          {{ p.displayName }}
+          @if (p.guildTag) { <span class="info__tag" [attr.title]="data()!.guildName">[{{ p.guildTag }}]</span> }
+        </h2>
+        <p class="info__where" [attr.data-presence]="data()!.presence">
+          <span class="dot" aria-hidden="true"></span> {{ where() }} · Amigos desde {{ date(data()!.friendsSince) }}
+        </p>
+        @if (p.bio) { <p class="info__bio">“{{ p.bio }}”</p> }
+
+        <div class="bars">
+          @for (b of bars(); track b.key) {
+            <div class="bar" [class.bar--locked]="b.locked">
+              <span class="bar__label">{{ b.label }} @if (b.locked) { <app-px-icon name="lock" [size]="14" /> }</span>
+              <span class="bar__track"><span class="bar__fill" [style.background]="colors[b.key]" [style.width.%]="width(b.value)"></span></span>
+              <span class="bar__value" [style.color]="colors[b.key]">{{ b.value ?? '—' }}</span>
+            </div>
+          }
+        </div>
+
+        <div class="numbers">
+          <div class="num"><strong>{{ p.wins }}</strong><span>vitórias</span></div>
+          <div class="num"><strong>{{ winRate() }}</strong><span>aproveitamento</span></div>
+          <div class="num"><strong>{{ p.streak.current }}</strong><span>dias de ofensiva</span></div>
+          <div class="num"><strong>{{ p.questsSolved }}</strong><span>quests</span></div>
+        </div>
+
+        <div class="h2h">
+          <span class="h2h__label">Vocês dois</span>
+          <span class="h2h__score"><b class="h2h__me">{{ data()!.headToHead.myWins }}</b> × <b class="h2h__them">{{ data()!.headToHead.theirWins }}</b></span>
+          <span class="h2h__note">nos amistosos</span>
+        </div>
+
+        <div class="actions">
+          <button type="button" class="px-btn px-btn--green" [disabled]="offline() || inDuel()" (click)="askChallenge()">
+            <app-px-icon name="swords" [size]="18" /> Desafiar
+          </button>
+          <button type="button" class="px-btn" [disabled]="offline()" (click)="inviteHome.emit(p.userId)">Convidar pra casa</button>
+          @if (confirmRemove()) {
+            <span class="remove">
+              Remover {{ p.displayName }}?
+              <button type="button" class="link link--danger" (click)="remove.emit()">Sim, remover</button>
+              <button type="button" class="link" (click)="confirmRemove.set(false)">Não</button>
+            </span>
+          } @else {
+            <button type="button" class="link link--danger" (click)="confirmRemove.set(true)">Remover amizade</button>
+          }
+        </div>
+      </section>
+    } @else if (error(); as message) {
+      <p class="state state--error" role="alert" id="friend-title">{{ message }}</p>
+    } @else {
+      <p class="state" role="status" id="friend-title">Abrindo o perfil...</p>
+    }
+  </div>
+</app-px-dialog>

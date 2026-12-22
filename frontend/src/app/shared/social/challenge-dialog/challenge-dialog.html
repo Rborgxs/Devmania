@@ -1,0 +1,69 @@
+<app-px-dialog labelledBy="challenge-title" width="min(980px, 94vw)" (closed)="close()">
+  <div class="challenge">
+    <h2 id="challenge-title" class="sr">Desafiar {{ target().displayName }}</h2>
+
+    <div class="versus" aria-hidden="true">
+      <div class="side side--me">
+        <span class="side__fighter">
+          @if (me()?.skin) { <app-sheet-preview [sheetId]="me()!.skin" [height]="150" direction="direita" /> }
+        </span>
+        <span class="side__name">{{ me()?.displayName }}</span>
+      </div>
+      <span class="versus__vs">VS</span>
+      <div class="side side--them">
+        <span class="side__name">{{ target().displayName }}</span>
+        <span class="side__fighter">
+          @if (target().skin) {
+            <app-sheet-preview [sheetId]="target().skin!" [height]="150" direction="esquerda" />
+          } @else {
+            <span class="side__ghost"></span>
+          }
+        </span>
+      </div>
+    </div>
+
+    @if (outgoing(); as out) {
+      <div class="wait" role="status" aria-live="polite">
+        @switch (out.state) {
+          @case ('waiting') {
+            <p class="wait__text">Aguardando {{ target().displayName }}… <span class="wait__clock">{{ clock() }}</span></p>
+            <button type="button" class="px-btn" (click)="cancelInvite()">Cancelar convite</button>
+          }
+          @case ('declined') { <p class="wait__text wait__text--bad">{{ target().displayName }} recusou o desafio.</p> }
+          @case ('expired') { <p class="wait__text wait__text--bad">O convite expirou sem resposta.</p> }
+          @case ('started') { <p class="wait__text">Desafio aceito! Abrindo o duelo…</p> }
+        }
+      </div>
+    } @else {
+      <h3 class="label" id="mode-label">Modo</h3>
+      <div class="modes" role="radiogroup" aria-labelledby="mode-label">
+        @for (o of options(); track o.id) {
+          <button type="button" role="radio" class="mode" [style.--mode]="colors[o.id]" [class.mode--on]="choice() === o.id"
+            [attr.aria-checked]="choice() === o.id" [disabled]="o.locked" (click)="choice.set(o.id)"
+            [attr.title]="o.locked ? 'Ainda não liberado para os dois' : null">
+            @if (o.locked) { <app-px-icon name="lock" [size]="16" /> }
+            {{ o.label }}
+          </button>
+        }
+      </div>
+
+      <ul class="chips">
+        <li>Melhor de 3</li>
+        <li>10 min por rodada</li>
+        <li>Não vale rating, bits nem ouro</li>
+        <li>O convite vale 2 minutos</li>
+      </ul>
+
+      <div class="actions">
+        <button type="button" class="px-btn" (click)="close()">Cancelar</button>
+        <button type="button" class="px-btn px-btn--green actions__send" [disabled]="sending()" (click)="send()">
+          <app-px-icon name="swords" [size]="18" /> Enviar desafio
+        </button>
+      </div>
+    }
+
+    @if (social.error(); as message) {
+      <p class="error" role="alert">{{ message }}</p>
+    }
+  </div>
+</app-px-dialog>

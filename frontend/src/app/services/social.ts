@@ -47,6 +47,11 @@ export class SocialService {
     this.friendsApi.list().subscribe({ next: friends => this.setFriends(friends), error: e => this.fail(e) });
   }
 
+  // Só a lista de amigos (aba Amigos da Arena e da Casa), sem recarregar o inbox.
+  loadFriends(): void {
+    this.friendsApi.list().subscribe({ next: friends => this.setFriends(friends), error: e => this.fail(e) });
+  }
+
   markRead(message: InboxMessageDto): void {
     if (!message.read) {
       this.run(this.inboxApi.markRead(message.id), inbox => this.setInbox(inbox));

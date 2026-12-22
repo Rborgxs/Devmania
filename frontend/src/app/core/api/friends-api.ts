@@ -2,7 +2,8 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { API_BASE } from './api-error';
-import { FriendsDto } from './social.models';
+import { FriendDuelChallengeDto, FriendDuelStartedDto, FriendsDto } from './social.models';
+import { GameMode } from './duel.models';
 
 @Injectable({ providedIn: 'root' })
 export class FriendsApi {
@@ -26,5 +27,17 @@ export class FriendsApi {
 
   remove(friendshipId: string): Observable<FriendsDto> {
     return this.http.delete<FriendsDto>(`${API_BASE}/friends/${friendshipId}`);
+  }
+
+  challenge(friendUserId: string, mode: GameMode): Observable<FriendDuelChallengeDto> {
+    return this.http.post<FriendDuelChallengeDto>(`${API_BASE}/friends/${friendUserId}/duels`, { mode });
+  }
+
+  acceptDuel(challengeId: string): Observable<FriendDuelStartedDto> {
+    return this.http.post<FriendDuelStartedDto>(`${API_BASE}/friends/duels/${challengeId}/accept`, null);
+  }
+
+  declineDuel(challengeId: string): Observable<void> {
+    return this.http.post<void>(`${API_BASE}/friends/duels/${challengeId}/decline`, null);
   }
 }

@@ -1,0 +1,58 @@
+.friend { display: grid; grid-template-columns: minmax(280px, 0.8fr) 1.6fr; min-height: min(640px, 80dvh); }
+
+.hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 36px 24px;
+  background: radial-gradient(ellipse at 50% 35%, #2b2c3a, var(--px-wood-dark) 70%);
+  border-right: 4px solid var(--px-wood-border);
+}
+
+.hero__skin { min-height: 260px; display: grid; place-items: end center; }
+.hero__league { padding: 2px 12px; font-family: var(--font-num); font-size: 1.4rem; color: #dbe6ff; background: #2f4f8f; border: 3px solid var(--px-wood-border); }
+.hero__rating { font-family: var(--font-num); font-size: 1.4rem; color: var(--px-gold-light); }
+.hero__pair { display: grid; gap: 8px; justify-items: center; margin-top: 8px; }
+.pair { display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-ui); color: var(--px-text); }
+.pair img { width: 34px; height: 34px; object-fit: cover; image-rendering: pixelated; border: 3px solid #8f6ae0; }
+
+.info { display: flex; flex-direction: column; gap: 12px; padding: 36px 44px 28px; }
+.info__name { margin: 0; font-family: var(--font-title); font-size: 2.6rem; color: var(--px-gold-light); }
+.info__tag { margin-left: 10px; font-family: var(--font-num); font-size: 1.5rem; color: #9db8ff; }
+.info__where { display: flex; align-items: center; gap: 8px; margin: 0; font-family: var(--font-ui); color: var(--px-muted); }
+.dot { width: 12px; height: 12px; background: #7a7468; border: 2px solid var(--px-wood-border); }
+[data-presence='Online'] .dot { background: #6fd46f; }
+[data-presence='InDuel'] .dot { background: #e6c25c; }
+.info__bio { margin: 0; font-family: var(--font-ui); font-size: 1.05rem; color: var(--px-text); }
+
+.bars { display: grid; gap: 8px; margin-top: 6px; }
+.bar { display: grid; grid-template-columns: 90px 1fr 56px; align-items: center; gap: 12px; }
+.bar__label { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-ui); color: var(--px-text); }
+.bar__track { height: 14px; background: var(--px-terminal); border: 3px solid var(--px-wood-border); }
+.bar__fill { display: block; height: 100%; }
+.bar__value { font-family: var(--font-num); font-size: 1.35rem; text-align: right; }
+.bar--locked .bar__fill { opacity: 0.4; }
+
+.numbers { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.num { display: grid; justify-items: center; gap: 2px; padding: 12px 6px; background: var(--px-wood-dark); border: 4px solid var(--px-wood-border); }
+.num strong { font-family: var(--font-num); font-size: 2rem; font-weight: normal; line-height: 1; color: var(--px-gold-light); }
+.num span { font-family: var(--font-ui); font-size: 0.9rem; color: var(--px-muted); }
+
+.h2h { display: flex; align-items: baseline; gap: 14px; padding: 10px 16px; background: linear-gradient(90deg, rgba(74, 127, 208, 0.25), rgba(201, 80, 63, 0.25)); border: 3px solid var(--px-wood-border); }
+.h2h__label { font-family: var(--font-ui); font-size: 0.9rem; letter-spacing: 0.3em; text-transform: uppercase; color: var(--px-muted); }
+.h2h__score { font-family: var(--font-num); font-size: 1.9rem; color: var(--px-parchment); }
+.h2h__me { color: #7fa7e8; font-weight: normal; }
+.h2h__them { color: #ff8a7a; font-weight: normal; }
+.h2h__note { font-family: var(--font-ui); font-size: 0.9rem; color: var(--px-muted); }
+
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: auto; padding-top: 10px; }
+.link { padding: 0; font-family: var(--font-ui); font-size: 1rem; color: var(--px-text); text-decoration: underline; background: none; border: 0; cursor: pointer; }
+.link--danger { color: var(--px-error); }
+.remove { display: inline-flex; align-items: center; gap: 10px; font-family: var(--font-ui); color: var(--px-text); }
+
+.state { grid-column: 1 / -1; padding: 80px; text-align: center; font-family: var(--font-ui); font-size: 1.2rem; }
+.state--error { color: var(--px-error); }
+
+@media (max-width: 1000px) { .friend { grid-template-columns: 1fr; } .hero { border-right: 0; } }

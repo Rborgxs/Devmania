@@ -311,3 +311,19 @@ export interface PlayerProfileDto {
   pet: ProfilePetDto | null;
   createdAt: string;
 }
+
+export interface HeadToHeadDto {
+  myWins: number;
+  theirWins: number;
+}
+
+export interface FriendProfileDto {
+  profile: PlayerProfileDto;
+  guildName: string | null;
+  presence: 'Online' | 'InDuel' | 'Offline';
+  where: string | null;
+  lastSeenAt: string | null;
+  friendsSince: string;
+  winRate: number | null;
+  headToHead: HeadToHeadDto;
+}
