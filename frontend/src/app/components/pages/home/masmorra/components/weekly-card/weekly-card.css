@@ -58,6 +58,7 @@
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
+  flex-shrink: 0;
 }
 
 .weekly__bars { display: flex; gap: 10px; margin-top: clamp(8px, 2dvh, 20px); }
@@ -105,9 +106,13 @@
   color: var(--px-success);
 }
 
-/* Card baixo: descrição em 1 linha e sem as barrinhas, para as ações nunca cortarem. */
-@container weekly (max-height: 210px) {
+/* Card baixo: descrição em 1 linha e sem as barrinhas; mais baixo ainda, sem descrição. As ações nunca cortam. */
+@container weekly (max-height: 290px) {
   .weekly__description { -webkit-line-clamp: 1; line-clamp: 1; }
   .weekly__bars { display: none; }
   .weekly__title { font-size: clamp(2rem, 5dvh, 3rem); }
+}
+
+@container weekly (max-height: 200px) {
+  .weekly__description { display: none; }
 }

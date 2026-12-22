@@ -203,11 +203,12 @@
 .milestone__btn:hover .milestone__dot { transform: scale(1.1); }
 .milestone__btn:focus-visible { outline: 3px solid var(--px-gold); outline-offset: 3px; }
 
+/* À esquerda do marco atual, para não cobrir o nome do módulo de cima. */
 .milestone__hero {
   position: absolute;
-  bottom: calc(100% - 4px);
-  left: calc(var(--dot) / 2);
-  transform: translateX(-50%);
+  top: 50%;
+  right: calc(100% + 2px);
+  transform: translateY(-58%);
   pointer-events: none;
 }
 
@@ -232,14 +233,15 @@
 }
 
 .page--right:has(.module-items) { overflow: hidden; }
-.module-items { flex: 1; min-height: 0; overflow-y: auto; padding-right: 4px; }
+.module-items { flex: 1; min-height: 0; overflow-x: hidden; overflow-y: auto; padding-right: 4px; }
 
-.links { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.links { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin: 0; padding: 0; list-style: none; }
 
 /* Card do checklist: caixinha + prévia do link. */
 .card {
   display: flex;
   align-items: stretch;
+  min-width: 0;
   background: #f3e6c0;
   border: 3px solid #c9ac72;
 }

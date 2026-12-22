@@ -128,6 +128,9 @@
 .chip:focus-visible, .sort__btn:focus-visible, .card:focus-visible { outline: 3px solid var(--px-gold); outline-offset: 2px; }
 
 .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 0; padding: 0; list-style: none; }
+/* Lista estreita (1280 px): uma coluna, para o nome e a complexidade caberem na linha. */
+.trainings { container-type: inline-size; }
+@container (max-width: 520px) { .cards { grid-template-columns: minmax(0, 1fr); } }
 .cards__empty { grid-column: 1 / -1; font-family: var(--font-ui); color: #6a5434; }
 
 .card {
@@ -163,13 +166,14 @@
   border: 3px solid #2a1d4a;
 }
 
-.card__head { display: flex; align-items: center; gap: 14px; }
+.card__head { display: flex; align-items: center; gap: clamp(8px, 0.9vw, 14px); min-width: 0; }
 
 .card__icon {
   display: grid;
   place-items: center;
-  min-width: 52px;
-  height: 52px;
+  flex-shrink: 0;
+  min-width: clamp(40px, 3.6vw, 52px);
+  height: clamp(40px, 3.6vw, 52px);
   font-family: var(--font-code);
   font-size: 1.05rem;
   color: var(--px-parchment);
@@ -177,10 +181,10 @@
   border: 3px solid var(--px-wood-border);
 }
 
-.card__name { flex: 1; font-family: var(--font-ui); font-size: 1.35rem; }
+.card__name { flex: 1; min-width: 0; font-family: var(--font-ui); font-size: clamp(1.05rem, 1.5vw, 1.35rem); line-height: 1.1; overflow-wrap: break-word; }
 
-.card__level { display: flex; gap: 3px; }
-.card__level i { width: 14px; height: 22px; background: #e6d29c; border: 3px solid var(--px-wood-border); }
+.card__level { display: flex; flex-shrink: 0; gap: 3px; }
+.card__level i { width: clamp(10px, 0.9vw, 14px); height: clamp(18px, 1.6vw, 22px); background: #e6d29c; border: 3px solid var(--px-wood-border); }
 .card__level[data-level='1'] i:nth-child(1) { background: #4f8f3f; }
 .card__level[data-level='2'] i:nth-child(-n + 2) { background: #c9962a; }
 .card__level[data-level='3'] i { background: #b3332b; }
