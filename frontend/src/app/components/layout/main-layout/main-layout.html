@@ -1,12 +1,18 @@
-<div class="main-layout">
-  <app-sidebar></app-sidebar>
-  
-  <div class="main-layout__content">
-    <app-header></app-header>
-    <main class="main-layout__page">
-      <router-outlet></router-outlet>
-    </main>
-  </div>
+<div class="layout px-page" [attr.data-backdrop]="backdrop()">
+  <app-top-bar />
+  <main class="layout__page" [class.layout__page--bleed]="fullBleed()">
+    <router-outlet />
+  </main>
+  <app-hud />
 </div>
 
-<app-inbox-panel></app-inbox-panel>
+<app-inbox-panel />
+
+@switch (dialogs.open()) {
+  @case ('profile') {
+    <app-profile-dialog (closed)="dialogs.close()" />
+  }
+  @case ('treasure') {
+    <app-treasure-dialog (closed)="dialogs.close()" />
+  }
+}

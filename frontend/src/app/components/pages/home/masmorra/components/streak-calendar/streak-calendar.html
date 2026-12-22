@@ -1,0 +1,45 @@
+<section class="streak" aria-labelledby="streak-title">
+  @if (data(); as d) {
+    <header class="streak__head">
+      <app-px-icon class="streak__flame" name="flame" [size]="34" />
+      <div class="streak__count">
+        <span class="streak__kicker">Ofensiva</span>
+        <h2 id="streak-title" class="streak__days">{{ d.current }} {{ d.current === 1 ? 'dia seguido' : 'dias seguidos' }}</h2>
+      </div>
+      <span class="streak__month">{{ monthLabel() }}</span>
+    </header>
+
+    <div class="streak__grid" role="group" [attr.aria-label]="'Calendário de ' + monthLabel()">
+      @for (w of weekdays; track $index) {
+        <span class="streak__weekday" aria-hidden="true">{{ w }}</span>
+      }
+      @for (cell of cells(); track $index) {
+        @if (cell; as c) {
+          <span class="day" role="img" [attr.aria-label]="cellLabel(c)" [class.day--active]="c.active" [class.day--today]="c.today"
+            [class.day--next]="c.nextReward" [attr.data-date]="c.date">
+            <span class="day__num">{{ c.day }}</span>
+            @if (c.nextReward) {
+              <app-px-icon class="day__chest" name="chest" [size]="20" />
+            } @else if (c.active) {
+              <app-px-icon class="day__flame" name="flame" [size]="18" />
+            }
+            @if (c.rewarded) {
+              <app-px-icon class="day__check" name="check" [size]="12" />
+            }
+          </span>
+        } @else {
+          <span class="day day--blank" aria-hidden="true"></span>
+        }
+      }
+    </div>
+
+    <p class="streak__next">
+      <span class="streak__chip" aria-hidden="true"></span>
+      Próxima recompensa: {{ nextLabel() }} · +{{ d.rewardGold }} de ouro
+    </p>
+  } @else if (failed()) {
+    <p class="streak__empty" id="streak-title">Não deu para abrir o calendário agora.</p>
+  } @else {
+    <p class="streak__empty" id="streak-title" role="status">Acendendo as tochas...</p>
+  }
+</section>

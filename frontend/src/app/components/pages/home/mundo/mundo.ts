@@ -107,6 +107,10 @@ export class Mundo {
           if (host && host !== this.visiting) {
             this.visiting = host;
             void this.start({ map: 'casa', spawn: 'entrada' });
+          } else if (params.has('casa') && !host) {
+            // "Trocar skin" no perfil: a própria casa, onde fica o guarda-roupa.
+            this.visiting = null;
+            void this.start({ map: 'casa', spawn: 'entrada' });
           } else if (!this.game) {
             void this.start();
           }

@@ -1,0 +1,139 @@
+.treasure {
+  display: grid;
+  grid-template-columns: 1.65fr 1fr;
+  gap: 40px;
+  padding: 48px 48px 40px;
+  min-height: min(720px, 82dvh);
+}
+
+.treasure__title {
+  margin: 0 0 24px;
+  font-family: var(--font-title);
+  font-size: 3.4rem;
+  line-height: 1;
+  color: var(--px-gold-light);
+  text-shadow: 0 3px 0 var(--px-shadow);
+}
+
+.treasure__balances { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+
+.balance {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  padding: 22px 28px;
+  background: var(--px-terminal);
+  border: 4px solid var(--px-gold);
+}
+
+.balance--gold app-px-icon { color: var(--px-gold); }
+.balance--gem { border-color: #6a4ad0; }
+.balance--gem app-px-icon { color: #a77bf0; }
+
+.balance div { display: grid; gap: 2px; }
+.balance__label { font-family: var(--font-ui); font-size: 0.95rem; letter-spacing: 0.25em; text-transform: uppercase; color: var(--px-muted); }
+.balance__value { font-family: var(--font-num); font-size: 3.2rem; line-height: 1; }
+.balance--gold .balance__value { color: var(--px-gold-light); }
+.balance--gem .balance__value { color: #c9a8ff; }
+
+.treasure__tabs {
+  display: flex;
+  gap: 28px;
+  margin-top: 28px;
+  border-bottom: 3px solid var(--px-wood-inner);
+}
+
+.treasure__tab {
+  padding: 0 0 10px;
+  margin-bottom: -3px;
+  font-family: var(--font-ui);
+  font-size: 1.35rem;
+  color: var(--px-muted);
+  background: none;
+  border: 0;
+  border-bottom: 4px solid transparent;
+  cursor: pointer;
+}
+
+.treasure__tab[aria-selected='true'] { color: var(--px-gold-light); border-bottom-color: var(--px-gold); }
+.treasure__tab:focus-visible { outline: 2px solid var(--px-gold-light); outline-offset: 2px; }
+
+.treasure__history { margin-top: 8px; }
+
+.ledger { list-style: none; margin: 0; padding: 0; }
+
+.ledger__row {
+  display: grid;
+  grid-template-columns: 110px 1fr auto 28px;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 6px;
+  border-bottom: 2px dotted rgba(183, 164, 127, 0.25);
+}
+
+.ledger__day { font-family: var(--font-num); font-size: 1.35rem; color: var(--px-muted); }
+.ledger__what { font-family: var(--font-ui); font-size: 1.2rem; color: var(--px-text); }
+.ledger__amount { font-family: var(--font-num); font-size: 1.6rem; text-align: right; }
+.ledger__amount--in { color: var(--px-success); }
+.ledger__amount--out { color: var(--px-error); }
+.ledger__currency[data-currency='Gold'] { color: var(--px-gold); }
+.ledger__currency[data-currency='Jewel'] { color: #a77bf0; }
+
+.treasure__pager { display: flex; align-items: center; justify-content: space-between; margin-top: 16px; }
+.treasure__page { font-family: var(--font-num); font-size: 1.3rem; color: var(--px-muted); }
+
+.treasure__empty {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 48px 0;
+  font-family: var(--font-ui);
+  font-size: 1.15rem;
+  color: var(--px-muted);
+}
+
+.treasure__side {
+  display: flex;
+  flex-direction: column;
+  padding: 32px 30px;
+  margin-top: 12px;
+  background: var(--px-wood-dark);
+  border: 4px solid var(--px-wood-border);
+  box-shadow: inset 0 0 0 2px var(--px-wood-inner);
+}
+
+.treasure__heading {
+  margin: 28px 0 12px;
+  font-family: var(--font-ui);
+  font-size: 0.95rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--px-muted);
+}
+
+.treasure__heading:first-child { margin-top: 0; }
+.treasure__heading--gem { color: #b99cf0; }
+
+.packs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+
+.pack {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 18px 6px;
+  background: var(--px-wood);
+  border: 3px solid var(--px-wood-border);
+  opacity: 0.55;
+}
+
+.pack app-px-icon { color: #a77bf0; }
+.pack strong { font-family: var(--font-num); font-size: 1.8rem; color: #c9a8ff; }
+.pack span { font-family: var(--font-ui); font-size: 0.95rem; color: var(--px-muted); }
+
+.treasure__soon { margin-top: 16px; width: 100%; font-size: 1.2rem; padding: 0.6rem; }
+
+.treasure__text { margin: 0; font-family: var(--font-ui); font-size: 1.1rem; line-height: 1.5; color: var(--px-text); }
+
+@media (max-width: 1100px) {
+  .treasure { grid-template-columns: 1fr; padding: 36px 24px 24px; }
+}

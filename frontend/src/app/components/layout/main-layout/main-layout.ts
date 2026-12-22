@@ -1,22 +1,47 @@
-import { Component, OnInit, inject } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
-import { Sidebar } from '../sidebar/sidebar';
-import { Header } from '../header/header';
+import { Component, OnInit, computed, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, NavigationEnd, Router, RouterOutlet } from '@angular/router';
+import { filter, map, startWith } from 'rxjs';
+import { TopBar } from '../top-bar/top-bar';
+import { Hud } from '../hud/hud';
 import { InboxPanel } from '../inbox-panel/inbox-panel';
-import { LayoutService } from '../../../services/layout';
+import { ProfileDialog } from '../profile-dialog/profile-dialog';
+import { TreasureDialog } from '../treasure-dialog/treasure-dialog';
 import { AuthService } from '../../../services/auth';
+import { HomeDialogs } from '../../../services/home-dialogs';
 
+// Layout das telas principais: topo (perfil, inbox e Tesouro), a página e a HUD presa ao rodapé.
+// As telas de jogo (quest, duelo, colocação) ficam fora dele.
 @Component({
   selector: 'app-main-layout',
   standalone: true,
-  imports: [RouterOutlet, Sidebar, Header, InboxPanel],
+  imports: [RouterOutlet, TopBar, Hud, InboxPanel, ProfileDialog, TreasureDialog],
   host: { id: 'main-layout' },
   templateUrl: './main-layout.html',
   styleUrl: './main-layout.css'
 })
 export class MainLayout implements OnInit {
-  layout = inject(LayoutService);
   private readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
+  readonly dialogs = inject(HomeDialogs);
+
+  // `data: { backdrop: 'masmorra', fullBleed: true }` na rota: fundo próprio e página sem margem.
+  private readonly data = toSignal(
+    this.router.events.pipe(
+      filter(e => e instanceof NavigationEnd),
+      startWith(null),
+      map(() => {
+        let route = this.route;
+        while (route.firstChild) route = route.firstChild;
+        return route.snapshot.data;
+      })
+    ),
+    { initialValue: {} as Record<string, unknown> }
+  );
+
+  readonly backdrop = computed(() => (this.data()['backdrop'] as string | undefined) ?? 'default');
+  readonly fullBleed = computed(() => this.data()['fullBleed'] === true);
 
   ngOnInit(): void {
     // Sessão salva: busca saldo, ofensiva e inbox atualizados.

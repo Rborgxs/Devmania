@@ -1,0 +1,60 @@
+:host { display: block; padding-top: 36px; }
+
+.mentor {
+  position: relative;
+  padding: clamp(22px, 3.6dvh, 40px) clamp(22px, 2.4vw, 40px) clamp(18px, 3dvh, 32px);
+  padding-right: 150px;
+  background: var(--px-wood);
+  border: 4px solid #7b5bd0;
+  box-shadow: inset 0 0 0 3px var(--px-wood-dark), 0 0 0 4px var(--px-wood-border), 0 8px 0 4px var(--px-shadow);
+}
+
+/* Retrato redondo "saindo" pelo canto superior direito. */
+.mentor__portrait {
+  position: absolute;
+  top: -52px;
+  right: -22px;
+  width: 140px;
+  height: 140px;
+  object-fit: cover;
+  object-position: top;
+  image-rendering: pixelated;
+  border-radius: 50%;
+  background: #241d2a;
+  border: 5px solid #a77bf0;
+  box-shadow: 0 0 0 5px var(--px-wood-border);
+}
+
+.mentor__title {
+  margin: 0 0 12px;
+  font-family: var(--font-ui);
+  font-size: clamp(0.85rem, 1.8dvh, 1rem);
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: #b99cf0;
+}
+
+.mentor__text {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: clamp(1.05rem, 2.5dvh, 1.4rem);
+  line-height: 1.5;
+  color: var(--px-text);
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.mentor__tags { display: flex; flex-wrap: wrap; gap: 12px; margin: clamp(12px, 2.4dvh, 26px) 0 0; padding: 0; list-style: none; }
+
+.mentor__tag {
+  padding: 2px 12px;
+  font-family: var(--font-ui);
+  font-size: 1rem;
+  background: var(--px-wood-dark);
+  border: 3px solid;
+}
+
+.mentor__tag[data-tone='good'] { color: var(--px-success); border-color: #3f8f45; }
+.mentor__tag[data-tone='weak'] { color: var(--px-error); border-color: #a03a2e; }

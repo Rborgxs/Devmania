@@ -1,0 +1,88 @@
+<app-px-dialog labelledBy="treasure-title" width="min(1320px, 94vw)" (closed)="closed.emit()">
+  <div class="treasure">
+    <section class="treasure__main">
+      <h2 id="treasure-title" class="treasure__title">Tesouro</h2>
+
+      <div class="treasure__balances">
+        <div class="balance balance--gold">
+          <app-px-icon name="coin" [size]="52" />
+          <div>
+            <span class="balance__label">Ouro</span>
+            <strong class="balance__value">{{ fmt(wallet.coins()) }}</strong>
+          </div>
+        </div>
+        <div class="balance balance--gem">
+          <app-px-icon name="gem" [size]="52" />
+          <div>
+            <span class="balance__label">Joias</span>
+            <strong class="balance__value">{{ fmt(wallet.jewels()) }}</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="treasure__tabs" role="tablist" aria-label="Filtro do histórico">
+        @for (t of tabs; track t.id; let i = $index) {
+          <button type="button" role="tab" class="treasure__tab" [id]="'tab-' + t.id" [attr.aria-selected]="tab() === t.id"
+            [attr.tabindex]="tab() === t.id ? 0 : -1" aria-controls="treasure-history" (click)="select(t.id)"
+            (keydown)="onTabKey($event, i)">{{ t.label }}</button>
+        }
+      </div>
+
+      <div class="treasure__history" id="treasure-history" role="tabpanel" [attr.aria-labelledby]="'tab-' + tab()"
+        [attr.aria-busy]="loading()">
+        @if (error(); as message) {
+          <p class="treasure__empty" role="alert">
+            {{ message }}
+            <button type="button" class="px-btn" (click)="load()">Tentar de novo</button>
+          </p>
+        } @else if (data(); as d) {
+          @if (d.items.length === 0) {
+            <p class="treasure__empty">Nada por aqui ainda.</p>
+          } @else {
+            <ul class="ledger">
+              @for (item of d.items; track item.id) {
+                <li class="ledger__row">
+                  <span class="ledger__day">{{ day(item.createdAt) }}</span>
+                  <span class="ledger__what">{{ item.description }}</span>
+                  <span class="ledger__amount" [class.ledger__amount--in]="item.amount > 0" [class.ledger__amount--out]="item.amount < 0">
+                    {{ amount(item.amount) }}
+                  </span>
+                  <app-px-icon class="ledger__currency" [attr.data-currency]="item.currency"
+                    [name]="item.currency === 'Gold' ? 'coin' : 'gem'" [size]="24" />
+                </li>
+              }
+            </ul>
+          }
+          @if (d.page > 1 || hasOlder()) {
+            <div class="treasure__pager">
+              <button type="button" class="px-btn" [disabled]="d.page === 1 || loading()" (click)="newer()">‹ Mais recentes</button>
+              <span class="treasure__page">página {{ d.page }}</span>
+              <button type="button" class="px-btn" [disabled]="!hasOlder() || loading()" (click)="older()">Mais antigos ›</button>
+            </div>
+          }
+        } @else {
+          <p class="treasure__empty" role="status">Contando as moedas...</p>
+        }
+      </div>
+    </section>
+
+    <aside class="treasure__side">
+      <h3 class="treasure__heading treasure__heading--gem">Mercado de joias</h3>
+      <div class="packs">
+        @for (pack of packs; track pack) {
+          <div class="pack" aria-disabled="true">
+            <app-px-icon name="gem" [size]="30" />
+            <strong>{{ pack }}</strong>
+            <span>pacote</span>
+          </div>
+        }
+      </div>
+      <button type="button" class="px-btn treasure__soon" disabled>Em breve</button>
+
+      <h3 class="treasure__heading">Como ganhar ouro</h3>
+      <p class="treasure__text">Quests na Masmorra (10, 20 ou 40), duelos na Arena, desafio da guilda e a ofensiva de 7 dias.</p>
+      <h3 class="treasure__heading">Joias</h3>
+      <p class="treasure__text">Por enquanto, só como prêmio do torneio semanal.</p>
+    </aside>
+  </div>
+</app-px-dialog>

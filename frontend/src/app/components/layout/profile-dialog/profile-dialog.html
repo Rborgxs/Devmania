@@ -1,0 +1,93 @@
+<app-px-dialog labelledBy="profile-title" width="min(1100px, 94vw)" (closed)="closed.emit()">
+  <div class="profile">
+    @if (profile(); as p) {
+      <section class="profile__hero">
+        <div class="profile__skin">
+          <app-sheet-preview [sheetId]="p.skin" [height]="300" [label]="'Skin de ' + p.displayName" />
+        </div>
+        <h2 id="profile-title" class="profile__name">{{ p.displayName }}</h2>
+        <div class="profile__tags">
+          <span class="profile__league" [attr.data-league]="p.league.league">{{ league() }}</span>
+          @if (p.guildTag) {
+            <span class="profile__guild">[{{ p.guildTag }}]</span>
+          }
+        </div>
+        @if (p.bio) {
+          <p class="profile__bio">“{{ p.bio }}”</p>
+        }
+        <div class="profile__actions">
+          <button type="button" class="px-btn px-btn--green" (click)="editProfile()">Editar perfil</button>
+          <button type="button" class="px-btn" (click)="changeSkin()">Trocar skin</button>
+        </div>
+      </section>
+
+      <section class="profile__data">
+        <h3 class="profile__section">Rating</h3>
+        <div class="profile__bars">
+          @for (bar of bars(); track bar.key) {
+            <div class="bar" [attr.data-mode]="bar.key" [class.bar--locked]="bar.locked">
+              <div class="bar__head">
+                <span class="bar__label">
+                  {{ bar.label }}
+                  @if (bar.locked) {
+                    <app-px-icon name="lock" [size]="16" />
+                  }
+                </span>
+                <span class="bar__value">{{ bar.value ?? '—' }}</span>
+              </div>
+              <div class="bar__track" role="meter" [attr.aria-label]="'Rating ' + bar.label" aria-valuemin="0"
+                [attr.aria-valuemax]="1100" [attr.aria-valuenow]="bar.value ?? 0">
+                <span class="bar__fill" [style.width.%]="width(bar.value)"></span>
+              </div>
+            </div>
+          }
+        </div>
+        @if (!p.league.ratingVisible) {
+          <p class="profile__hint">O rating aparece a partir de Safira.</p>
+        }
+
+        <h3 class="profile__section">Números</h3>
+        <div class="profile__numbers">
+          <div class="stat"><strong>{{ p.wins }}/{{ p.losses }}</strong><span>vitórias / derrotas</span></div>
+          <div class="stat"><strong>{{ p.questsSolved }}</strong><span>quests resolvidas</span></div>
+          <div class="stat"><strong>{{ p.streak.current }}</strong><span>dias de ofensiva</span></div>
+          <div class="stat"><strong>{{ p.streak.best }}</strong><span>melhor ofensiva</span></div>
+        </div>
+
+        <h3 class="profile__section">Mestre e pet</h3>
+        <div class="profile__companions">
+          <div class="companion companion--master">
+            @if (p.master) {
+              <img class="companion__portrait" [src]="masterImage()" [alt]="p.master.name">
+              <div>
+                <strong>{{ p.master.name }}</strong>
+                <span>Mestre desde {{ date(p.masterSince) }}</span>
+              </div>
+            } @else {
+              <div><strong>Sem mestre</strong><span>Escolha um em Configurações</span></div>
+            }
+          </div>
+          <div class="companion companion--pet">
+            @if (p.pet; as pet) {
+              <span class="companion__portrait companion__portrait--pet">
+                <app-sheet-preview [sheetId]="pet.assetUrl" [height]="56" [label]="pet.name" />
+              </span>
+              <div>
+                <strong>{{ pet.name }}</strong>
+                <span [class.companion__sad]="pet.sad">{{ petStatus() }}</span>
+              </div>
+            } @else {
+              <div><strong>Nenhum pet ainda</strong><span>Adote um na Oficina</span></div>
+            }
+          </div>
+        </div>
+
+        <p class="profile__since">No jogo desde {{ date(p.createdAt, true) }}</p>
+      </section>
+    } @else if (error(); as message) {
+      <p class="profile__error" role="alert" id="profile-title">{{ message }}</p>
+    } @else {
+      <p class="profile__loading" role="status" id="profile-title">Abrindo o perfil...</p>
+    }
+  </div>
+</app-px-dialog>

@@ -1,0 +1,36 @@
+<header class="top">
+  <button type="button" class="top__me" (click)="dialogs.show('profile')" aria-label="Abrir o perfil" data-testid="open-profile">
+    <span class="top__avatar">
+      @if (skin()) {
+        <app-sheet-preview [sheetId]="skin()" [height]="132" />
+      }
+    </span>
+    <span class="top__identity">
+      <span class="top__name">{{ name() }}</span>
+      <span class="top__league">{{ league() }}</span>
+    </span>
+  </button>
+
+  <div class="top__right">
+    <button type="button" class="top__inbox" (click)="social.show()"
+      [attr.aria-label]="social.unread() > 0 ? 'Inbox, ' + social.unread() + ' não lidas' : 'Inbox'">
+      <app-px-icon name="mail" [size]="26" />
+      @if (social.unread() > 0) {
+        <span class="top__badge">{{ social.unread() > 99 ? '99+' : social.unread() }}</span>
+      }
+    </button>
+
+    <button type="button" class="top__treasure" (click)="dialogs.show('treasure')" aria-label="Abrir o Tesouro: ouro e joias"
+      data-testid="open-treasure">
+      <span class="top__coin">
+        <app-px-icon name="coin" [size]="26" />
+        <span class="top__value">{{ fmt(wallet.coins()) }}</span>
+      </span>
+      <span class="top__gems">
+        <app-px-icon name="gem" [size]="26" />
+        <span class="top__value">{{ fmt(wallet.jewels()) }}</span>
+      </span>
+      <span class="top__plus"><app-px-icon name="plus" [size]="18" /></span>
+    </button>
+  </div>
+</header>

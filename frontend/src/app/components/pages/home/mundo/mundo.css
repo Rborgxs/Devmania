@@ -5,8 +5,8 @@
 
 .mundo {
   position: relative;
-  height: calc(100vh - 2rem);
-  min-height: 420px;
+  height: 100%;
+  min-height: 320px;
   border: 2px solid var(--color-brown-second);
   background: var(--color-black);
   overflow: hidden;

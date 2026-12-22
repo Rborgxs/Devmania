@@ -1,0 +1,59 @@
+:host {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+  display: block;
+}
+
+.hud {
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+  height: var(--hud-height, 92px);
+  background:
+    repeating-linear-gradient(0deg, transparent 0 22px, rgba(0, 0, 0, 0.12) 22px 24px),
+    var(--px-wood);
+  border-top: 4px solid var(--px-wood-border);
+  box-shadow: inset 0 3px 0 var(--px-wood-inner), 0 -4px 0 rgba(0, 0, 0, 0.35);
+}
+
+.hud__item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: clamp(150px, 15vw, 216px);
+  color: #cdb88f;
+  font-family: var(--font-ui);
+  font-size: 1.2rem;
+  text-decoration: none;
+  border-left: 3px solid var(--px-wood-border);
+}
+
+.hud__item:first-child { border-left: 0; }
+.hud__item:hover:not(.hud__item--active) { color: var(--px-parchment); background: rgba(255, 255, 255, 0.04); }
+.hud__item:focus-visible { outline: 2px solid var(--px-gold-light); outline-offset: -6px; }
+
+/* Ativo: pergaminho maior, levantado acima da barra. */
+.hud__item--active {
+  margin-top: -26px;
+  margin-bottom: 4px;
+  width: clamp(190px, 19vw, 240px);
+  color: var(--px-parchment-text);
+  font-size: 1.45rem;
+  background: var(--px-parchment);
+  border: 4px solid var(--px-wood-border);
+  box-shadow: inset 0 0 0 4px var(--px-parchment-dark), 0 6px 0 var(--px-shadow);
+}
+
+.hud__item--active + .hud__item { border-left: 0; }
+
+@media (max-width: 900px) {
+  .hud__label { font-size: 0.95rem; }
+  .hud__item { width: auto; flex: 1; }
+  .hud__item--active { width: auto; flex: 1.2; }
+}

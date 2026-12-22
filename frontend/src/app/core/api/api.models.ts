@@ -253,3 +253,61 @@ export interface TerminalCommandResponse {
   accepted: boolean;
   output: string;
 }
+
+// ---------- Home: ofensiva, Tesouro e perfil ----------
+
+export interface StreakCalendarDto {
+  year: number;
+  month: number;
+  today: string;
+  current: number;
+  best: number;
+  activeDays: string[];
+  rewardDays: string[];
+  nextRewardDate: string;
+  rewardGold: number;
+}
+
+export type LedgerCurrency = 'Gold' | 'Jewel';
+
+export interface LedgerItemDto {
+  id: number;
+  createdAt: string;
+  currency: LedgerCurrency;
+  amount: number;
+  reason: string;
+  description: string;
+}
+
+export interface LedgerPageDto {
+  items: LedgerItemDto[];
+  page: number;
+  pageSize: number;
+  total: number;
+}
+
+export interface ProfilePetDto {
+  itemId: number;
+  name: string;
+  assetUrl: string | null;
+  sad: boolean;
+  lastCaredAt: string;
+}
+
+export interface PlayerProfileDto {
+  userId: string;
+  displayName: string;
+  bio: string | null;
+  skin: string;
+  league: PlayerLeagueDto;
+  guildTag: string | null;
+  ratings: PlayerRatingsDto;
+  wins: number;
+  losses: number;
+  questsSolved: number;
+  streak: PlayerStreakDto;
+  master: MasterDto | null;
+  masterSince: string;
+  pet: ProfilePetDto | null;
+  createdAt: string;
+}

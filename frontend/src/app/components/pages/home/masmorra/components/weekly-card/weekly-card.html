@@ -1,0 +1,33 @@
+<section class="weekly" [style.--weekly-image]="'url(' + image() + ')'" aria-labelledby="weekly-title">
+  @if (weekly(); as w) {
+    <div class="weekly__content">
+      <p class="weekly__kicker">Desafio semanal · Nível {{ level() }} de 7</p>
+      <h2 id="weekly-title" class="weekly__title">{{ w.title }}</h2>
+      <p class="weekly__description">{{ w.description }}</p>
+
+      <div class="weekly__bars" role="img" [attr.aria-label]="'Nível ' + level() + ' de 7'">
+        @for (filled of bars(); track $index) {
+          <span class="weekly__bar" [class.weekly__bar--on]="filled"></span>
+        }
+      </div>
+
+      <div class="weekly__actions">
+        @if (w.completed) {
+          <span class="weekly__done"><app-px-icon name="check" [size]="18" /> Resolvido</span>
+          <a class="px-btn weekly__review" [routerLink]="['/quests', w.id, 'solucoes']">Rever</a>
+        } @else {
+          <a class="px-btn weekly__start" [routerLink]="['/desafio-semanal', w.id]">Enfrentar</a>
+          <span class="weekly__gold" [attr.aria-label]="'Vale ' + w.goldReward + ' de ouro'">
+            <app-px-icon name="coin" [size]="26" /> +{{ w.goldReward }}
+          </span>
+        }
+      </div>
+    </div>
+  } @else {
+    <div class="weekly__content">
+      <p class="weekly__kicker">Desafio semanal</p>
+      <h2 id="weekly-title" class="weekly__title">Em breve</h2>
+      <p class="weekly__description">O desafio de hoje ainda não está disponível.</p>
+    </div>
+  }
+</section>

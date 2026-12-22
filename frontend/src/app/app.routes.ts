@@ -62,6 +62,7 @@ export const routes: Routes = [
     children: [
       {
         path: 'masmorra',
+        data: { backdrop: 'masmorra', fullBleed: true },
         loadComponent: () =>
           import('./components/pages/home/masmorra/masmorra').then(m => m.Masmorra)
       },

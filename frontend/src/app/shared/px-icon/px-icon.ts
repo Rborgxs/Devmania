@@ -36,7 +36,16 @@ const PATHS: Record<string, string> = {
   spinner: 'M12 3a9 9 0 1 0 9 9',
   bits: 'M12 3l8 4.5v9L12 21l-8-4.5v-9z M12 8v8 M9 10l3-2 3 2',
   'arrow-up': 'M12 5l7 12H5z',
-  'arrow-down': 'M12 19L5 7h14z'
+  'arrow-down': 'M12 19L5 7h14z',
+  // HUD e topo da Home.
+  key: 'M8 15a4 4 0 1 0 0-8a4 4 0 1 0 0 8z M11 11h10 M17 11v4 M20 11v3',
+  map: 'M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z M9 4v14 M15 6v14',
+  shield: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z',
+  gear: 'M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6z M12 2v3 M12 19v3 M2 12h3 M19 12h3 M4.9 4.9l2.1 2.1 M17 17l2.1 2.1 M4.9 19.1L7 17 M17 7l2.1-2.1',
+  mail: 'M3 6h18v12H3z M3 6l9 7 9-7',
+  flame: 'M12 3c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 2 1 3 3 3 5 1-2 0-6 0-9z',
+  chest: 'M3 10h18v10H3z M3 10V7a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v3 M11 12h2v3h-2z',
+  plus: 'M12 5v14 M5 12h14'
 };
 
 @Component({
