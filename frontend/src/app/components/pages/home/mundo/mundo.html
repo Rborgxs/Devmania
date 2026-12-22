@@ -1,5 +1,19 @@
-<div class="mundo">
-  <div class="mundo__game" #game aria-label="Mapa do mundo" tabindex="-1"></div>
+<div class="mundo" [class.mundo--taberna]="tavernMode()">
+  @if (tavernMode()) {
+    <app-tavern-rooms class="mundo__rooms" [current]="tavernTheme()" [refresh]="roomsRefresh()"
+      (choose)="chooseTavern($event)" (leave)="leaveTavern()" />
+    <header class="mundo__table">
+      <span class="mundo__table-icon" [style.background]="tavernLook[tavernTheme()]?.color" [style.color]="tavernLook[tavernTheme()]?.ink"
+        aria-hidden="true">
+        @if (tavernLook[tavernTheme()]?.icon === 'mug') { <span class="mundo__mug"></span> } @else { {{ tavernLook[tavernTheme()]?.icon }} }
+      </span>
+      <h2 class="mundo__table-name">Mesa do {{ tableName() }}</h2>
+      <span class="mundo__table-count">■ {{ roomCount() }} na sala</span>
+    </header>
+  }
+
+  <div class="mundo__stage">
+    <div class="mundo__game" #game aria-label="Mapa do mundo" tabindex="-1"></div>
 
   @if (loading()) {
     <p class="mundo__overlay" role="status">Abrindo o mapa…</p>
@@ -14,7 +28,17 @@
     <p class="mundo__prompt" role="status"><kbd>E</kbd>{{ promptLabel(text) }}</p>
   }
 
-  <p class="mundo__help">Setas ou WASD para andar, Shift para correr, E para interagir.</p>
+  @if (tavernMode()) {
+    <p class="mundo__help mundo__help--tavern">Ande com <strong>WASD</strong> · converse pelo chat ao lado</p>
+  } @else {
+    <p class="mundo__help">Setas ou WASD para andar, Shift para correr, E para interagir.</p>
+  }
+  </div>
+
+  @if (tavernMode()) {
+    <app-tavern-chat class="mundo__chat" [feed]="feed()" [table]="tableName()" [myId]="player()?.userId ?? null"
+      [skins]="chatSkins()" [error]="tavernError()" (send)="sendChat($event)" />
+  }
 
   @if (panel(); as current) {
     <div class="mundo__panel-overlay" (click)="closePanel()">
@@ -31,10 +55,6 @@
               <p class="mundo__panel-soon">Decoração da casa: em breve.</p>
             }
             @case ('convidar') { <app-house-invite></app-house-invite> }
-            @case ('taberna') {
-              <app-tavern-rooms [current]="tavernTheme()" [lines]="chatLines()" [myId]="player()?.userId ?? null"
-                (choose)="chooseTavern($event)" (send)="sendChat($event)" />
-            }
           }
         </div>
       </section>

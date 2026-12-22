@@ -1,4 +1,4 @@
-import { Component, DestroyRef, ElementRef, InjectionToken, PLATFORM_ID, afterNextRender, effect, inject, signal, viewChild } from '@angular/core';
+import { Component, DestroyRef, ElementRef, InjectionToken, PLATFORM_ID, afterNextRender, computed, effect, inject, signal, untracked, viewChild } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { forkJoin, firstValueFrom } from 'rxjs';
@@ -13,7 +13,9 @@ import { AccountPanel } from '../settings/components/account-panel/account-panel
 import { Veterinario } from '../veterinario/veterinario';
 import { SkinWardrobe } from './panels/skin-wardrobe/skin-wardrobe';
 import { HouseInvite } from './panels/house-invite/house-invite';
-import { TavernRooms } from './panels/tavern-rooms/tavern-rooms';
+import { TAVERN_LOOK, TavernRooms } from './panels/tavern-rooms/tavern-rooms';
+import { TavernChat, TavernFeedItem, CHAT_HISTORY } from './panels/tavern-chat/tavern-chat';
+import { LayoutService } from '../../../../services/layout';
 import { Biblioteca } from '../biblioteca/biblioteca';
 import { Academia } from '../academia/academia';
 import { Shopping, ShoppingTab } from '../shopping/shopping';
@@ -21,7 +23,7 @@ import { TavernApi } from '../../../../core/api/tavern-api';
 import { ChatLine } from '../../../../core/api/world.models';
 import { WorldEvents } from './world/world-events';
 import { SCREENS, SOON } from './world/world-logic';
-import type { WorldBridge, WorldGame } from './world/world-game';
+import type { PresenceEvent, WorldBridge, WorldGame } from './world/world-game';
 
 export type WorldGameFactory = (parent: HTMLElement, bridge: WorldBridge) => Promise<WorldGame>;
 
@@ -35,20 +37,19 @@ export type WorldBuilding = 'biblioteca' | 'academia' | 'pets' | 'loja';
 export const BUILDINGS: readonly WorldBuilding[] = ['biblioteca', 'academia', 'pets', 'loja'];
 
 // Telas que abrem por cima do jogo, pelo "abre" dos pontos de interação.
-export type WorldPanel = 'skins' | 'perfil' | 'convidar' | 'taberna';
+export type WorldPanel = 'skins' | 'perfil' | 'convidar';
 
 const PANEL_TITLES: Record<WorldPanel, string> = {
   skins: 'Guarda-roupa',
   perfil: 'Perfil',
-  convidar: 'Convidar amigos',
-  taberna: 'Salas da Taberna'
+  convidar: 'Convidar amigos'
 };
 
 // O mapa em Phaser dentro da tela, com o HUD e os painéis por cima. Só no navegador.
 @Component({
   selector: 'app-mundo',
   standalone: true,
-  imports: [SkinWardrobe, HouseInvite, AccountPanel, Veterinario, TavernRooms, Biblioteca, Academia, Shopping],
+  imports: [SkinWardrobe, HouseInvite, AccountPanel, Veterinario, TavernRooms, TavernChat, Biblioteca, Academia, Shopping],
   host: { id: 'mundo' },
   templateUrl: './mundo.html',
   styleUrl: './mundo.css'
@@ -81,6 +82,34 @@ export class Mundo {
   private readonly tavern = inject(TavernApi);
   readonly tavernTheme = signal('papo');
   readonly chatLines = signal<ChatLine[]>([]);
+  // Avisos de entrada e saída, misturados ao chat pela hora.
+  private readonly notices = signal<{ id: string; text: string; at: number }[]>([]);
+  // Quem está na mesa (sem mim): nome e skin, para o avatar do chat e a contagem.
+  readonly roomPlayers = signal<ReadonlyMap<string, { name: string; skin: string }>>(new Map());
+  readonly tavernError = signal<string | null>(null);
+  readonly roomsRefresh = signal(0);
+  private readonly layout = inject(LayoutService);
+  readonly tavernLook = TAVERN_LOOK;
+
+  // No mapa da Taberna, a tela vira salas | jogo | chat, sem a HUD.
+  readonly tavernMode = computed(() => this.events.map() === 'taberna');
+  readonly tableName = computed(() => {
+    const theme = this.tavernTheme();
+    return { javascript: 'JavaScript', 'html-css': 'HTML e CSS', carreira: 'Carreira', papo: 'Papo livre' }[theme] ?? theme;
+  });
+  readonly roomCount = computed(() => this.roomPlayers().size + 1);
+  readonly chatSkins = computed(() => {
+    const map = new Map<string, string>();
+    this.roomPlayers().forEach((p, id) => map.set(id, p.skin));
+    const me = this.player();
+    if (me?.skin) map.set(me.userId, me.skin);
+    return map;
+  });
+  readonly feed = computed<TavernFeedItem[]>(() => {
+    const lines = this.chatLines().map(line => ({ kind: 'line' as const, id: `l${line.id}`, at: Date.parse(line.createdAt), line }));
+    const notices = this.notices().map(n => ({ kind: 'notice' as const, id: n.id, at: n.at, text: n.text }));
+    return [...lines, ...notices].sort((a, b) => a.at - b.at).map(({ at: _at, ...item }) => item as TavernFeedItem);
+  });
   readonly titles = PANEL_TITLES;
 
   private game: WorldGame | null = null;
@@ -95,6 +124,22 @@ export class Mundo {
       this.game?.destroy();
       this.game = null;
     });
+
+    // Entrou na Taberna: esconde a HUD e carrega o chat da mesa; saiu: devolve a HUD.
+    effect(() => {
+      const inTavern = this.tavernMode();
+      untracked(() => {
+        if (inTavern) {
+          this.layout.hideHud();
+          this.loadChat();
+          this.roomsRefresh.update(n => n + 1);
+        } else {
+          this.layout.showHud();
+          this.roomPlayers.set(new Map());
+        }
+      });
+    });
+    this.destroyRef.onDestroy(() => this.layout.showHud());
 
     // Trocou de skin (no guarda-roupa ou na loja): o jogador troca de textura na hora.
     effect(() => {
@@ -143,13 +188,18 @@ export class Mundo {
       this.building.set(abre as WorldBuilding);
       return;
     }
+    if (abre === 'taberna') {
+      // As mesas ficam na coluna ao lado: o balcão só devolve o controle.
+      this.showNotice('Escolha uma mesa na coluna à esquerda.');
+      this.game?.resume();
+      return;
+    }
     if (abre in SCREENS) {
       void this.router.navigateByUrl(SCREENS[abre]);
       return;
     }
     if (abre in PANEL_TITLES) {
       this.panel.set(abre as WorldPanel);
-      if (abre === 'taberna') this.loadChat();
       return;
     }
     this.showNotice(`${SOON[abre] ?? abre}: em breve.`);
@@ -160,17 +210,41 @@ export class Mundo {
     if (theme === this.tavernTheme()) return;
     this.tavernTheme.set(theme);
     this.game?.switchRoom(`taberna:${theme}`);
+    this.roomPlayers.set(new Map());
     this.loadChat();
+    this.roomsRefresh.update(n => n + 1);
+  }
+
+  leaveTavern(): void {
+    this.game?.leave('mundo');
+  }
+
+  onPresence(event: PresenceEvent): void {
+    const next = new Map(event.kind === 'snapshot' ? [] : this.roomPlayers());
+    for (const p of event.players) {
+      if (event.kind === 'left') next.delete(p.userId);
+      else next.set(p.userId, { name: p.displayName, skin: p.skin });
+    }
+    this.roomPlayers.set(next);
+    if (event.kind !== 'snapshot') {
+      const verb = event.kind === 'joined' ? 'entrou na sala' : 'saiu da sala';
+      const now = Date.now();
+      this.notices.update(list => [...list, ...event.players.map((p, i) => ({ id: `n${now}-${i}-${p.userId}`, text: `${p.displayName} ${verb}`, at: now }))].slice(-20));
+      this.roomsRefresh.update(n => n + 1);
+    }
   }
 
   sendChat(text: string): void {
+    this.tavernError.set(null);
     this.game?.sendChat(text).catch((err: unknown) =>
-      this.showNotice(err instanceof Error && err.message ? err.message.replace(/^.*HubException: /, '') : 'Não deu para enviar agora.'));
+      this.tavernError.set(err instanceof Error && err.message ? err.message.replace(/^.*HubException: /, '') : 'Não deu para enviar agora.'));
   }
 
   private loadChat(): void {
     this.chatLines.set([]);
-    this.tavern.chat(this.tavernTheme()).subscribe({ next: lines => this.chatLines.set(lines), error: () => undefined });
+    this.notices.set([]);
+    this.tavernError.set(null);
+    this.tavern.chat(this.tavernTheme()).subscribe({ next: lines => this.chatLines.set(lines.slice(-CHAT_HISTORY)), error: () => undefined });
   }
 
   // "E: entrar na Biblioteca" vira "Entrar na Biblioteca".
@@ -239,8 +313,11 @@ export class Mundo {
         connectWorld: () => new WorldClient(this.createChannel(HUBS.world)),
         onError: message => this.showNotice(message),
         chat: line => {
-          if (line.channel === `taberna:${this.tavernTheme()}`) this.chatLines.update(lines => [...lines, line].slice(-50));
-        }
+          if (line.channel === `taberna:${this.tavernTheme()}`) {
+            this.chatLines.update(lines => (lines.some(l => l.id === line.id) ? lines : [...lines, line].slice(-CHAT_HISTORY)));
+          }
+        },
+        presence: event => this.onPresence(event)
       };
 
       this.game = await this.createGame(this.host().nativeElement, bridge);

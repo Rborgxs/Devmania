@@ -23,6 +23,19 @@ export interface WorldBridge {
   onError(message: string): void;
   // Mensagem do chat da sala (Taberna).
   chat(line: ChatLine): void;
+  // Quem está na sala: a lista ao entrar e cada entrada ou saída (chat e contagem da Taberna).
+  presence?(event: PresenceEvent): void;
+}
+
+export interface PresencePlayer {
+  userId: string;
+  displayName: string;
+  skin: string;
+}
+
+export interface PresenceEvent {
+  kind: 'snapshot' | 'joined' | 'left';
+  players: PresencePlayer[];
 }
 
 export interface WorldGame {
@@ -34,11 +47,14 @@ export interface WorldGame {
   sendChat(text: string): Promise<void>;
   // Novo tamanho do contêiner, em px.
   resize(width: number, height: number): void;
+  // Sai pela porta do mapa atual que leva a `destino` ("Sair da taberna").
+  leave(destino: string): void;
 }
 
 const ZOOM = 3;
 const MOVE_INTERVAL_MS = 100;
 const ABOVE_DEPTH = 100000;
+const BUBBLE_MS = 5000;
 
 export function createWorldGame(parent: HTMLElement, bridge: WorldBridge): WorldGame {
   const game = new Phaser.Game({
@@ -58,7 +74,8 @@ export function createWorldGame(parent: HTMLElement, bridge: WorldBridge): World
     resume: () => world()?.resume(),
     switchRoom: room => world()?.switchRoom(room),
     sendChat: text => world()?.sendChat(text) ?? Promise.reject(new Error('Sem sala.')),
-    resize: (width, height) => game.scale.resize(width, height)
+    resize: (width, height) => game.scale.resize(width, height),
+    leave: destino => world()?.leaveBy(destino)
   };
 }
 
@@ -180,6 +197,8 @@ class WorldScene extends Phaser.Scene {
   private world: WorldClient | null = null;
   private room: string | null = null;
   private others = new Map<string, Other>();
+  // Balão com a última mensagem de cada jogador (inclusive a minha), por alguns segundos.
+  private bubbles = new Map<string, { text: Phaser.GameObjects.Text; timer: Phaser.Time.TimerEvent }>();
   private lastSent = 0;
   private lastSentState = '';
   private saveTimer = 0;
@@ -434,6 +453,7 @@ class WorldScene extends Phaser.Scene {
     play(this.player, this.skin, moving ? (k.shift.isDown ? 'run' : 'walk') : 'idle', this.direction);
     this.player.setDepth(this.player.y);
     this.playerLabel.setPosition(this.player.x, this.player.y - this.skin.frameHeight * (this.skin.feet - 0.25));
+    this.placeBubble(this.bridge.me.userId, this.player.x, this.playerLabel.y);
     this.followPet(moving);
 
     const feet = { x: this.player.x, y: this.player.y };
@@ -530,8 +550,14 @@ class WorldScene extends Phaser.Scene {
     try {
       const world = this.bridge.connectWorld();
       this.world = world;
-      world.onChat(line => this.bridge.chat(line));
-      world.onPlayerJoined(player => this.addOther(player));
+      world.onChat(line => {
+        this.bridge.chat(line);
+        this.showBubble(line.userId, line.text);
+      });
+      world.onPlayerJoined(player => {
+        this.addOther(player);
+        this.bridge.presence?.({ kind: 'joined', players: [presenceOf(player)] });
+      });
       world.onPlayerMoved(move => {
         const other = this.others.get(move.userId);
         if (!other) return;
@@ -541,13 +567,16 @@ class WorldScene extends Phaser.Scene {
       });
       world.onPlayerLeft(({ userId }) => {
         const other = this.others.get(userId);
+        if (other) this.bridge.presence?.({ kind: 'left', players: [{ userId, displayName: other.label.text, skin: other.sheet.id }] });
         other?.sprite.destroy();
         other?.label.destroy();
         this.others.delete(userId);
+        this.clearBubble(userId);
       });
       await world.start();
       const present = await world.joinRoom(room, this.player.x / TILE, this.player.y / TILE);
       present.forEach(player => this.addOther(player));
+      this.bridge.presence?.({ kind: 'snapshot', players: present.filter(p => p.userId !== this.bridge.me.userId).map(presenceOf) });
     } catch {
       this.bridge.onError('Não foi possível conectar à sala agora. Os outros jogadores não vão aparecer.');
     }
@@ -566,11 +595,12 @@ class WorldScene extends Phaser.Scene {
 
   private syncOthers(deltaMs: number): void {
     const t = Math.min(1, deltaMs / 120);
-    for (const other of this.others.values()) {
+    for (const [userId, other] of this.others) {
       const x = other.sprite.x + (other.target.x - other.sprite.x) * t;
       const y = other.sprite.y + (other.target.y - other.sprite.y) * t;
       other.sprite.setPosition(x, y).setDepth(y);
       other.label.setPosition(x, y - other.sheet.frameHeight * (other.sheet.feet - 0.25));
+      this.placeBubble(userId, x, other.label.y);
       play(other.sprite, other.sheet, other.moving ? 'walk' : 'idle', other.direction);
     }
   }
@@ -586,6 +616,35 @@ class WorldScene extends Phaser.Scene {
     void this.world.move(x, y, this.direction, moving).catch(() => undefined);
   }
 
+  leaveBy(destino: string): void {
+    if (!this.ready || this.leaving) return;
+    const door = this.interactions.find(i => i.door?.destino === destino)?.door;
+    if (door) this.enter(door);
+  }
+
+  private showBubble(userId: string, message: string): void {
+    if (!this.sys.isActive()) return;
+    this.clearBubble(userId);
+    const text = this.add.text(0, 0, message.length > 80 ? `${message.slice(0, 79)}…` : message, {
+      fontFamily: 'MedievalSharp, serif', fontSize: '22px', color: '#2b1d12', backgroundColor: '#e9d8a6',
+      padding: { x: 10, y: 6 }, wordWrap: { width: 300 }
+    }).setOrigin(0.5, 1).setScale(1 / ZOOM).setDepth(ABOVE_DEPTH * 3);
+    const timer = this.time.delayedCall(BUBBLE_MS, () => this.clearBubble(userId));
+    this.bubbles.set(userId, { text, timer });
+  }
+
+  private placeBubble(userId: string, x: number, labelY: number): void {
+    this.bubbles.get(userId)?.text.setPosition(x, labelY - 10 / ZOOM);
+  }
+
+  private clearBubble(userId: string): void {
+    const bubble = this.bubbles.get(userId);
+    if (!bubble) return;
+    bubble.timer.remove(false);
+    bubble.text.destroy();
+    this.bubbles.delete(userId);
+  }
+
   private leaveRoom(): void {
     this.bridge.prompt(null);
     const world = this.world;
@@ -595,6 +654,11 @@ class WorldScene extends Phaser.Scene {
       o.label.destroy();
     });
     this.others.clear();
+    [...this.bubbles.keys()].forEach(id => this.clearBubble(id));
     if (world) void world.leaveRoom().catch(() => undefined).finally(() => world.stop());
   }
+}
+
+function presenceOf(player: TavernPlayerDto): PresencePlayer {
+  return { userId: player.userId, displayName: player.displayName, skin: player.appearance.skin };
 }

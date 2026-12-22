@@ -1,0 +1,39 @@
+<aside class="rooms">
+  <button type="button" class="rooms__leave" (click)="leave.emit()">
+    <app-px-icon name="chevron-left" [size]="20" /> Sair da taberna
+  </button>
+
+  <h2 class="rooms__title">Salas da Taberna</h2>
+  <p class="rooms__hint">Quatro mesas fixas. Escolha uma para sentar e conversar.</p>
+
+  <ul class="rooms__list" role="radiogroup" aria-label="Mesa">
+    @for (theme of themes(); track theme.id) {
+      <li>
+        <button type="button" role="radio" class="room" [class.room--on]="theme.id === current()" [attr.aria-checked]="theme.id === current()"
+          (click)="choose.emit(theme.id)">
+          <span class="room__icon" [style.background]="look[theme.id]?.color ?? '#5c4330'" [style.color]="look[theme.id]?.ink ?? '#f1e3c0'"
+            aria-hidden="true">
+            @if (look[theme.id]?.icon === 'mug') { <span class="mug"></span> } @else { {{ look[theme.id]?.icon ?? '#' }} }
+          </span>
+          <span class="room__text">
+            <span class="room__name">{{ theme.name }}</span>
+            <span class="room__summary">{{ look[theme.id]?.summary ?? '' }}</span>
+          </span>
+          <span class="room__count" [attr.aria-label]="theme.players + ' na sala'">■ {{ theme.players }}</span>
+        </button>
+      </li>
+    }
+  </ul>
+
+  <section class="friends" aria-labelledby="friends-title">
+    <h3 id="friends-title" class="friends__title">Amigos na taberna</h3>
+    @for (f of friendsHere(); track f.userId) {
+      <p class="friend">
+        <span class="friend__name">{{ f.displayName }}</span>
+        <span class="friend__where">{{ friendPlace(f) }}</span>
+      </p>
+    } @empty {
+      <p class="friends__empty">Nenhum amigo por aqui agora.</p>
+    }
+  </section>
+</aside>

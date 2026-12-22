@@ -1,0 +1,42 @@
+<section class="chat" aria-labelledby="chat-title">
+  <h2 id="chat-title" class="chat__title">Chat da mesa</h2>
+  <ol class="chat__feed" #list aria-live="polite">
+    <li class="chat__notice">— Mostrando as {{ history }} últimas mensagens —</li>
+    @for (item of feed(); track item.id) {
+      @if (item.kind === 'notice') {
+        <li class="chat__notice">— {{ item.text }} —</li>
+      } @else {
+        <li class="msg" [class.msg--mine]="item.line.userId === myId()">
+          <span class="msg__avatar" aria-hidden="true">
+            @if (skins().get(item.line.userId); as skin) {
+              <app-sheet-preview [sheetId]="skin" [height]="44" />
+            } @else {
+              <span class="msg__initial">{{ item.line.displayName.charAt(0).toUpperCase() }}</span>
+            }
+          </span>
+          <span class="msg__body">
+            <span class="msg__head">
+              <span class="msg__name" [style.color]="color(item.line.userId)">{{ item.line.displayName }}</span>
+              <time class="msg__time">{{ time(item.line.createdAt) }}</time>
+            </span>
+            <span class="msg__text">{{ item.line.text }}</span>
+          </span>
+        </li>
+      }
+    }
+  </ol>
+  <form class="chat__form" (submit)="submit($event)">
+    <div class="chat__row">
+      <input class="chat__input" type="text" [attr.maxlength]="max" [placeholder]="'Fale com a mesa do ' + table() + '...'"
+        aria-label="Mensagem para a mesa" [value]="draft()" (input)="draft.set($any($event.target).value)" (keydown)="$event.stopPropagation()">
+      <button class="chat__send" type="submit" [disabled]="!draft().trim()" aria-label="Enviar">➤</button>
+    </div>
+    <div class="chat__meta">
+      <span>1 mensagem por segundo</span>
+      <span class="chat__count">{{ draft().length }}/{{ max }}</span>
+    </div>
+    @if (error(); as message) {
+      <p class="chat__error" role="alert">{{ message }}</p>
+    }
+  </form>
+</section>
