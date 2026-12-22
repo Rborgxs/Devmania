@@ -1,4 +1,5 @@
-import { Component, computed, input, signal } from '@angular/core';
+import { Component, computed, inject, input, signal } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { Difficulty, QuestSummary } from '../../../../../../core/api/api.models';
 import { PxIcon } from '../../../../../../shared/px-icon/px-icon';
@@ -16,6 +17,7 @@ const LABEL: Record<Difficulty, string> = { Easy: 'FÁCIL', Medium: 'MÉDIA', Ha
 })
 export class QuestCarousel {
   readonly quests = input.required<QuestSummary[]>();
+  private readonly document = inject(DOCUMENT);
 
   readonly index = signal(0);
   readonly current = computed<QuestSummary | null>(() => this.quests()[this.index()] ?? null);
@@ -44,10 +46,10 @@ export class QuestCarousel {
 
   onKeydown(event: KeyboardEvent): void {
     if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
-    const target = event.target as HTMLElement | null;
+    const target = event.target instanceof Element ? event.target : null;
     // Não rouba as setas de campos, abas nem de um pop-up aberto.
     if (target?.closest('input, textarea, select, [contenteditable="true"], [role="tab"], [role="dialog"]')) return;
-    if (target?.ownerDocument?.querySelector('[aria-modal="true"]')) return;
+    if (this.document.querySelector('[aria-modal="true"]')) return;
 
     event.preventDefault();
     if (event.key === 'ArrowLeft') this.previous();

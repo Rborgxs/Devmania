@@ -62,6 +62,42 @@ public class StreakRulesTests
         for (var i = 0; i < 4; i++) streak.RecordActivity(Day.AddDays(i));
         Assert.Equal(expected, streak.CurrentOn(Day.AddDays(3 + daysLater)));
     }
+    // ---------- Próxima recompensa ----------
+
+    [Theory]
+    [InlineData(1, 6)]   // dia 1 hoje: faltam 6 para o dia 7
+    [InlineData(5, 2)]
+    [InlineData(6, 1)]
+    [InlineData(7, 7)]   // acabou de ganhar hoje: a próxima é no dia 14
+    [InlineData(12, 2)]
+    public void NextReward_PlayedToday(int current, int daysAhead)
+    {
+        Assert.Equal(Day.AddDays(daysAhead), StreakRules.NextRewardDate(current, Day, Day));
+    }
+
+    [Theory]
+    [InlineData(6, 0)]   // jogar hoje fecha o dia 7: a recompensa é hoje
+    [InlineData(12, 1)]
+    [InlineData(7, 6)]
+    public void NextReward_PlayedYesterday_CountsTodayAsTheNextDay(int current, int daysAhead)
+    {
+        Assert.Equal(Day.AddDays(daysAhead), StreakRules.NextRewardDate(current, Day.AddDays(-1), Day));
+    }
+
+    [Fact]
+    public void NextReward_BrokenStreak_StartsOverToday()
+    {
+        Assert.Equal(Day.AddDays(6), StreakRules.NextRewardDate(20, Day.AddDays(-3), Day));
+        Assert.Equal(Day.AddDays(6), StreakRules.NextRewardDate(0, null, Day));
+    }
+
+    [Fact]
+    public void NextReward_CrossesTheMonth()
+    {
+        var lastDay = new DateOnly(2026, 12, 30);
+        Assert.Equal(new DateOnly(2027, 1, 2), StreakRules.NextRewardDate(4, lastDay, lastDay));
+    }
+
 }
 
 public class SocialEntitiesTests
@@ -125,4 +161,5 @@ public class SocialEntitiesTests
         Assert.False(pet.NeedsCareNotice(later.AddHours(2), ToDay(later.AddHours(2)), ToDay));
         Assert.True(pet.NeedsCareNotice(later.AddDays(1), ToDay(later.AddDays(1)), ToDay));
     }
+
 }

@@ -1,6 +1,6 @@
 import { Component, OnInit, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, NavigationEnd, Router, RouterOutlet } from '@angular/router';
+import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter, map, startWith } from 'rxjs';
 import { TopBar } from '../top-bar/top-bar';
 import { Hud } from '../hud/hud';
@@ -23,7 +23,6 @@ import { HomeDialogs } from '../../../services/home-dialogs';
 export class MainLayout implements OnInit {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
-  private readonly route = inject(ActivatedRoute);
   readonly dialogs = inject(HomeDialogs);
 
   // `data: { backdrop: 'masmorra', fullBleed: true }` na rota: fundo próprio e página sem margem.
@@ -32,9 +31,9 @@ export class MainLayout implements OnInit {
       filter(e => e instanceof NavigationEnd),
       startWith(null),
       map(() => {
-        let route = this.route;
+        let route = this.router.routerState.snapshot.root;
         while (route.firstChild) route = route.firstChild;
-        return route.snapshot.data;
+        return route.data ?? {};
       })
     ),
     { initialValue: {} as Record<string, unknown> }
