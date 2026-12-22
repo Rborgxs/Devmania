@@ -1,0 +1,67 @@
+:host { display: block; min-height: 0; }
+
+.hall { position: relative; height: 100%; padding: 14px; display: flex; flex-direction: column; box-sizing: border-box; }
+
+.hall__count {
+  position: absolute; top: 0; left: 50%; transform: translate(-50%, -2px); z-index: 2;
+  margin: 0; padding: 6px 18px; display: flex; align-items: center; gap: 8px;
+  font-family: var(--font-ui); font-size: 1.1rem; font-weight: normal; color: var(--px-text);
+  background: var(--px-wood-dark); border: 3px solid var(--px-wood-border); box-shadow: inset 0 0 0 2px var(--px-wood-inner);
+}
+.hall__dot { width: 12px; height: 12px; background: var(--px-success); box-shadow: 0 0 0 2px var(--px-wood-border); }
+.hall__num { font-family: var(--font-num); font-size: 1.4rem; color: var(--px-success); }
+
+.hall__room {
+  position: relative; flex: 1; min-height: 360px;
+  border: 4px solid var(--px-wood-border);
+  box-shadow: inset 0 0 0 3px var(--px-wood-inner);
+  background-color: #4a3524;
+  background-image:
+    linear-gradient(rgba(0, 0, 0, 0.18) 2px, transparent 2px),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.18) 2px, transparent 2px);
+  background-size: 48px 48px;
+  overflow: hidden;
+}
+
+.hall__torch { position: absolute; top: 14%; width: 14px; height: 40px; background: #3a2616; }
+.hall__torch::before {
+  content: ''; position: absolute; top: -16px; left: -5px; width: 24px; height: 24px; border-radius: 50%;
+  background: radial-gradient(circle, #ffd27a 0%, #f08a3a 55%, rgba(240, 138, 58, 0) 72%);
+  animation: flicker 1.4s steps(3) infinite;
+}
+.hall__torch--left { left: 4%; }
+.hall__torch--right { right: 4%; }
+
+.hall__altar {
+  position: absolute; top: 12%; left: 50%; transform: translateX(-50%); width: 20%; height: 9%;
+  background: #5c3a22; border: 4px solid var(--px-wood-border); box-shadow: inset 0 0 0 3px #7a5232;
+}
+.hall__banner { position: absolute; left: 25%; right: 25%; bottom: 40%; height: 110%; background: #c9503f; }
+
+.hall__table {
+  position: absolute; top: 52%; left: 50%; transform: translate(-50%, -50%); width: 36%; height: 13%;
+  background: #6b4a2e; border: 4px solid var(--px-wood-border); box-shadow: inset 0 0 0 3px #8a6240, 0 6px 0 rgba(0, 0, 0, 0.35);
+}
+
+.hall__people { list-style: none; margin: 0; padding: 0; }
+.hall__spot { position: absolute; transform: translate(-50%, -85%); }
+.hall__member {
+  display: grid; justify-items: center; gap: 2px; padding: 0; border: 0; background: none; cursor: pointer; color: inherit;
+}
+.hall__member:focus-visible { outline: 3px solid var(--px-gold-light); outline-offset: 2px; }
+.hall__sprite { display: block; min-height: 64px; }
+.hall__name {
+  padding: 0 6px; font-family: var(--font-ui); font-size: 0.85rem; color: var(--px-text);
+  background: rgba(20, 13, 8, 0.85); white-space: nowrap;
+}
+.hall__name--duel { color: var(--px-gold-light); }
+.hall__member:hover .hall__name { color: var(--px-gold-light); }
+
+.hall__empty {
+  position: absolute; inset: auto 0 12% 0; margin: 0; text-align: center;
+  font-family: var(--font-ui); color: var(--px-muted);
+}
+
+@keyframes flicker { 50% { transform: scale(0.85); opacity: 0.8; } }
+
+@media (prefers-reduced-motion: reduce) { .hall__torch::before { animation: none; } }

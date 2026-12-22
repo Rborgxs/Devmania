@@ -1,0 +1,27 @@
+<section class="hall px-wood" aria-labelledby="hall-title">
+  <h2 id="hall-title" class="hall__count">
+    <span class="hall__dot" aria-hidden="true"></span> Online <span class="hall__num">{{ online().length }}/{{ members().length }}</span>
+  </h2>
+  <div class="hall__room">
+    <span class="hall__torch hall__torch--left" aria-hidden="true"></span>
+    <span class="hall__torch hall__torch--right" aria-hidden="true"></span>
+    <span class="hall__altar" aria-hidden="true"><span class="hall__banner"></span></span>
+    <span class="hall__table" aria-hidden="true"></span>
+    <ul class="hall__people">
+      @for (p of placed(); track p.member.userId) {
+        <li class="hall__spot" [style.left.%]="p.x" [style.top.%]="p.y">
+          <button type="button" class="hall__member" (click)="select.emit(p.member)"
+            [attr.aria-label]="'Ver ' + p.member.displayName + (p.member.presence === 'InDuel' ? ' (em duelo)' : '')">
+            <span class="hall__sprite">
+              @if (p.member.skin) { <app-sheet-preview [sheetId]="p.member.skin" [height]="64" direction="baixo" /> }
+            </span>
+            <span class="hall__name" [class.hall__name--duel]="p.member.presence === 'InDuel'">{{ p.member.displayName }}</span>
+          </button>
+        </li>
+      }
+    </ul>
+    @if (online().length === 0) {
+      <p class="hall__empty">O salão está vazio agora.</p>
+    }
+  </div>
+</section>

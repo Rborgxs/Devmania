@@ -1,25 +1,33 @@
 import { Component, DestroyRef, OnInit, PLATFORM_ID, computed, inject, signal } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
-import { Router } from '@angular/router';
-import { Observable } from 'rxjs';
 import { GuildApi } from '../../../../core/api/guild-api';
-import { GUILD_ROLE_LABEL, GuildDuelChallenge, GuildMember, GuildRole, GuildSummary, MyGuild } from '../../../../core/api/guild.models';
-import { GameMode } from '../../../../core/api/duel.models';
+import { GUILD_ROLE_LABEL, GuildMember, MyGuild } from '../../../../core/api/guild.models';
 import { ChatLine } from '../../../../core/api/world.models';
 import { toApiError } from '../../../../core/api/api-error';
 import { GuildClient } from '../../../../core/realtime/guild-client';
 import { HUBS, REALTIME_CHANNEL_FACTORY, hubErrorMessage } from '../../../../core/realtime/realtime-channel';
 import { AuthService } from '../../../../services/auth';
-import { WalletService } from '../../../../services/wallet';
-import { ChatLog } from '../../../../shared/chat-log/chat-log';
+import { leagueLabel } from '../../../../shared/league-label';
+import { PxDialog } from '../../../../shared/px-dialog/px-dialog';
+import { ChallengeDialog, ChallengeTarget } from '../../../../shared/social/challenge-dialog/challenge-dialog';
+import { FriendProfileDialog } from '../../../../shared/social/friend-profile-dialog/friend-profile-dialog';
 import { SheetPreview } from '../../../../shared/sheet-preview/sheet-preview';
+import { CHAT_HISTORY, TavernChat, TavernFeedItem } from '../mundo/panels/tavern-chat/tavern-chat';
+import { GuildEmblem } from './emblem/emblem';
+import { GuildEventTab } from './event-tab/event-tab';
+import { GuildHall } from './hall/hall';
+import { GuildMembersTab } from './members-tab/members-tab';
+import { NoGuild } from './no-guild/no-guild';
 
-type GuildTab = 'chat' | 'membros' | 'desafio' | 'evento' | 'duelos';
+export type GuildTab = 'chat' | 'evento' | 'membros';
+
+const ROLE_COLOR = { Leader: '#f3d27a', Officer: '#7fa7e8' } as const;
+const RELOAD_DEBOUNCE_MS = 1000;
 
 @Component({
   selector: 'app-guilda',
   standalone: true,
-  imports: [ChatLog, SheetPreview],
+  imports: [TavernChat, GuildEmblem, GuildEventTab, GuildHall, GuildMembersTab, NoGuild, FriendProfileDialog, ChallengeDialog, PxDialog, SheetPreview],
   host: { id: 'guilda' },
   templateUrl: './guilda.html',
   styleUrl: './guilda.css'
@@ -27,70 +35,48 @@ type GuildTab = 'chat' | 'membros' | 'desafio' | 'evento' | 'duelos';
 export class Guilda implements OnInit {
   private readonly api = inject(GuildApi);
   private readonly auth = inject(AuthService);
-  private readonly wallet = inject(WalletService);
-  private readonly router = inject(Router);
   private readonly createChannel = inject(REALTIME_CHANNEL_FACTORY);
   private readonly destroyRef = inject(DestroyRef);
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
   private client: GuildClient | null = null;
+  private reloadTimer: ReturnType<typeof setTimeout> | null = null;
 
   readonly mine = signal<MyGuild | null>(null);
   readonly guild = computed(() => this.mine()?.guild ?? null);
   readonly loading = signal(true);
   readonly error = signal<string | null>(null);
-  readonly notice = signal<string | null>(null);
-  readonly busy = signal(false);
+  readonly chatError = signal<string | null>(null);
   readonly tab = signal<GuildTab>('chat');
   readonly chat = signal<ChatLine[]>([]);
-  readonly results = signal<GuildSummary[]>([]);
+  readonly profileOf = signal<GuildMember | null>(null);
+  readonly challengeOf = signal<ChallengeTarget | null>(null);
 
-  readonly name = signal('');
-  readonly tag = signal('');
-  readonly description = signal('');
-  readonly query = signal('');
-  readonly inviteName = signal('');
-  readonly duelMode = signal<GameMode>('Fit');
-
-  readonly roleLabel = GUILD_ROLE_LABEL;
   readonly tabs: { id: GuildTab; label: string }[] = [
-    { id: 'chat', label: 'Chat do clã' },
-    { id: 'membros', label: 'Membros' },
-    { id: 'desafio', label: 'Desafio do clã' },
-    { id: 'evento', label: 'Chefe da semana' },
-    { id: 'duelos', label: 'Duelos' }
+    { id: 'chat', label: 'Chat' },
+    { id: 'evento', label: 'Evento' },
+    { id: 'membros', label: 'Membros' }
   ];
+  readonly roleLabel = GUILD_ROLE_LABEL;
 
   readonly myId = computed(() => this.auth.player()?.userId ?? null);
-  readonly myRole = computed<GuildRole | null>(() => this.guild()?.myRole ?? null);
-  readonly canInvite = computed(() => this.myRole() === 'Leader' || this.myRole() === 'Officer');
-  readonly challengePercent = computed(() => {
-    const c = this.guild()?.challenge;
-    return c ? Math.min(100, Math.round((c.done / Math.max(1, c.goal)) * 100)) : 0;
-  });
-  readonly bossPercent = computed(() => {
-    const e = this.guild()?.event;
-    return e ? Math.max(0, Math.round(((e.hp - e.damage) / Math.max(1, e.hp)) * 100)) : 0;
-  });
-  readonly incomingDuels = computed(() => (this.guild()?.duels ?? []).filter(d => d.toUserId === this.myId()));
-  readonly outgoingDuels = computed(() => (this.guild()?.duels ?? []).filter(d => d.fromUserId === this.myId()));
+  readonly feed = computed<TavernFeedItem[]>(() => this.chat().map(line => ({ kind: 'line', id: `l${line.id}`, line })));
+  readonly skins = computed(() => new Map((this.guild()?.members ?? []).filter(m => m.skin).map(m => [m.userId, m.skin!])));
+  readonly nameColors = computed(() => new Map((this.guild()?.members ?? [])
+    .filter(m => m.role !== 'Member').map(m => [m.userId, ROLE_COLOR[m.role as 'Leader' | 'Officer']])));
+  readonly badges = computed(() => new Map((this.guild()?.members ?? [])
+    .filter(m => m.role !== 'Member').map(m => [m.userId, GUILD_ROLE_LABEL[m.role]])));
 
   ngOnInit(): void {
     this.load();
-    this.search();
-    if (this.isBrowser) {
-      void this.connect();
-    }
+    if (this.isBrowser) void this.connect();
+    this.destroyRef.onDestroy(() => {
+      if (this.reloadTimer) clearTimeout(this.reloadTimer);
+    });
   }
 
   load(): void {
     this.api.mine().subscribe({
-      next: mine => {
-        const joined = !this.mine()?.guild && !!mine.guild;
-        this.mine.set(mine);
-        this.loading.set(false);
-        if (mine.guild) this.loadChat();
-        if (joined) void this.client?.rejoin().catch(() => undefined);
-      },
+      next: mine => this.apply(mine),
       error: err => {
         this.error.set(toApiError(err).message);
         this.loading.set(false);
@@ -98,119 +84,78 @@ export class Guilda implements OnInit {
     });
   }
 
-  search(): void {
-    this.api.search(this.query().trim()).subscribe({ next: list => this.results.set(list), error: () => this.results.set([]) });
-  }
-
-  create(): void {
-    const cost = this.mine()?.creationCost ?? 0;
-    this.run(this.api.create(this.name(), this.tag(), this.description()), mine => {
-      this.mine.set(mine);
-      this.wallet.setBalance(this.wallet.coins() - cost);
-      this.flash('Guilda criada! Convide seus amigos.');
+  apply(mine: MyGuild): void {
+    const joined = !this.mine()?.guild && !!mine.guild;
+    this.mine.set(mine);
+    this.loading.set(false);
+    if (joined) {
       this.loadChat();
       void this.client?.rejoin().catch(() => undefined);
-    });
+    }
   }
 
-  invite(): void {
-    const name = this.inviteName().trim();
-    if (!name) return;
-    this.run(this.api.invite(name), () => {
-      this.inviteName.set('');
-      this.flash(`Convite enviado para ${name}.`);
-    });
+  selectTab(tab: GuildTab): void {
+    this.tab.set(tab);
+    if (tab === 'evento') this.load();
   }
 
-  setRole(member: GuildMember, role: GuildRole): void {
-    this.run(this.api.setRole(member.userId, role), mine => this.mine.set(mine));
+  onTabKey(event: KeyboardEvent): void {
+    if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+    event.preventDefault();
+    const index = this.tabs.findIndex(t => t.id === this.tab());
+    const next = this.tabs[(index + (event.key === 'ArrowRight' ? 1 : this.tabs.length - 1)) % this.tabs.length];
+    this.selectTab(next.id);
+    (event.currentTarget as HTMLElement).querySelector<HTMLElement>(`#guild-tab-${next.id}`)?.focus();
   }
 
-  kick(member: GuildMember): void {
-    this.run(this.api.kick(member.userId), mine => this.mine.set(mine));
-  }
-
-  leave(): void {
-    this.run(this.api.leave(), () => {
-      this.mine.update(m => (m ? { ...m, guild: null } : m));
-      this.chat.set([]);
-      this.flash('Você saiu da guilda.');
-      this.search();
-    });
-  }
-
-  challenge(member: GuildMember): void {
-    this.run(this.api.challenge(member.userId, this.duelMode()), () => {
-      this.flash(`Desafio enviado para ${member.displayName}. Vale 2 minutos.`);
-      this.tab.set('duelos');
-      this.load();
-    });
-  }
-
-  acceptDuel(duel: GuildDuelChallenge): void {
-    this.run(this.api.acceptDuel(duel.id), started => void this.router.navigate(['/duelo', started.matchId]));
-  }
-
-  declineDuel(duel: GuildDuelChallenge): void {
-    this.run(this.api.declineDuel(duel.id), () => this.load());
+  left(): void {
+    this.mine.update(m => (m ? { ...m, guild: null } : m));
+    this.chat.set([]);
+    this.tab.set('chat');
   }
 
   sendChat(text: string): void {
+    this.chatError.set(null);
     if (!this.client) {
-      this.flash('O chat não está conectado.');
+      this.chatError.set('O chat não está conectado.');
       return;
     }
-    this.client.sendChat(text).catch(err => this.flash(hubErrorMessage(err)));
+    this.client.sendChat(text).catch(err => this.chatError.set(hubErrorMessage(err)));
   }
 
-  until(iso: string): string {
-    const ms = new Date(iso).getTime() - Date.now();
-    if (ms <= 0) return 'terminando';
-    const days = Math.floor(ms / 86400000);
-    const hours = Math.floor((ms % 86400000) / 3600000);
-    return days > 0 ? `${days}d ${hours}h` : `${hours}h`;
+  league(member: GuildMember): string {
+    return leagueLabel(member.league, member.division);
+  }
+
+  challengeFromProfile(target: ChallengeTarget): void {
+    this.profileOf.set(null);
+    this.challengeOf.set({ ...target, kind: 'guild' });
+  }
+
+  private scheduleReload(): void {
+    if (this.reloadTimer) clearTimeout(this.reloadTimer);
+    this.reloadTimer = setTimeout(() => {
+      this.reloadTimer = null;
+      this.load();
+    }, RELOAD_DEBOUNCE_MS);
   }
 
   private loadChat(): void {
-    this.api.chat().subscribe({ next: lines => this.chat.set(lines), error: () => undefined });
+    this.api.chat().subscribe({ next: lines => this.chat.set(lines.slice(-CHAT_HISTORY)), error: () => undefined });
   }
 
   private async connect(): Promise<void> {
     const client = new GuildClient(this.createChannel(HUBS.guild));
-    client.onChat(line => this.chat.update(lines => [...lines, line].slice(-50)));
-    client.onChanged(() => this.load());
-    client.onDuelChallenged(duel => {
-      this.load();
-      if (duel.toUserId === this.myId()) this.flash(`${duel.fromName} desafiou você para um duelo de ${duel.mode}!`);
-    });
-    client.onDuelStarted(started => void this.router.navigate(['/duelo', started.matchId]));
+    client.onChat(line => this.chat.update(lines => [...lines, line].slice(-CHAT_HISTORY)));
+    client.onChanged(() => this.scheduleReload());
+    client.onPresence(() => this.scheduleReload());
+    client.onProgress(() => this.scheduleReload());
     this.destroyRef.onDestroy(() => void client.stop().catch(() => undefined));
     try {
       await client.start();
       this.client = client;
     } catch {
-      this.flash('Não foi possível conectar ao chat do clã agora.');
+      this.chatError.set('Não foi possível conectar ao chat do clã agora.');
     }
-  }
-
-  private run<T>(request: Observable<T>, done: (value: T) => void): void {
-    if (this.busy()) return;
-    this.busy.set(true);
-    this.error.set(null);
-    request.subscribe({
-      next: value => {
-        this.busy.set(false);
-        done(value);
-      },
-      error: err => {
-        this.busy.set(false);
-        this.error.set(toApiError(err).message);
-      }
-    });
-  }
-
-  private flash(text: string): void {
-    this.notice.set(text);
-    setTimeout(() => this.notice.set(null), 4000);
   }
 }

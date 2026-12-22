@@ -16,6 +16,8 @@ export interface ChallengeTarget {
   displayName: string;
   league: League | null;
   skin?: string | null;
+  // Amigo (padrão) ou membro da guilda: muda só a rota do convite.
+  kind?: 'friend' | 'guild';
 }
 
 interface ModeOption {
@@ -86,7 +88,7 @@ export class ChallengeDialog {
     if (!option || option.locked || this.sending()) return;
     this.sending.set(true);
     try {
-      await this.social.send(this.target().userId, option.mode);
+      await this.social.send(this.target().userId, option.mode, this.target().kind ?? 'friend');
     } catch {
       // O erro fica em social.error().
     } finally {

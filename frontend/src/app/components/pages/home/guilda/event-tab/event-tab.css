@@ -1,0 +1,28 @@
+:host { display: block; }
+.event { display: grid; gap: 18px; padding: 18px; font-family: var(--font-ui); color: var(--px-text); }
+.eyebrow { margin: 0 0 8px; font-family: var(--font-ui); font-size: 0.85rem; font-weight: normal; letter-spacing: 0.08em; text-transform: uppercase; color: var(--px-gold-light); }
+
+.boss__row { display: flex; gap: 18px; align-items: center; }
+.boss__art { flex: none; display: grid; place-items: center; width: 140px; min-height: 130px; background: rgba(0, 0, 0, 0.25); border: 3px solid var(--px-wood-border); }
+.boss__name { margin: 0; font-family: var(--font-title); font-size: 2.2rem; font-weight: normal; color: var(--px-parchment); }
+.boss__desc { margin: 6px 0 0; color: var(--px-muted); }
+
+.bar-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-top: 14px; }
+.num { font-family: var(--font-num); font-size: 1.4rem; color: var(--px-parchment); }
+.num--hp { color: var(--px-error); }
+.bar { position: relative; height: 22px; margin-top: 4px; background: var(--px-wood-border); border: 3px solid var(--px-wood-border); box-shadow: inset 0 0 0 2px var(--px-wood-inner); }
+.bar__fill { display: block; height: 100%; transition: width 0.4s steps(8); }
+.bar__fill--hp { background: #c9503f; box-shadow: inset 0 -4px 0 #8f2f25; }
+.bar__fill--gold { background: var(--px-gold); box-shadow: inset 0 -4px 0 #a77f22; }
+.rules { margin: 8px 0 0; font-size: 0.95rem; color: var(--px-muted); }
+.mine { font-weight: normal; color: var(--px-gold-light); }
+.done { margin: 6px 0 0; color: var(--px-success); }
+.clan__title { margin: 0; font-size: 1.1rem; font-weight: normal; }
+
+.guaranteed { margin: 0; padding: 10px 14px; background: var(--px-green-dark); border: 3px solid var(--px-wood-border); color: var(--px-parchment); }
+
+.top__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.top__row { display: grid; grid-template-columns: 28px 1fr auto; align-items: center; gap: 8px; padding: 4px 8px; background: rgba(0, 0, 0, 0.18); }
+.top__pos { font-family: var(--font-num); font-size: 1.3rem; color: var(--px-gold-light); }
+
+@media (prefers-reduced-motion: reduce) { .bar__fill { transition: none; } }

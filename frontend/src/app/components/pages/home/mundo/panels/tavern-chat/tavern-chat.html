@@ -17,6 +17,9 @@
           <span class="msg__body">
             <span class="msg__head">
               <span class="msg__name" [style.color]="color(item.line.userId)">{{ item.line.displayName }}</span>
+              @if (badges().get(item.line.userId); as badge) {
+                <span class="msg__badge" [style.color]="color(item.line.userId)">{{ badge }}</span>
+              }
               <time class="msg__time">{{ time(item.line.createdAt) }}</time>
             </span>
             <span class="msg__text">{{ item.line.text }}</span>

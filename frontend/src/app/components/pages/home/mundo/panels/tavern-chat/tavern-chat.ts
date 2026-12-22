@@ -29,6 +29,9 @@ export class TavernChat {
   readonly heading = input('Chat da mesa');
   readonly placeholder = input<string | null>(null);
   readonly inputLabel = input('Mensagem para a mesa');
+  // Guilda: cor e selo de cargo por jogador.
+  readonly nameColors = input<ReadonlyMap<string, string>>(new Map());
+  readonly badges = input<ReadonlyMap<string, string>>(new Map());
   readonly send = output<string>();
 
   readonly draft = signal('');
@@ -58,6 +61,8 @@ export class TavernChat {
   }
 
   color(userId: string): string {
+    const fixed = this.nameColors().get(userId);
+    if (fixed) return fixed;
     if (userId === this.myId()) return '#7fa7e8';
     let hash = 0;
     for (const c of userId) hash = (hash * 31 + c.charCodeAt(0)) >>> 0;

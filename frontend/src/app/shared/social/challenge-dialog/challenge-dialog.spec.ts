@@ -36,4 +36,16 @@ describe('ChallengeDialog', () => {
       expect(el.querySelector('.wait__clock')!.textContent).toMatch(/^1:4\d$/);
     });
   });
+
+  it('for a guild member, sends the challenge through the guild route', () => {
+    TestBed.configureTestingModule({ imports: [ChallengeDialog] });
+    const http = TestBed.inject(HttpTestingController);
+    TestBed.inject(AuthService).setPlayer({ userId: 'u1', displayName: 'Byte', skin: 'cavaleiro-1', league: { league: 'Rubi' } } as unknown as PlayerMe);
+    const fixture = TestBed.createComponent(ChallengeDialog);
+    fixture.componentRef.setInput('target', { userId: 'u3', displayName: 'PixelPython', league: 'Pedra', kind: 'guild' });
+    fixture.detectChanges();
+    (fixture.nativeElement.querySelector('.actions__send') as HTMLButtonElement).click();
+    const req = http.expectOne(r => r.url.endsWith('/guilds/duels'));
+    expect(req.request.body).toEqual({ opponentId: 'u3', mode: 'Fit' });
+  });
 });

@@ -25,6 +25,7 @@ export class FriendProfileDialog implements OnInit {
   readonly userId = input.required<string>();
   // Falso quando o amigo já está nesta casa.
   readonly canInviteHome = input(true);
+  readonly canRemove = input(true);
   readonly closed = output<void>();
   readonly challenge = output<ChallengeTarget>();
   readonly inviteHome = output<string>();

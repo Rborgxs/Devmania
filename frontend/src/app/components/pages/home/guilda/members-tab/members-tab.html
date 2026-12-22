@@ -1,0 +1,85 @@
+<div class="members">
+  @if (canInvite()) {
+    <form class="invite" (submit)="$event.preventDefault(); invite()">
+      <label class="sr" for="guild-invite">Convidar pelo nome de usuário</label>
+      <input id="guild-invite" class="invite__input" type="text" placeholder="@ nome de usuário" autocomplete="off"
+        [value]="inviteName()" (input)="inviteName.set($any($event.target).value)">
+      <button type="submit" class="px-btn px-btn--green" [disabled]="busy() || !inviteName().trim()">
+        <app-px-icon name="plus" [size]="16" /> Convidar
+      </button>
+    </form>
+  }
+
+  @if (error(); as message) { <p class="note note--error" role="alert">{{ message }}</p> }
+  @if (notice(); as text) { <p class="note" role="status">{{ text }}</p> }
+
+  <ul class="list">
+    @for (m of guild().members; track m.userId) {
+      <li class="row">
+        <span class="row__avatar" [attr.data-presence]="m.presence ?? 'Offline'" aria-hidden="true">
+          @if (m.skin) { <app-sheet-preview [sheetId]="m.skin" [height]="44" /> }
+          @else { <span class="row__initial">{{ m.displayName.charAt(0).toUpperCase() }}</span> }
+        </span>
+        <span class="row__info">
+          <span class="row__name">
+            {{ m.displayName }} @if (m.userId === myId()) { <small class="row__you">(você)</small> }
+            <span class="row__role" [attr.data-role]="m.role">{{ roleLabel[m.role] }}</span>
+          </span>
+          <span class="row__meta">{{ league(m) }} · <span class="row__status" [attr.data-presence]="m.presence ?? 'Offline'">{{ statusLabel[m.presence ?? 'Offline'] }}</span></span>
+        </span>
+        <button type="button" class="px-btn row__duel" [disabled]="!canDuel(m)" (click)="duel(m)"
+          [attr.aria-label]="'Duelar com ' + m.displayName">
+          <app-px-icon name="swords" [size]="16" /> Duelar
+        </button>
+        @if (actions(m).length > 0) {
+          <span class="menu">
+            <button type="button" class="px-icon-btn menu__toggle" aria-haspopup="menu" [attr.aria-expanded]="menuFor() === m.userId"
+              [attr.aria-label]="'Ações para ' + m.displayName" (click)="toggleMenu(m, $event)">⋮</button>
+            @if (menuFor() === m.userId) {
+              <span class="menu__list px-wood" role="menu" (click)="$event.stopPropagation()">
+                @for (a of actions(m); track a) {
+                  <button type="button" role="menuitem" class="menu__item" [class.menu__item--danger]="a === 'kick'" (click)="act(m, a)">
+                    @switch (a) {
+                      @case ('promote') { Promover a oficial }
+                      @case ('demote') { Rebaixar a membro }
+                      @case ('transfer') { Passar liderança }
+                      @case ('kick') { Expulsar }
+                    }
+                  </button>
+                }
+              </span>
+            }
+          </span>
+        }
+      </li>
+    }
+  </ul>
+
+  <p class="hint">Duelos entre membros não valem rating, bits nem ouro.</p>
+
+  <footer class="footer">
+    <button type="button" class="link link--danger" [disabled]="busy()" (click)="leave()">Sair da guilda</button>
+  </footer>
+</div>
+
+@if (confirm(); as c) {
+  <app-px-dialog labelledBy="guild-confirm-title" width="min(480px, 92vw)" (closed)="confirm.set(null)">
+    <div class="confirm">
+      <h2 id="guild-confirm-title" class="confirm__title">
+        {{ c.action === 'kick' ? 'Expulsar ' + c.member.displayName + '?' : 'Passar a liderança para ' + c.member.displayName + '?' }}
+      </h2>
+      <p class="confirm__text">
+        {{ c.action === 'kick' ? 'Ele sai da guilda e precisa de um novo convite para voltar.' : 'Você vira oficial e ' + c.member.displayName + ' passa a liderar a guilda.' }}
+      </p>
+      <div class="confirm__actions">
+        <button type="button" class="px-btn" (click)="confirm.set(null)">Cancelar</button>
+        <button type="button" class="px-btn" [class.confirm__danger]="c.action === 'kick'" [class.px-btn--green]="c.action === 'transfer'"
+          (click)="confirmAction()">{{ c.action === 'kick' ? 'Expulsar' : 'Passar liderança' }}</button>
+      </div>
+    </div>
+  </app-px-dialog>
+}
+
+@if (challengeOf(); as t) {
+  <app-challenge-dialog [target]="t" (closed)="challengeOf.set(null)" />
+}

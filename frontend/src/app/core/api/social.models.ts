@@ -77,7 +77,7 @@ export interface FriendDuelChallengeDto {
   toName: string;
   mode: GameMode;
   expiresAt: string;
-  // "Friend"; os desafios de guilda chegam pelo mesmo evento sem esse campo.
+  // "Friend" ou "Guild": os dois chegam pelo mesmo evento.
   kind?: string;
 }
 

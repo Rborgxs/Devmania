@@ -2,10 +2,15 @@ import { Injectable, PLATFORM_ID, inject, signal } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { Router } from '@angular/router';
 import { FriendsApi } from '../core/api/friends-api';
+import { GuildApi } from '../core/api/guild-api';
 import { toApiError } from '../core/api/api-error';
 import { GameMode } from '../core/api/duel.models';
 import { FriendDuelChallengeDto, FriendDuelDeclinedDto, FriendDuelStartedDto } from '../core/api/social.models';
 import { HUBS, REALTIME_CHANNEL_FACTORY, RealtimeChannel } from '../core/realtime/realtime-channel';
+
+export type ChallengeKind = 'friend' | 'guild';
+
+const isGuild = (challenge: FriendDuelChallengeDto) => challenge.kind === 'Guild';
 
 export type OutgoingState = 'waiting' | 'declined' | 'expired' | 'started';
 
@@ -15,11 +20,12 @@ export interface OutgoingChallenge {
 }
 
 // Conexão leve aberta enquanto há sessão: conta como "online" para os amigos e entrega os desafios amistosos
-// (recebidos e a resposta dos enviados) em qualquer tela.
+// de amigos e de membros da guilda (recebidos e a resposta dos enviados) em qualquer tela.
 @Injectable({ providedIn: 'root' })
 export class SocialRealtime {
   private readonly createChannel = inject(REALTIME_CHANNEL_FACTORY);
   private readonly api = inject(FriendsApi);
+  private readonly guildApi = inject(GuildApi);
   private readonly router = inject(Router);
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
   private channel: RealtimeChannel | null = null;
@@ -37,8 +43,7 @@ export class SocialRealtime {
     this.channel = channel;
 
     channel.on<FriendDuelChallengeDto>('DuelChallenged', challenge => {
-      // Só os desafios de amigo para mim; os da guilda aparecem na página da Guilda.
-      if (challenge.kind !== 'Friend' || challenge.toUserId !== this.userId) return;
+      if (challenge.toUserId !== this.userId) return;
       this.incoming.update(list => [...list.filter(c => c.fromUserId !== challenge.fromUserId), challenge]);
     });
     channel.on<FriendDuelStartedDto>('DuelStarted', started => {
@@ -66,10 +71,11 @@ export class SocialRealtime {
 
   // ---------- Enviados ----------
 
-  send(friendUserId: string, mode: GameMode): Promise<FriendDuelChallengeDto> {
+  send(userId: string, mode: GameMode, kind: ChallengeKind = 'friend'): Promise<FriendDuelChallengeDto> {
     this.error.set(null);
+    const request = kind === 'guild' ? this.guildApi.challenge(userId, mode) : this.api.challenge(userId, mode);
     return new Promise((resolve, reject) => {
-      this.api.challenge(friendUserId, mode).subscribe({
+      request.subscribe({
         next: challenge => {
           this.outgoing.set({ challenge, state: 'waiting' });
           resolve(challenge);
@@ -85,7 +91,7 @@ export class SocialRealtime {
   cancelOutgoing(): void {
     const out = this.outgoing();
     this.outgoing.set(null);
-    if (out?.state === 'waiting') this.api.declineDuel(out.challenge.id).subscribe({ error: () => undefined });
+    if (out?.state === 'waiting') this.declineRequest(out.challenge).subscribe({ error: () => undefined });
   }
 
   markExpired(): void {
@@ -101,7 +107,8 @@ export class SocialRealtime {
 
   accept(challenge: FriendDuelChallengeDto): void {
     this.error.set(null);
-    this.api.acceptDuel(challenge.id).subscribe({
+    const request = isGuild(challenge) ? this.guildApi.acceptDuel(challenge.id) : this.api.acceptDuel(challenge.id);
+    request.subscribe({
       next: started => {
         this.dismiss(challenge.id);
         void this.router.navigate(['/duelo', started.matchId]);
@@ -115,7 +122,11 @@ export class SocialRealtime {
 
   decline(challenge: FriendDuelChallengeDto): void {
     this.dismiss(challenge.id);
-    this.api.declineDuel(challenge.id).subscribe({ error: () => undefined });
+    this.declineRequest(challenge).subscribe({ error: () => undefined });
+  }
+
+  private declineRequest(challenge: FriendDuelChallengeDto) {
+    return isGuild(challenge) ? this.guildApi.declineDuel(challenge.id) : this.api.declineDuel(challenge.id);
   }
 
   dismiss(challengeId: string): void {

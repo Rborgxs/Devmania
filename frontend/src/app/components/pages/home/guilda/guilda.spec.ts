@@ -1,37 +1,50 @@
 import { TestBed } from '@angular/core/testing';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideHttpClient } from '@angular/common/http';
-import { Router, provideRouter } from '@angular/router';
+import { provideRouter } from '@angular/router';
 import { vi } from 'vitest';
 import { Guilda } from './guilda';
+import { memberActions } from './members-tab/members-tab';
 import { AuthService } from '../../../../services/auth';
 import { WalletService } from '../../../../services/wallet';
 import { PlayerMe } from '../../../../core/api/api.models';
-import { GuildDetail, GuildDuelChallenge, MyGuild } from '../../../../core/api/guild.models';
+import { GuildDetail, GuildMember, MyGuild } from '../../../../core/api/guild.models';
 import { REALTIME_CHANNEL_FACTORY } from '../../../../core/realtime/realtime-channel';
 import { FakeRealtimeChannel } from '../../../../testing/fake-realtime-channel';
 
 const ME = 'u1';
 const future = new Date(Date.now() + 3 * 86400000).toISOString();
 
+function member(userId: string, displayName: string, extra: Partial<GuildMember> = {}): GuildMember {
+  return { userId, displayName, avatarUrl: null, role: 'Member', joinedAt: '2026-12-20T00:00:00Z', weekContributions: 0, presence: 'Offline', ...extra };
+}
+
+const MEMBERS: GuildMember[] = [
+  member(ME, 'Arthur', { role: 'Leader', presence: 'Online', league: 'Safira', division: 3 }),
+  member('u2', 'Morgana', { role: 'Officer', presence: 'Online', isFriend: true }),
+  member('u3', 'Grunt', { presence: 'InDuel' }),
+  member('u4', 'Longe', { presence: 'Offline' })
+];
+
 function detail(overrides: Partial<GuildDetail> = {}): GuildDetail {
   return {
     id: 'g1',
-    name: 'Os Devs',
-    tag: 'DEV',
+    name: 'Ordem do Ponto e Vírgula',
+    tag: 'OPV',
     description: null,
+    emblemIcon: 'shield',
+    emblemColor: 'azul',
     ownerId: ME,
     createdAt: '2026-12-20T00:00:00Z',
     myRole: 'Leader',
     maxMembers: 20,
-    members: [
-      { userId: ME, displayName: 'Arthur', avatarUrl: null, role: 'Leader', joinedAt: '2026-12-20T00:00:00Z', weekContributions: 4 },
-      { userId: 'u2', displayName: 'Morgana', avatarUrl: null, role: 'Member', joinedAt: '2026-12-20T00:00:00Z', weekContributions: 1 }
-    ],
-    challenge: { startsAt: '2026-12-20T03:00:00Z', endsAt: future, goal: 10, done: 5, mine: 4, reward: 30 },
+    members: MEMBERS,
+    // 4 membros: chefe com 1200 de vida e desafio de 20 quests.
+    challenge: { startsAt: '2026-12-20T03:00:00Z', endsAt: future, goal: 20, done: 13, mine: 4, reward: 30 },
     event: {
-      id: 1, name: 'O Fantasma do Null', enemy: 'fantasma', description: 'Boo.', hp: 600, damage: 150, myDamage: 100,
-      startsAt: '2026-12-20T03:00:00Z', endsAt: future, defeated: false, reward: 50
+      id: 1, name: 'O Fantasma do Null', enemy: 'fantasma', description: 'Boo.', hp: 1200, damage: 300, myDamage: 100,
+      startsAt: '2026-12-20T03:00:00Z', endsAt: future, defeated: false, reward: 50,
+      top: [{ userId: 'u2', displayName: 'Morgana', damage: 200 }, { userId: ME, displayName: 'Arthur', damage: 100 }]
     },
     duels: [],
     myModes: ['Fit'],
@@ -64,87 +77,243 @@ describe('Guilda', () => {
     const fixture = TestBed.createComponent(Guilda);
     fixture.detectChanges();
     http.expectOne(r => r.url.endsWith('/guilds/mine')).flush(mine);
-    http.expectOne(r => r.url.endsWith('/guilds') && r.method === 'GET').flush([]);
     if (mine.guild) {
       http.expectOne(r => r.url.endsWith('/guilds/chat')).flush([]);
+    } else {
+      fixture.detectChanges();
+      http.expectOne(r => r.url.endsWith('/guilds/invites')).flush([]);
+      http.expectOne(r => r.url.endsWith('/guilds') && r.method === 'GET').flush([]);
     }
     await fixture.whenStable();
     fixture.detectChanges();
-    return fixture;
+    return { fixture, el: fixture.nativeElement as HTMLElement };
   }
 
-  it('without a guild, creates one and pays the cost', async () => {
-    const fixture = await open(withGuild(null));
-    const guild = fixture.componentInstance;
-    const wallet = TestBed.inject(WalletService);
-    wallet.setBalance(150);
+  function tab(el: HTMLElement, label: string) {
+    return Array.from(el.querySelectorAll<HTMLButtonElement>('[role="tab"]')).find(t => t.textContent!.trim() === label)!;
+  }
 
-    guild.name.set('Os Devs');
-    guild.tag.set('DEV');
-    guild.create();
-    const request = http.expectOne(r => r.url.endsWith('/guilds') && r.method === 'POST');
-    expect(request.request.body).toEqual({ name: 'Os Devs', tag: 'DEV', description: '' });
-    request.flush(withGuild(detail()));
-    http.expectOne(r => r.url.endsWith('/guilds/chat')).flush([]);
-
-    expect(guild.guild()?.tag).toBe('DEV');
-    expect(wallet.coins()).toBe(50);
-    expect(channel.calls('Rejoin').length).toBe(1);
+  it('shows the emblem, the name with the tag and the Chat | Evento | Membros tabs, with Chat by default', async () => {
+    const { el } = await open(withGuild(detail()));
+    expect(el.querySelector('.guild__name')!.textContent).toContain('Ordem do Ponto e Vírgula');
+    expect(el.querySelector('.guild__tag')!.textContent).toBe('[OPV]');
+    expect(el.querySelector('app-guild-emblem [role="img"]')!.getAttribute('aria-label')).toContain('OPV');
+    expect(Array.from(el.querySelectorAll('[role="tab"]')).map(t => t.textContent!.trim())).toEqual(['Chat', 'Evento', 'Membros']);
+    expect(tab(el, 'Chat').getAttribute('aria-selected')).toBe('true');
+    expect(el.querySelector('.chat__title')!.textContent).toBe('Chat da guilda');
+    expect((el.querySelector('.chat__input') as HTMLInputElement).placeholder).toBe('Mensagem para a guilda...');
   });
 
-  it('shows the clan goal and the boss life left', async () => {
-    const guild = (await open(withGuild(detail()))).componentInstance;
-    expect(guild.challengePercent()).toBe(50);
-    expect(guild.bossPercent()).toBe(75);
+  it('the hall shows only who is online, with the Online N/M count', async () => {
+    const { el } = await open(withGuild(detail()));
+    expect(el.querySelector('.hall__count')!.textContent!.replace(/\s+/g, ' ')).toContain('Online 3/4');
+    expect(Array.from(el.querySelectorAll('.hall__name')).map(n => n.textContent!.trim())).toEqual(['Arthur', 'Morgana', 'Grunt']);
   });
 
-  it('only the leader and officers invite', async () => {
-    const leader = (await open(withGuild(detail()))).componentInstance;
-    expect(leader.canInvite()).toBe(true);
+  it('clicking a friend in the hall opens the friend profile, and a non-friend the simple card', async () => {
+    const { fixture, el } = await open(withGuild(detail()));
+    (el.querySelectorAll<HTMLButtonElement>('.hall__member')[2]).click();
+    fixture.detectChanges();
+    expect(el.querySelector('.member-card__name')!.textContent).toBe('Grunt');
+    expect(el.querySelector('.member-card__meta')!.textContent).toContain('Membro · Sem liga');
 
-    leader.inviteName.set(' morgana ');
-    leader.invite();
-    const request = http.expectOne(r => r.url.endsWith('/guilds/invites'));
-    expect(request.request.body).toEqual({ userName: 'morgana' });
-    request.flush(null);
-    expect(leader.notice()).toBe('Convite enviado para morgana.');
+    fixture.componentInstance.profileOf.set(null);
+    fixture.detectChanges();
+    (el.querySelectorAll<HTMLButtonElement>('.hall__member')[1]).click();
+    fixture.detectChanges();
+    expect(el.querySelector('app-friend-profile-dialog')).not.toBeNull();
+    http.match(r => r.url.endsWith('/players/u2/profile'));
   });
 
-  it('a member cannot invite', async () => {
-    const member = (await open(withGuild(detail({ myRole: 'Member' })))).componentInstance;
-    expect(member.canInvite()).toBe(false);
+  it('receives the clan chat through the hub, colors the leader and sends through it', async () => {
+    const { fixture, el } = await open(withGuild(detail()));
+    channel.emit('ChatMessage', { id: 1, channel: 'guild:g1', userId: ME, displayName: 'Arthur', text: 'oi, clã', createdAt: '2026-12-22T12:00:00Z' });
+    fixture.detectChanges();
+    expect(el.querySelector('.msg__text')!.textContent).toBe('oi, clã');
+    expect(el.querySelector('.msg__badge')!.textContent).toBe('Líder');
+
+    fixture.componentInstance.sendChat('olá');
+    expect(channel.calls('SendChat')[0].args).toEqual(['olá']);
   });
 
-  it('receives the clan chat through the hub and sends through it', async () => {
-    const guild = (await open(withGuild(detail()))).componentInstance;
-    expect(channel.started).toBe(true);
+  it('the event bars come from the members (300 of life and 5 quests each) and reload when the tab opens', async () => {
+    const { fixture, el } = await open(withGuild(detail()));
+    tab(el, 'Evento').click();
+    http.expectOne(r => r.url.endsWith('/guilds/mine')).flush(withGuild(detail()));
+    fixture.detectChanges();
 
-    channel.emit('ChatMessage', { id: 1, channel: 'guild:g1', userId: 'u2', displayName: 'Morgana', text: 'oi', createdAt: '' });
-    expect(guild.chat().map(l => l.text)).toEqual(['oi']);
-
-    guild.sendChat('olá, clã');
-    expect(channel.calls('SendChat')[0].args).toEqual(['olá, clã']);
+    const bars = Array.from(el.querySelectorAll('[role="progressbar"]'));
+    expect(bars.map(b => [b.getAttribute('aria-valuenow'), b.getAttribute('aria-valuemax')])).toEqual([['900', '1200'], ['13', '20']]);
+    expect(el.querySelector('.num--hp')!.textContent).toBe('900/1200');
+    expect(el.textContent).toContain('Você: 4/5');
+    expect(Array.from(el.querySelectorAll('.top__name')).map(n => n.textContent)).toEqual(['Morgana', 'Arthur']);
+    expect(el.querySelector('.guaranteed')).toBeNull();
   });
 
-  it('splits incoming and outgoing duel challenges, and accepting enters the duel', async () => {
-    const incoming: GuildDuelChallenge = { id: 'd1', fromUserId: 'u2', fromName: 'Morgana', toUserId: ME, toName: 'Arthur', mode: 'Fit', expiresAt: future };
-    const outgoing: GuildDuelChallenge = { ...incoming, id: 'd2', fromUserId: ME, toUserId: 'u2' };
-    const guild = (await open(withGuild(detail({ duels: [incoming, outgoing] })))).componentInstance;
-    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
-
-    expect(guild.incomingDuels().map(d => d.id)).toEqual(['d1']);
-    expect(guild.outgoingDuels().map(d => d.id)).toEqual(['d2']);
-
-    guild.acceptDuel(incoming);
-    http.expectOne(r => r.url.endsWith('/guilds/duels/d1/accept')).flush({ challengeId: 'd1', matchId: 'm9' });
-    expect(navigate).toHaveBeenCalledWith(['/duelo', 'm9']);
+  it('shows "Recompensa garantida" when the boss fell or the goal was met', async () => {
+    const done = detail({ challenge: { ...detail().challenge, done: 20 } });
+    const { fixture, el } = await open(withGuild(done));
+    tab(el, 'Evento').click();
+    http.expectOne(r => r.url.endsWith('/guilds/mine')).flush(withGuild(done));
+    fixture.detectChanges();
+    expect(el.querySelector('.guaranteed')!.textContent).toContain('Recompensa garantida');
   });
 
-  it('a duel started by the opponent opens the duel too', async () => {
+  it('a GuildProgress from the hub reloads the guild after the debounce', async () => {
     await open(withGuild(detail()));
-    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    vi.useFakeTimers();
+    try {
+      channel.emit('GuildProgress', { guildId: 'g1' });
+      channel.emit('GuildPresence', { userId: 'u2' });
+      vi.advanceTimersByTime(1000);
+      http.expectOne(r => r.url.endsWith('/guilds/mine')).flush(withGuild(detail()));
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 
-    channel.emit('DuelStarted', { challengeId: 'd1', matchId: 'm10' });
-    expect(navigate).toHaveBeenCalledWith(['/duelo', 'm10']);
+  it('role menu: the leader sees every action, the officer only kicks members, a member none', () => {
+    const officer = member('u2', 'Morgana', { role: 'Officer' });
+    const plain = member('u3', 'Grunt');
+    expect(memberActions('Leader', ME, plain)).toEqual(['promote', 'transfer', 'kick']);
+    expect(memberActions('Leader', ME, officer)).toEqual(['demote', 'transfer', 'kick']);
+    expect(memberActions('Leader', ME, member(ME, 'Arthur', { role: 'Leader' }))).toEqual([]);
+    expect(memberActions('Officer', 'u2', plain)).toEqual(['kick']);
+    expect(memberActions('Officer', 'u2', member('u9', 'Outro', { role: 'Officer' }))).toEqual([]);
+    expect(memberActions('Member', 'u3', officer)).toEqual([]);
+  });
+
+  it('members tab: Duelar is off for me, offline and in-duel members, and kicking asks first', async () => {
+    const { fixture, el } = await open(withGuild(detail()));
+    tab(el, 'Membros').click();
+    fixture.detectChanges();
+
+    const rows = Array.from(el.querySelectorAll('.row'));
+    expect(rows[0].querySelector('.row__name')!.textContent).toContain('(você)');
+    expect(rows.map(r => (r.querySelector('.row__duel') as HTMLButtonElement).disabled)).toEqual([true, false, true, true]);
+    expect(rows[0].querySelector('.menu__toggle')).toBeNull();
+    expect(el.textContent).toContain('Duelos entre membros não valem rating, bits nem ouro.');
+
+    (rows[2].querySelector('.menu__toggle') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(Array.from(el.querySelectorAll('.menu__item')).map(i => i.textContent!.trim())).toEqual(['Promover a oficial', 'Passar liderança', 'Expulsar']);
+    (Array.from(el.querySelectorAll<HTMLButtonElement>('.menu__item')).at(-1)!).click();
+    fixture.detectChanges();
+    expect(el.querySelector('#guild-confirm-title')!.textContent).toContain('Expulsar Grunt?');
+    http.expectNone(r => r.url.includes('/guilds/members/'));
+
+    (Array.from(el.querySelectorAll<HTMLButtonElement>('.confirm__actions .px-btn')).at(-1)!).click();
+    const kick = http.expectOne(r => r.url.endsWith('/guilds/members/u3'));
+    expect(kick.request.method).toBe('DELETE');
+  });
+
+  it('an officer only sees the kick action on members, and a member sees no menu nor invite', async () => {
+    const asOfficer = detail({ myRole: 'Officer', members: [member(ME, 'Arthur', { role: 'Officer', presence: 'Online' }), member('u5', 'Líder', { role: 'Leader' }), member('u6', 'Novato')] });
+    const { fixture, el } = await open(withGuild(asOfficer));
+    tab(el, 'Membros').click();
+    fixture.detectChanges();
+    expect(el.querySelectorAll('.menu__toggle').length).toBe(1);
+    expect(el.querySelector('.invite')).not.toBeNull();
+
+    fixture.componentInstance.mine.set(withGuild(detail({ myRole: 'Member' })));
+    fixture.detectChanges();
+    expect(el.querySelectorAll('.menu__toggle').length).toBe(0);
+    expect(el.querySelector('.invite')).toBeNull();
+  });
+
+  it('invites by user name and shows the API error', async () => {
+    const { fixture, el } = await open(withGuild(detail()));
+    tab(el, 'Membros').click();
+    fixture.detectChanges();
+    const input = el.querySelector('.invite__input') as HTMLInputElement;
+    input.value = '@zeca';
+    input.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    (el.querySelector('.invite') as HTMLFormElement).dispatchEvent(new Event('submit'));
+    const req = http.expectOne(r => r.url.endsWith('/guilds/invites') && r.method === 'POST');
+    expect(req.request.body).toEqual({ userName: 'zeca' });
+    req.flush({ title: 'Esse jogador já está numa guilda.' }, { status: 409, statusText: 'Conflict' });
+    fixture.detectChanges();
+    expect(el.querySelector('.note--error')!.textContent).toContain('já está numa guilda');
+  });
+
+  it('the leader with other members cannot leave and sees why', async () => {
+    const { fixture, el } = await open(withGuild(detail()));
+    tab(el, 'Membros').click();
+    fixture.detectChanges();
+    (el.querySelector('.footer .link') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    http.expectNone(r => r.url.endsWith('/guilds/leave'));
+    expect(el.querySelector('.note--error')!.textContent).toBe('Passe a liderança para outro membro antes de sair.');
+  });
+
+  it('without a guild: creating is off without 100 gold ("Faltam X"), and on with the gold sends the emblem', async () => {
+    const { fixture, el } = await open(withGuild(null));
+    const wallet = TestBed.inject(WalletService);
+    wallet.setBalance(40);
+    const none = fixture.debugElement.query(d => d.name === 'app-guild-none').componentInstance;
+    none.setName('Os Devs');
+    none.setTag('dev');
+    none.color.set('vermelho');
+    fixture.detectChanges();
+    const submit = el.querySelector('.create__submit') as HTMLButtonElement;
+    expect(submit.disabled).toBe(true);
+    expect(submit.textContent).toContain('Faltam 60 de ouro');
+
+    wallet.setBalance(150);
+    fixture.detectChanges();
+    expect(submit.disabled).toBe(false);
+    none.create();
+    const req = http.expectOne(r => r.url.endsWith('/guilds') && r.method === 'POST');
+    expect(req.request.body).toEqual({ name: 'Os Devs', tag: 'DEV', description: '', emblemIcon: 'shield', emblemColor: 'vermelho' });
+    req.flush(withGuild(detail()));
+    http.expectOne(r => r.url.endsWith('/guilds/chat')).flush([]);
+    expect(wallet.coins()).toBe(50);
+    expect(fixture.componentInstance.guild()?.tag).toBe('OPV');
+  });
+
+  it('without a guild: accepting an invite loads the guild and joins the hub group', async () => {
+    const fixture = TestBed.createComponent(Guilda);
+    fixture.detectChanges();
+    http.expectOne(r => r.url.endsWith('/guilds/mine')).flush(withGuild(null));
+    fixture.detectChanges();
+    http.expectOne(r => r.url.endsWith('/guilds/invites')).flush([
+      { id: 'i1', guildId: 'g1', name: 'Ordem do Ponto e Vírgula', tag: 'OPV', emblemIcon: 'shield', emblemColor: 'azul', members: 6, maxMembers: 20, fromName: 'Luna', createdAt: '2026-12-22T00:00:00Z' }
+    ]);
+    http.expectOne(r => r.url.endsWith('/guilds') && r.method === 'GET').flush([]);
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('.card__meta')!.textContent).toContain('convite de Luna');
+
+    (el.querySelector('.card__ok') as HTMLButtonElement).click();
+    http.expectOne(r => r.url.endsWith('/guilds/invites/i1/accept')).flush(withGuild(detail()));
+    http.expectOne(r => r.url.endsWith('/guilds/chat')).flush([]);
+    fixture.detectChanges();
+    expect(el.querySelector('.guild__name')).not.toBeNull();
+    expect(channel.calls('Rejoin').length).toBeGreaterThanOrEqual(1);
+  });
+
+  it('without a guild: says when the name or the tag is taken', async () => {
+    vi.useFakeTimers();
+    try {
+      const fixture = TestBed.createComponent(Guilda);
+      fixture.detectChanges();
+      http.expectOne(r => r.url.endsWith('/guilds/mine')).flush(withGuild(null));
+      fixture.detectChanges();
+      http.expectOne(r => r.url.endsWith('/guilds/invites')).flush([]);
+      http.expectOne(r => r.url.endsWith('/guilds') && r.method === 'GET').flush([]);
+      const none = fixture.debugElement.query(d => d.name === 'app-guild-none').componentInstance;
+      none.setName('Os Devs');
+      none.setTag('DEV');
+      vi.advanceTimersByTime(400);
+      http.expectOne(r => r.url.includes('/guilds/availability')).flush({ nameTaken: true, tagTaken: false });
+      fixture.detectChanges();
+      const el = fixture.nativeElement as HTMLElement;
+      expect(el.querySelector('.field__error')!.textContent).toBe('Nome já usado');
+      expect((el.querySelector('.create__submit') as HTMLButtonElement).disabled).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

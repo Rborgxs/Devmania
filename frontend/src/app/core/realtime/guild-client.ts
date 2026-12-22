@@ -29,6 +29,14 @@ export class GuildClient {
     this.channel.on('GuildChanged', handler);
   }
 
+  onPresence(handler: () => void): void {
+    this.channel.on('GuildPresence', handler);
+  }
+
+  onProgress(handler: () => void): void {
+    this.channel.on('GuildProgress', handler);
+  }
+
   onDuelChallenged(handler: (challenge: GuildDuelChallenge) => void): void {
     this.channel.on('DuelChallenged', handler);
   }

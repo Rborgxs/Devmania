@@ -3,7 +3,7 @@ import { isPlatformBrowser } from '@angular/common';
 import { SocialRealtime } from '../../../services/social-realtime';
 import { PxIcon } from '../../px-icon/px-icon';
 
-// Aviso no canto quando um amigo te desafia: contagem até expirar, Aceitar e Recusar. Vale em qualquer tela.
+// Aviso no canto quando um amigo ou membro da guilda te desafia: contagem até expirar, Aceitar e Recusar. Vale em qualquer tela.
 @Component({
   selector: 'app-incoming-challenge',
   standalone: true,
@@ -14,7 +14,7 @@ import { PxIcon } from '../../px-icon/px-icon';
         <section class="toast px-wood" role="alertdialog" [attr.aria-labelledby]="'ch-' + c.id">
           <app-px-icon class="toast__icon" name="swords" [size]="28" />
           <div class="toast__body">
-            <p class="toast__title" [id]="'ch-' + c.id"><strong>{{ c.fromName }}</strong> te desafiou ({{ c.mode }})</p>
+            <p class="toast__title" [id]="'ch-' + c.id"><strong>{{ c.fromName }}</strong> te desafiou no {{ c.mode }}</p>
             <p class="toast__meta">Melhor de 3 · amistoso · expira em <span class="toast__time">{{ clock(c.expiresAt) }}</span></p>
           </div>
           <div class="toast__actions">

@@ -1,0 +1,56 @@
+<div class="event">
+  @if (boss(); as b) {
+    <section class="boss" aria-labelledby="boss-name">
+      <p class="eyebrow">Evento do mundo · esta semana</p>
+      <div class="boss__row">
+        <span class="boss__art"><app-sheet-preview [sheetId]="b.event.enemy" [height]="120" [label]="b.event.name" /></span>
+        <div class="boss__info">
+          <h3 id="boss-name" class="boss__name">{{ b.event.name }}</h3>
+          <p class="boss__desc">{{ b.event.description }}</p>
+        </div>
+      </div>
+
+      <div class="bar-head">
+        <span>Vida do chefe</span>
+        <span class="num num--hp">{{ b.left }}/{{ b.event.hp }}</span>
+      </div>
+      <div class="bar" role="progressbar" aria-label="Vida do chefe" aria-valuemin="0" [attr.aria-valuemax]="b.event.hp" [attr.aria-valuenow]="b.left">
+        <span class="bar__fill bar__fill--hp" [style.width.%]="b.percent"></span>
+      </div>
+      <p class="rules">
+        Fácil {{ rules.easy }} · Médio {{ rules.medium }} · Difícil {{ rules.hard }} de dano · desafio semanal nível × {{ rules.weeklyPerLevel }}
+        · recompensa {{ b.event.reward }} de ouro para cada participante
+      </p>
+      @if (b.event.defeated) { <p class="done">Chefe derrotado! Seu dano: {{ b.event.myDamage }}.</p> }
+    </section>
+  }
+
+  <section class="clan" aria-labelledby="clan-title">
+    <div class="bar-head">
+      <h3 id="clan-title" class="clan__title">Desafio do clã: quests resolvidas na semana</h3>
+      <span class="num">{{ challenge().done }}/{{ challenge().goal }}</span>
+    </div>
+    <div class="bar" role="progressbar" aria-label="Desafio do clã" aria-valuemin="0" [attr.aria-valuemax]="challenge().goal" [attr.aria-valuenow]="challenge().done">
+      <span class="bar__fill bar__fill--gold" [style.width.%]="challenge().percent"></span>
+    </div>
+    <p class="rules">
+      Recompensa {{ challenge().reward }} de ouro para cada participante · termina domingo
+      · <strong class="mine">Você: {{ challenge().mine }}/{{ rules.challengePerMember }}</strong>
+    </p>
+  </section>
+
+  @if (guaranteed()) {
+    <p class="guaranteed" role="status">Recompensa garantida · paga no fechamento da semana, com aviso no inbox</p>
+  }
+
+  @if (boss()?.event?.top?.length) {
+    <section class="top" aria-labelledby="top-title">
+      <h3 id="top-title" class="eyebrow">Quem mais causou dano</h3>
+      <ol class="top__list">
+        @for (t of boss()!.event.top!; track t.userId; let i = $index) {
+          <li class="top__row"><span class="top__pos">{{ i + 1 }}</span><span class="top__name">{{ t.displayName }}</span><span class="num">{{ t.damage }}</span></li>
+        }
+      </ol>
+    </section>
+  }
+</div>

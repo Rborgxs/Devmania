@@ -58,7 +58,8 @@
               <app-px-icon name="home" [size]="18" /> Convidar pra casa
             </button>
           }
-          @if (confirmRemove()) {
+          @if (!canRemove()) {
+          } @else if (confirmRemove()) {
             <span class="remove">
               Remover {{ p.displayName }}?
               <button type="button" class="link link--danger" (click)="remove.emit()">Sim, remover</button>

@@ -1,0 +1,101 @@
+<section class="none px-parchment" aria-labelledby="none-title">
+  <h2 id="none-title" class="none__title">Você ainda não tem guilda</h2>
+  <p class="none__hint">Aceite um convite, procure uma guilda para pedir convite ao líder ou crie a sua.</p>
+
+  @if (error(); as message) { <p class="none__error" role="alert">{{ message }}</p> }
+
+  <div class="none__grid">
+    <div class="none__col">
+      <section class="block" aria-labelledby="none-invites">
+        <h3 id="none-invites" class="block__head">Convites recebidos · {{ invites().length }}</h3>
+        <ul class="list">
+          @for (i of invites(); track i.id) {
+            <li class="card">
+              <app-guild-emblem [icon]="i.emblemIcon" [color]="i.emblemColor" [tag]="i.tag" [size]="48" />
+              <span class="card__info">
+                <span class="card__name">{{ i.name }} <span class="card__tag">[{{ i.tag }}]</span></span>
+                <span class="card__meta">{{ i.members }}/{{ i.maxMembers }} membros · convite de {{ i.fromName }}</span>
+              </span>
+              <button type="button" class="px-icon-btn card__ok" [disabled]="busy()" (click)="answer(i, true)" [attr.aria-label]="'Aceitar convite de ' + i.name">
+                <app-px-icon name="check" [size]="18" />
+              </button>
+              <button type="button" class="px-icon-btn card__no" [disabled]="busy()" (click)="answer(i, false)" [attr.aria-label]="'Recusar convite de ' + i.name">
+                <app-px-icon name="close" [size]="18" />
+              </button>
+            </li>
+          } @empty {
+            <li class="empty">Nenhum convite por enquanto.</li>
+          }
+        </ul>
+      </section>
+
+      <section class="block" aria-labelledby="none-search">
+        <h3 id="none-search" class="block__head">Procurar guildas</h3>
+        <form class="search" (submit)="$event.preventDefault(); search()">
+          <label class="sr" for="guild-search">Buscar pelo nome ou tag</label>
+          <input id="guild-search" class="input" type="search" placeholder="Nome ou tag" [value]="query()" (input)="query.set($any($event.target).value)">
+          <button type="submit" class="px-btn"><app-px-icon name="search" [size]="16" /> Buscar</button>
+        </form>
+        <ul class="list">
+          @for (r of results(); track r.id) {
+            <li class="card">
+              <app-guild-emblem [icon]="r.emblemIcon" [color]="r.emblemColor" [tag]="r.tag" [size]="48" />
+              <span class="card__info">
+                <span class="card__name">{{ r.name }} <span class="card__tag">[{{ r.tag }}]</span></span>
+                <span class="card__meta">{{ r.members }}/{{ r.maxMembers }} membros · liga média {{ r.averageLeague ?? '—' }}</span>
+              </span>
+            </li>
+          } @empty {
+            <li class="empty">Nenhuma guilda encontrada.</li>
+          }
+        </ul>
+      </section>
+    </div>
+
+    <section class="block block--create" aria-labelledby="none-create">
+      <h3 id="none-create" class="block__head">Criar guilda · {{ creationCost() }} de ouro</h3>
+      <form class="create" (submit)="$event.preventDefault(); create()">
+        <label class="field">
+          <span>Nome</span>
+          <input class="input" type="text" maxlength="30" placeholder="3 a 30 caracteres" [value]="name()" (input)="setName($any($event.target).value)">
+          @if (availability().nameTaken) { <small class="field__error">Nome já usado</small> }
+        </label>
+        <label class="field field--tag">
+          <span>Tag</span>
+          <input class="input" type="text" maxlength="4" placeholder="2 a 4" [value]="tag()" (input)="setTag($any($event.target).value)">
+          @if (availability().tagTaken) { <small class="field__error">Tag já usada</small> }
+        </label>
+        <label class="field field--wide">
+          <span>Descrição (opcional)</span>
+          <input class="input" type="text" maxlength="200" [value]="description()" (input)="description.set($any($event.target).value)">
+        </label>
+
+        <fieldset class="emblem field--wide">
+          <legend>Emblema</legend>
+          <div class="emblem__row">
+            <app-guild-emblem [icon]="icon()" [color]="color()" [tag]="tag()" [size]="72" />
+            <div class="emblem__pick">
+              <div class="emblem__icons" role="radiogroup" aria-label="Ícone do emblema">
+                @for (i of icons; track i) {
+                  <button type="button" role="radio" class="emblem__icon" [attr.aria-checked]="icon() === i" [attr.aria-label]="i" (click)="icon.set(i)">
+                    <app-px-icon [name]="i" [size]="18" />
+                  </button>
+                }
+              </div>
+              <div class="emblem__colors" role="radiogroup" aria-label="Cor do emblema">
+                @for (c of colors; track c.id) {
+                  <button type="button" role="radio" class="emblem__color" [style.background]="c.hex" [attr.aria-checked]="color() === c.id"
+                    [attr.aria-label]="c.id" (click)="color.set(c.id)"></button>
+                }
+              </div>
+            </div>
+          </div>
+        </fieldset>
+
+        <button type="submit" class="px-btn px-btn--gold create__submit field--wide" [disabled]="!canCreate()">
+          @if (missingGold() > 0) { Faltam {{ missingGold() }} de ouro } @else { Criar guilda }
+        </button>
+      </form>
+    </section>
+  </div>
+</section>

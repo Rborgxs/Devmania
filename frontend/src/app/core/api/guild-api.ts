@@ -3,7 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { API_BASE } from './api-error';
 import { GameMode } from './duel.models';
-import { GuildDuelChallenge, GuildDuelStarted, GuildRole, GuildSummary, MyGuild } from './guild.models';
+import { GuildAvailability, GuildDuelChallenge, GuildDuelStarted, GuildInvite, GuildRole, GuildSummary, MyGuild } from './guild.models';
 import { ChatLine } from './world.models';
 
 @Injectable({ providedIn: 'root' })
@@ -19,8 +19,16 @@ export class GuildApi {
     return this.http.get<GuildSummary[]>(this.base, { params: q ? { q } : {} });
   }
 
-  create(name: string, tag: string, description: string): Observable<MyGuild> {
-    return this.http.post<MyGuild>(this.base, { name, tag, description });
+  create(name: string, tag: string, description: string, emblemIcon: string, emblemColor: string): Observable<MyGuild> {
+    return this.http.post<MyGuild>(this.base, { name, tag, description, emblemIcon, emblemColor });
+  }
+
+  invites(): Observable<GuildInvite[]> {
+    return this.http.get<GuildInvite[]>(`${this.base}/invites`);
+  }
+
+  availability(name: string, tag: string): Observable<GuildAvailability> {
+    return this.http.get<GuildAvailability>(`${this.base}/availability`, { params: { name, tag } });
   }
 
   invite(userName: string): Observable<void> {

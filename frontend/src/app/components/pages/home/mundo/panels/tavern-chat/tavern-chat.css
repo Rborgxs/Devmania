@@ -53,6 +53,7 @@
 .msg__head { display: flex; align-items: baseline; gap: 10px; }
 .msg__name { font-family: var(--font-ui); font-size: 1.1rem; }
 .msg__time { font-family: var(--font-num); font-size: 1.1rem; color: var(--px-muted); }
+.msg__badge { font-family: var(--font-ui); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; border: 1px solid currentColor; padding: 0 4px; }
 .msg__text { font-family: var(--font-ui); font-size: 1.05rem; line-height: 1.4; word-break: break-word; }
 
 .chat__form { padding: 14px 18px; border-top: 4px solid var(--px-wood-border); }
