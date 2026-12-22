@@ -91,6 +91,13 @@ Os projetos e namespaces se chamam `DevMania.*`; as pastas não têm o prefixo.
   - **Perfil** (`GET /players/me/profile`): skin grande, liga, tag da guilda, bio, "Editar perfil" (Configurações) e "Trocar skin" (`/mundo?casa=1`, a própria casa); barras de rating (Geral, Fit, Fix e Style até 1100, cadeado no modo bloqueado, número só a partir de Safira), vitórias/derrotas ranqueadas, quests resolvidas, ofensiva atual e melhor, mestre e pet equipado, data de entrada.
   - **Tesouro** (`GET /players/me/ledger`): saldos, histórico com as abas Histórico / Só ouro / Só joias (7 por página), mercado de joias desativado ("Em breve") e como ganhar ouro e joias.
 
+**Arena** (`/arena`, tela principal, sem rolagem):
+
+- Em cima, três colunas: **Rating** (Geral grande, Fit, Fix e Style nas cores dos modos; modo bloqueado com "Libera na …"), a **insígnia da liga** atual (brasão em CSS na cor da liga) com "Safira iii" e as abas **Ranking | Amigos**.
+  - Ranking: o grupo da semana com as zonas que o servidor manda (`promotionCount`, `relegationCount`), a sua linha em azul e "⋮" onde pula; fora do grupo, "Jogue 5 partidas…"; no Cristal, o top 100 global.
+  - Amigos: o painel compacto (`shared/social/friends-panel`), reaproveitável na Casa: convite por @nome, convites recebidos e enviados, busca e a lista com status (verde online, amarelo em duelo, cinza offline) e os botões Ver perfil, Desafiar e Convidar pra casa. Os pop-ups PerfilAmigo e Desafiar também ficam em `shared/social`.
+- Embaixo, 4 cards: Fit, Fix e Style (fundo, nome na cor do modo, descrição e bits; "Jogar" no hover/foco e sempre visível em telas de toque; bloqueado com "Desbloqueia na …") e o **Torneio**, com o estado da semana (inscrições abertas, inscrito, "Sua partida: 20h", Pronto com polling de 5 s, bloqueado ou "Próximo torneio no domingo"). O card abre o pop-up do evento: regras, prêmios em joias, contagem até o fechamento das inscrições, inscritos, inscrever/cancelar e a chave.
+
 **Tela do duelo** (`/duelo/:id`, mesmo tema; você em azul `#4a7fd0`, o oponente em vermelho `#c9503f`):
 
 - **Header**: retrato da skin (o bot e quem não tem skin aparecem como silhueta), "VOCÊ", nome, selo da liga, rating (só a partir de Safira) e os quadradinhos das rodadas ganhas; no centro, "RODADA N" e o cronômetro, que fica vermelho e pisca no último minuto; do lado do oponente, um balão com a última mensagem dele no chat por 5 s.
@@ -226,6 +233,10 @@ Motivos do livro-razão: `SignupBonus`, `QuestReward`, `HintPurchase`, `DuelRewa
 
 O inbox mostra as 50 mais recentes. **Amigos**: convite pelo nome de usuário; um vínculo por par, em qualquer sentido (índice único em `UserLow`, `UserHigh`); não se convida a si mesmo.
 
+- **Presença** (só para amizades aceitas): `InDuel` se o amigo tem partida ativa, `Online` se tem alguma conexão em tempo real aberta (o front mantém uma conexão leve com `/hubs/guild` enquanto há sessão), senão `Offline` com o "visto por último" (`PlayerProfiles.LastSeenAt`, gravado quando a última conexão cai; contagem em `OnlinePresence`). A lista de amigos traz `Presence`, `LastSeenAt`, liga e divisão; o `Where` ("Na Taberna · sala") continua.
+- **Perfil de amigo** (`GET /players/{id}/profile`, 403 `not_friends` para quem não é amigo): o mesmo do pop-up do perfil, mais guilda, presença, "amigos desde", aproveitamento e o placar dos amistosos entre os dois.
+- **Duelo amistoso entre amigos**: as mesmas regras do duelo de guilda (`FriendlyDuelService`: modo liberado para os dois, os dois livres, convite de 2 minutos em memória, partida `Friendly` sem rating, bits nem ouro). `DuelChallenged` (com `kind = "Friend"`) chega a quem foi desafiado; `DuelStarted` ou `DuelDeclined` a quem desafiou, por qualquer conexão do jogador. O aviso de desafio recebido aparece em qualquer tela.
+
 ### 4.10 Pets e mapa
 
 - Fome e felicidade de 0 a 100, caem 2 por hora (calculado na leitura). Alimentar: +40, 5 de ouro. Brincar: +30, uma vez por hora. Abaixo de 30, o pet fica triste (escurecido no mapa).
@@ -310,7 +321,7 @@ Hubs fora de `/api/v1`, com o JWT em `access_token`. O jogador é identificado p
 | `/hubs/matchmaking` | `EnterQueue(mode)`, `LeaveQueue()` | `QueueStatus`, `MatchFound` |
 | `/hubs/duel` | `JoinMatch`, `Submit`, `Test` (devolve o resultado), `SaveDraft`, `RequestSkip`, `AnswerSkip`, `Forfeit`, `SendChat`, `Report` | `RoundStarted`, `ValidationQueued`, `ValidationStarted`, `ValidationResult`, `OpponentProgress`, `FixProgress`, `StyleSubmitted`, `StyleEvaluating`, `StyleScores`, `SpectateSnapshot`, `RoundWon`, `SkipRequested`, `SkipAnswered`, `SkipExpired`, `OpponentDisconnected`, `OpponentReconnected`, `ChatMessage`, `MentorMessage`, `MatchEnded` |
 | `/hubs/world` | `JoinRoom(sala, x, y)` (`taberna:<tema>` ou `casa:<anfitrião>`), `Move(x, y, direção, andando)` (até 10/s), `SendChat(texto)` (só na Taberna), `LeaveRoom()` | `PlayerJoined`, `PlayerMoved`, `PlayerLeft`, `ChatMessage` (só para a sala) |
-| `/hubs/guild` | `Rejoin()` (depois de entrar numa guilda), `SendChat(texto)` | `ChatMessage` (para o clã), `GuildChanged`, `DuelChallenged`, `DuelStarted` |
+| `/hubs/guild` | `Rejoin()` (depois de entrar numa guilda), `SendChat(texto)` | `ChatMessage` (para o clã), `GuildChanged`, `DuelChallenged`, `DuelStarted`, `DuelDeclined` (amistosos de guilda e de amigos) |
 
 - O estado das partidas fica em memória (`MatchRegistry`, uma instância); cada evento importante é gravado no MySQL.
 - Queda: 30 s para voltar; `JoinMatch` devolve o estado e o último rascunho.
@@ -395,7 +406,7 @@ Prefixo `/api/v1` (menos `/health`). 🔒 exige `Authorization: Bearer`. Erros e
 | Área | Rotas |
 |---|---|
 | Cadastro | `POST /auth/email-code`, `POST /auth/email-code/verify`, `GET /auth/username-available`, `POST /auth/register`, `POST /auth/login`, `GET /masters` |
-| Perfil 🔒 | `GET /players/me` (saldos, liga, ratings, ofensiva, não lidas), `PUT /players/me`, `GET /players/me/profile` (pop-up do perfil), `GET /players/me/streak` (`year`, `month`; calendário da ofensiva), `GET /players/me/ledger` (`currency` = `Gold` ou `Jewel`, `page`, `pageSize` até 50; motivo em texto) |
+| Perfil 🔒 | `GET /players/me` (saldos, liga, ratings, ofensiva, não lidas), `PUT /players/me`, `GET /players/me/profile` (pop-up do perfil), `GET /players/me/streak` (`year`, `month`; calendário da ofensiva), `GET /players/me/ledger` (`currency` = `Gold` ou `Jewel`, `page`, `pageSize` até 50; motivo em texto), `GET /players/{id}/profile` (só amigos) |
 | Prática 🔒 | `GET /quests/today`, `GET /quests/{id}`, `POST /quests/{id}/start`, `/pause`, `/like`, `/run`, `/submit` (no projeto, `files`), `/hints/{ordem}`, `POST /terminal/commands` (`{ command, questId? }`) |
 | Soluções 🔒 | `GET /quests/{id}/solutions` (`filter` = `Likes`, `Used` ou `Mine`; `language`, `page`, `pageSize`), `POST /solutions/{id}/like`, `GET` e `POST /solutions/{id}/comments` |
 | Duelos 🔒 | `GET /placement`, `POST /placement/start`, `GET /matches/history`, `GET /matches/{id}`, `POST /matches/{id}/report`, `GET /style-templates/{id}/image` |
@@ -410,7 +421,7 @@ Prefixo `/api/v1` (menos `/health`). 🔒 exige `Authorization: Bearer`. Erros e
 | Taberna 🔒 | `GET /tavern/rooms`, `GET /tavern/rooms/{tema}/chat` |
 | Guildas 🔒 | `GET /guilds/mine`, `GET /guilds`, `POST /guilds`, `POST /guilds/invites`, `POST /guilds/invites/{id}/accept` e `/decline`, `POST /guilds/leave`, `DELETE /guilds/members/{userId}`, `PUT /guilds/members/{userId}/role`, `GET /guilds/chat`, `POST /guilds/duels`, `POST /guilds/duels/{id}/accept` e `/decline` |
 | Torneios 🔒 | `GET /tournaments` (temporada, torneio em andamento e próximo), `POST` e `DELETE /tournaments/{id}/entry`, `POST /tournaments/matches/{id}/ready` |
-| Amigos 🔒 | `GET /friends`, `POST /friends` (`{ userName }`), `POST /friends/{id}/accept`, `POST /friends/{id}/decline`, `DELETE /friends/{id}` |
+| Amigos 🔒 | `GET /friends` (com presença e liga), `POST /friends` (`{ userName }`), `POST /friends/{id}/accept`, `POST /friends/{id}/decline`, `DELETE /friends/{id}`, `POST /friends/{userId}/duels` (`{ mode }`), `POST /friends/duels/{id}/accept`, `POST /friends/duels/{id}/decline` |
 | Dev 🔒 | `POST /dev/leagues/close-week`, `POST /dev/wallet/grant`, `POST /dev/players/league`, `POST /dev/tournaments/advance` (adianta o relógio do torneio até o próximo marco e roda o job) (só Development e Testing) |
 | Saúde | `GET /health` (API, MySQL e sandbox) |
 
