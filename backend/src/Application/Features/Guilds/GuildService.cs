@@ -6,7 +6,7 @@ using DevMania.Domain.Entities;
 using DevMania.Domain.Enums;
 using DevMania.Domain.Guilds;
 using DevMania.Domain.Rules;
-
+using DevMania.Application.Features.Shop;
 using DevMania.Application.Features.Social;
 
 namespace DevMania.Application.Features.Guilds;
@@ -22,11 +22,16 @@ public sealed class GuildService(
     GuildEventService events,
     FriendlyDuelService friendly,
     IGuildNotifier notifier,
-    GameCalendar calendar)
+    GameCalendar calendar,
+    PresenceService? presence = null,
+    IShopRepository? shop = null)
 {
     public const string ChangedEvent = "GuildChanged";
     public const string DuelChallengedEvent = "DuelChallenged";
     public const string DuelStartedEvent = "DuelStarted";
+    public const string DuelDeclinedEvent = "DuelDeclined";
+    public const string PresenceEvent = "GuildPresence";
+    public const string ProgressEvent = "GuildProgress";
 
     public async Task<MyGuildDto> GetMineAsync(Guid userId, CancellationToken cancellationToken)
     {
@@ -34,15 +39,43 @@ public sealed class GuildService(
         return new MyGuildDto(membership is null ? null : await DetailAsync(membership, cancellationToken), GuildRules.CreationCost);
     }
 
-    public async Task<IReadOnlyList<GuildSummaryDto>> SearchAsync(string? query, CancellationToken cancellationToken) =>
-        (await guilds.SearchAsync(query, 30, cancellationToken))
-            .Select(g => new GuildSummaryDto(g.Id, g.Name, g.Tag, g.Description, g.Members, GuildRules.MaxMembers))
-            .ToList();
+    public async Task<IReadOnlyList<GuildSummaryDto>> SearchAsync(string? query, CancellationToken cancellationToken)
+    {
+        var found = await guilds.SearchAsync(query, 30, cancellationToken);
+        var memberIds = await guilds.GetMemberIdsAsync(found.Select(g => g.Id), cancellationToken);
+        var leagues = await players.GetLeaguesAsync(memberIds.Values.SelectMany(ids => ids), cancellationToken);
+        return found.Select(g => new GuildSummaryDto(g.Id, g.Name, g.Tag, g.Description, g.Members, GuildRules.MaxMembers,
+            g.EmblemIcon, g.EmblemColor,
+            GuildRules.AverageLeague(memberIds.GetValueOrDefault(g.Id, []).Select(id => leagues.GetValueOrDefault(id)?.League)))).ToList();
+    }
+
+    public async Task<IReadOnlyList<GuildInviteDto>> InvitesAsync(Guid userId, CancellationToken cancellationToken)
+    {
+        var result = new List<GuildInviteDto>();
+        foreach (var invite in await guilds.GetOpenInvitesForAsync(userId, cancellationToken))
+        {
+            if (await guilds.GetAsync(invite.GuildId, cancellationToken) is not { } guild) continue;
+            result.Add(new GuildInviteDto(invite.Id, guild.Id, guild.Name, guild.Tag, guild.EmblemIcon, guild.EmblemColor,
+                await guilds.CountMembersAsync(guild.Id, cancellationToken), GuildRules.MaxMembers,
+                await NameOfAsync(invite.InvitedById, cancellationToken), invite.CreatedAt));
+        }
+
+        return result;
+    }
+
+    public async Task<GuildAvailabilityDto> AvailabilityAsync(string? name, string? tag, CancellationToken cancellationToken)
+    {
+        var trimmedName = name?.Trim() ?? string.Empty;
+        var trimmedTag = tag?.Trim().ToUpperInvariant() ?? string.Empty;
+        return new GuildAvailabilityDto(
+            trimmedName.Length > 0 && await guilds.NameTakenAsync(trimmedName, cancellationToken),
+            trimmedTag.Length > 0 && await guilds.TagTakenAsync(trimmedTag, cancellationToken));
+    }
 
     public async Task<MyGuildDto> CreateAsync(Guid userId, CreateGuildRequest request, CancellationToken cancellationToken)
     {
         var now = calendar.UtcNow;
-        var guild = Guild.Create(request.Name, request.Tag, request.Description, userId, now);
+        var guild = Guild.Create(request.Name, request.Tag, request.Description, userId, now, request.EmblemIcon, request.EmblemColor);
         if (await guilds.NameOrTagTakenAsync(guild.Name, guild.Tag, cancellationToken))
         {
             throw AppException.Conflict("guild_taken", "Já existe uma guilda com esse nome ou essa tag.");
@@ -235,7 +268,11 @@ public sealed class GuildService(
             throw AppException.NotFound("challenge_not_found", "O desafio expirou.");
         }
 
+        var challenge = friendly.Board.ForGuild(guildId, calendar.UtcNow).First(c => c.Id == challengeId);
         friendly.Decline(userId, challengeId);
+        var declined = new FriendDuelDeclinedDto(challengeId, userId);
+        await notifier.ToPlayerAsync(challenge.FromUserId, DuelDeclinedEvent, declined);
+        if (challenge.ToUserId != challenge.FromUserId) await notifier.ToPlayerAsync(challenge.ToUserId, DuelDeclinedEvent, declined);
         await notifier.ToGuildAsync(guildId, ChangedEvent, new { GuildId = guildId });
     }
 
@@ -246,8 +283,22 @@ public sealed class GuildService(
         var cards = await players.GetCardsAsync(members.Select(m => m.UserId), cancellationToken);
         var (challenge, worldEvent, contributions) = await events.ProgressAsync(guild.Id, me.UserId, members.Count, cancellationToken);
 
+        var leagues = await players.GetLeaguesAsync(members.Select(m => m.UserId), cancellationToken);
+        var friends = (await social.GetFriendshipsAsync(me.UserId, cancellationToken))
+            .Where(f => f.Status == FriendshipStatus.Accepted).Select(f => f.OtherThan(me.UserId)).ToHashSet();
+        var skins = new Dictionary<Guid, string>();
+        if (shop is not null)
+        {
+            foreach (var member in members)
+            {
+                skins[member.UserId] = await EquippedSkin.ResolveAsync(shop, member.UserId, cancellationToken);
+            }
+        }
+
         var memberDtos = members.Select(m => new GuildMemberDto(m.UserId, cards.GetValueOrDefault(m.UserId)?.DisplayName ?? "Jogador",
-            cards.GetValueOrDefault(m.UserId)?.AvatarUrl, m.Role, m.JoinedAt, contributions.GetValueOrDefault(m.UserId))).ToList();
+            cards.GetValueOrDefault(m.UserId)?.AvatarUrl, m.Role, m.JoinedAt, contributions.GetValueOrDefault(m.UserId),
+            skins.GetValueOrDefault(m.UserId), leagues.GetValueOrDefault(m.UserId)?.League, leagues.GetValueOrDefault(m.UserId)?.Division,
+            presence?.StatusOf(m.UserId) ?? FriendPresence.Offline, friends.Contains(m.UserId))).ToList();
 
         var duels = new List<GuildDuelChallengeDto>();
         foreach (var challengeItem in friendly.Board.ForGuild(guild.Id, calendar.UtcNow))
@@ -258,7 +309,7 @@ public sealed class GuildService(
         var league = await players.GetLeagueAsync(me.UserId, cancellationToken);
         var modes = league?.League is { } current ? LeagueRules.UnlockedModes(current) : [GameMode.Fit];
 
-        return new GuildDetailDto(guild.Id, guild.Name, guild.Tag, guild.Description, guild.OwnerId, guild.CreatedAt, me.Role,
+        return new GuildDetailDto(guild.Id, guild.Name, guild.Tag, guild.Description, guild.EmblemIcon, guild.EmblemColor, guild.OwnerId, guild.CreatedAt, me.Role,
             GuildRules.MaxMembers, memberDtos, challenge, worldEvent, duels, modes);
     }
 

@@ -18,6 +18,8 @@ public sealed class GuildEventService(
     GameCalendar calendar,
     ILogger<GuildEventService> logger)
 {
+    public const int TopDamage = 5;
+
     public async Task<WorldEvent> EnsureCurrentEventAsync(CancellationToken cancellationToken)
     {
         var (startsAt, endsAt) = GameCalendar.WeekBoundsUtc(calendar.UtcNow);
@@ -77,9 +79,13 @@ public sealed class GuildEventService(
         var worldEvent = await EnsureCurrentEventAsync(cancellationToken);
         var hp = GuildRules.BossHp(worldEvent.HpPerMember, members);
         var damage = activities.Sum(a => a.Damage);
+        var ranking = activities.GroupBy(a => a.UserId).Select(g => (UserId: g.Key, Damage: g.Sum(a => a.Damage)))
+            .Where(r => r.Damage > 0).OrderByDescending(r => r.Damage).Take(TopDamage).ToList();
+        var names = await players.GetCardsAsync(ranking.Select(r => r.UserId), cancellationToken);
+        var top = ranking.Select(r => new GuildDamageDto(r.UserId, names.GetValueOrDefault(r.UserId)?.DisplayName ?? "Jogador", r.Damage)).ToList();
         var eventDto = new GuildEventDto(worldEvent.Id, worldEvent.Name, worldEvent.Enemy, worldEvent.Description, hp, Math.Min(damage, hp),
             activities.Where(a => a.UserId == userId).Sum(a => a.Damage), worldEvent.StartsAt, worldEvent.EndsAt, damage >= hp,
-            GuildRules.EventReward);
+            GuildRules.EventReward, top);
 
         return (challenge, eventDto, contributions);
     }

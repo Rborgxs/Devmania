@@ -3,12 +3,14 @@ using DevMania.Domain.Guilds;
 
 namespace DevMania.Application.Abstractions;
 
-public sealed record GuildSummary(Guid Id, string Name, string Tag, string? Description, int Members);
+public sealed record GuildSummary(Guid Id, string Name, string Tag, string? Description, int Members, string EmblemIcon, string EmblemColor);
 
 public interface IGuildRepository
 {
     Task<Guild?> GetAsync(Guid guildId, CancellationToken cancellationToken);
     Task<bool> NameOrTagTakenAsync(string name, string tag, CancellationToken cancellationToken);
+    Task<bool> NameTakenAsync(string name, CancellationToken cancellationToken);
+    Task<bool> TagTakenAsync(string tag, CancellationToken cancellationToken);
     Task<IReadOnlyList<GuildSummary>> SearchAsync(string? query, int take, CancellationToken cancellationToken);
     void Add(Guild guild);
     void Remove(Guild guild);
@@ -16,11 +18,13 @@ public interface IGuildRepository
     Task<GuildMember?> GetMembershipAsync(Guid userId, CancellationToken cancellationToken);
     Task<IReadOnlyList<GuildMember>> GetMembersAsync(Guid guildId, CancellationToken cancellationToken);
     Task<int> CountMembersAsync(Guid guildId, CancellationToken cancellationToken);
+    Task<IReadOnlyDictionary<Guid, IReadOnlyList<Guid>>> GetMemberIdsAsync(IEnumerable<Guid> guildIds, CancellationToken cancellationToken);
     void Add(GuildMember member);
     void Remove(GuildMember member);
 
     Task<GuildInvite?> GetInviteAsync(Guid inviteId, CancellationToken cancellationToken);
     Task<bool> HasOpenInviteAsync(Guid guildId, Guid userId, CancellationToken cancellationToken);
+    Task<IReadOnlyList<GuildInvite>> GetOpenInvitesForAsync(Guid userId, CancellationToken cancellationToken);
     void Add(GuildInvite invite);
 
     void Add(GuildActivity activity);

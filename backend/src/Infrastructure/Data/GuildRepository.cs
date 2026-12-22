@@ -13,6 +13,12 @@ public sealed class GuildRepository(DevManiaDbContext db) : IGuildRepository
     public Task<bool> NameOrTagTakenAsync(string name, string tag, CancellationToken cancellationToken) =>
         db.Guilds.AnyAsync(g => g.Name == name || g.Tag == tag, cancellationToken);
 
+    public Task<bool> NameTakenAsync(string name, CancellationToken cancellationToken) =>
+        db.Guilds.AnyAsync(g => g.Name == name, cancellationToken);
+
+    public Task<bool> TagTakenAsync(string tag, CancellationToken cancellationToken) =>
+        db.Guilds.AnyAsync(g => g.Tag == tag, cancellationToken);
+
     public async Task<IReadOnlyList<GuildSummary>> SearchAsync(string? query, int take, CancellationToken cancellationToken)
     {
         var guilds = db.Guilds.AsNoTracking();
@@ -22,12 +28,13 @@ public sealed class GuildRepository(DevManiaDbContext db) : IGuildRepository
             guilds = guilds.Where(g => g.Name.Contains(q) || g.Tag.Contains(q));
         }
 
-        return await guilds
-            .Select(g => new GuildSummary(g.Id, g.Name, g.Tag, g.Description, db.GuildMembers.Count(m => m.GuildId == g.Id)))
+        var rows = await guilds
+            .Select(g => new { g.Id, g.Name, g.Tag, g.Description, g.EmblemIcon, g.EmblemColor, Members = db.GuildMembers.Count(m => m.GuildId == g.Id) })
             .OrderByDescending(g => g.Members)
             .ThenBy(g => g.Name)
             .Take(take)
             .ToListAsync(cancellationToken);
+        return rows.Select(g => new GuildSummary(g.Id, g.Name, g.Tag, g.Description, g.Members, g.EmblemIcon, g.EmblemColor)).ToList();
     }
 
     public void Add(Guild guild) => db.Guilds.Add(guild);
@@ -42,6 +49,14 @@ public sealed class GuildRepository(DevManiaDbContext db) : IGuildRepository
     public Task<int> CountMembersAsync(Guid guildId, CancellationToken cancellationToken) =>
         db.GuildMembers.CountAsync(m => m.GuildId == guildId, cancellationToken);
 
+    public async Task<IReadOnlyDictionary<Guid, IReadOnlyList<Guid>>> GetMemberIdsAsync(IEnumerable<Guid> guildIds, CancellationToken cancellationToken)
+    {
+        var ids = guildIds.Distinct().ToList();
+        var rows = await db.GuildMembers.AsNoTracking().Where(m => ids.Contains(m.GuildId))
+            .Select(m => new { m.GuildId, m.UserId }).ToListAsync(cancellationToken);
+        return rows.GroupBy(r => r.GuildId).ToDictionary(g => g.Key, g => (IReadOnlyList<Guid>)g.Select(r => r.UserId).ToList());
+    }
+
     public void Add(GuildMember member) => db.GuildMembers.Add(member);
     public void Remove(GuildMember member) => db.GuildMembers.Remove(member);
 
@@ -50,6 +65,10 @@ public sealed class GuildRepository(DevManiaDbContext db) : IGuildRepository
 
     public Task<bool> HasOpenInviteAsync(Guid guildId, Guid userId, CancellationToken cancellationToken) =>
         db.GuildInvites.AnyAsync(i => i.GuildId == guildId && i.UserId == userId && i.AnsweredAt == null, cancellationToken);
+
+    public async Task<IReadOnlyList<GuildInvite>> GetOpenInvitesForAsync(Guid userId, CancellationToken cancellationToken) =>
+        await db.GuildInvites.AsNoTracking().Where(i => i.UserId == userId && i.AnsweredAt == null)
+            .OrderByDescending(i => i.CreatedAt).ToListAsync(cancellationToken);
 
     public void Add(GuildInvite invite) => db.GuildInvites.Add(invite);
 

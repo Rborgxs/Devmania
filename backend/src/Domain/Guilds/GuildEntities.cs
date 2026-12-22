@@ -26,8 +26,16 @@ public partial class Guild
     {
     }
 
-    public static Guild Create(string name, string tag, string? description, Guid ownerId, DateTime nowUtc)
+    public static Guild Create(string name, string tag, string? description, Guid ownerId, DateTime nowUtc,
+        string? emblemIcon = null, string? emblemColor = null)
     {
+        emblemIcon = string.IsNullOrWhiteSpace(emblemIcon) ? GuildRules.DefaultEmblemIcon : emblemIcon.Trim();
+        emblemColor = string.IsNullOrWhiteSpace(emblemColor) ? GuildRules.DefaultEmblemColor : emblemColor.Trim();
+        if (!GuildRules.EmblemIcons.Contains(emblemIcon) || !GuildRules.EmblemColors.Contains(emblemColor))
+        {
+            throw new DomainException("Escolha um ícone e uma cor da lista para o emblema.", "invalid_guild_emblem");
+        }
+
         name = (name ?? string.Empty).Trim();
         tag = (tag ?? string.Empty).Trim().ToUpperInvariant();
         description = description?.Trim();
@@ -54,7 +62,9 @@ public partial class Guild
             Tag = tag,
             Description = string.IsNullOrEmpty(description) ? null : description,
             OwnerId = ownerId,
-            CreatedAt = nowUtc
+            CreatedAt = nowUtc,
+            EmblemIcon = emblemIcon,
+            EmblemColor = emblemColor
         };
     }
 
@@ -64,6 +74,8 @@ public partial class Guild
     public string? Description { get; private set; }
     public Guid OwnerId { get; private set; }
     public DateTime CreatedAt { get; private set; }
+    public string EmblemIcon { get; private set; } = GuildRules.DefaultEmblemIcon;
+    public string EmblemColor { get; private set; } = GuildRules.DefaultEmblemColor;
 
     public void TransferTo(Guid userId) => OwnerId = userId;
 

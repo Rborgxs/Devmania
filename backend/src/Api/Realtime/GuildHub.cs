@@ -21,9 +21,22 @@ public sealed class GuildHub(IGuildRepository guilds, ChatService chat) : Hub
         if (await guilds.GetMembershipAsync(UserId, Context.ConnectionAborted) is { } membership)
         {
             await Groups.AddToGroupAsync(Context.ConnectionId, GroupOf(membership.GuildId));
+            await Clients.OthersInGroup(GroupOf(membership.GuildId)).SendAsync(GuildService.PresenceEvent, new { UserId });
         }
 
         await base.OnConnectedAsync();
+    }
+
+    // O salão online dos outros membros recarrega quando alguém entra ou sai.
+    public override async Task OnDisconnectedAsync(Exception? exception)
+    {
+        var userId = UserId;
+        if (await guilds.GetMembershipAsync(userId, CancellationToken.None) is { } membership)
+        {
+            await Clients.OthersInGroup(GroupOf(membership.GuildId)).SendAsync(GuildService.PresenceEvent, new { UserId = userId });
+        }
+
+        await base.OnDisconnectedAsync(exception);
     }
 
     // Depois de entrar numa guilda (ou trocar), o cliente pede para entrar no grupo.

@@ -92,18 +92,29 @@ public class Phase6Tests(DevManiaApiFactory factory)
         await GrantAsync(leader, Currency.Gold, 200);
 
         var tag = $"T{Random.Shared.Next(100, 999)}";
-        var created = await leader.Client.PostAsJsonAsync("/api/v1/guilds", new { name = $"Guilda {tag}", tag }, Json);
+        Assert.Equal(new GuildAvailabilityDto(false, false),
+            await leader.Client.GetFromJsonAsync<GuildAvailabilityDto>($"/api/v1/guilds/availability?name=Guilda%20{tag}&tag={tag}", Json));
+        var created = await leader.Client.PostAsJsonAsync("/api/v1/guilds",
+            new { name = $"Guilda {tag}", tag, emblemIcon = "flame", emblemColor = "vermelho" }, Json);
         created.EnsureSuccessStatusCode();
         var guild = (await created.Content.ReadFromJsonAsync<MyGuildDto>(Json))!.Guild!;
         Assert.Equal(DevMania.Domain.Guilds.GuildRole.Leader, guild.MyRole);
+        Assert.Equal(("flame", "vermelho"), (guild.EmblemIcon, guild.EmblemColor));
+        Assert.Equal(new GuildAvailabilityDto(true, true),
+            await leader.Client.GetFromJsonAsync<GuildAvailabilityDto>($"/api/v1/guilds/availability?name=Guilda%20{tag}&tag={tag.ToLowerInvariant()}", Json));
 
         Assert.Equal(HttpStatusCode.NoContent,
             (await leader.Client.PostAsJsonAsync("/api/v1/guilds/invites", new { userName = member.UserName }, Json)).StatusCode);
         var inbox = (await member.Client.GetFromJsonAsync<InboxDto>("/api/v1/inbox", Json))!;
         var invite = inbox.Messages.Single(m => m.Kind == InboxKind.GuildInvite);
+        var open = Assert.Single((await member.Client.GetFromJsonAsync<List<GuildInviteDto>>("/api/v1/guilds/invites", Json))!);
+        Assert.Equal((invite.RefId, guild.Id, "flame"), (open.Id, open.GuildId, open.EmblemIcon));
         var accepted = await member.Client.PostAsync($"/api/v1/guilds/invites/{invite.RefId}/accept", null);
         accepted.EnsureSuccessStatusCode();
         Assert.Equal(guild.Id, (await accepted.Content.ReadFromJsonAsync<MyGuildDto>(Json))!.Guild!.Id);
+        Assert.Empty((await member.Client.GetFromJsonAsync<List<GuildInviteDto>>("/api/v1/guilds/invites", Json))!);
+        Assert.Contains((await leader.Client.GetFromJsonAsync<List<GuildSummaryDto>>($"/api/v1/guilds?q={tag}", Json))!,
+            g => g.Id == guild.Id && g.Members == 2 && g.EmblemColor == "vermelho");
 
         await using var leaderHub = Connect(leader.Token, "/hubs/guild");
         await using var memberHub = Connect(member.Token, "/hubs/guild");

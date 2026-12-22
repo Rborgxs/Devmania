@@ -13,6 +13,16 @@ public static class GuildRules
     public const int ChallengeReward = 30;
     public const int EventReward = 50;
     public const int HpPerMember = 300;
+    public const int EmblemMaxLength = 16;
+    public const string DefaultEmblemIcon = "shield";
+    public const string DefaultEmblemColor = "azul";
+
+    // O emblema é um ícone da interface sobre uma cor da paleta; o front tem as mesmas listas.
+    public static readonly IReadOnlyList<string> EmblemIcons =
+        ["shield", "swords", "flame", "trophy", "key", "code", "terminal", "gem", "heart", "flag", "chest", "map"];
+
+    public static readonly IReadOnlyList<string> EmblemColors =
+        ["azul", "vermelho", "verde", "ouro", "roxo", "ciano", "laranja", "cinza"];
 
     // Os chefes giram a cada semana, na ordem.
     public static readonly IReadOnlyList<BossTemplate> Bosses =
@@ -26,6 +36,13 @@ public static class GuildRules
 
     public static BossTemplate BossFor(DateOnly weekStart) =>
         Bosses[(int)((weekStart.DayNumber / 7L) % Bosses.Count)];
+
+    // A liga média da guilda: a média das ligas de quem tem uma, arredondada.
+    public static League? AverageLeague(IEnumerable<League?> leagues)
+    {
+        var values = leagues.Where(l => l.HasValue).Select(l => (int)l!.Value).ToList();
+        return values.Count == 0 ? null : (League)(int)Math.Round(values.Average(), MidpointRounding.AwayFromZero);
+    }
 
     public static int ChallengeGoal(int members) => ChallengePerMember * Math.Max(1, members);
 

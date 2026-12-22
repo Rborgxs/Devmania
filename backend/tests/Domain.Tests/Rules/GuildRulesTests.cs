@@ -77,6 +77,30 @@ public class GuildRulesTests
     public void Guild_ValidatesNameAndTag(string name, string tag, string code) =>
         Assert.Equal(code, Assert.Throws<DomainException>(() => Guild.Create(name, tag, null, Guid.NewGuid(), DateTime.UtcNow)).Code);
 
+    [Theory]
+    [InlineData("caveira", "azul")]
+    [InlineData("shield", "rosa")]
+    public void Guild_TakesOnlyAnEmblemFromTheList(string icon, string color) =>
+        Assert.Equal("invalid_guild_emblem",
+            Assert.Throws<DomainException>(() => Guild.Create("Os Devs", "DEV", null, Guid.NewGuid(), DateTime.UtcNow, icon, color)).Code);
+
+    [Fact]
+    public void Guild_DefaultsTheEmblem_AndKeepsTheChosenOne()
+    {
+        var plain = Guild.Create("Os Devs", "DEV", null, Guid.NewGuid(), DateTime.UtcNow);
+        var chosen = Guild.Create("Os Devs", "DEV", null, Guid.NewGuid(), DateTime.UtcNow, "flame", "vermelho");
+        Assert.Equal(("shield", "azul"), (plain.EmblemIcon, plain.EmblemColor));
+        Assert.Equal(("flame", "vermelho"), (chosen.EmblemIcon, chosen.EmblemColor));
+    }
+
+    [Fact]
+    public void AverageLeague_RoundsTheMean_IgnoringWhoHasNone()
+    {
+        Assert.Equal(League.Safira, GuildRules.AverageLeague([League.Pedra, League.Rubi, null]));
+        Assert.Equal(League.Safira, GuildRules.AverageLeague([League.Pedra, League.Safira]));
+        Assert.Null(GuildRules.AverageLeague([null]));
+    }
+
     [Fact]
     public void Guild_NormalizesTheTag() =>
         Assert.Equal("DEV", Guild.Create("Os Devs", " dev ", null, Guid.NewGuid(), DateTime.UtcNow).Tag);

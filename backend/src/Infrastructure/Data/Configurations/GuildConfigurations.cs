@@ -16,6 +16,8 @@ public sealed class GuildConfiguration : IEntityTypeConfiguration<Guild>
         builder.Property(g => g.Name).HasMaxLength(Guild.NameMax).IsRequired();
         builder.Property(g => g.Tag).HasMaxLength(4).IsRequired();
         builder.Property(g => g.Description).HasMaxLength(Guild.DescriptionMax);
+        builder.Property(g => g.EmblemIcon).HasMaxLength(GuildRules.EmblemMaxLength).IsRequired().HasDefaultValue(GuildRules.DefaultEmblemIcon);
+        builder.Property(g => g.EmblemColor).HasMaxLength(GuildRules.EmblemMaxLength).IsRequired().HasDefaultValue(GuildRules.DefaultEmblemColor);
         builder.HasIndex(g => g.Name).IsUnique();
         builder.HasIndex(g => g.Tag).IsUnique();
         builder.HasOne<ApplicationUser>().WithMany().HasForeignKey(g => g.OwnerId).OnDelete(DeleteBehavior.Restrict);

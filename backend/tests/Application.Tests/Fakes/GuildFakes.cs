@@ -19,10 +19,14 @@ public sealed class InMemoryGuilds : IGuildRepository
     public Task<bool> NameOrTagTakenAsync(string name, string tag, CancellationToken cancellationToken) =>
         Task.FromResult(Guilds.Any(g => g.Name == name || g.Tag == tag));
 
+    public Task<bool> NameTakenAsync(string name, CancellationToken cancellationToken) => Task.FromResult(Guilds.Any(g => g.Name == name));
+
+    public Task<bool> TagTakenAsync(string tag, CancellationToken cancellationToken) => Task.FromResult(Guilds.Any(g => g.Tag == tag));
+
     public Task<IReadOnlyList<GuildSummary>> SearchAsync(string? query, int take, CancellationToken cancellationToken) =>
         Task.FromResult<IReadOnlyList<GuildSummary>>(Guilds
             .Where(g => query == null || g.Name.Contains(query) || g.Tag.Contains(query))
-            .Select(g => new GuildSummary(g.Id, g.Name, g.Tag, g.Description, Members.Count(m => m.GuildId == g.Id)))
+            .Select(g => new GuildSummary(g.Id, g.Name, g.Tag, g.Description, Members.Count(m => m.GuildId == g.Id), g.EmblemIcon, g.EmblemColor))
             .Take(take).ToList());
 
     public void Add(Guild guild) => Guilds.Add(guild);
@@ -42,6 +46,13 @@ public sealed class InMemoryGuilds : IGuildRepository
     public Task<int> CountMembersAsync(Guid guildId, CancellationToken cancellationToken) =>
         Task.FromResult(Members.Count(m => m.GuildId == guildId));
 
+    public Task<IReadOnlyDictionary<Guid, IReadOnlyList<Guid>>> GetMemberIdsAsync(IEnumerable<Guid> guildIds, CancellationToken cancellationToken)
+    {
+        var ids = guildIds.ToHashSet();
+        return Task.FromResult<IReadOnlyDictionary<Guid, IReadOnlyList<Guid>>>(Members.Where(m => ids.Contains(m.GuildId)).GroupBy(m => m.GuildId)
+            .ToDictionary(g => g.Key, g => (IReadOnlyList<Guid>)g.Select(m => m.UserId).ToList()));
+    }
+
     public void Add(GuildMember member) => Members.Add(member);
     public void Remove(GuildMember member) => Members.Remove(member);
 
@@ -50,6 +61,9 @@ public sealed class InMemoryGuilds : IGuildRepository
 
     public Task<bool> HasOpenInviteAsync(Guid guildId, Guid userId, CancellationToken cancellationToken) =>
         Task.FromResult(Invites.Any(i => i.GuildId == guildId && i.UserId == userId && i.IsOpen));
+
+    public Task<IReadOnlyList<GuildInvite>> GetOpenInvitesForAsync(Guid userId, CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<GuildInvite>>(Invites.Where(i => i.UserId == userId && i.IsOpen).OrderByDescending(i => i.CreatedAt).ToList());
 
     public void Add(GuildInvite invite) => Invites.Add(invite);
 

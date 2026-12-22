@@ -166,6 +166,7 @@ public sealed class AcademyService(
 
         submissions.Add(BuildSubmission(userId, problem, SubmissionKind.Submit, request.Code, result, tests, now - startedAt, now));
         await unitOfWork.SaveChangesAsync(cancellationToken);
+        await guildActivity.NotifyAsync();
 
         var next = session.Items.Where(i => i.SolvedAt is null).OrderBy(i => i.Order).FirstOrDefault()?.Order;
         var message = result.Status == SandboxStatus.CompileError

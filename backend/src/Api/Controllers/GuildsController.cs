@@ -24,6 +24,18 @@ public sealed class GuildsController(GuildService guilds, ChatService chat) : Co
     public Task<IReadOnlyList<GuildSummaryDto>> Search([FromQuery] string? q, CancellationToken cancellationToken) =>
         guilds.SearchAsync(q, cancellationToken);
 
+    [HttpGet("invites")]
+    [EndpointSummary("Os convites de guilda abertos para o jogador.")]
+    [ProducesResponseType<IReadOnlyList<GuildInviteDto>>(StatusCodes.Status200OK)]
+    public Task<IReadOnlyList<GuildInviteDto>> Invites(CancellationToken cancellationToken) =>
+        guilds.InvitesAsync(User.GetUserId(), cancellationToken);
+
+    [HttpGet("availability")]
+    [EndpointSummary("Diz se o nome e a tag já são de outra guilda.")]
+    [ProducesResponseType<GuildAvailabilityDto>(StatusCodes.Status200OK)]
+    public Task<GuildAvailabilityDto> Availability([FromQuery] string? name, [FromQuery] string? tag, CancellationToken cancellationToken) =>
+        guilds.AvailabilityAsync(name, tag, cancellationToken);
+
     [HttpPost]
     [EndpointSummary("Cria uma guilda (100 de ouro); quem cria vira o líder.")]
     [ProducesResponseType<MyGuildDto>(StatusCodes.Status200OK)]

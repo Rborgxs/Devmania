@@ -289,6 +289,7 @@ public sealed class PracticeService(
 
         if (reward is not null)
         {
+            await guildActivity.NotifyAsync();
             logger.LogInformation("Quest {QuestId} concluída por {UserId}: +{Gold} de ouro", questId, userId, reward.Gold);
         }
 

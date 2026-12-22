@@ -301,14 +301,18 @@ O mestre escolhido no cadastro acompanha o jogador **sem IA**: regras fixas sobr
 
 ### 4.14 Guildas e evento da semana
 
-- Criar custa 100 de ouro (`GuildCreation`); nome e tag únicos; até 20 membros; um jogador só pode estar numa guilda.
+- Criar custa 100 de ouro (`GuildCreation`); nome e tag únicos (`GET /guilds/availability` diz qual já é usado); até 20 membros; um jogador só pode estar numa guilda.
+- **Emblema**: escolhido na criação, um ícone (`shield`, `swords`, `flame`, `trophy`, `key`, `code`, `terminal`, `gem`, `heart`, `flag`, `chest`, `map`) sobre uma cor (azul, vermelho, verde, ouro, roxo, ciano, laranja, cinza); `Guilds.EmblemIcon` e `EmblemColor`, com `shield` + `azul` como padrão.
 - **Cargos**: líder, oficial e membro. Líder e oficiais convidam; o líder expulsa qualquer um e o oficial só membros; só o líder troca cargos. O líder passa a liderança antes de sair.
 - **Chat do clã** em `/hubs/guild`, com as mesmas regras da Taberna, visível só aos membros.
-- **Desafio de duelo entre membros**: o convite vale 2 minutos, o modo precisa estar liberado para os dois e a partida é `Friendly` (4.2).
+- **Desafio de duelo entre membros**: o convite vale 2 minutos, o modo precisa estar liberado para os dois e a partida é `Friendly` (4.2). `DuelChallenged` vem com `kind = "Guild"` e aparece no mesmo aviso de canto dos amigos, em qualquer tela; recusar avisa quem desafiou com `DuelDeclined`.
 - **Semana da guilda** = semana da liga. Cada quest ou questão de treino resolvida por um membro vira uma atividade (`GuildActivities`, uma por jogador e origem):
   - **Desafio do clã**: meta de 5 atividades por membro. Batida, cada participante ganha 30 de ouro.
   - **Chefe da semana** (`WorldEvents`, 5 chefes em rodízio): 300 de vida por membro. O dano é 10, 20 ou 40 por fácil, médio ou difícil, e o nível × 10 no desafio semanal. Derrotado, cada participante ganha 50 de ouro.
   - O pagamento sai no fechamento da semana (`WorldEventJob`, `GuildReward`), com aviso no inbox. A tabela `GuildRewards` (jogador, tipo, período) impede pagar duas vezes.
+  - O detalhe traz o top 5 de dano da semana. Depois do commit de uma quest ou treino, `GuildProgress` avisa a guilda e as barras descem ao vivo.
+- **Membros no detalhe**: skin, liga, presença (a mesma dos amigos) e se é amigo de quem pede. Entrar ou sair do `/hubs/guild` manda `GuildPresence` aos outros membros. A busca traz o emblema e a liga média (a média das ligas dos membros, arredondada).
+- **Tela da Guilda**: com guilda, duas áreas numa moldura de madeira. À esquerda, o salão com "Online N/M" e os membros online desenhados de frente; clicar abre o perfil de amigo ou, se não for amigo, um cartão com nome, cargo e liga. À direita, emblema, nome e `[TAG]`, e as abas Chat (o chat da Taberna, com a cor e o selo do cargo), Evento (chefe, regras de dano, desafio do clã, top 5 e "Recompensa garantida") e Membros (cargo, liga, status, Duelar pelo pop-up Desafiar, menu ⋮ por cargo com confirmação para expulsar e passar a liderança, convite e "Sair da guilda"). Sem guilda: pergaminho com convites recebidos (`GET /guilds/invites`), busca e criação com o emblema; o botão mostra "Faltam X de ouro" sem saldo.
 
 ### 4.15 Temporada e torneios
 
@@ -331,7 +335,7 @@ Hubs fora de `/api/v1`, com o JWT em `access_token`. O jogador é identificado p
 | `/hubs/matchmaking` | `EnterQueue(mode)`, `LeaveQueue()` | `QueueStatus`, `MatchFound` |
 | `/hubs/duel` | `JoinMatch`, `Submit`, `Test` (devolve o resultado), `SaveDraft`, `RequestSkip`, `AnswerSkip`, `Forfeit`, `SendChat`, `Report` | `RoundStarted`, `ValidationQueued`, `ValidationStarted`, `ValidationResult`, `OpponentProgress`, `FixProgress`, `StyleSubmitted`, `StyleEvaluating`, `StyleScores`, `SpectateSnapshot`, `RoundWon`, `SkipRequested`, `SkipAnswered`, `SkipExpired`, `OpponentDisconnected`, `OpponentReconnected`, `ChatMessage`, `MentorMessage`, `MatchEnded` |
 | `/hubs/world` | `JoinRoom(sala, x, y)` (`taberna:<tema>` ou `casa:<anfitrião>`), `Move(x, y, direção, andando)` (até 10/s), `SendChat(texto)` (salas da Taberna e casas, só para quem está na sala), `RoomChat()` (histórico da casa em que o jogador está), `LeaveRoom()` | `PlayerJoined`, `PlayerMoved`, `PlayerLeft`, `ChatMessage` (só para a sala) |
-| `/hubs/guild` | `Rejoin()` (depois de entrar numa guilda), `SendChat(texto)` | `ChatMessage` (para o clã), `GuildChanged`, `DuelChallenged`, `DuelStarted`, `DuelDeclined` (amistosos de guilda e de amigos) |
+| `/hubs/guild` | `Rejoin()` (depois de entrar numa guilda), `SendChat(texto)` | `ChatMessage` (para o clã), `GuildChanged`, `GuildPresence` (um membro entrou ou saiu), `GuildProgress` (dano no chefe), `DuelChallenged`, `DuelStarted`, `DuelDeclined` (amistosos de guilda e de amigos) |
 
 - O estado das partidas fica em memória (`MatchRegistry`, uma instância); cada evento importante é gravado no MySQL.
 - Queda: 30 s para voltar; `JoinMatch` devolve o estado e o último rascunho.
@@ -429,7 +433,7 @@ Prefixo `/api/v1` (menos `/health`). 🔒 exige `Authorization: Bearer`. Erros e
 | Mestre 🔒 | `GET /mentor/today` (conselhos do dia), `POST /mentor/chat` (`{ question }`) |
 | Academia 🔒 | `GET /academy/topics`, `POST /academy/sessions` (assunto, dificuldade e quantidade, ou `freeCreditId`), `GET /academy/sessions/{id}`, `POST /academy/sessions/{id}/items/{ordem}/run` e `/submit`, `GET /stats/me` |
 | Taberna 🔒 | `GET /tavern/rooms`, `GET /tavern/rooms/{tema}/chat` |
-| Guildas 🔒 | `GET /guilds/mine`, `GET /guilds`, `POST /guilds`, `POST /guilds/invites`, `POST /guilds/invites/{id}/accept` e `/decline`, `POST /guilds/leave`, `DELETE /guilds/members/{userId}`, `PUT /guilds/members/{userId}/role`, `GET /guilds/chat`, `POST /guilds/duels`, `POST /guilds/duels/{id}/accept` e `/decline` |
+| Guildas 🔒 | `GET /guilds/mine`, `GET /guilds` (com emblema e liga média), `GET /guilds/availability` (`name`, `tag`), `POST /guilds` (com `emblemIcon` e `emblemColor`), `GET /guilds/invites` (convites abertos para mim), `POST /guilds/invites`, `POST /guilds/invites/{id}/accept` e `/decline`, `POST /guilds/leave`, `DELETE /guilds/members/{userId}`, `PUT /guilds/members/{userId}/role`, `GET /guilds/chat`, `POST /guilds/duels`, `POST /guilds/duels/{id}/accept` e `/decline` |
 | Torneios 🔒 | `GET /tournaments` (temporada, torneio em andamento e próximo), `POST` e `DELETE /tournaments/{id}/entry`, `POST /tournaments/matches/{id}/ready` |
 | Amigos 🔒 | `GET /friends` (com presença e liga), `POST /friends` (`{ userName }`), `POST /friends/{id}/accept`, `POST /friends/{id}/decline`, `DELETE /friends/{id}`, `POST /friends/{userId}/duels` (`{ mode }`), `POST /friends/duels/{id}/accept`, `POST /friends/duels/{id}/decline` |
 | Dev 🔒 | `POST /dev/leagues/close-week`, `POST /dev/wallet/grant`, `POST /dev/players/league`, `POST /dev/tournaments/advance` (adianta o relógio do torneio até o próximo marco e roda o job), `POST /dev/players/seed` (sem login; `{ count, prefix, password, league, division, gold, jewels, friends, ratingMin, ratingMax, rankedWeek }`: cria até 20 contas `teste1`, `teste2`… com senha `teste1234`, já com liga, saldo e amigas entre si e de quem chamou, se estiver logado; `ratingMin`/`ratingMax` espalham o rating dos modos entre as contas; `rankedWeek` registra partidas ranqueadas na semana pelo mesmo `LeagueService` das partidas de verdade, e 5 ou mais colocam a conta no grupo da liga) (só Development e Testing) |

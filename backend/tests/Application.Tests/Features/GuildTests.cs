@@ -2,6 +2,7 @@ using DevMania.Application.Features.Duels;
 using DevMania.Application.Common;
 using DevMania.Application.Dtos;
 using DevMania.Application.Features.Guilds;
+using DevMania.Application.Features.Social;
 using DevMania.Application.Tests.Fakes;
 using DevMania.Domain.Common;
 using DevMania.Domain.Entities;
@@ -19,6 +20,7 @@ public class GuildTests
     private readonly RecordingGuildNotifier notifier = new();
     private readonly GuildEventService events;
     private readonly GuildService service;
+    private readonly OnlinePresence online = new();
     private readonly CancellationToken ct = CancellationToken.None;
 
     public GuildTests()
@@ -27,7 +29,9 @@ public class GuildTests
         events = new GuildEventService(guilds, bed.Players, bed.Ledger, bed.Social, bed.UnitOfWork, calendar,
             NullLogger<GuildEventService>.Instance);
         var friendly = new FriendlyDuelService(bed.Players, bed.Registry, new FriendlyDuelBoard(), bed.Coordinator, calendar);
-        service = new GuildService(guilds, bed.Players, bed.Ledger, bed.Social, identity, bed.UnitOfWork, events, friendly, notifier, calendar);
+        var presence = new PresenceService(online, bed.Registry, bed.Players, bed.UnitOfWork, calendar);
+        service = new GuildService(guilds, bed.Players, bed.Ledger, bed.Social, identity, bed.UnitOfWork, events, friendly, notifier, calendar,
+            presence, bed.Shop);
     }
 
     private Guid Player(string userName, int gold = 0)
@@ -217,5 +221,133 @@ public class GuildTests
         Assert.Contains(notifier.Sent, s => s.Target == leader && s.Event == GuildService.DuelStartedEvent);
         Assert.Equal("challenge_not_found",
             (await Assert.ThrowsAsync<AppException>(() => service.AcceptDuelAsync(member, challenge.Id, ct))).Code);
+    }
+
+    [Fact]
+    public async Task Creating_KeepsTheChosenEmblem_AndTheDetailShowsIt()
+    {
+        var leader = Player("arthur", 150);
+        var mine = await service.CreateAsync(leader,
+            new CreateGuildRequest { Name = "Os Devs", Tag = "dev", EmblemIcon = "flame", EmblemColor = "vermelho" }, ct);
+        Assert.Equal(("flame", "vermelho"), (mine.Guild!.EmblemIcon, mine.Guild.EmblemColor));
+    }
+
+    [Fact]
+    public async Task Detail_BringsSkinLeaguePresenceAndFriendship()
+    {
+        var (leader, _) = await GuildAsync();
+        var friend = await JoinAsync(leader, "morgana");
+        var stranger = await JoinAsync(leader, "merlin");
+        var league = PlayerLeague.CreateUnplaced(friend);
+        league.ForceDivision(League.Safira, 2);
+        bed.Players.Add(league);
+        var vampire = Item.CreateStarter(41, "Vampiro", "Da noite.", ItemSlot.Skin, "vampiro-1");
+        bed.Shop.Items.Add(vampire);
+        bed.Shop.Add(EquippedItem.Equip(friend, vampire));
+        var friendship = Friendship.Invite(leader, friend, bed.Now);
+        friendship.Accept(friend, bed.Now);
+        bed.Social.Add(friendship);
+        online.Connected(friend);
+
+        var members = (await service.GetMineAsync(leader, ct)).Guild!.Members;
+        var f = members.Single(m => m.UserId == friend);
+        var s = members.Single(m => m.UserId == stranger);
+
+        Assert.Equal(("vampiro-1", League.Safira, 2, FriendPresence.Online, true), (f.Skin, f.League, f.Division, f.Presence, f.IsFriend));
+        Assert.Equal((FriendPresence.Offline, false), (s.Presence, s.IsFriend));
+    }
+
+    [Fact]
+    public async Task Event_RanksTheTopFiveByDamage()
+    {
+        var (leader, guildId) = await GuildAsync();
+        var names = new[] { "a1", "a2", "a3", "a4", "a5" };
+        var ids = new List<Guid> { leader };
+        foreach (var name in names) ids.Add(await JoinAsync(leader, name));
+        for (var i = 0; i < ids.Count; i++)
+        {
+            guilds.Activities.Add(new GuildActivity(guildId, ids[i], $"quest:{i}", (i + 1) * 10, bed.Now));
+        }
+
+        var top = (await service.GetMineAsync(leader, ct)).Guild!.Event!.Top;
+
+        Assert.Equal(5, top.Count);
+        Assert.Equal([60, 50, 40, 30, 20], top.Select(t => t.Damage));
+        Assert.Equal("a5", top[0].DisplayName);
+        Assert.DoesNotContain(top, t => t.UserId == leader);
+    }
+
+    [Fact]
+    public async Task OpenInvites_ListOnlyTheUnanswered()
+    {
+        var (leader, _) = await GuildAsync();
+        var target = Player("morgana");
+        await service.InviteAsync(leader, new GuildInviteRequest { UserName = "morgana" }, ct);
+
+        var invite = Assert.Single(await service.InvitesAsync(target, ct));
+        Assert.Equal(("Os Devs", "DEV", "arthur", 1), (invite.Name, invite.Tag, invite.FromName, invite.Members));
+
+        await service.AnswerInviteAsync(target, invite.Id, false, ct);
+        Assert.Empty(await service.InvitesAsync(target, ct));
+    }
+
+    [Fact]
+    public async Task Availability_TellsNameAndTagApart()
+    {
+        await GuildAsync();
+        Assert.Equal(new GuildAvailabilityDto(true, false), await service.AvailabilityAsync(" Os Devs ", "ZZ", ct));
+        Assert.Equal(new GuildAvailabilityDto(false, true), await service.AvailabilityAsync("Outra", "dev", ct));
+        Assert.Equal(new GuildAvailabilityDto(false, false), await service.AvailabilityAsync("", null, ct));
+    }
+
+    [Fact]
+    public async Task Search_ShowsEmblemAndAverageLeague()
+    {
+        var (leader, _) = await GuildAsync();
+        var member = await JoinAsync(leader, "morgana");
+        foreach (var (id, l) in new[] { (leader, League.Pedra), (member, League.Rubi) })
+        {
+            var league = PlayerLeague.CreateUnplaced(id);
+            league.ForceDivision(l, 1);
+            bed.Players.Add(league);
+        }
+
+        var found = Assert.Single(await service.SearchAsync(null, ct));
+        Assert.Equal(("shield", "azul", League.Safira, 2), (found.EmblemIcon, found.EmblemColor, found.AverageLeague, found.Members));
+    }
+
+    [Fact]
+    public async Task DecliningADuel_TellsWhoChallenged()
+    {
+        var (leader, _) = await GuildAsync();
+        var member = await JoinAsync(leader, "morgana");
+        foreach (var id in new[] { leader, member })
+        {
+            bed.Players.AddRatings(PlayerModeRating.CreateInitial(id));
+            var league = PlayerLeague.CreateUnplaced(id);
+            league.CompletePlacement(150);
+            bed.Players.Add(league);
+        }
+
+        var challenge = await service.ChallengeAsync(leader, new GuildDuelRequest { OpponentId = member, Mode = GameMode.Fit }, ct);
+        Assert.Equal("Guild", challenge.Kind);
+        await service.DeclineDuelAsync(member, challenge.Id, ct);
+
+        Assert.Contains(notifier.Sent, s => s.Target == leader && !s.ToGuild && s.Event == GuildService.DuelDeclinedEvent);
+    }
+
+    [Fact]
+    public async Task ActivityRecorder_NotifiesTheGuild_OnlyAfterSomethingWasRecorded()
+    {
+        var (leader, guildId) = await GuildAsync();
+        var recorder = new GuildActivityRecorder(guilds, notifier);
+
+        await recorder.NotifyAsync();
+        Assert.DoesNotContain(notifier.Sent, s => s.Event == GuildService.ProgressEvent);
+
+        await recorder.RecordAsync(leader, GuildActivityRecorder.QuestKey(9), 20, bed.Now, ct);
+        await recorder.NotifyAsync();
+        await recorder.NotifyAsync();
+        Assert.Single(notifier.Sent, s => s.Target == guildId && s.ToGuild && s.Event == GuildService.ProgressEvent);
     }
 }

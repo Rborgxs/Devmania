@@ -2655,6 +2655,46 @@
           ]
         },
         {
+          "name": "Nome e tag disponíveis",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/guilds/availability?name=Cavaleiros do Laço&tag=LACO",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "guilds",
+                "availability"
+              ],
+              "query": [
+                {
+                  "key": "name",
+                  "value": "Cavaleiros do Laço"
+                },
+                {
+                  "key": "tag",
+                  "value": "LACO"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
           "name": "Criar guilda (100 de ouro)",
           "request": {
             "method": "POST",
@@ -2677,7 +2717,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Cavaleiros do Laço\",\n  \"tag\": \"LACO\",\n  \"description\": \"Resolvemos um problema por dia.\"\n}"
+              "raw": "{\n  \"name\": \"Cavaleiros do Laço\",\n  \"tag\": \"LACO\",\n  \"description\": \"Resolvemos um problema por dia.\",\n  \"emblemIcon\": \"flame\",\n  \"emblemColor\": \"vermelho\"\n}"
             }
           },
           "event": [
@@ -2687,6 +2727,36 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('status 201 ou 200', () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Meus convites de guilda",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/guilds/invites",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "guilds",
+                "invites"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
                 ]
               }
             }

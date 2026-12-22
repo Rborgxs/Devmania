@@ -16120,6 +16120,20 @@ namespace DevMania.Infrastructure.Data.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("varchar(200)");
 
+                    b.Property<string>("EmblemColor")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(16)
+                        .HasColumnType("varchar(16)")
+                        .HasDefaultValue("azul");
+
+                    b.Property<string>("EmblemIcon")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(16)
+                        .HasColumnType("varchar(16)")
+                        .HasDefaultValue("shield");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(30)
