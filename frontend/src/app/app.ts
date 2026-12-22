@@ -1,5 +1,6 @@
-import { Component, effect, inject, signal } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { Component, DestroyRef, effect, inject, signal } from '@angular/core';
+import { NavigationCancel, NavigationEnd, NavigationError, NavigationStart, Router, RouterOutlet } from '@angular/router';
+import { LoadingScreen } from './shared/loading-screen/loading-screen';
 import { AuthService } from './services/auth';
 import { SocialRealtime } from './services/social-realtime';
 import { PreferencesService } from './services/preferences';
@@ -8,11 +9,13 @@ import { SoundService } from './services/sfx';
 import { MusicService } from './services/music';
 
 // Clique em botão (ou link com cara de botão) toca o "click"; quem já tem appSfx toca o próprio som.
+export const ROUTE_LOADING_DELAY_MS = 250;
+
 export const CLICKABLE = 'button, a.px-btn, [role="tab"], [role="menuitem"]';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, IncomingChallenge],
+  imports: [RouterOutlet, IncomingChallenge, LoadingScreen],
   host: { '(document:click)': 'onClick($event)' },
   templateUrl: './app.html',
   styleUrl: './app.css'
@@ -26,14 +29,37 @@ export class App {
   private readonly sound = inject(SoundService);
   // A música começa no primeiro gesto do jogador e acompanha a tela.
   private readonly music = inject(MusicService);
+  private readonly router = inject(Router);
+
+  // Troca de rota demorada (chunk pesado: Phaser, Monaco, duelo): a tela de loading aparece depois de ROUTE_LOADING_DELAY_MS.
+  readonly routeLoading = signal(false);
+  private routeTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor() {
+    const navigation = this.router.events.subscribe(event => {
+      if (event instanceof NavigationStart) {
+        this.clearRouteTimer();
+        this.routeTimer = setTimeout(() => this.routeLoading.set(true), ROUTE_LOADING_DELAY_MS);
+      } else if (event instanceof NavigationEnd || event instanceof NavigationCancel || event instanceof NavigationError) {
+        this.clearRouteTimer();
+        this.routeLoading.set(false);
+      }
+    });
+    inject(DestroyRef).onDestroy(() => {
+      navigation.unsubscribe();
+      this.clearRouteTimer();
+    });
     // Com sessão, a conexão social fica aberta (presença e desafios de amigos); sem sessão, fecha.
     effect(() => {
       const userId = this.auth.player()?.userId;
       if (userId) this.social.connect(userId);
       else this.social.disconnect();
     });
+  }
+
+  private clearRouteTimer(): void {
+    if (this.routeTimer) clearTimeout(this.routeTimer);
+    this.routeTimer = null;
   }
 
   onClick(event: MouseEvent): void {

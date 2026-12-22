@@ -27,7 +27,7 @@
     <div class="mundo__game" #game aria-label="Mapa do mundo" tabindex="-1"></div>
 
   @if (loading()) {
-    <p class="mundo__overlay" role="status">Abrindo o mapa…</p>
+    <app-loading-screen class="mundo__loading" label="Abrindo o mapa…" [progress]="progress()" />
   }
   @if (error(); as message) {
     <div class="mundo__overlay mundo__overlay--error" role="alert">

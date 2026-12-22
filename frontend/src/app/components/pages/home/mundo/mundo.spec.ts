@@ -380,12 +380,16 @@ describe('Mundo', () => {
   it('keeps the loading screen until the map is built, following the real progress', async () => {
     const fixture = await open();
     const mundo = fixture.componentInstance;
+    const el = fixture.nativeElement as HTMLElement;
     expect(mundo.loading()).toBe(true);
     bridge?.progress?.(0.5);
+    fixture.detectChanges();
     expect(mundo.progress()).toBe(0.5);
+    expect(el.querySelector('app-loading-screen [role="progressbar"]')!.getAttribute('aria-valuenow')).toBe('50');
     bridge?.ready?.();
     fixture.detectChanges();
     expect(mundo.loading()).toBe(false);
+    expect(el.querySelector('app-loading-screen')).toBeNull();
   });
 
   it('a map that fails to load shows a friendly error, and "Tentar de novo" creates the game again', async () => {

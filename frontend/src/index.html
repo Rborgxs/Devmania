@@ -11,8 +11,27 @@
   
   <title>Devmania</title>
   <link rel="icon" type="image/x-icon" href="/public/favicon.ico">
+  <!-- Loading do primeiro carregamento (antes do Angular montar): personagem andando e barra dourada, sem JS. -->
+  <style>
+    .boot{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at center,#1a100b 0%,#080503 75%);font-family:serif;color:#b9a581}
+    .boot__box{display:grid;justify-items:center;gap:14px;width:min(440px,86vw)}
+    .boot__hero{width:128px;height:128px;background:url(/game/characters/skins/cavaleiro-1/walk.png) 0 -256px/768px 512px no-repeat;image-rendering:pixelated;animation:boot-walk .6s steps(6) infinite}
+    .boot__bar{position:relative;width:100%;height:26px;overflow:hidden;background:#3a2414;border:4px solid #1f130b;box-shadow:inset 0 0 0 3px #6b4325}
+    .boot__fill{position:absolute;top:3px;bottom:3px;width:35%;background:repeating-linear-gradient(90deg,#f3d27a 0 8px,#e0b84a 8px 16px);animation:boot-sweep 1.2s steps(12) infinite}
+    @keyframes boot-walk{to{background-position:-768px -256px}}
+    @keyframes boot-sweep{from{left:-35%}to{left:100%}}
+    @media (prefers-reduced-motion:reduce){.boot__hero,.boot__fill{animation:none}.boot__fill{left:3px}}
+  </style>
 </head>
 <body>
-  <app-root></app-root>
+  <app-root>
+    <div class="boot" role="status" aria-label="Carregando o DevMania">
+      <div class="boot__box">
+        <span class="boot__hero" aria-hidden="true"></span>
+        <div class="boot__bar" aria-hidden="true"><span class="boot__fill"></span></div>
+        <p>Dica: no Fix o bug está sempre no código dado.</p>
+      </div>
+    </div>
+  </app-root>
 </body>
 </html>
