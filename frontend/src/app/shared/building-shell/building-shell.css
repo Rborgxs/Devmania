@@ -1,0 +1,205 @@
+:host {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: block;
+}
+
+.building {
+  position: relative;
+  display: grid;
+  grid-template-columns: clamp(180px, 15vw, 220px) minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  column-gap: clamp(20px, 2.6vw, 40px);
+  height: 100%;
+  padding: clamp(16px, 2.6dvh, 28px) clamp(20px, 2.4vw, 40px) clamp(20px, 3.4dvh, 36px);
+  box-sizing: border-box;
+  overflow: hidden;
+  color: var(--px-text);
+  background: #16110e;
+}
+
+/* Fundo de cada prédio em CSS (nenhuma imagem nova). */
+.building__backdrop {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.9;
+}
+
+.building[data-scene='biblioteca'] .building__backdrop {
+  background:
+    repeating-linear-gradient(90deg, rgba(120, 40, 30, 0.22) 0 18px, rgba(40, 60, 110, 0.2) 18px 34px, rgba(90, 70, 20, 0.22) 34px 50px, rgba(20, 18, 14, 0.6) 50px 56px),
+    linear-gradient(#1a130f, #120d0a);
+  background-size: 100% 22%, 100% 100%;
+  background-repeat: repeat-y, no-repeat;
+  mask-image: linear-gradient(180deg, transparent 4%, #000 6%, #000 70%, transparent 72%);
+}
+
+.building[data-scene='academia'] .building__backdrop {
+  background:
+    linear-gradient(#1b1d24 0 60%, #23180f 60% 100%),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+  background-size: 100% 100%, 32px 32px;
+}
+
+.building[data-scene='academia'] .building__backdrop::after {
+  content: '';
+  position: absolute;
+  top: 4%;
+  left: 27%;
+  width: 22%;
+  height: 7%;
+  background: #141512;
+  border: 6px solid #2a1d13;
+}
+
+.building[data-scene='veterinario'] .building__backdrop {
+  background: linear-gradient(#1f2a22 0 62%, #2a1e15 62% 100%);
+}
+
+.building[data-scene='veterinario'] .building__backdrop::after {
+  content: '+';
+  position: absolute;
+  top: 4%;
+  left: 53%;
+  width: 90px;
+  height: 56px;
+  display: grid;
+  place-items: center;
+  font: 700 48px/1 var(--font-num);
+  color: #1f5f2a;
+  background: #4a4642;
+  border: 4px solid #1a120c;
+}
+
+.building[data-scene='shopping'] .building__backdrop {
+  background:
+    linear-gradient(transparent 0 10%, #1d1510 10%),
+    repeating-linear-gradient(90deg, #5a1a18 0 6%, #4a443e 6% 12%);
+}
+
+.building__back {
+  position: relative;
+  z-index: 1;
+  grid-column: 1 / -1;
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 22px;
+  font-family: var(--font-ui);
+  font-size: 1.35rem;
+  color: var(--px-parchment);
+  background: var(--px-wood-dark);
+  border: 4px solid var(--px-wood-border);
+  box-shadow: inset 0 0 0 3px var(--px-wood-inner), 0 6px 0 var(--px-shadow);
+  cursor: pointer;
+}
+
+.building__back:focus-visible { outline: 3px solid var(--px-gold-light); outline-offset: 3px; }
+
+.building__balance {
+  position: absolute;
+  top: clamp(16px, 2.6dvh, 28px);
+  right: clamp(20px, 2.4vw, 40px);
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 20px;
+  font-family: var(--font-num);
+  font-size: 2rem;
+  line-height: 1;
+  background: var(--px-terminal);
+  border: 4px solid var(--px-wood-border);
+  box-shadow: inset 0 0 0 3px var(--px-wood-dark), 0 6px 0 var(--px-shadow);
+}
+
+.building__coin { display: inline-flex; align-items: center; gap: 8px; color: var(--px-gold-light); }
+.building__coin app-px-icon { color: var(--px-gold); }
+.building__gem { display: inline-flex; align-items: center; gap: 8px; color: #c9a8ff; }
+.building__gem app-px-icon { color: #a77bf0; }
+.building__sep { width: 3px; height: 26px; background: var(--px-wood-inner); }
+
+.building__mentor {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: clamp(16px, 4dvh, 44px);
+}
+
+.building__speech {
+  position: relative;
+  align-self: stretch;
+  margin: 0 0 22px;
+  padding: 12px 14px;
+  font-family: var(--font-ui);
+  font-size: clamp(0.85rem, 1.9dvh, 1.05rem);
+  line-height: 1.45;
+  color: var(--px-parchment-text);
+  background: #f3e6c0;
+  border: 4px solid var(--px-wood-border);
+  box-shadow: 0 6px 0 var(--px-shadow);
+}
+
+.building__speech::after {
+  content: '';
+  position: absolute;
+  bottom: -14px;
+  left: 50%;
+  width: 16px;
+  height: 10px;
+  transform: translateX(-50%);
+  background: var(--px-wood-border);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+
+.building__portrait {
+  width: clamp(110px, 9vw, 140px);
+  height: clamp(110px, 9vw, 140px);
+  object-fit: contain;
+  object-position: bottom;
+  image-rendering: pixelated;
+  margin-bottom: -10px;
+}
+
+.building__counter {
+  align-self: stretch;
+  height: 34px;
+  background: #6b4627;
+  border: 4px solid var(--px-wood-border);
+  box-shadow: inset 0 0 0 3px #8a5c33, 0 6px 0 var(--px-shadow);
+}
+
+.building__name {
+  margin: 14px 0 0;
+  font-family: var(--font-ui);
+  font-size: 1.3rem;
+  color: var(--px-gold-light);
+}
+
+.building__main {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+  min-height: 0;
+  margin-top: clamp(10px, 2dvh, 24px);
+}
+
+/* Título só para leitores de tela: é onde o foco cai ao abrir o prédio. */
+.building__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (max-width: 1000px) {
+  .building { grid-template-columns: 1fr; }
+  .building__mentor { display: none; }
+}

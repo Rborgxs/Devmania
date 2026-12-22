@@ -15,6 +15,7 @@ import { Veterinario } from '../veterinario/veterinario';
 import { SkinWardrobe } from './panels/skin-wardrobe/skin-wardrobe';
 import { HouseInvite } from './panels/house-invite/house-invite';
 import { TavernRooms } from './panels/tavern-rooms/tavern-rooms';
+import { Biblioteca } from '../biblioteca/biblioteca';
 import { TavernApi } from '../../../../core/api/tavern-api';
 import { ChatLine } from '../../../../core/api/world.models';
 import { WorldEvents } from './world/world-events';
@@ -27,6 +28,10 @@ export const WORLD_GAME_FACTORY = new InjectionToken<WorldGameFactory>('WORLD_GA
   providedIn: 'root',
   factory: () => async (parent, bridge) => (await import('./world/world-game')).createWorldGame(parent, bridge)
 });
+
+// Telas de prédio: camada em tela cheia por cima do jogo (pausado), sem recarregar o Phaser.
+export type WorldBuilding = 'biblioteca' | 'academia' | 'pets' | 'loja';
+export const BUILDINGS: readonly WorldBuilding[] = ['biblioteca'];
 
 // Telas que abrem por cima do jogo, pelo "abre" dos pontos de interação.
 export type WorldPanel = 'skins' | 'perfil' | 'loja' | 'pets' | 'convidar' | 'taberna';
@@ -44,7 +49,7 @@ const PANEL_TITLES: Record<WorldPanel, string> = {
 @Component({
   selector: 'app-mundo',
   standalone: true,
-  imports: [SkinWardrobe, HouseInvite, AccountPanel, Shop, Veterinario, TavernRooms],
+  imports: [SkinWardrobe, HouseInvite, AccountPanel, Shop, Veterinario, TavernRooms, Biblioteca],
   host: { id: 'mundo' },
   templateUrl: './mundo.html',
   styleUrl: './mundo.css'
@@ -70,6 +75,7 @@ export class Mundo {
   readonly notice = signal<string | null>(null);
   readonly prompt = signal<string | null>(null);
   readonly panel = signal<WorldPanel | null>(null);
+  readonly building = signal<WorldBuilding | null>(null);
 
   // Taberna: sala por tema e o chat dela.
   private readonly tavern = inject(TavernApi);
@@ -132,6 +138,10 @@ export class Mundo {
   }
 
   onInteract(abre: string): void {
+    if ((BUILDINGS as readonly string[]).includes(abre)) {
+      this.building.set(abre as WorldBuilding);
+      return;
+    }
     if (abre in SCREENS) {
       void this.router.navigateByUrl(SCREENS[abre]);
       return;
@@ -160,6 +170,19 @@ export class Mundo {
   private loadChat(): void {
     this.chatLines.set([]);
     this.tavern.chat(this.tavernTheme()).subscribe({ next: lines => this.chatLines.set(lines), error: () => undefined });
+  }
+
+  // "E: entrar na Biblioteca" vira "Entrar na Biblioteca".
+  promptLabel(text: string): string {
+    const label = text.replace(/^E:\s*/, '');
+    return label.charAt(0).toUpperCase() + label.slice(1);
+  }
+
+  // "Voltar ao mapa": o jogador continua em frente ao balcão.
+  closeBuilding(): void {
+    this.building.set(null);
+    this.game?.resume();
+    this.host().nativeElement.focus();
   }
 
   closePanel(): void {

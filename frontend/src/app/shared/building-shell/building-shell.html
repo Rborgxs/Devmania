@@ -1,0 +1,29 @@
+<div class="building" [attr.data-scene]="scene()">
+  <div class="building__backdrop" aria-hidden="true"></div>
+
+  <button type="button" class="building__back" (click)="back.emit()">
+    <app-px-icon name="chevron-left" [size]="20" /> {{ backLabel() }}
+  </button>
+
+  <div class="building__balance" aria-label="Saldo">
+    <span class="building__coin"><app-px-icon name="coin" [size]="24" /> {{ fmt(wallet.coins()) }}</span>
+    @if (showJewels()) {
+      <span class="building__sep" aria-hidden="true"></span>
+      <span class="building__gem"><app-px-icon name="gem" [size]="24" /> {{ fmt(wallet.jewels()) }}</span>
+    }
+  </div>
+
+  <aside class="building__mentor">
+    @if (speech()) {
+      <p class="building__speech" aria-live="polite">{{ speech() }}</p>
+    }
+    <img class="building__portrait" [src]="masterImage()" alt="">
+    <div class="building__counter" aria-hidden="true"></div>
+    <p class="building__name">Mestre {{ masterName() }}</p>
+  </aside>
+
+  <main class="building__main">
+    <h1 #title class="building__sr" tabindex="-1">{{ heading() }}</h1>
+    <ng-content />
+  </main>
+</div>

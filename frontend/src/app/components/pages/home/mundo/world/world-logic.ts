@@ -115,6 +115,4 @@ export const SCREENS: Record<string, string> = {
 };
 
 // Telas do Angular que ainda não existem: o mapa só avisa.
-export const SOON: Record<string, string> = {
-  biblioteca: 'Biblioteca'
-};
+export const SOON: Record<string, string> = {};

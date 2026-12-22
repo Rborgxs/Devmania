@@ -1,0 +1,105 @@
+<app-building-shell scene="biblioteca" heading="Biblioteca" [speech]="speech()"
+  [backLabel]="trail() ? 'Voltar ao roadmap' : 'Voltar ao mapa'" (back)="back()">
+  <div class="book">
+    @if (trail(); as t) {
+      <section class="page page--left" aria-labelledby="trail-title">
+        <p class="kicker">Trilha</p>
+        <h2 id="trail-title" class="title">{{ t.name }}</h2>
+        <div class="progress">
+          <span class="progress__bar"><span class="progress__fill" [style.width.%]="percent(t)"></span></span>
+          <span class="progress__count">{{ doneCount(t) }}/{{ t.modules.length }}</span>
+        </div>
+        <ol class="roadmap">
+          @for (m of t.modules; track $index; let i = $index) {
+            <li>
+              <button type="button" class="step" [attr.data-status]="status(i)" [class.step--selected]="i === selected()"
+                [attr.aria-current]="i === selected() ? 'step' : null" (click)="selected.set(i)">
+                <span class="step__num">{{ i + 1 }}</span>
+                <span class="step__title">{{ m.title }}</span>
+                <span class="step__mark" [attr.aria-label]="status(i) === 'done' ? 'concluído' : status(i) === 'current' ? 'estudando' : 'a fazer'">
+                  {{ status(i) === 'done' ? '✓' : status(i) === 'current' ? '•' : '○' }}
+                </span>
+              </button>
+            </li>
+          }
+        </ol>
+      </section>
+
+      <section class="page page--right" aria-labelledby="module-title">
+        @if (module(); as m) {
+          <p class="kicker">Módulo {{ selected() + 1 }} · {{ progress.isDone(t.id, selected()) ? '✓ concluído' : '• estudando' }}</p>
+          <h2 id="module-title" class="title">{{ m.title }}</h2>
+          <p class="summary">{{ m.summary }}</p>
+          @for (section of sections(); track section.title) {
+            <h3 class="section">{{ section.title }}</h3>
+            <ul class="links">
+              @for (link of section.links; track link.url + link.label) {
+                <li>
+                  @if (isInternal(link)) {
+                    <a class="link" [routerLink]="link.url">
+                      <span class="tag" [attr.data-tag]="link.tag">{{ link.tag }}</span>
+                      <span class="link__label">{{ link.label }}</span>
+                      <app-px-icon name="chevron-right" [size]="18" />
+                    </a>
+                  } @else {
+                    <a class="link" [href]="link.url" target="_blank" rel="noopener">
+                      <span class="tag" [attr.data-tag]="link.tag">{{ link.tag }}</span>
+                      <span class="link__label">{{ link.label }}</span>
+                      <span class="link__external" aria-label="abre em nova aba">↗</span>
+                    </a>
+                  }
+                </li>
+              }
+            </ul>
+          }
+          <button type="button" class="px-btn done-btn" [class.px-btn--green]="!progress.isDone(t.id, selected())"
+            [attr.aria-pressed]="progress.isDone(t.id, selected())" (click)="toggleDone()">
+            {{ progress.isDone(t.id, selected()) ? 'Concluído ✓ (desfazer)' : 'Marcar como concluído' }}
+          </button>
+        }
+      </section>
+    } @else {
+      <section class="page page--left" aria-labelledby="trails-title">
+        <h2 id="trails-title" class="title title--big">Trilhas de estudo</h2>
+        <div class="trails">
+          @for (t of leftTrails; track t.id) {
+            <ng-container *ngTemplateOutlet="card; context: { $implicit: t }" />
+          }
+        </div>
+      </section>
+      <section class="page page--right" aria-label="Mais trilhas">
+        <p class="hint">Escolha uma trilha para ver o roadmap e os conteúdos.</p>
+        <div class="trails">
+          @for (t of rightTrails; track t.id) {
+            <ng-container *ngTemplateOutlet="card; context: { $implicit: t }" />
+          }
+        </div>
+      </section>
+    }
+  </div>
+</app-building-shell>
+
+<ng-template #card let-t>
+  <article class="trail" [class.trail--started]="doneCount(t) > 0">
+    <header class="trail__head">
+      <span class="trail__sigla" [style.background]="t.color" [style.color]="t.ink">{{ t.sigla }}</span>
+      <h3 class="trail__name">{{ t.name }}</h3>
+    </header>
+    <p class="trail__desc">{{ t.description }}</p>
+    <ul class="trail__chips">
+      @for (topic of t.topics; track topic) { <li>{{ topic }}</li> }
+    </ul>
+    <footer class="trail__foot">
+      <span class="trail__meta">{{ t.modules.length }} módulos · ~{{ t.hours }} h</span>
+      @if (doneCount(t) > 0) {
+        <span class="trail__bar" role="img" [attr.aria-label]="doneCount(t) + ' de ' + t.modules.length + ' módulos'">
+          <span class="trail__fill" [style.width.%]="percent(t)"></span>
+        </span>
+      }
+      <button type="button" class="px-btn trail__go" [class.px-btn--green]="doneCount(t) > 0" (click)="open(t)"
+        [attr.aria-label]="(doneCount(t) > 0 ? 'Continuar ' : 'Começar ') + t.name">
+        {{ doneCount(t) > 0 ? 'Continuar' : 'Começar' }} ▸
+      </button>
+    </footer>
+  </article>
+</ng-template>
