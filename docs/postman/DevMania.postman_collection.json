@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "DevMania API",
-    "description": "API do DevMania. Fluxo sugerido: Saúde → Cadastro (1 a 3) → Perfil → Prática → Inbox → Amigos → Academia, Mestre, Guildas, Taberna e Torneios. Torneio: \"Liga de teste (Safira)\" em duas contas, \"Inscrever-se\" e depois \"Torneio: avançar o relógio\" até a chave chegar ao Pronto. Os pedidos de login e registro guardam o token na variável {{token}}; \"Quests de hoje\" guarda o id da quest fácil em {{questId}}. Sem SMTP no Development, o código de verificação aparece no console da API: copie-o para a variável {{code}}.",
+    "description": "API do DevMania. Fluxo sugerido: Saúde → Cadastro (1 a 3) → Perfil → Prática → Soluções → Inbox → Amigos → Academia, Mestre, Guildas, Taberna e Torneios. Torneio: \"Liga de teste (Safira)\" em duas contas, \"Inscrever-se\" e depois \"Torneio: avançar o relógio\" até a chave chegar ao Pronto. Os pedidos de login e registro guardam o token na variável {{token}}; \"Quests de hoje\" guarda o id da quest fácil em {{questId}}. Sem SMTP no Development, o código de verificação aparece no console da API: copie-o para a variável {{code}}.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -85,6 +85,10 @@
     },
     {
       "key": "tournamentMatchId",
+      "value": ""
+    },
+    {
+      "key": "solutionId",
       "value": ""
     }
   ],
@@ -699,6 +703,69 @@
           ]
         },
         {
+          "name": "Pausar o cronômetro",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/quests/{{questId}}/pause",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "quests",
+                "{{questId}}",
+                "pause"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Curtir a quest",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/quests/{{questId}}/like",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "quests",
+                "{{questId}}",
+                "like"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('alterna a curtida', () => pm.expect(pm.response.json()).to.have.property('liked'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
           "name": "Verificar (entrega)",
           "request": {
             "method": "POST",
@@ -860,6 +927,166 @@
                 "exec": [
                   "pm.test('status 200', () => pm.response.to.have.status(200));",
                   "pm.test('recusado', () => pm.expect(pm.response.json().accepted).to.eql(false));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Soluções",
+      "description": "Só para quem já resolveu a quest (Prática → Verificar antes); senão, 403 solutions_locked.",
+      "item": [
+        {
+          "name": "Soluções da quest",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/quests/{{questId}}/solutions?filter=Likes&language=JavaScript&page=1&pageSize=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "quests",
+                "{{questId}}",
+                "solutions"
+              ],
+              "query": [
+                {
+                  "key": "filter",
+                  "value": "Likes",
+                  "description": "Likes, Used ou Mine"
+                },
+                {
+                  "key": "language",
+                  "value": "JavaScript"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "10"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "const page = pm.response.json();",
+                  "if (page.items && page.items.length) { pm.collectionVariables.set('solutionId', page.items[0].id); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Curtir a solução",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/solutions/{{solutionId}}/like",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "solutions",
+                "{{solutionId}}",
+                "like"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Comentários da solução",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/solutions/{{solutionId}}/comments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "solutions",
+                "{{solutionId}}",
+                "comments"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Comentar a solução",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/solutions/{{solutionId}}/comments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "solutions",
+                "{{solutionId}}",
+                "comments"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"text\": \"Bonito! Não tinha pensado nisso.\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200 (ou 429 se comentou há menos de 10 s)', () => pm.expect([200, 429]).to.include(pm.response.code));"
                 ]
               }
             }

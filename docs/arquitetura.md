@@ -66,7 +66,15 @@ Os projetos e namespaces se chamam `DevMania.*`; as pastas não têm o prefixo.
 | `core/realtime` | Canal SignalR e clientes dos hubs (`duel-client`, `matchmaking-client`, `world-client`, `guild-client`) |
 | `services` | Estado da tela em signals (sessão, carteira, batalha, duelo, loja, inbox e amigos) |
 | `components/layout` | Barra lateral, cabeçalho, painel do inbox e a landing page |
-| `components/pages` | Telas: Masmorra, batalha, treino, Arena (com o card do torneio), duelo, colocação, Ligas, Mapa, Academia, Guilda, Oficina, Veterinário, Ajustes, login e cadastro |
+| `components/pages` | Telas: Masmorra, Prática e treino (`battle`), Soluções, Arena (com o card do torneio), duelo, colocação, Ligas, Mapa, Academia, Guilda, Oficina, Veterinário, Ajustes, login e cadastro |
+
+**Tema pixel art** (variáveis globais em `frontend/src/styles.css`, reaproveitadas pelo Duelo e pela Arena): fundo `--px-bg` com grade de 32px; madeira (`.px-wood`: `#3a2a1d`, borda 4px, contorno interno e sombra dura sem desfoque), pergaminho (`.px-parchment`: `#e9d8a6`), editor `#1e1e1e` e terminal `#0f0d0b`; destaques dourado, verde e vermelho; fontes MedievalSharp (interface), VT323 (números, cronômetro e terminal), JetBrains Mono (código e enunciado) e Jacquard 12 (títulos). Ícones em SVG de traço (`shared/px-icon`), sem emoji. Monaco e o destaque de sintaxe (`shared/code-highlight`, `monaco.editor.colorize`) só no navegador.
+
+**Telas da Prática** (base 1440×900, cabem em 1280×720):
+
+- **Quest** (`/batalha/:id`, `/desafio-semanal/:id`): header com Voltar, a dificuldade entre setas (◀ desativada no Fácil e ▶ no Difícil; no semanal, "SEMANAL · NÍVEL n" sem setas; no treino, as setas trocam de questão), o cronômetro com o olho, a linguagem e os saldos. Abaixo, três colunas: pergaminho com as abas Problema (com Curtir), Pasta, Testes e Chat; o editor com abas de arquivo, Modo foco (Esc sai) e barra de status (rascunho salvo por quest, linguagem e arquivo); e o Output com Testar e Rodar / Enviar.
+- **Pop-up de recompensa**: baú em pixel art, "+X ouro" e a plaquinha do tempo.
+- **Soluções** (`/quests/:id/solucoes`): Mestre, filtros e linguagem à esquerda; cartões com o código e a conversa no centro; Próxima quest e a lista à direita. As colunas laterais recolhem pela alcinha (escolha salva no navegador).
 
 ## 4. Regras do jogo
 
@@ -74,10 +82,21 @@ Os projetos e namespaces se chamam `DevMania.*`; as pastas não têm o prefixo.
 
 - 3 **quests diárias** (iguais para todos, por rotação dos problemas aprovados) e um **desafio semanal** por dia, de nível 1 (domingo) a 7 (sábado). Só o do dia atual pode ser jogado. O dia segue `America/Sao_Paulo`.
 - Ouro na primeira conclusão: fácil 10, médio 20, difícil 40; semanal = nível × 10.
-- Até 3 dicas por quest, a 25% do ouro da quest (arredondado).
-- **Rodar/Debug** roda só os testes públicos, com `console.log` e retorno; **Verificar** roda todos e paga.
-- Linguagens: JavaScript com o sandbox local; JavaScript, Python e C# com o Piston.
+- Até 3 dicas por quest, a 25% do ouro da quest (arredondado). O chat confirma o preço antes de cobrar.
+- **Testar** roda só os testes públicos, com `console.log` e retorno; **Rodar / Enviar** roda todos no servidor e paga.
+- Linguagens: JavaScript com o sandbox local; JavaScript, Python e C# com o Piston. **Os desafios semanais são projetos em JavaScript**: vários arquivos em pastas, com `require` entre eles. Só os arquivos editáveis vêm do jogador; os de apoio (cadeado na Pasta) são sempre os do servidor, e cada teste chama a função do seu módulo (`QuestProblemTests.Module`).
 - Resolver uma diária rápido (5/10/15 min) tem 50% de chance de marcar um treino grátis.
+- **Cronômetro** (o servidor é a autoridade): um por quest (`QuestSessions.AccumulatedMs` e `ActiveSince`). Abrir uma quest congela as outras do jogador; sair da tela ou fechar a aba congela a atual (`POST /quests/{id}/pause`, com `keepalive`); voltar continua de onde parou. Resolvida, o tempo final fica em `QuestCompletions.DurationMs`. Ocultar o cronômetro (o olho do header) não pausa nada.
+- **Curtir a quest**: uma curtida por jogador e problema (`QuestProblemLikes`); o mesmo problema volta em outros dias com as curtidas.
+- **Terminal**: só os comandos da lista branca (`TerminalCommands`, inclusive git), nunca um shell real. Fora dela, "comando não permitido nesta prática". `ls` e `cat <arquivo>` mostram os arquivos da quest aberta (os originais).
+- **Pop-up de recompensa**: ao resolver, mostra o ouro (só na primeira vez) e o tempo final; o envio devolve `firstCompletion` e `finalDurationSeconds`. Fechar (×, Continuar ou Esc) leva às soluções.
+- **Soluções** (só para quem já resolveu o problema, em qualquer dia; os outros recebem 403 `solutions_locked`):
+  - cada envio que passa grava a solução do jogador (`QuestSolutions`, uma por jogador, problema e linguagem: a mais recente; no projeto, os arquivos editáveis);
+  - **"usuários fizeram semelhante"**: o código é normalizado (`SolutionNormalizer`: sem comentários nem espaços, nomes trocados por `v1`, `v2`… na ordem em que aparecem; ficam as palavras reservadas, o nome da função pedida e o que vem depois de um ponto; no Python, a indentação conta) e as soluções com o mesmo SHA-256 formam um grupo;
+  - filtros: mais curtidas, mais usadas (maior grupo) e minhas; por linguagem; paginado;
+  - curtir solução (uma por jogador) e comentar (até 500 caracteres, um a cada 10 s);
+  - **comentário do Mestre** sobre a solução do jogador (`SolutionMentorRules`, sem IA, até 3 observações): laço dentro de laço, tamanho comparado à média, uso de `map`/`filter`/`reduce`, caminho mais comum ou original, tentativas até passar e tempo rápido;
+  - **próximas quests**: as diárias de hoje ainda não resolvidas e o desafio semanal do dia.
 
 ### 4.2 Duelos
 
@@ -271,7 +290,7 @@ Hubs fora de `/api/v1`, com o JWT em `access_token`. O jogador é identificado p
 | `Piston` | `PistonSandboxClient`, HTTP em `Sandbox:BaseUrl` | Staging e Production |
 
 - Harnesses em `Infrastructure/Sandbox/Harnesses` (JavaScript, Python, C#): leem os testes do `stdin` e imprimem uma linha JSON por teste. Igualdade profunda; laço infinito cortado pelo tempo.
-- No modo projeto (Fix), os arquivos viram módulos com um `require` mínimo no mesmo `vm`.
+- No modo projeto (Fix e desafios semanais), os arquivos viram módulos com um `require` mínimo no mesmo `vm`.
 - Teste oculto que falha aparece só como "falhou no teste N".
 - **Style**: Playwright com Chromium, um contexto descartável por tela, sem JavaScript, offline (só `data:` passa), na largura e altura da tela (480×360 em Rubi e Ametista, 640×480 em Diamante e Cristal). A referência é renderizada pelo `StyleReferenceJob` e guardada no banco. Instale o Chromium uma vez com o `playwright.ps1` do build da API.
 
@@ -311,7 +330,8 @@ erDiagram
 | Competição | `PlayerModeRatings`, `PlayerLeagues`, `GameModes`, `LeagueWeeks`, `LeagueGroups`, `LeagueGroupMembers` |
 | Duelos | `DuelProblems` (129, 3 de colocação), `DuelProblemTests`, `PlacementChallenges`, `Matches`, `MatchPlayers`, `MatchRounds`, `RecentChallenges`, `PlayerReports` |
 | Fix e Style | `FixProjects` (9), `FixProjectFiles`, `FixProjectTests`, `FixVariants`, `StyleTemplates` (16, PNG em `mediumblob`) |
-| Prática | `QuestProblems` (13), `QuestProblemTests`, `QuestProblemStarters`, `QuestProblemHints`, `Quests`, `QuestSessions`, `QuestHintUnlocks`, `QuestCompletions`, `Submissions`, `TerminalCommands` |
+| Prática | `QuestProblems` (13), `QuestProblemTests`, `QuestProblemStarters`, `QuestProblemHints`, `QuestProblemFiles` (projetos semanais), `QuestProblemLikes`, `Quests`, `QuestSessions`, `QuestHintUnlocks`, `QuestCompletions`, `Submissions`, `TerminalCommands` |
+| Soluções | `QuestSolutions`, `SolutionLikes`, `SolutionComments` |
 | Economia | `LedgerEntries`, `Items`, `Inventory`, `EquippedItems`, `PetStates` |
 | Social | `PlayerStreaks`, `InboxMessages`, `Friendships`, `ChatMessages` |
 | Mestre e Academia | `PlayerTopicStats`, `MentorRecommendations`, `MentorStates`, `FreeTrainingCredits`, `TrainingProblems`, `TrainingProblemTests`, `TrainingSessions`, `TrainingSessionItems` |
@@ -329,6 +349,7 @@ erDiagram
 - Exatamente um desafio por rodada (`CHECK`); uma amizade por par.
 - Uma atividade de guilda por jogador e origem; uma recompensa por jogador, tipo e período; um evento por semana.
 - Um torneio por sexta; uma vaga por (torneio, fase, posição); um prêmio por jogador e torneio; `Version` no torneio e em cada confronto da chave.
+- Uma solução por jogador, problema e linguagem; uma curtida por jogador na quest e em cada solução.
 
 **Migrations** (em `backend/`): `dotnet ef migrations add <Nome> --project src/Infrastructure --startup-project src/Api --output-dir Data/Migrations` e `dotnet ef database update --project src/Infrastructure --startup-project src/Api`. Em deploy, o pipeline gera e roda um migration bundle.
 
@@ -340,7 +361,8 @@ Prefixo `/api/v1` (menos `/health`). 🔒 exige `Authorization: Bearer`. Erros e
 |---|---|
 | Cadastro | `POST /auth/email-code`, `POST /auth/email-code/verify`, `GET /auth/username-available`, `POST /auth/register`, `POST /auth/login`, `GET /masters` |
 | Perfil 🔒 | `GET /players/me` (saldos, liga, ratings, ofensiva, não lidas), `PUT /players/me` |
-| Prática 🔒 | `GET /quests/today`, `GET /quests/{id}`, `POST /quests/{id}/start`, `/run`, `/submit`, `/hints/{ordem}`, `POST /terminal/commands` |
+| Prática 🔒 | `GET /quests/today`, `GET /quests/{id}`, `POST /quests/{id}/start`, `/pause`, `/like`, `/run`, `/submit` (no projeto, `files`), `/hints/{ordem}`, `POST /terminal/commands` (`{ command, questId? }`) |
+| Soluções 🔒 | `GET /quests/{id}/solutions` (`filter` = `Likes`, `Used` ou `Mine`; `language`, `page`, `pageSize`), `POST /solutions/{id}/like`, `GET` e `POST /solutions/{id}/comments` |
 | Duelos 🔒 | `GET /placement`, `POST /placement/start`, `GET /matches/history`, `GET /matches/{id}`, `POST /matches/{id}/report`, `GET /style-templates/{id}/image` |
 | Admin 🔒 | `GET /duel-problems`, `POST /duel-problems`, `POST /duel-problems/{id}/approve` (e-mails em `Admin:Emails`) |
 | Ligas 🔒 | `GET /leagues/me/group`, `GET /leagues/global` |
