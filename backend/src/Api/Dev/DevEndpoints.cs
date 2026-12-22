@@ -59,7 +59,9 @@ public static class DevEndpoints
             .AllowAnonymous()
             .WithSummary("Contas de teste em lote")
             .WithDescription("Cria de 1 a 20 contas (teste1, teste2… com senha teste1234 por padrão), já com liga, ouro e joias, " +
-                "amigas entre si e de quem chamou a rota (se estiver logado). Não precisa de código de e-mail.")
+                "amigas entre si e de quem chamou a rota (se estiver logado). Não precisa de código de e-mail. " +
+                "ratingMin/ratingMax espalham o rating dos modos entre as contas; rankedWeek registra partidas ranqueadas na semana " +
+                "(5 ou mais coloca no grupo da liga).")
             .Produces<DevSeedResultDto>();
 
         group.MapPost("/tournaments/advance", async (TournamentScheduler scheduler, CancellationToken cancellationToken) =>

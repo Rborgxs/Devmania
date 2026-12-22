@@ -39,4 +39,27 @@ public class DevSeedRouteTests(DevManiaApiFactory factory)
         var friends = (await client.GetFromJsonAsync<FriendsDto>("/api/v1/friends", Json))!;
         Assert.Equal(2, friends.Friends.Count);
     }
+
+    [MySqlFact]
+    public async Task Seed_WithRatingAndRankedWeek_LandsInTheLeagueGroup()
+    {
+        var prefix = $"r{Guid.NewGuid():N}"[..9];
+        var response = await factory.CreateClient().PostAsJsonAsync("/api/v1/dev/players/seed",
+            new { count = 3, prefix, league = "Rubi", division = 2, ratingMin = 700, ratingMax = 900, rankedWeek = 5, friends = false }, Json);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var result = (await response.Content.ReadFromJsonAsync<DevSeedResultDto>(Json))!;
+        Assert.Equal([700, 800, 900], result.Accounts.Select(a => a.Rating));
+        Assert.All(result.Accounts, a => Assert.Equal(5, a.WeekMatches));
+
+        var last = result.Accounts[^1];
+        var login = await factory.CreateClient().PostAsJsonAsync("/api/v1/auth/login", new { login = last.UserName, password = last.Password });
+        var auth = (await login.Content.ReadFromJsonAsync<AuthResponse>(Json))!;
+        Assert.Equal(900, auth.Player.Ratings.Fit); // Rubi: rating visível
+
+        var client = factory.CreateClient();
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", auth.AccessToken);
+        var group = (await client.GetFromJsonAsync<MyLeagueDto>("/api/v1/leagues/me/group", Json))!;
+        Assert.Equal(5, group.MatchesPlayed);
+        Assert.Equal(last.InGroup, group.InGroup);
+    }
 }

@@ -20,6 +20,7 @@ public class DevSeedTests
     private readonly InMemoryShop shop = new();
     private readonly InMemoryMasters masters = new();
     private readonly FakeUnitOfWork unitOfWork = new();
+    private readonly InMemoryLeagues leagues = new();
     private readonly DevSeedService seed;
     private readonly CancellationToken ct = CancellationToken.None;
 
@@ -29,7 +30,8 @@ public class DevSeedTests
         var playerService = new PlayerService(identity, players, masters, social, shop, unitOfWork, calendar);
         var auth = new AuthService(identity, new InMemoryEmailCodes(), players, ledger, masters, unitOfWork, new FakeJwtTokenService(),
             new CapturingEmailSender(), new FixedRandom(code: "482915"), calendar, playerService, social, shop, NullLogger<AuthService>.Instance);
-        seed = new DevSeedService(auth, identity, players, masters, ledger, social, unitOfWork, calendar);
+        seed = new DevSeedService(auth, identity, players, masters, ledger, social, leagues,
+            new DevMania.Application.Features.Leagues.LeagueService(leagues, players, unitOfWork), unitOfWork, calendar);
     }
 
     [Fact]
@@ -58,6 +60,26 @@ public class DevSeedTests
     }
 
     [Fact]
+    public async Task Seed_SpreadsTheRating_AndPutsTheAccountsInTheLeagueGroup()
+    {
+        var result = await seed.SeedAsync(new DevSeedRequest
+        {
+            Count = 4, League = League.Safira, Division = 3, RatingMin = 600, RatingMax = 900, RankedWeek = 5, Friends = false
+        }, null, ct);
+
+        Assert.Equal([600, 700, 800, 900], result.Accounts.Select(a => a.Rating));
+        var last = result.Accounts[^1].UserId;
+        Assert.All(players.Ratings.Where(r => r.UserId == last), r => Assert.Equal(900, r.Rating));
+
+        Assert.All(result.Accounts, a => Assert.Equal((5, true), (a.WeekMatches, a.InGroup)));
+        // Quem tem rating maior ganhou mais: os bits sobem junto.
+        var bits = result.Accounts.Select(a => a.WeekBits).ToList();
+        Assert.Equal(bits.Order(), bits);
+        Assert.True(bits[^1] > bits[0]);
+        Assert.Single(leagues.Groups);
+    }
+
+    [Fact]
     public async Task Seed_WithoutFriends_AndValidatesTheRequest()
     {
         var result = await seed.SeedAsync(new DevSeedRequest { Count = 2, Friends = false }, null, ct);
@@ -68,5 +90,9 @@ public class DevSeedTests
         Assert.Equal("invalid_prefix", (await Assert.ThrowsAsync<AppException>(() => seed.SeedAsync(new DevSeedRequest { Prefix = "A b" }, null, ct))).Code);
         Assert.Equal("invalid_division", (await Assert.ThrowsAsync<AppException>(() =>
             seed.SeedAsync(new DevSeedRequest { League = League.Pedra, Division = 9 }, null, ct))).Code);
+        Assert.Equal("invalid_rating", (await Assert.ThrowsAsync<AppException>(() =>
+            seed.SeedAsync(new DevSeedRequest { RatingMin = 900, RatingMax = 600 }, null, ct))).Code);
+        Assert.Equal("invalid_ranked_week", (await Assert.ThrowsAsync<AppException>(() =>
+            seed.SeedAsync(new DevSeedRequest { RankedWeek = 21 }, null, ct))).Code);
     }
 }

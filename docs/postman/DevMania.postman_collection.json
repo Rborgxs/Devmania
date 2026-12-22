@@ -3367,7 +3367,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"count\": 4,\n  \"prefix\": \"teste\",\n  \"league\": \"Safira\",\n  \"division\": 3,\n  \"gold\": 500,\n  \"jewels\": 0,\n  \"friends\": true\n}",
+              "raw": "{\n  \"count\": 10,\n  \"prefix\": \"teste\",\n  \"league\": \"Safira\",\n  \"division\": 3,\n  \"gold\": 500,\n  \"jewels\": 0,\n  \"friends\": true,\n  \"ratingMin\": 600,\n  \"ratingMax\": 950,\n  \"rankedWeek\": 5\n}",
               "options": {
                 "raw": {
                   "language": "json"

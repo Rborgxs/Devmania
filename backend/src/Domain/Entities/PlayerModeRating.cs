@@ -24,6 +24,19 @@ public class PlayerModeRating
             Rating = EloCalculator.InitialRating
         });
 
+    public const int MaxForcedRating = 3000;
+
+    // Só para contas de teste (Development): põe o rating direto, sem jogar. Não mexe nas partidas jogadas (K continua).
+    public void ForceRating(int rating)
+    {
+        if (rating is < 0 or > MaxForcedRating)
+        {
+            throw new ArgumentOutOfRangeException(nameof(rating), $"O rating vai de 0 a {MaxForcedRating}.");
+        }
+
+        Rating = rating;
+    }
+
     public int ApplyRankedResult(int opponentRating, bool won, DateTime nowUtc)
     {
         var days = LastPlayedAt is null ? (int?)null : (int)(nowUtc - LastPlayedAt.Value).TotalDays;

@@ -1,6 +1,7 @@
 using DevMania.Application.Abstractions;
 using DevMania.Application.Common;
 using DevMania.Application.Features.Auth;
+using DevMania.Application.Features.Leagues;
 using DevMania.Domain.Entities;
 using DevMania.Domain.Enums;
 using DevMania.Domain.Rules;
@@ -18,9 +19,15 @@ public sealed record DevSeedRequest
     public int Jewels { get; init; }
     // Liga as contas novas como amigas entre si (e de quem chamou a rota, se estiver logado).
     public bool Friends { get; init; } = true;
+    // Rating de cada modo, espalhado de RatingMin (primeira conta) a RatingMax (última). Sem os dois, fica o inicial (500).
+    public int? RatingMin { get; init; }
+    public int? RatingMax { get; init; }
+    // Partidas ranqueadas já registradas na semana atual (com bits variados). 5 ou mais coloca a conta no grupo da liga.
+    public int RankedWeek { get; init; }
 }
 
-public sealed record DevSeedAccountDto(Guid UserId, string UserName, string Email, string Password);
+public sealed record DevSeedAccountDto(Guid UserId, string UserName, string Email, string Password, int Rating, int WeekMatches, decimal WeekBits,
+    bool InGroup);
 
 public sealed record DevSeedResultDto(IReadOnlyList<DevSeedAccountDto> Accounts, int Friendships);
 
@@ -33,9 +40,13 @@ public sealed class DevSeedService(
     IMasterRepository masters,
     ILedgerRepository ledger,
     ISocialRepository social,
+    ILeagueRepository leagues,
+    LeagueService leagueService,
     IUnitOfWork unitOfWork,
     GameCalendar calendar)
 {
+    public const int MaxRankedWeek = 20;
+
     public const string DefaultPassword = "teste1234";
     public const int MaxCount = 20;
     public const string EmailDomain = "devmania.test";
@@ -63,12 +74,25 @@ public sealed class DevSeedService(
             throw AppException.Validation("invalid_amount", "Ouro e joias não podem ser negativos.");
         }
 
+        if (request.RankedWeek is < 0 or > MaxRankedWeek)
+        {
+            throw AppException.Validation("invalid_ranked_week", $"Registre de 0 a {MaxRankedWeek} partidas na semana.");
+        }
+
+        var (ratingMin, ratingMax) = (request.RatingMin ?? request.RatingMax, request.RatingMax ?? request.RatingMin);
+        if (ratingMin is { } low && ratingMax is { } high
+            && (low < 0 || high > PlayerModeRating.MaxForcedRating || low > high))
+        {
+            throw AppException.Validation("invalid_rating", $"O rating vai de 0 a {PlayerModeRating.MaxForcedRating}, com o mínimo até o máximo.");
+        }
+
         var masterIds = (await masters.ListAsync(cancellationToken)).Select(m => m.Id).ToList();
         var names = await FreeNamesAsync(prefix, request.Count, cancellationToken);
 
         return await unitOfWork.ExecuteInTransactionAsync(async ct =>
         {
             var now = calendar.UtcNow;
+            if (request.RankedWeek > 0) await leagueService.EnsureCurrentWeekAsync(now, ct);
             var accounts = new List<DevSeedAccountDto>();
             for (var i = 0; i < names.Count; i++)
             {
@@ -83,7 +107,26 @@ public sealed class DevSeedService(
                 var profile = await players.GetProfileAsync(userId, ct);
                 if (profile is not null && request.Gold > 0) ledger.Add(profile.Post(Currency.Gold, request.Gold, LedgerReason.DevGrant, null, null, now));
                 if (profile is not null && request.Jewels > 0) ledger.Add(profile.Post(Currency.Jewel, request.Jewels, LedgerReason.DevGrant, null, null, now));
-                accounts.Add(new DevSeedAccountDto(userId, userName, email, request.Password));
+
+                var rating = RatingFor(i, names.Count, ratingMin, ratingMax);
+                foreach (var modeRating in await players.GetRatingsAsync(userId, ct)) modeRating.ForceRating(rating);
+
+                // Partidas da semana: quem tem rating maior (as últimas contas) ganha mais, para o grupo ter posições diferentes.
+                var behind = (names.Count - 1 - i) % (request.RankedWeek + 1);
+                for (var m = 0; m < request.RankedWeek; m++)
+                {
+                    var won = m < request.RankedWeek - behind;
+                    var sweep = (m + i) % 2 == 0;
+                    await leagueService.RecordRankedMatchAsync(userId, GameMode.Fit, won, won ? 2 : sweep ? 0 : 1, won ? (sweep ? 0 : 1) : 2, now, ct);
+                    // Como numa partida de verdade: grava a cada uma (a próxima procura o registro da semana no banco).
+                    await unitOfWork.SaveChangesAsync(ct);
+                }
+
+                await unitOfWork.SaveChangesAsync(ct);
+                var week = request.RankedWeek > 0 ? await leagues.GetWeekContainingAsync(now, ct) : null;
+                var member = week is null ? null : await leagues.GetMemberAsync(week.Id, userId, ct);
+                accounts.Add(new DevSeedAccountDto(userId, userName, email, request.Password, rating, member?.MatchesPlayed ?? 0,
+                    member?.Bits ?? 0m, member?.HasGroup == true));
             }
 
             var friendships = 0;
@@ -112,6 +155,12 @@ public sealed class DevSeedService(
             await unitOfWork.SaveChangesAsync(ct);
             return new DevSeedResultDto(accounts, friendships);
         }, cancellationToken);
+    }
+
+    public static int RatingFor(int index, int count, int? min, int? max)
+    {
+        if (min is not { } low || max is not { } high) return EloCalculator.InitialRating;
+        return count <= 1 ? low : low + (int)Math.Round((high - low) * (double)index / (count - 1));
     }
 
     // teste1, teste2… pulando os nomes que já existem.
