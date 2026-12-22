@@ -1,4 +1,4 @@
-<div class="mundo" [class.mundo--taberna]="tavernMode()">
+<div class="mundo" [class.mundo--taberna]="sideMode()" [class.mundo--casa]="houseMode()">
   @if (tavernMode()) {
     <app-tavern-rooms class="mundo__rooms" [current]="tavernTheme()" [refresh]="roomsRefresh()"
       (choose)="chooseTavern($event)" (leave)="leaveTavern()" />
@@ -9,6 +9,17 @@
       </span>
       <h2 class="mundo__table-name">Mesa do {{ tableName() }}</h2>
       <span class="mundo__table-count">■ {{ roomCount() }} na sala</span>
+    </header>
+  }
+  @if (houseMode()) {
+    @if (houseHost(); as host) {
+      <app-house-side class="mundo__rooms" [ownerId]="host.userId" [ownerName]="host.name" [isOwner]="isHouseOwner()"
+        [residents]="residents()" (leave)="leaveTavern()" (invite)="friendsOpen.set(true)" />
+    }
+    <header class="mundo__table">
+      <span class="mundo__table-icon mundo__table-icon--house" aria-hidden="true"><app-px-icon name="home" [size]="24" /></span>
+      <h2 class="mundo__table-name">{{ isHouseOwner() ? 'Sua casa' : 'Casa de ' + (houseHost()?.name || 'um amigo') }}</h2>
+      <span class="mundo__table-count">■ {{ roomCount() }} na casa</span>
     </header>
   }
 
@@ -28,8 +39,8 @@
     <p class="mundo__prompt" role="status"><kbd>E</kbd>{{ promptLabel(text) }}</p>
   }
 
-  @if (tavernMode()) {
-    <p class="mundo__help mundo__help--tavern">Ande com <strong>WASD</strong> · converse pelo chat ao lado</p>
+  @if (sideMode()) {
+    <p class="mundo__help mundo__help--tavern">Ande com <strong>WASD</strong> · {{ houseMode() ? 'E para interagir' : 'converse pelo chat ao lado' }}</p>
   } @else {
     <p class="mundo__help">Setas ou WASD para andar, Shift para correr, E para interagir.</p>
   }
@@ -38,6 +49,15 @@
   @if (tavernMode()) {
     <app-tavern-chat class="mundo__chat" [feed]="feed()" [table]="tableName()" [myId]="player()?.userId ?? null"
       [skins]="chatSkins()" [error]="tavernError()" (send)="sendChat($event)" />
+  }
+  @if (houseMode()) {
+    <app-tavern-chat class="mundo__chat" [feed]="feed()" table="casa" heading="Conversa da casa" placeholder="Fale com quem está na casa..."
+      inputLabel="Mensagem para quem está na casa" [myId]="player()?.userId ?? null" [skins]="chatSkins()" [error]="tavernError()"
+      (send)="sendChat($event)" />
+  }
+
+  @if (friendsOpen()) {
+    <app-friends-dialog [inviteHidden]="inHouseIds()" (closed)="closeFriends()" />
   }
 
   @if (panel(); as current) {
@@ -50,11 +70,6 @@
         <div class="mundo__panel-body">
           @switch (current) {
             @case ('skins') { <app-skin-wardrobe></app-skin-wardrobe> }
-            @case ('perfil') {
-              <app-account-panel></app-account-panel>
-              <p class="mundo__panel-soon">Decoração da casa: em breve.</p>
-            }
-            @case ('convidar') { <app-house-invite></app-house-invite> }
           }
         </div>
       </section>

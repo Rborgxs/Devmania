@@ -32,7 +32,7 @@ public sealed class ChatThrottle(GameCalendar calendar)
 
 // Chat das salas da Taberna ("taberna:<tema>") e do clã ("guild:<id>").
 public sealed class ChatService(IChatRepository chat, IGuildRepository guilds, IPlayerRepository players, IUnitOfWork unitOfWork,
-    ChatThrottle throttle, GameCalendar calendar)
+    ChatThrottle throttle, GameCalendar calendar, HouseChatStore? houses = null)
 {
     public const string GuildPrefix = "guild:";
     public const int HistorySize = 50;
@@ -61,6 +61,26 @@ public sealed class ChatService(IChatRepository chat, IGuildRepository guilds, I
 
         var name = (await players.GetCardsAsync([userId], cancellationToken)).GetValueOrDefault(userId)?.DisplayName;
         return ToDto(message, name);
+    }
+
+    // Chat de uma casa: mesmas regras (200 caracteres, 1 por segundo), mas só em memória. Quem chama garante que o jogador está na sala.
+    public async Task<ChatLineDto> SendRoomAsync(Guid userId, string room, string? text, CancellationToken cancellationToken)
+    {
+        if (houses is null || !room.StartsWith(WorldPresence.HousePrefix, StringComparison.Ordinal))
+        {
+            throw AppException.Validation("invalid_channel", "Canal de chat desconhecido.");
+        }
+
+        if (!throttle.TryPass(userId))
+        {
+            throw new AppException(AppErrorKind.TooManyRequests, "chat_too_fast", "Calma: uma mensagem por segundo.");
+        }
+
+        var message = ChatMessage.Create(room, userId, text ?? string.Empty, calendar.UtcNow);
+        var name = (await players.GetCardsAsync([userId], cancellationToken)).GetValueOrDefault(userId)?.DisplayName;
+        var line = new ChatLineDto(houses.NextId(), room, userId, name ?? "Jogador", message.Text, message.CreatedAt);
+        houses.Add(line);
+        return line;
     }
 
     private async Task EnsureAccessAsync(Guid userId, string channel, CancellationToken cancellationToken)

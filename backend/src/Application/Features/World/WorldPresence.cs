@@ -5,8 +5,9 @@ namespace DevMania.Application.Features.World;
 
 public sealed record AvatarAppearanceDto(string Skin, string? Pet, bool PetSad);
 
+// JoinedAt: a primeira entrada na sala atual ("chegou às 09:12" na casa).
 public sealed record TavernPlayerDto(Guid UserId, string DisplayName, double X, double Y, string Direction, bool Moving,
-    AvatarAppearanceDto Appearance);
+    AvatarAppearanceDto Appearance, DateTime JoinedAt);
 
 public sealed record TavernMoveDto(Guid UserId, double X, double Y, string Direction, bool Moving);
 
@@ -73,12 +74,16 @@ public sealed class WorldPresence(GameCalendar calendar)
     {
         lock (sync)
         {
-            var me = new TavernPlayerDto(userId, displayName, ClampX(room, x), ClampY(room, y), "baixo", false, appearance);
+            var me = new TavernPlayerDto(userId, displayName, ClampX(room, x), ClampY(room, y), "baixo", false, appearance, calendar.UtcNow);
             string? previous = null;
             var joined = true;
             if (players.TryGetValue(userId, out var entry))
             {
-                if (entry.Room == room) joined = false;
+                if (entry.Room == room)
+                {
+                    joined = false;
+                    me = me with { JoinedAt = entry.Player.JoinedAt };
+                }
                 else previous = entry.Room;
                 entry.Room = room;
                 entry.Player = me;

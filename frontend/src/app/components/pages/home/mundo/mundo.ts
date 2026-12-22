@@ -9,10 +9,12 @@ import { WorldClient } from '../../../../core/realtime/world-client';
 import { HUBS, REALTIME_CHANNEL_FACTORY } from '../../../../core/realtime/realtime-channel';
 import { GameManifestService } from '../../../../core/game/game-manifest';
 import { AuthService } from '../../../../services/auth';
-import { AccountPanel } from '../settings/components/account-panel/account-panel';
 import { Veterinario } from '../veterinario/veterinario';
 import { SkinWardrobe } from './panels/skin-wardrobe/skin-wardrobe';
-import { HouseInvite } from './panels/house-invite/house-invite';
+import { HouseResident, HouseSide } from './panels/house-side/house-side';
+import { FriendsDialog } from '../../../../shared/social/friends-dialog/friends-dialog';
+import { PxIcon } from '../../../../shared/px-icon/px-icon';
+import { PlayerApi } from '../../../../core/api/player-api';
 import { TAVERN_LOOK, TavernRooms } from './panels/tavern-rooms/tavern-rooms';
 import { TavernChat, TavernFeedItem, CHAT_HISTORY } from './panels/tavern-chat/tavern-chat';
 import { LayoutService } from '../../../../services/layout';
@@ -37,19 +39,24 @@ export type WorldBuilding = 'biblioteca' | 'academia' | 'pets' | 'loja';
 export const BUILDINGS: readonly WorldBuilding[] = ['biblioteca', 'academia', 'pets', 'loja'];
 
 // Telas que abrem por cima do jogo, pelo "abre" dos pontos de interação.
-export type WorldPanel = 'skins' | 'perfil' | 'convidar';
+export type WorldPanel = 'skins';
 
 const PANEL_TITLES: Record<WorldPanel, string> = {
-  skins: 'Guarda-roupa',
-  perfil: 'Perfil',
-  convidar: 'Convidar amigos'
+  skins: 'Guarda-roupa'
 };
+
+// Dono da casa aberta: nome (cabeçalho e coluna) e o pet que passeia por ela.
+interface HouseHost {
+  userId: string;
+  name: string;
+  pet: { asset: string; sad: boolean } | null;
+}
 
 // O mapa em Phaser dentro da tela, com o HUD e os painéis por cima. Só no navegador.
 @Component({
   selector: 'app-mundo',
   standalone: true,
-  imports: [SkinWardrobe, HouseInvite, AccountPanel, Veterinario, TavernRooms, TavernChat, Biblioteca, Academia, Shopping],
+  imports: [SkinWardrobe, Veterinario, TavernRooms, TavernChat, HouseSide, FriendsDialog, PxIcon, Biblioteca, Academia, Shopping],
   host: { id: 'mundo' },
   templateUrl: './mundo.html',
   styleUrl: './mundo.css'
@@ -59,6 +66,7 @@ export class Mundo {
   readonly player = this.auth.player;
   private readonly shopApi = inject(ShopApi);
   private readonly petApi = inject(PetApi);
+  private readonly playerApi = inject(PlayerApi);
   private readonly manifest = inject(GameManifestService);
   private readonly events = inject(WorldEvents);
   private readonly createChannel = inject(REALTIME_CHANNEL_FACTORY);
@@ -84,8 +92,12 @@ export class Mundo {
   readonly chatLines = signal<ChatLine[]>([]);
   // Avisos de entrada e saída, misturados ao chat pela hora.
   private readonly notices = signal<{ id: string; text: string; at: number }[]>([]);
-  // Quem está na mesa (sem mim): nome e skin, para o avatar do chat e a contagem.
-  readonly roomPlayers = signal<ReadonlyMap<string, { name: string; skin: string }>>(new Map());
+  // Quem está na sala (sem mim): nome, skin e hora de chegada, para o avatar do chat, a contagem e a lista da casa.
+  readonly roomPlayers = signal<ReadonlyMap<string, { name: string; skin: string; joinedAt: string | null }>>(new Map());
+  // Casa: dono, minha chegada e o pop-up Amigos.
+  readonly houseHost = signal<HouseHost | null>(null);
+  private readonly myJoinedAt = signal<string | null>(null);
+  readonly friendsOpen = signal(false);
   readonly tavernError = signal<string | null>(null);
   readonly roomsRefresh = signal(0);
   private readonly layout = inject(LayoutService);
@@ -93,6 +105,17 @@ export class Mundo {
 
   // No mapa da Taberna, a tela vira salas | jogo | chat, sem a HUD.
   readonly tavernMode = computed(() => this.events.map() === 'taberna');
+  // Na casa, o mesmo layout de três colunas.
+  readonly houseMode = computed(() => this.events.map() === 'casa');
+  readonly sideMode = computed(() => this.tavernMode() || this.houseMode());
+  readonly isHouseOwner = computed(() => this.houseHost()?.userId === this.player()?.userId);
+  readonly residents = computed<HouseResident[]>(() => {
+    const me = this.player();
+    const list: HouseResident[] = [...this.roomPlayers()].map(([userId, p]) => ({ userId, name: p.name, skin: p.skin, joinedAt: p.joinedAt }));
+    if (me) list.push({ userId: me.userId, name: me.displayName, skin: me.skin, joinedAt: this.myJoinedAt() });
+    return list;
+  });
+  readonly inHouseIds = computed(() => [...this.roomPlayers().keys()]);
   readonly tableName = computed(() => {
     const theme = this.tavernTheme();
     return { javascript: 'JavaScript', 'html-css': 'HTML e CSS', carreira: 'Carreira', papo: 'Papo livre' }[theme] ?? theme;
@@ -125,17 +148,28 @@ export class Mundo {
       this.game = null;
     });
 
-    // Entrou na Taberna: esconde a HUD e carrega o chat da mesa; saiu: devolve a HUD.
+    // Entrou na Taberna ou numa casa: esconde a HUD e abre o chat da sala; saiu: devolve a HUD.
     effect(() => {
       const inTavern = this.tavernMode();
+      const inHouse = this.houseMode();
       untracked(() => {
-        if (inTavern) {
+        if (inTavern || inHouse) {
           this.layout.hideHud();
-          this.loadChat();
-          this.roomsRefresh.update(n => n + 1);
+          this.myJoinedAt.set(new Date().toISOString());
+          if (inTavern) {
+            this.loadChat();
+            this.roomsRefresh.update(n => n + 1);
+          } else {
+            // O histórico da casa chega pelo hub, logo depois de entrar.
+            this.chatLines.set([]);
+            this.notices.set([]);
+            this.tavernError.set(null);
+            this.ensureHouseHost();
+          }
         } else {
           this.layout.showHud();
           this.roomPlayers.set(new Map());
+          this.friendsOpen.set(false);
         }
       });
     });
@@ -204,6 +238,15 @@ export class Mundo {
       void this.router.navigateByUrl(SCREENS[abre]);
       return;
     }
+    if (abre === 'convidar') {
+      if (this.isHouseOwner()) {
+        this.friendsOpen.set(true);
+      } else {
+        this.showNotice('Só o dono convida para esta casa.');
+        this.game?.resume();
+      }
+      return;
+    }
     if (abre in PANEL_TITLES) {
       this.panel.set(abre as WorldPanel);
       return;
@@ -225,15 +268,41 @@ export class Mundo {
     this.game?.leave('mundo');
   }
 
+  closeFriends(): void {
+    this.friendsOpen.set(false);
+    this.game?.resume();
+  }
+
+  // Dono da casa aberta: eu mesmo, ou o anfitrião visitado (nome e pet pelo perfil dele).
+  private ensureHouseHost(): void {
+    const me = this.player();
+    if (!me) return;
+    const hostId = this.visiting ?? me.userId;
+    if (this.houseHost()?.userId === hostId) return;
+    if (hostId === me.userId) {
+      this.houseHost.set({ userId: hostId, name: me.displayName, pet: this.ownPet });
+      return;
+    }
+    this.houseHost.set({ userId: hostId, name: '', pet: null });
+    this.playerApi.friendProfile(hostId).subscribe({
+      next: data => this.houseHost.set({ userId: hostId, name: data.profile.displayName,
+        pet: data.profile.pet?.assetUrl ? { asset: data.profile.pet.assetUrl, sad: data.profile.pet.sad } : null }),
+      error: () => undefined
+    });
+  }
+
+  private ownPet: { asset: string; sad: boolean } | null = null;
+
   onPresence(event: PresenceEvent): void {
     const next = new Map(event.kind === 'snapshot' ? [] : this.roomPlayers());
     for (const p of event.players) {
       if (event.kind === 'left') next.delete(p.userId);
-      else next.set(p.userId, { name: p.displayName, skin: p.skin });
+      else next.set(p.userId, { name: p.displayName, skin: p.skin, joinedAt: p.joinedAt ?? null });
     }
     this.roomPlayers.set(next);
     if (event.kind !== 'snapshot') {
-      const verb = event.kind === 'joined' ? 'entrou na sala' : 'saiu da sala';
+      const place = this.houseMode() ? 'casa' : 'sala';
+      const verb = event.kind === 'joined' ? `entrou na ${place}` : `saiu da ${place}`;
       const now = Date.now();
       this.notices.update(list => [...list, ...event.players.map((p, i) => ({ id: `n${now}-${i}-${p.userId}`, text: `${p.displayName} ${verb}`, at: now }))].slice(-20));
       this.roomsRefresh.update(n => n + 1);
@@ -299,6 +368,14 @@ export class Mundo {
         pet: petItem?.assetUrl ?? null,
         petSad: pets.find(p => p.itemId === petSlot?.itemId)?.sad ?? false
       };
+      this.ownPet = appearance.pet ? { asset: appearance.pet, sad: appearance.petSad } : null;
+      // Visitando: o nome e o pet do anfitrião precisam estar prontos antes de o mapa montar a casa.
+      const hostId = this.visiting;
+      if (hostId && this.houseHost()?.userId !== hostId) {
+        const data = await firstValueFrom(this.playerApi.friendProfile(hostId)).catch(() => null);
+        this.houseHost.set({ userId: hostId, name: data?.profile.displayName ?? '',
+          pet: data?.profile.pet?.assetUrl ? { asset: data.profile.pet.assetUrl, sad: data.profile.pet.sad } : null });
+      }
 
       const bridge: WorldBridge = {
         blocked: () => this.building() !== null,
@@ -320,9 +397,15 @@ export class Mundo {
         connectWorld: () => new WorldClient(this.createChannel(HUBS.world)),
         onError: message => this.showNotice(message),
         chat: line => {
-          if (line.channel === `taberna:${this.tavernTheme()}`) {
+          if (line.channel === this.roomFor(this.events.map())) {
             this.chatLines.update(lines => (lines.some(l => l.id === line.id) ? lines : [...lines, line].slice(-CHAT_HISTORY)));
           }
+        },
+        history: lines => this.chatLines.set(lines.slice(-CHAT_HISTORY)),
+        housePet: map => {
+          if (map !== 'casa') return null;
+          this.ensureHouseHost();
+          return this.houseHost()?.pet ?? null;
         },
         presence: event => this.onPresence(event)
       };

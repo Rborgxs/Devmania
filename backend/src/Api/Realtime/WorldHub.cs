@@ -1,5 +1,6 @@
 using DevMania.Api.Security;
 using DevMania.Application.Common;
+using DevMania.Application.Dtos;
 using DevMania.Application.Features.Guilds;
 using DevMania.Application.Features.Social;
 using DevMania.Application.Features.World;
@@ -8,9 +9,10 @@ using Microsoft.AspNetCore.SignalR;
 
 namespace DevMania.Api.Realtime;
 
-// Salas multiplayer do mapa: as salas por tema da Taberna (com chat) e as casas, onde só entram o anfitrião e os amigos dele.
+// Salas multiplayer do mapa: as salas por tema da Taberna e as casas (só o anfitrião e os amigos dele), todas com chat.
 [Authorize]
-public sealed class WorldHub(WorldPresence presence, AvatarAppearanceService appearances, HouseService houses, ChatService chat) : Hub
+public sealed class WorldHub(WorldPresence presence, AvatarAppearanceService appearances, HouseService houses, ChatService chat,
+    HouseChatStore houseChat) : Hub
 {
     private Guid UserId => Context.User!.GetUserId();
 
@@ -32,6 +34,10 @@ public sealed class WorldHub(WorldPresence presence, AvatarAppearanceService app
         {
             await Groups.RemoveFromGroupAsync(Context.ConnectionId, previous);
             await Clients.Group(previous).SendAsync("PlayerLeft", new { UserId });
+            if (IsHouse(previous) && presence.Count(previous) == 0)
+            {
+                houseChat.Clear(previous);
+            }
         }
 
         await Groups.AddToGroupAsync(Context.ConnectionId, room);
@@ -49,18 +55,36 @@ public sealed class WorldHub(WorldPresence presence, AvatarAppearanceService app
         }
     }
 
-    // Chat da sala da Taberna onde o jogador está.
+    // Chat da sala onde o jogador está: a mesa da Taberna (gravada no banco) ou a casa (só em memória).
     public async Task SendChat(string text)
     {
         var room = presence.RoomOf(UserId);
-        if (!WorldPresence.IsTavern(room))
+        if (WorldPresence.IsTavern(room))
         {
-            throw AppException.Conflict("no_chat_here", "O chat fica nas salas da Taberna.");
+            var line = await chat.SendAsync(UserId, room!, text, Context.ConnectionAborted);
+            await Clients.Group(room!).SendAsync("ChatMessage", line);
+            return;
         }
 
-        var line = await chat.SendAsync(UserId, room!, text, Context.ConnectionAborted);
-        await Clients.Group(room!).SendAsync("ChatMessage", line);
+        if (IsHouse(room))
+        {
+            var line = await chat.SendRoomAsync(UserId, room!, text, Context.ConnectionAborted);
+            await Clients.Group(room!).SendAsync("ChatMessage", line);
+            return;
+        }
+
+        throw AppException.Conflict("no_chat_here", "O chat fica nas salas da Taberna e nas casas.");
     }
+
+    // Histórico do chat da casa em que o jogador está (vazio fora de uma casa).
+    public IReadOnlyList<ChatLineDto> RoomChat()
+    {
+        var room = presence.RoomOf(UserId);
+        return IsHouse(room) ? houseChat.History(room!) : [];
+    }
+
+    private static bool IsHouse(string? room) =>
+        room is not null && room.StartsWith(WorldPresence.HousePrefix, StringComparison.Ordinal);
 
     public Task LeaveRoom() => LeaveAsync();
 
@@ -76,6 +100,10 @@ public sealed class WorldHub(WorldPresence presence, AvatarAppearanceService app
         {
             await Groups.RemoveFromGroupAsync(Context.ConnectionId, room);
             await Clients.Group(room).SendAsync("PlayerLeft", new { UserId });
+            if (IsHouse(room) && presence.Count(room) == 0)
+            {
+                houseChat.Clear(room);
+            }
         }
     }
 }

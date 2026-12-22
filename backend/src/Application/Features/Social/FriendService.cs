@@ -1,6 +1,7 @@
 using DevMania.Application.Abstractions;
 using DevMania.Application.Common;
 using DevMania.Application.Dtos;
+using DevMania.Application.Features.Shop;
 using DevMania.Domain.Entities;
 using DevMania.Domain.Enums;
 
@@ -12,7 +13,8 @@ public sealed class FriendService(
     IIdentityService identity,
     IUnitOfWork unitOfWork,
     GameCalendar calendar,
-    PresenceService? presence = null)
+    PresenceService? presence = null,
+    IShopRepository? shop = null)
 {
     public async Task<FriendsDto> ListAsync(Guid userId, CancellationToken cancellationToken)
     {
@@ -20,6 +22,14 @@ public sealed class FriendService(
         var ids = friendships.Select(f => f.OtherThan(userId)).ToList();
         var cards = await players.GetCardsAsync(ids, cancellationToken);
         var leagues = await players.GetLeaguesAsync(ids, cancellationToken);
+        var skins = new Dictionary<Guid, string>();
+        if (shop is not null)
+        {
+            foreach (var id in ids.Distinct())
+            {
+                skins[id] = await EquippedSkin.ResolveAsync(shop, id, cancellationToken);
+            }
+        }
 
         FriendDto ToDto(Friendship f)
         {
@@ -30,7 +40,8 @@ public sealed class FriendService(
             var status = f.Status == FriendshipStatus.Accepted ? presence?.StatusOf(other) ?? FriendPresence.Offline : FriendPresence.Offline;
             return new FriendDto(f.Id, other, card?.DisplayName ?? "Jogador", card?.AvatarUrl, f.Status, f.AddresseeId == userId,
                 f.RespondedAt ?? f.CreatedAt, null, league?.League, league?.Division, status,
-                f.Status == FriendshipStatus.Accepted && status == FriendPresence.Offline ? card?.LastSeenAt : null);
+                f.Status == FriendshipStatus.Accepted && status == FriendPresence.Offline ? card?.LastSeenAt : null,
+                skins.GetValueOrDefault(other));
         }
 
         return new FriendsDto(

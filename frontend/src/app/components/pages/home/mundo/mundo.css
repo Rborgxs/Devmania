@@ -221,3 +221,5 @@
   color: var(--color-gray);
   font-size: 0.85rem;
 }
+
+.mundo__table-icon--house { color: #eef2ff; background: var(--px-blue); }

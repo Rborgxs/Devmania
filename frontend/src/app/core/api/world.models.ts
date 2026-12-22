@@ -37,6 +37,8 @@ export interface TavernPlayerDto {
   direction: WorldDirection;
   moving: boolean;
   appearance: AvatarAppearanceDto;
+  // Primeira entrada na sala atual ("chegou às 09:12").
+  joinedAt?: string;
 }
 
 export interface TavernMoveDto {

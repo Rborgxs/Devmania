@@ -25,7 +25,6 @@
         <p class="info__where" [attr.data-presence]="data()!.presence">
           <span class="dot" aria-hidden="true"></span> {{ where() }} · Amigos desde {{ date(data()!.friendsSince) }}
         </p>
-        @if (p.bio) { <p class="info__bio">“{{ p.bio }}”</p> }
 
         <div class="bars">
           @for (b of bars(); track b.key) {
@@ -54,7 +53,11 @@
           <button type="button" class="px-btn px-btn--green" [disabled]="offline() || inDuel()" (click)="askChallenge()">
             <app-px-icon name="swords" [size]="18" /> Desafiar
           </button>
-          <button type="button" class="px-btn" [disabled]="offline()" (click)="inviteHome.emit(p.userId)">Convidar pra casa</button>
+          @if (canInviteHome()) {
+            <button type="button" class="px-btn px-btn--blue" [disabled]="offline()" (click)="inviteHome.emit(p.userId)">
+              <app-px-icon name="home" [size]="18" /> Convidar pra casa
+            </button>
+          }
           @if (confirmRemove()) {
             <span class="remove">
               Remover {{ p.displayName }}?

@@ -95,6 +95,7 @@ public static class DependencyInjection
     {
         // Taberna: presença em memória, como as partidas.
         services.AddSingleton<WorldPresence>();
+        services.AddSingleton<HouseChatStore>();
 
         services.AddSingleton<MatchRegistry>();
         services.AddSingleton<MatchmakingQueue>();

@@ -25,6 +25,10 @@ export interface WorldBridge {
   chat(line: ChatLine): void;
   // Quem está na sala: a lista ao entrar e cada entrada ou saída (chat e contagem da Taberna).
   presence?(event: PresenceEvent): void;
+  // Histórico do chat da casa, logo depois de entrar.
+  history?(lines: ChatLine[]): void;
+  // Pet do dono que passeia pela casa (nulo fora de uma casa ou sem pet).
+  housePet?(map: string): { asset: string; sad: boolean } | null;
   // Uma tela do Angular cobre o jogo (prédio aberto pelo inbox): o jogador não anda nem interage.
   blocked?(): boolean;
 }
@@ -33,6 +37,7 @@ export interface PresencePlayer {
   userId: string;
   displayName: string;
   skin: string;
+  joinedAt?: string;
 }
 
 export interface PresenceEvent {
@@ -176,7 +181,9 @@ interface Door { area: Rect; destino: string; spawn: string }
 interface Interaction { area: Rect; abre: string; label: string; anchor: Vector; reach?: number; door?: Door }
 interface Walker { sprite: Phaser.GameObjects.Sprite; sheet: Sheet; points: Vector[]; index: number; direction: WorldDirection }
 interface AnimatedTile { tile: Phaser.Tilemaps.Tile; gids: number[]; durations: number[]; total: number }
-interface Other { sprite: Phaser.GameObjects.Sprite; label: Phaser.GameObjects.Text; sheet: Sheet; target: Vector; direction: WorldDirection; moving: boolean }
+interface PetFollower { sprite: Phaser.GameObjects.Sprite; sheet: Sheet; trail: Vector[]; direction: WorldDirection }
+interface Other { sprite: Phaser.GameObjects.Sprite; label: Phaser.GameObjects.Text; sheet: Sheet; target: Vector; direction: WorldDirection; moving: boolean; pet: PetFollower | null }
+interface Wanderer { sprite: Phaser.Physics.Arcade.Sprite; sheet: Sheet; target: Vector | null; restUntil: number; direction: WorldDirection }
 
 class WorldScene extends Phaser.Scene {
   private mapId = 'mundo';
@@ -186,7 +193,9 @@ class WorldScene extends Phaser.Scene {
   private playerLabel!: Phaser.GameObjects.Text;
   private skin!: Sheet;
   private direction: WorldDirection = 'baixo';
-  private pet: { sprite: Phaser.GameObjects.Sprite; sheet: Sheet; trail: Vector[]; direction: WorldDirection } | null = null;
+  private pet: PetFollower | null = null;
+  // Pet do dono passeando pela casa.
+  private wanderer: Wanderer | null = null;
   private keys!: Record<'up' | 'down' | 'left' | 'right' | 'w' | 'a' | 's' | 'd' | 'e' | 'shift', Phaser.Input.Keyboard.Key>;
   private interactions: Interaction[] = [];
   private walkers: Walker[] = [];
@@ -221,6 +230,7 @@ class WorldScene extends Phaser.Scene {
     this.others.clear();
     this.focused = null;
     this.pet = null;
+    this.wanderer = null;
   }
 
   preload(): void {
@@ -321,7 +331,9 @@ class WorldScene extends Phaser.Scene {
     }).setOrigin(0.5, 1).setScale(1 / ZOOM).setDepth(ABOVE_DEPTH * 2);
     solids.forEach(layer => this.physics.add.collider(this.player, layer));
     this.physics.add.collider(this.player, statics);
-    this.placePet(start);
+    // Na própria casa, o pet do dono passeia em vez de seguir.
+    if (this.bridge.roomFor(this.mapId) !== `casa:${this.bridge.me.userId}`) this.placePet(start);
+    this.placeHousePet(spawns, solids, statics);
 
     // Aviso "E" sobre o ponto de interação.
     const badge = this.add.rectangle(0, 0, 9, 9, 0x1d1a14, 0.9).setStrokeStyle(1, 0xecb158);
@@ -426,6 +438,53 @@ class WorldScene extends Phaser.Scene {
     this.pet = { sprite, sheet, trail: [], direction: 'baixo' };
   }
 
+  private placeHousePet(spawns: Map<string, Vector>, solids: Phaser.Tilemaps.TilemapLayer[], statics: Phaser.Physics.Arcade.StaticGroup): void {
+    const pet = this.bridge.housePet?.(this.mapId);
+    const sheet = pet ? findSheet(this.bridge.manifest, pet.asset) : undefined;
+    if (!pet || !sheet) return;
+    const origin = spawns.get('entrada') ?? { x: (this.raw.width * TILE) / 2, y: (this.raw.height * TILE) / 2 };
+    const sprite = this.physics.add.sprite(origin.x - 24, origin.y - 8, textureKey(sheet.anims['idle'].file), 0);
+    sprite.setOrigin(0.5, sheet.feet);
+    const body = sprite.body as Phaser.Physics.Arcade.Body;
+    body.setSize(8, 6);
+    body.setOffset((sheet.frameWidth - 8) / 2, sheet.feet * sheet.frameHeight - 6);
+    sprite.setCollideWorldBounds(true);
+    solids.forEach(layer => this.physics.add.collider(sprite, layer));
+    this.physics.add.collider(sprite, statics);
+    if (pet.sad) sprite.setTint(0x8f8fb0);
+    play(sprite, sheet, 'idle');
+    this.wanderer = { sprite, sheet, target: null, restUntil: 0, direction: 'baixo' };
+  }
+
+  // Anda até um ponto próximo, para um pouco e escolhe outro. Esbarrou numa parede: desiste do ponto.
+  private wander(time: number): void {
+    const w = this.wanderer;
+    if (!w) return;
+    const body = w.sprite.body as Phaser.Physics.Arcade.Body;
+    if (!w.target) {
+      body.setVelocity(0, 0);
+      play(w.sprite, w.sheet, 'idle', w.direction);
+      if (time >= w.restUntil) {
+        const angle = Math.random() * Math.PI * 2;
+        const distance = 16 + Math.random() * 40;
+        w.target = { x: w.sprite.x + Math.cos(angle) * distance, y: w.sprite.y + Math.sin(angle) * distance };
+      }
+    } else {
+      const dx = w.target.x - w.sprite.x, dy = w.target.y - w.sprite.y;
+      const blocked = !body.blocked.none || !body.touching.none;
+      if (Math.hypot(dx, dy) < 2 || blocked) {
+        w.target = null;
+        w.restUntil = time + 2000 + Math.random() * 2000;
+      } else {
+        const length = Math.hypot(dx, dy);
+        body.setVelocity((dx / length) * 30, (dy / length) * 30);
+        w.direction = directionOf({ x: dx, y: dy }, w.direction);
+        play(w.sprite, w.sheet, 'walk', w.direction);
+      }
+    }
+    w.sprite.setDepth(w.sprite.y);
+  }
+
   changeSkin(id: string): void {
     this.bridge.appearance = { ...this.bridge.appearance, skin: id };
     if (!this.ready) return;
@@ -444,6 +503,7 @@ class WorldScene extends Phaser.Scene {
     this.animateTiles(time);
     this.moveWalkers(deltaMs);
     this.syncOthers(deltaMs);
+    this.wander(time);
 
     const k = this.keys;
     const velocity = this.frozen || this.leaving || this.bridge.blocked?.()
@@ -523,16 +583,7 @@ class WorldScene extends Phaser.Scene {
   }
 
   private followPet(moving: boolean): void {
-    if (!this.pet) return;
-    const { sprite, sheet, trail } = this.pet;
-    if (moving) trail.push({ x: this.player.x, y: this.player.y });
-    if (trail.length > 14) trail.shift();
-    const target = trail[0] ?? { x: this.player.x + 12, y: this.player.y + 2 };
-    const dx = target.x - sprite.x, dy = target.y - sprite.y;
-    const walking = Math.hypot(dx, dy) > 0.5;
-    this.pet.direction = directionOf({ x: dx, y: dy }, this.pet.direction);
-    sprite.setPosition(target.x, target.y).setDepth(target.y);
-    play(sprite, sheet, walking ? 'walk' : 'idle', this.pet.direction);
+    if (this.pet) follow(this.pet, { x: this.player.x, y: this.player.y }, moving);
   }
 
   // ---------------------------------------------------------------- salas multiplayer (Taberna e casas)
@@ -572,6 +623,7 @@ class WorldScene extends Phaser.Scene {
         if (other) this.bridge.presence?.({ kind: 'left', players: [{ userId, displayName: other.label.text, skin: other.sheet.id }] });
         other?.sprite.destroy();
         other?.label.destroy();
+        other?.pet?.sprite.destroy();
         this.others.delete(userId);
         this.clearBubble(userId);
       });
@@ -579,6 +631,7 @@ class WorldScene extends Phaser.Scene {
       const present = await world.joinRoom(room, this.player.x / TILE, this.player.y / TILE);
       present.forEach(player => this.addOther(player));
       this.bridge.presence?.({ kind: 'snapshot', players: present.filter(p => p.userId !== this.bridge.me.userId).map(presenceOf) });
+      if (room.startsWith('casa:')) this.bridge.history?.(await world.roomChat());
     } catch {
       this.bridge.onError('Não foi possível conectar à sala agora. Os outros jogadores não vão aparecer.');
     }
@@ -592,7 +645,16 @@ class WorldScene extends Phaser.Scene {
     const label = this.add.text(x, y, player.displayName, {
       fontFamily: 'Arial', fontSize: '24px', color: '#e9da9c', stroke: '#1d1a14', strokeThickness: 5
     }).setOrigin(0.5, 1).setScale(1 / ZOOM).setDepth(ABOVE_DEPTH * 2);
-    this.others.set(player.userId, { sprite, label, sheet, target: { x, y }, direction: player.direction, moving: player.moving });
+    // O pet do visitante segue o dono; o do dono, na casa dele, já está passeando.
+    const petSheet = player.appearance.pet && this.room !== `casa:${player.userId}` ? findSheet(this.bridge.manifest, player.appearance.pet) : undefined;
+    let pet: PetFollower | null = null;
+    if (petSheet) {
+      const petSprite = addSheetSprite(this, petSheet, x + 10, y + 4);
+      if (player.appearance.petSad) petSprite.setTint(0x8f8fb0);
+      play(petSprite, petSheet, 'idle');
+      pet = { sprite: petSprite, sheet: petSheet, trail: [], direction: 'baixo' };
+    }
+    this.others.set(player.userId, { sprite, label, sheet, target: { x, y }, direction: player.direction, moving: player.moving, pet });
   }
 
   private syncOthers(deltaMs: number): void {
@@ -604,6 +666,7 @@ class WorldScene extends Phaser.Scene {
       other.label.setPosition(x, y - other.sheet.frameHeight * (other.sheet.feet - 0.25));
       this.placeBubble(userId, x, other.label.y);
       play(other.sprite, other.sheet, other.moving ? 'walk' : 'idle', other.direction);
+      if (other.pet) follow(other.pet, { x, y }, Math.hypot(other.target.x - x, other.target.y - y) > 0.5 || other.moving);
     }
   }
 
@@ -654,6 +717,7 @@ class WorldScene extends Phaser.Scene {
     this.others.forEach(o => {
       o.sprite.destroy();
       o.label.destroy();
+      o.pet?.sprite.destroy();
     });
     this.others.clear();
     [...this.bubbles.keys()].forEach(id => this.clearBubble(id));
@@ -662,5 +726,18 @@ class WorldScene extends Phaser.Scene {
 }
 
 function presenceOf(player: TavernPlayerDto): PresencePlayer {
-  return { userId: player.userId, displayName: player.displayName, skin: player.appearance.skin };
+  return { userId: player.userId, displayName: player.displayName, skin: player.appearance.skin, joinedAt: player.joinedAt };
+}
+
+// Pet seguindo o dono pelo rastro dos últimos passos.
+function follow(pet: PetFollower, owner: Vector, moving: boolean): void {
+  const { sprite, sheet, trail } = pet;
+  if (moving) trail.push({ x: owner.x, y: owner.y });
+  if (trail.length > 14) trail.shift();
+  const target = trail[0] ?? { x: owner.x + 12, y: owner.y + 2 };
+  const dx = target.x - sprite.x, dy = target.y - sprite.y;
+  const walking = Math.hypot(dx, dy) > 0.5;
+  pet.direction = directionOf({ x: dx, y: dy }, pet.direction);
+  sprite.setPosition(target.x, target.y).setDepth(target.y);
+  play(sprite, sheet, walking ? 'walk' : 'idle', pet.direction);
 }

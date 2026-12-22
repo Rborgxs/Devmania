@@ -11,7 +11,7 @@ export type TavernFeedItem =
 
 const NAME_COLORS = ['#7fa7e8', '#8fe39a', '#ff8a7a', '#f3d27a', '#c9a8ff', '#f0a070'];
 
-// "Chat da mesa" da Taberna: histórico, avisos de entrada e saída e o campo com o contador.
+// Chat de sala (mesa da Taberna ou casa): histórico, avisos de entrada e saída e o campo com o contador.
 @Component({
   selector: 'app-tavern-chat',
   standalone: true,
@@ -25,6 +25,10 @@ export class TavernChat {
   readonly myId = input<string | null>(null);
   readonly skins = input<ReadonlyMap<string, string>>(new Map());
   readonly error = input<string | null>(null);
+  // Textos da casa; sem eles, os da mesa da Taberna.
+  readonly heading = input('Chat da mesa');
+  readonly placeholder = input<string | null>(null);
+  readonly inputLabel = input('Mensagem para a mesa');
   readonly send = output<string>();
 
   readonly draft = signal('');

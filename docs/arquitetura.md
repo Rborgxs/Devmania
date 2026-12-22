@@ -101,7 +101,7 @@ Os projetos e namespaces se chamam `DevMania.*`; as pastas não têm o prefixo.
 
 - Em cima, três colunas: **Rating** (Geral grande, Fit, Fix e Style nas cores dos modos; modo bloqueado com "Libera na …"), a **insígnia da liga** atual (brasão em CSS na cor da liga) com "Safira iii" e as abas **Ranking | Amigos**.
   - Ranking: o grupo da semana com as zonas que o servidor manda (`promotionCount`, `relegationCount`), a sua linha em azul e "⋮" onde pula; fora do grupo, "Jogue 5 partidas…"; no Cristal, o top 100 global.
-  - Amigos: o painel compacto (`shared/social/friends-panel`), reaproveitável na Casa: convite por @nome, convites recebidos e enviados, busca e a lista com status (verde online, amarelo em duelo, cinza offline) e os botões Ver perfil, Desafiar e Convidar pra casa. Os pop-ups PerfilAmigo e Desafiar também ficam em `shared/social`.
+  - Amigos: o painel compacto (`shared/social/friends-panel`), reaproveitável na Casa: convite por @nome, convites recebidos e enviados, busca e a lista com status (verde online, amarelo em duelo, cinza offline) e os botões Ver perfil, Desafiar e Convidar pra casa. Os pop-ups PerfilAmigo (sem bio) e Desafiar também ficam em `shared/social`. A lista de amigos traz a skin equipada de cada um.
 - Embaixo, 4 cards: Fit, Fix e Style (fundo, nome na cor do modo, descrição e bits; "Jogar" no hover/foco e sempre visível em telas de toque; bloqueado com "Desbloqueia na …") e o **Torneio**, com o estado da semana (inscrições abertas, inscrito, "Sua partida: 20h", Pronto com polling de 5 s, bloqueado ou "Próximo torneio no domingo"). O card abre o pop-up do evento: regras, prêmios em joias, contagem até o fechamento das inscrições, inscritos, inscrever/cancelar e a chave.
 
 **Tela do duelo** (`/duelo/:id`, mesmo tema; você em azul `#4a7fd0`, o oponente em vermelho `#c9503f`):
@@ -249,13 +249,13 @@ O inbox mostra as 50 mais recentes, agrupadas em hoje, esta semana e antes, com 
 
 - Fome e felicidade de 0 a 100, caem 2 por hora (calculado na leitura). Alimentar: +40, 5 de ouro. Brincar: +30, uma vez por hora. Abaixo de 30, o pet fica triste (escurecido no mapa).
 - **Mapa top-down** (ortogonal, tiles 16×16, assets da CraftPix) em Phaser com Arcade Physics: setas ou WASD a 6 tiles/s, Shift corre (×1,6), caixa de colisão nos pés, profundidade pelo y, câmera com zoom 3.
-- O personagem é a skin equipada; o pet segue o jogador. O idle tem uma pausa entre os ciclos.
+- O personagem é a skin equipada; o pet segue o jogador, e os pets dos outros jogadores da sala também os seguem. Na casa, o pet do dono passeia sozinho pelo cômodo (para todos, mesmo com o dono fora); por isso o dono não tem pet seguidor dentro da própria casa. O idle tem uma pausa entre os ciclos.
 - **Construções** (com o nome sobre o telhado): Casa, Shopping, Biblioteca, Academia, Veterinário, Taberna e Templo. Entra-se com **E**, perto da porta (até 14 px); a saída dos interiores também é com E.
 - **Pontos de interação** (E, até 20 px) pausam o movimento e abrem:
 
   | Onde | Abre |
   |---|---|
-  | Casa: guarda-roupa / mesa / convites | Modal: skins do jogador (troca na hora) / perfil / convidar amigos |
+  | Casa: guarda-roupa / quadro | Modal: skins do jogador (troca na hora) / pop-up Amigos (só o dono; o visitante vê "Só o dono convida para esta casa.") |
   | Biblioteca, Academia, Veterinário e Shopping: balcão | **Tela de prédio** (abaixo) |
   | Templo: altar | A tela da Guilda (evento da semana) |
 
@@ -266,7 +266,9 @@ O inbox mostra as 50 mais recentes, agrupadas em hoje, esta semana e antes, com 
   - **Shopping**: abas Skins e Animais e a vitrine do item escolhido (comprar, "Faltam X", equipar). As skins aparecem por personagem e nível (nível 1 é o brinde do inventário, 2 em ouro, 3 em joias); os animais numa grade com a borda na cor da raridade e "Já é seu".
 - **Taberna**: dentro do mapa da Taberna a tela vira três colunas (salas | jogo | chat), sem HUD. À esquerda, as 4 mesas com quantos estão em cada uma e os amigos que estão na Taberna; no meio, o jogo com "Mesa do … · N na sala"; à direita, o chat da mesa (50 últimas, avisos de entrada e saída, 200 caracteres, uma mensagem por segundo, erro do hub embaixo do campo). A última mensagem de cada jogador aparece num balão sobre a cabeça por 5 s. "‹ Sair da taberna" sai pela porta e volta ao mapa.
 
-- **Salas multiplayer**: as salas da Taberna (`taberna:<tema>`) e cada casa (`casa:<anfitrião>`), pelo `WorldHub`. Na casa entram só o dono e os amigos dele.
+- **Casa**: dentro de `casa:<dono>` a tela vira três colunas como na Taberna, sem HUD. À esquerda, "‹ Sair de casa", "Sua casa" ou "Casa de X", a lista "Na casa · N" (o dono primeiro, com o selo Dono; os outros com "chegou às HH:MM", do `JoinedAt` da presença) e "+ Convidar amigos" só para o dono; no meio, o jogo com "N na casa"; à direita, a "Conversa da casa" (o mesmo chat da Taberna). Em casa alheia, o nome e o pet do dono vêm de `GET /players/{dono}/profile`.
+- **Pop-up Amigos** (`shared/social/friends-dialog`): o painel de amigos na variante larga, com duas colunas (adicionar amigo e convites recebidos e enviados | "Seus amigos N", busca e a lista com avatar da skin, Ver perfil, Desafiar e Convidar pra casa). Quem já está na casa fica sem o botão de convite, também no perfil. Esc fecha e devolve o foco; com o perfil ou o desafio aberto por cima, Esc fecha só ele.
+- **Salas multiplayer**: as salas da Taberna (`taberna:<tema>`) e cada casa (`casa:<anfitrião>`), pelo `WorldHub`. Na casa entram só o dono e os amigos dele. A presença traz `JoinedAt` (a primeira entrada na sala; reconectar não muda). O chat da casa segue as regras da Taberna (200 caracteres, uma mensagem por segundo, 50 últimas), mas fica só em memória (`HouseChatStore`) e some quando a casa esvazia; só quem está na sala envia e recebe.
 
 ### 4.11 Mestre
 
@@ -328,7 +330,7 @@ Hubs fora de `/api/v1`, com o JWT em `access_token`. O jogador é identificado p
 |---|---|---|
 | `/hubs/matchmaking` | `EnterQueue(mode)`, `LeaveQueue()` | `QueueStatus`, `MatchFound` |
 | `/hubs/duel` | `JoinMatch`, `Submit`, `Test` (devolve o resultado), `SaveDraft`, `RequestSkip`, `AnswerSkip`, `Forfeit`, `SendChat`, `Report` | `RoundStarted`, `ValidationQueued`, `ValidationStarted`, `ValidationResult`, `OpponentProgress`, `FixProgress`, `StyleSubmitted`, `StyleEvaluating`, `StyleScores`, `SpectateSnapshot`, `RoundWon`, `SkipRequested`, `SkipAnswered`, `SkipExpired`, `OpponentDisconnected`, `OpponentReconnected`, `ChatMessage`, `MentorMessage`, `MatchEnded` |
-| `/hubs/world` | `JoinRoom(sala, x, y)` (`taberna:<tema>` ou `casa:<anfitrião>`), `Move(x, y, direção, andando)` (até 10/s), `SendChat(texto)` (só na Taberna), `LeaveRoom()` | `PlayerJoined`, `PlayerMoved`, `PlayerLeft`, `ChatMessage` (só para a sala) |
+| `/hubs/world` | `JoinRoom(sala, x, y)` (`taberna:<tema>` ou `casa:<anfitrião>`), `Move(x, y, direção, andando)` (até 10/s), `SendChat(texto)` (salas da Taberna e casas, só para quem está na sala), `RoomChat()` (histórico da casa em que o jogador está), `LeaveRoom()` | `PlayerJoined`, `PlayerMoved`, `PlayerLeft`, `ChatMessage` (só para a sala) |
 | `/hubs/guild` | `Rejoin()` (depois de entrar numa guilda), `SendChat(texto)` | `ChatMessage` (para o clã), `GuildChanged`, `DuelChallenged`, `DuelStarted`, `DuelDeclined` (amistosos de guilda e de amigos) |
 
 - O estado das partidas fica em memória (`MatchRegistry`, uma instância); cada evento importante é gravado no MySQL.

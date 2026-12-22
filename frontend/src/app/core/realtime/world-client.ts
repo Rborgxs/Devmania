@@ -21,9 +21,14 @@ export class WorldClient {
     return this.channel.invoke('Move', x, y, direction, moving);
   }
 
-  // Chat da sala da Taberna onde o jogador está.
+  // Chat da sala onde o jogador está: mesa da Taberna ou casa.
   sendChat(text: string): Promise<void> {
     return this.channel.invoke('SendChat', text);
+  }
+
+  // Histórico do chat da casa (em memória no servidor); vazio fora de uma casa.
+  roomChat(): Promise<ChatLine[]> {
+    return this.channel.invoke<ChatLine[]>('RoomChat');
   }
 
   onChat(handler: (line: ChatLine) => void): void {

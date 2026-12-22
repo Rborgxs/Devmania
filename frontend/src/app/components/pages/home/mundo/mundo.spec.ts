@@ -94,10 +94,10 @@ describe('Mundo', () => {
 
   it('opens a panel on interaction and resumes the game when it closes', async () => {
     const fixture = await open();
-    bridge?.interact('perfil');
+    bridge?.interact('skins');
     fixture.detectChanges();
-    expect(fixture.componentInstance.panel()).toBe('perfil');
-    expect(fixture.nativeElement.querySelector('.mundo__panel-title')?.textContent).toContain('Perfil');
+    expect(fixture.componentInstance.panel()).toBe('skins');
+    expect(fixture.nativeElement.querySelector('.mundo__panel-title')?.textContent).toContain('Guarda-roupa');
 
     fixture.componentInstance.closePanel();
     expect(fixture.componentInstance.panel()).toBeNull();
@@ -168,6 +168,68 @@ describe('Mundo', () => {
     fixture.detectChanges();
     expect(el.querySelector('.mundo--taberna')).toBeNull();
     expect(TestBed.inject(LayoutService).hudHidden()).toBe(false);
+  });
+
+  it('in the own house, shows residents | game | house chat without the HUD, and the owner can invite', async () => {
+    const fixture = await open();
+    bridge?.mapChanged('casa');
+    bridge?.presence?.({ kind: 'snapshot', players: [{ userId: 'u2', displayName: 'NoiteDev', skin: 'monstro-1', joinedAt: '2026-12-22T12:12:00Z' }] });
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('.mundo--casa')).not.toBeNull();
+    expect(TestBed.inject(LayoutService).hudHidden()).toBe(true);
+    expect(el.querySelector('.mundo__table-name')!.textContent).toContain('Sua casa');
+    expect(el.querySelector('.mundo__table-count')!.textContent).toContain('2 na casa');
+    expect(el.querySelector('.chat__title')!.textContent).toContain('Conversa da casa');
+    const names = Array.from(el.querySelectorAll('.resident__name')).map(n => n.textContent!.trim());
+    expect(names[0]).toContain('Arthur');
+    expect(names[0]).toContain('Dono');
+
+    bridge?.presence?.({ kind: 'joined', players: [{ userId: 'u3', displayName: 'Closura', skin: 'orc-1' }] });
+    fixture.detectChanges();
+    expect(Array.from(el.querySelectorAll('.chat__notice')).map(n => n.textContent)).toContain('— Closura entrou na casa —');
+
+    const invite = el.querySelector('.side__invite') as HTMLButtonElement;
+    expect(invite.textContent).toContain('Convidar amigos');
+    invite.click();
+    fixture.detectChanges();
+    expect(el.querySelector('app-friends-dialog')).not.toBeNull();
+    fixture.componentInstance.closeFriends();
+    fixture.detectChanges();
+    expect(el.querySelector('app-friends-dialog')).toBeNull();
+
+    bridge?.interact('convidar');
+    fixture.detectChanges();
+    expect(el.querySelector('app-friends-dialog')).not.toBeNull();
+  });
+
+  it('the house table has no interaction anymore', async () => {
+    const fixture = await open();
+    bridge?.mapChanged('casa');
+    bridge?.interact('perfil');
+    fixture.detectChanges();
+    expect(fixture.componentInstance.panel()).toBeNull();
+    expect(fixture.nativeElement.querySelector('.mundo__panel-title')).toBeNull();
+  });
+
+  it('a visitor sees "Casa de X", no invite button, and the board only warns', async () => {
+    const fixture = await open();
+    (fixture.componentInstance as unknown as { visiting: string }).visiting = 'u9';
+    bridge?.mapChanged('casa');
+    fixture.detectChanges();
+    TestBed.inject(HttpTestingController).expectOne(r => r.url.endsWith('/players/u9/profile'))
+      .flush({ profile: { displayName: 'Lia', pet: null } });
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('.mundo__table-name')!.textContent).toContain('Casa de Lia');
+    expect(el.querySelector('.side__invite')).toBeNull();
+    bridge?.interact('convidar');
+    fixture.detectChanges();
+    expect(el.querySelector('app-friends-dialog')).toBeNull();
+    expect(el.textContent).toContain('Só o dono convida para esta casa.');
+    expect(resumed).toBe(1);
   });
 
   it('joins the tavern room and the house room of the player', async () => {

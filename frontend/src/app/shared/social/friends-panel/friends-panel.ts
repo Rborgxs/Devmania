@@ -1,23 +1,27 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, input, signal } from '@angular/core';
 import { HouseApi } from '../../../core/api/house-api';
 import { toApiError } from '../../../core/api/api-error';
 import { FriendDto } from '../../../core/api/social.models';
 import { SocialService } from '../../../services/social';
 import { PxIcon } from '../../px-icon/px-icon';
+import { SheetPreview } from '../../sheet-preview/sheet-preview';
 import { FriendProfileDialog } from '../friend-profile-dialog/friend-profile-dialog';
 import { ChallengeDialog, ChallengeTarget } from '../challenge-dialog/challenge-dialog';
 import { friendLeague, presenceOf, whereLabel } from '../social-format';
 
-// Amigos em versão compacta (coluna da Arena e, depois, a Casa): convidar, convites, busca, lista com status e ações.
+// Amigos: compacta na coluna da Arena; larga (duas colunas) no pop-up da casa. Convidar, convites, busca, lista com status e ações.
 @Component({
   selector: 'app-friends-panel',
   standalone: true,
-  imports: [PxIcon, FriendProfileDialog, ChallengeDialog],
+  imports: [PxIcon, SheetPreview, FriendProfileDialog, ChallengeDialog],
   templateUrl: './friends-panel.html',
   styleUrl: './friends-panel.css'
 })
 export class FriendsPanel implements OnInit {
   readonly social = inject(SocialService);
+  readonly variant = input<'compact' | 'wide'>('compact');
+  // Amigos que já estão nesta casa: sem o botão "convidar pra casa".
+  readonly inviteHidden = input<readonly string[]>([]);
   private readonly house = inject(HouseApi);
 
   readonly userName = signal('');
@@ -26,6 +30,7 @@ export class FriendsPanel implements OnInit {
   readonly feedback = signal<{ tone: 'ok' | 'error'; text: string } | null>(null);
   readonly profileOf = signal<FriendDto | null>(null);
   readonly challengeOf = signal<ChallengeTarget | null>(null);
+  readonly hasDialog = computed(() => this.profileOf() !== null || this.challengeOf() !== null);
 
   readonly presenceOf = presenceOf;
   readonly whereLabel = whereLabel;

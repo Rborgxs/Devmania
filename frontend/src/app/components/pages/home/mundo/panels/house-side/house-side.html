@@ -1,0 +1,44 @@
+<aside class="side">
+  <button type="button" class="side__leave" (click)="leave.emit()">
+    <app-px-icon name="chevron-left" [size]="18" /> Sair de casa
+  </button>
+
+  <h2 class="side__title">{{ title() }}</h2>
+  <p class="side__hint">Só você e seus amigos entram aqui.</p>
+
+  <section class="box" aria-labelledby="house-residents">
+    <h3 id="house-residents" class="box__head">Na casa · {{ residents().length }}</h3>
+    <ul class="box__list">
+      @for (r of ordered(); track r.userId) {
+        <li class="resident" [class.resident--owner]="r.userId === ownerId()">
+          <span class="resident__avatar" aria-hidden="true">
+            @if (r.skin) { <app-sheet-preview [sheetId]="r.skin" [height]="44" /> }
+          </span>
+          <span class="resident__info">
+            <span class="resident__name">
+              {{ r.name }}
+              @if (r.userId === ownerId()) { <span class="resident__badge">Dono</span> }
+            </span>
+            <span class="resident__meta">{{ arrival(r) }}</span>
+          </span>
+        </li>
+      }
+    </ul>
+  </section>
+
+  @if (isOwner()) {
+    <button type="button" class="px-btn px-btn--blue side__invite" (click)="invite.emit()">
+      <app-px-icon name="plus" [size]="18" /> Convidar amigos
+    </button>
+  }
+
+  <section class="box box--legend" aria-labelledby="house-legend">
+    <h3 id="house-legend" class="box__head">Pela casa</h3>
+    <ul class="legend">
+      <li><kbd>E</kbd> <strong>Guarda-roupa</strong> · trocar skin</li>
+      <li><kbd>E</kbd> <strong>Quadro</strong> · convidar amigos</li>
+    </ul>
+  </section>
+
+  <p class="side__soon">Decoração da casa: em breve.</p>
+</aside>

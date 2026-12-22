@@ -74,4 +74,27 @@ describe('FriendsPanel', () => {
     const cancel = http.expectOne(r => r.url.endsWith('/friends/f-u6'));
     expect(cancel.request.method).toBe('DELETE');
   });
+
+  it('in the wide variant, shows the add column and the friends column with the count', () => {
+    TestBed.configureTestingModule({ imports: [FriendsPanel] });
+    http = TestBed.inject(HttpTestingController);
+    const fixture = TestBed.createComponent(FriendsPanel);
+    fixture.componentRef.setInput('variant', 'wide');
+    fixture.componentRef.setInput('inviteHidden', ['u2']);
+    fixture.detectChanges();
+    http.expectOne(r => r.url.endsWith('/friends') && r.method === 'GET').flush(LIST);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+
+    expect(el.querySelector('.friends--wide')).not.toBeNull();
+    expect(el.querySelector('.friends__side #friends-title')!.textContent).toContain('Amigos');
+    expect(el.querySelector('.friends__side .add')).not.toBeNull();
+    expect(el.querySelector('.friends__main .friends__count')!.textContent!.trim()).toBe('3');
+    expect(el.querySelector('.pending__meta')!.textContent).toContain('quer ser seu amigo');
+
+    // NoiteDev já está nesta casa: sem o botão de convite.
+    const rows = Array.from(el.querySelectorAll('.friend'));
+    expect(rows[0].querySelectorAll('.icon').length).toBe(2);
+    expect(Array.from(rows[2].querySelectorAll<HTMLButtonElement>('.icon')).map(b => b.disabled)).toEqual([false, true, true]);
+  });
 });

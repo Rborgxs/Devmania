@@ -1,5 +1,5 @@
 <section class="chat" aria-labelledby="chat-title">
-  <h2 id="chat-title" class="chat__title">Chat da mesa</h2>
+  <h2 id="chat-title" class="chat__title">{{ heading() }}</h2>
   <ol class="chat__feed" #list aria-live="polite">
     <li class="chat__notice">— Mostrando as {{ history }} últimas mensagens —</li>
     @for (item of feed(); track item.id) {
@@ -27,8 +27,8 @@
   </ol>
   <form class="chat__form" (submit)="submit($event)">
     <div class="chat__row">
-      <input class="chat__input" type="text" [attr.maxlength]="max" [placeholder]="'Fale com a mesa do ' + table() + '...'"
-        aria-label="Mensagem para a mesa" [value]="draft()" (input)="draft.set($any($event.target).value)" (keydown)="$event.stopPropagation()">
+      <input class="chat__input" type="text" [attr.maxlength]="max" [placeholder]="placeholder() ?? 'Fale com a mesa do ' + table() + '...'"
+        [attr.aria-label]="inputLabel()" [value]="draft()" (input)="draft.set($any($event.target).value)" (keydown)="$event.stopPropagation()">
       <button class="chat__send" type="submit" [disabled]="!draft().trim()" aria-label="Enviar">➤</button>
     </div>
     <div class="chat__meta">

@@ -16,7 +16,7 @@ public sealed record InboxDto(IReadOnlyList<InboxMessageDto> Messages, int Unrea
 public sealed record FriendDto(Guid FriendshipId, Guid UserId, string DisplayName, string? AvatarUrl, FriendshipStatus Status, bool Incoming,
     DateTime Since, string? Where = null, League? League = null, int? Division = null,
     DevMania.Application.Features.Social.FriendPresence Presence = DevMania.Application.Features.Social.FriendPresence.Offline,
-    DateTime? LastSeenAt = null);
+    DateTime? LastSeenAt = null, string? Skin = null);
 
 public sealed record FriendsDto(IReadOnlyList<FriendDto> Friends, IReadOnlyList<FriendDto> Incoming, IReadOnlyList<FriendDto> Outgoing);
 

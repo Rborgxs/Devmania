@@ -57,6 +57,8 @@ export interface FriendDto {
   // Só para amizades aceitas; convites pendentes vêm como Offline.
   presence?: FriendPresence;
   lastSeenAt?: string | null;
+  // Skin equipada (id do manifest), para o avatar na lista.
+  skin?: string | null;
 }
 
 export interface FriendsDto {

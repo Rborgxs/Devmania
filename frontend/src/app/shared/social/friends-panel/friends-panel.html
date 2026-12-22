@@ -1,96 +1,130 @@
-<div class="friends">
-  <form class="add" (submit)="invite($event)">
-    <label class="sr" for="friend-user">Nome de usuário do amigo</label>
-    <input id="friend-user" class="add__input" type="text" placeholder="@nome de usuário" autocomplete="off" [value]="userName()"
-      (input)="userName.set($any($event.target).value)" (keydown)="$event.stopPropagation()">
-    <button type="submit" class="add__btn" aria-label="Enviar convite de amizade" title="Enviar convite" [disabled]="!userName().trim()">
-      <app-px-icon name="plus" [size]="20" />
-    </button>
-  </form>
-  @if (feedback(); as f) {
-    <p class="note" [attr.data-tone]="f.tone" [attr.role]="f.tone === 'error' ? 'alert' : 'status'">{{ f.text }}</p>
-  }
-  @if (social.error(); as message) {
-    <p class="note" data-tone="error" role="alert">{{ message }}</p>
-  }
-
-  @if (social.friends().incoming.length > 0) {
-    <section class="group">
-      <button type="button" class="group__head" [attr.aria-expanded]="incomingOpen()" (click)="incomingOpen.set(!incomingOpen())">
-        Convites recebidos <span class="group__count">{{ social.friends().incoming.length }}</span>
-        <app-px-icon [name]="incomingOpen() ? 'chevron-down' : 'chevron-right'" [size]="16" />
+<div class="friends" [class.friends--wide]="variant() === 'wide'">
+  <div class="friends__side">
+    @if (variant() === 'wide') {
+      <h2 id="friends-title" class="friends__title">Amigos</h2>
+      <p class="group__head group__head--static">Adicionar amigo</p>
+    }
+    <form class="add" (submit)="invite($event)">
+      <label class="sr" for="friend-user">Nome de usuário do amigo</label>
+      <input id="friend-user" class="add__input" type="text" placeholder="@nome de usuário" autocomplete="off" [value]="userName()"
+        (input)="userName.set($any($event.target).value)" (keydown)="$event.stopPropagation()">
+      <button type="submit" class="add__btn" aria-label="Enviar convite de amizade" title="Enviar convite" [disabled]="!userName().trim()">
+        <app-px-icon name="plus" [size]="20" />
+        @if (variant() === 'wide') { <span>Convidar</span> }
       </button>
-      @if (incomingOpen()) {
+    </form>
+    @if (feedback(); as f) {
+      <p class="note" [attr.data-tone]="f.tone" [attr.role]="f.tone === 'error' ? 'alert' : 'status'">
+        @if (f.tone === 'ok') { <app-px-icon name="check" [size]="14" /> }
+        {{ f.text }}
+      </p>
+    }
+    @if (social.error(); as message) {
+      <p class="note" data-tone="error" role="alert">{{ message }}</p>
+    }
+
+    @if (social.friends().incoming.length > 0) {
+      <section class="group">
+        <button type="button" class="group__head" [attr.aria-expanded]="incomingOpen()" (click)="incomingOpen.set(!incomingOpen())">
+          Convites recebidos <span class="group__count">{{ social.friends().incoming.length }}</span>
+          <app-px-icon [name]="incomingOpen() ? 'chevron-down' : 'chevron-right'" [size]="16" />
+        </button>
+        @if (incomingOpen()) {
+          <ul class="group__list">
+            @for (f of social.friends().incoming; track f.friendshipId) {
+              <li class="pending">
+                @if (variant() === 'wide') {
+                  <span class="pending__avatar" aria-hidden="true">
+                    @if (f.skin) { <app-sheet-preview [sheetId]="f.skin" [height]="34" /> } @else { {{ f.displayName.charAt(0).toUpperCase() }} }
+                  </span>
+                }
+                <span class="pending__name">
+                  {{ f.displayName }}
+                  @if (variant() === 'wide') { <small class="pending__meta">{{ friendLeague(f) }} · quer ser seu amigo</small> }
+                </span>
+                <button type="button" class="icon icon--ok" [attr.aria-label]="'Aceitar ' + f.displayName" title="Aceitar" (click)="social.accept(f.friendshipId)">
+                  <app-px-icon name="check" [size]="16" />
+                </button>
+                <button type="button" class="icon icon--no" [attr.aria-label]="'Recusar ' + f.displayName" title="Recusar" (click)="social.decline(f.friendshipId)">
+                  <app-px-icon name="close" [size]="16" />
+                </button>
+              </li>
+            }
+          </ul>
+        }
+      </section>
+    }
+
+    @if (social.friends().outgoing.length > 0) {
+      <section class="group">
+        <p class="group__head group__head--static">Enviados <span class="group__count">{{ social.friends().outgoing.length }}</span></p>
         <ul class="group__list">
-          @for (f of social.friends().incoming; track f.friendshipId) {
-            <li class="pending">
-              <span class="pending__name">{{ f.displayName }}</span>
-              <button type="button" class="icon icon--ok" [attr.aria-label]="'Aceitar ' + f.displayName" title="Aceitar" (click)="social.accept(f.friendshipId)">
-                <app-px-icon name="check" [size]="16" />
-              </button>
-              <button type="button" class="icon icon--no" [attr.aria-label]="'Recusar ' + f.displayName" title="Recusar" (click)="social.decline(f.friendshipId)">
-                <app-px-icon name="close" [size]="16" />
-              </button>
+          @for (f of social.friends().outgoing; track f.friendshipId) {
+            <li class="pending pending--out">
+              <span class="pending__name">{{ f.displayName }} @if (variant() === 'wide') { <small class="pending__meta">· aguardando</small> }</span>
+              <button type="button" class="link" (click)="social.remove(f.friendshipId)">Cancelar</button>
             </li>
           }
         </ul>
-      }
-    </section>
-  }
-
-  @if (social.friends().outgoing.length > 0) {
-    <section class="group">
-      <p class="group__head group__head--static">Enviados <span class="group__count">{{ social.friends().outgoing.length }}</span></p>
-      <ul class="group__list">
-        @for (f of social.friends().outgoing; track f.friendshipId) {
-          <li class="pending">
-            <span class="pending__name">{{ f.displayName }}</span>
-            <button type="button" class="link" (click)="social.remove(f.friendshipId)">Cancelar</button>
-          </li>
-        }
-      </ul>
-    </section>
-  }
-
-  <label class="search">
-    <span class="sr">Buscar amigo</span>
-    <app-px-icon name="search" [size]="16" />
-    <input type="search" placeholder="Buscar amigo" [value]="query()" (input)="query.set($any($event.target).value)" (keydown)="$event.stopPropagation()">
-  </label>
-
-  <ul class="list">
-    @for (f of friends(); track f.friendshipId) {
-      <li class="friend">
-        <span class="friend__avatar" [attr.data-presence]="presenceOf(f)">
-          <span class="friend__initial">{{ f.displayName.charAt(0).toUpperCase() }}</span>
-          <span class="friend__dot" [attr.aria-label]="presenceOf(f) === 'Online' ? 'online' : presenceOf(f) === 'InDuel' ? 'em duelo' : 'offline'"></span>
-        </span>
-        <span class="friend__info">
-          <span class="friend__name">{{ f.displayName }}</span>
-          <span class="friend__meta">{{ friendLeague(f) }} · {{ whereLabel(f) }}</span>
-        </span>
-        <span class="friend__actions">
-          <button type="button" class="icon" [attr.aria-label]="'Ver perfil de ' + f.displayName" title="Ver perfil" (click)="profileOf.set(f)">
-            <app-px-icon name="eye" [size]="16" />
-          </button>
-          <button type="button" class="icon" [attr.aria-label]="'Desafiar ' + f.displayName" title="Desafiar" [disabled]="!canChallenge(f)" (click)="openChallenge(f)">
-            <app-px-icon name="swords" [size]="16" />
-          </button>
-          <button type="button" class="icon" [attr.aria-label]="'Convidar ' + f.displayName + ' pra casa'" title="Convidar pra casa" [disabled]="!canInvite(f)"
-            (click)="inviteHome(f.userId, f.displayName)">
-            <app-px-icon name="key" [size]="16" />
-          </button>
-        </span>
-      </li>
-    } @empty {
-      <li class="list__empty">{{ query() ? 'Nenhum amigo com esse nome.' : 'Convide alguém pelo nome de usuário.' }}</li>
+      </section>
     }
-  </ul>
+  </div>
+
+  <div class="friends__main">
+    @if (variant() === 'wide') {
+      <h2 class="friends__title friends__title--main">Seus amigos <span class="friends__count">{{ social.friends().friends.length }}</span></h2>
+    }
+    <label class="search">
+      <span class="sr">Buscar amigo</span>
+      <app-px-icon name="search" [size]="16" />
+      <input type="search" placeholder="Buscar amigo..." [value]="query()" (input)="query.set($any($event.target).value)" (keydown)="$event.stopPropagation()">
+    </label>
+
+    <ul class="list">
+      @for (f of friends(); track f.friendshipId) {
+        <li class="friend">
+          <span class="friend__avatar" [attr.data-presence]="presenceOf(f)">
+            @if (f.skin && variant() === 'wide') {
+              <app-sheet-preview [sheetId]="f.skin" [height]="44" />
+            } @else {
+              <span class="friend__initial">{{ f.displayName.charAt(0).toUpperCase() }}</span>
+            }
+            <span class="friend__dot" [attr.aria-label]="presenceOf(f) === 'Online' ? 'online' : presenceOf(f) === 'InDuel' ? 'em duelo' : 'offline'"></span>
+          </span>
+          <span class="friend__info">
+            @if (variant() === 'wide') {
+              <span class="friend__name">{{ f.displayName }} <small class="friend__league">{{ friendLeague(f) }}</small></span>
+              <span class="friend__meta" [attr.data-presence]="presenceOf(f)">{{ whereLabel(f) }}</span>
+            } @else {
+              <span class="friend__name">{{ f.displayName }}</span>
+              <span class="friend__meta">{{ friendLeague(f) }} · {{ whereLabel(f) }}</span>
+            }
+          </span>
+          <span class="friend__actions">
+            <button type="button" class="icon" [attr.aria-label]="'Ver perfil de ' + f.displayName" title="Ver perfil" (click)="profileOf.set(f)">
+              <app-px-icon name="eye" [size]="16" />
+            </button>
+            <button type="button" class="icon icon--duel" [attr.aria-label]="'Desafiar ' + f.displayName" title="Desafiar" [disabled]="!canChallenge(f)" (click)="openChallenge(f)">
+              <app-px-icon name="swords" [size]="16" />
+            </button>
+            @if (!inviteHidden().includes(f.userId)) {
+              <button type="button" class="icon icon--home" [attr.aria-label]="'Convidar ' + f.displayName + ' pra casa'" title="Convidar pra casa" [disabled]="!canInvite(f)"
+                (click)="inviteHome(f.userId, f.displayName)">
+                <app-px-icon name="home" [size]="16" />
+              </button>
+            }
+          </span>
+        </li>
+      } @empty {
+        <li class="list__empty">{{ query() ? 'Nenhum amigo com esse nome.' : 'Convide alguém pelo nome de usuário.' }}</li>
+      }
+    </ul>
+  </div>
 </div>
 
 @if (profileOf(); as f) {
-  <app-friend-profile-dialog [userId]="f.userId" (closed)="profileOf.set(null)" (challenge)="fromProfile($event)"
-    (inviteHome)="inviteHome($event, f.displayName)" (remove)="removeFriend(f)" />
+  <app-friend-profile-dialog [userId]="f.userId" [canInviteHome]="!inviteHidden().includes(f.userId)" (closed)="profileOf.set(null)"
+    (challenge)="fromProfile($event)" (inviteHome)="inviteHome($event, f.displayName)" (remove)="removeFriend(f)" />
 }
 @if (challengeOf(); as t) {
   <app-challenge-dialog [target]="t" (closed)="challengeOf.set(null)" />
