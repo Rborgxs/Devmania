@@ -105,7 +105,21 @@
 }
 
 .mundo__overlay--error {
+  align-content: center;
+  gap: 1rem;
   color: var(--color-danger);
+  text-align: center;
+  z-index: 5;
+}
+
+.mundo__error-text {
+  margin: 0;
+  max-width: 32rem;
+  padding: 0 1rem;
+}
+
+.mundo__retry {
+  justify-self: center;
 }
 
 .mundo__notice {

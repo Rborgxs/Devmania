@@ -3,7 +3,7 @@ import * as Phaser from 'phaser';
 import { AvatarAppearanceDto, ChatLine, TavernPlayerDto, WorldDirection } from '../../../../../core/api/world.models';
 import { WorldClient } from '../../../../../core/realtime/world-client';
 import { GameManifest, Sheet, animFrames, findSheet } from '../../../../../core/game/game-manifest';
-import { DOOR_REACH, cameraBounds, IDLE_PAUSE_MS, Rect, TILE, Vector, assetUrl, directionOf, doorLabel, nearest, nextWaypoint, props, routePoints, velocityOf } from './world-logic';
+import { DOOR_REACH, knownMap, cameraBounds, IDLE_PAUSE_MS, Rect, TILE, Vector, assetUrl, directionOf, doorLabel, nearest, nextWaypoint, props, routePoints, velocityOf } from './world-logic';
 
 export interface WorldBridge {
   me: { userId: string; displayName: string };
@@ -31,6 +31,12 @@ export interface WorldBridge {
   housePet?(map: string): { asset: string; sad: boolean } | null;
   // Uma tela do Angular cobre o jogo (prédio aberto pelo inbox): o jogador não anda nem interage.
   blocked?(): boolean;
+  // Falha que impede o mapa de montar (o .tmj não veio): o Angular mostra o erro com "Tentar de novo".
+  fatal?(message: string): void;
+  // Progresso real do loader (0 a 1): a tela de loading acompanha.
+  progress?(value: number): void;
+  // O mapa terminou de montar: a tela de loading sai.
+  ready?(): void;
 }
 
 export interface PresencePlayer {
@@ -145,7 +151,14 @@ class PreloadScene extends Phaser.Scene {
         if (!this.textures.exists(key)) this.load.spritesheet(key, anim.file, { frameWidth: sheet.frameWidth, frameHeight: sheet.frameHeight });
       }
     }
-    this.load.on(Phaser.Loader.Events.FILE_LOAD_ERROR, (file: Phaser.Loader.File) => this.bridge.onError(`Arte não encontrada: ${file.src}`));
+    this.load.on(Phaser.Loader.Events.PROGRESS, (value: number) => this.bridge.progress?.(value * 0.8));
+    // Uma arte que falhou não derruba o jogo: registra e avisa uma vez só.
+    let warned = false;
+    this.load.on(Phaser.Loader.Events.FILE_LOAD_ERROR, (file: Phaser.Loader.File) => {
+      console.error('[mundo] arte não carregou:', file.src);
+      if (!warned) this.bridge.onError('Algumas artes não carregaram. O mapa abre assim mesmo.');
+      warned = true;
+    });
   }
 
   create(): void {
@@ -227,7 +240,7 @@ class WorldScene extends Phaser.Scene {
   }
 
   init(data: { map?: string; spawn?: string | null }): void {
-    this.mapId = data.map ?? 'mundo';
+    this.mapId = knownMap(data.map) ? data.map! : 'mundo';
     this.spawnName = data.spawn ?? null;
     this.ready = false;
     this.leaving = false;
@@ -244,12 +257,14 @@ class WorldScene extends Phaser.Scene {
   preload(): void {
     const key = `map:${this.mapId}`;
     if (!this.cache.tilemap.exists(key)) this.load.tilemapTiledJSON(key, `/game/maps/${this.mapId}.tmj`);
+    this.load.on(Phaser.Loader.Events.FILE_LOAD_ERROR, (file: Phaser.Loader.File) => console.error('[mundo] arquivo não carregou:', file.src));
   }
 
   create(): void {
     this.raw = this.cache.tilemap.get(`map:${this.mapId}`)?.data as TiledMap;
     if (!this.raw) {
-      this.bridge.onError(`Mapa ${this.mapId} não encontrado.`);
+      console.error(`[mundo] mapa ${this.mapId} não carregou (/game/maps/${this.mapId}.tmj).`);
+      (this.bridge.fatal ?? this.bridge.onError)(`O mapa ${this.mapId} não carregou.`);
       return;
     }
     // Imagens dos tilesets e dos objetos soltos que ainda não foram carregadas.
@@ -265,7 +280,12 @@ class WorldScene extends Phaser.Scene {
       }
     }
     if (pending) {
-      this.load.once(Phaser.Loader.Events.COMPLETE, () => this.build());
+      const onProgress = (value: number) => this.bridge.progress?.(0.8 + value * 0.2);
+      this.load.on(Phaser.Loader.Events.PROGRESS, onProgress);
+      this.load.once(Phaser.Loader.Events.COMPLETE, () => {
+        this.load.off(Phaser.Loader.Events.PROGRESS, onProgress);
+        this.build();
+      });
       this.load.start();
     } else {
       this.build();
@@ -368,6 +388,8 @@ class WorldScene extends Phaser.Scene {
     this.ready = true;
     // Troca de mapa: a cena nova usa o tamanho atual do contêiner.
     this.fit(this.scale.width, this.scale.height);
+    this.bridge.progress?.(1);
+    this.bridge.ready?.();
   }
 
   private sheetOr(id: string | null | undefined, fallback: string, group: 'skins' | 'pets'): Sheet {
@@ -658,7 +680,9 @@ class WorldScene extends Phaser.Scene {
       present.forEach(player => this.addOther(player));
       this.bridge.presence?.({ kind: 'snapshot', players: present.filter(p => p.userId !== this.bridge.me.userId).map(presenceOf) });
       if (room.startsWith('casa:')) this.bridge.history?.(await world.roomChat());
-    } catch {
+    } catch (err) {
+      // O hub caiu: o jogador continua andando sozinho no mapa.
+      console.error('[mundo] não conectou à sala', room, err);
       this.bridge.onError('Não foi possível conectar à sala agora. Os outros jogadores não vão aparecer.');
     }
   }

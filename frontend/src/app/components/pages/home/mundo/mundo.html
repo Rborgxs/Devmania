@@ -30,14 +30,17 @@
     <p class="mundo__overlay" role="status">Abrindo o mapa…</p>
   }
   @if (error(); as message) {
-    <p class="mundo__overlay mundo__overlay--error" role="alert">{{ message }}</p>
+    <div class="mundo__overlay mundo__overlay--error" role="alert">
+      <p class="mundo__error-text">{{ message }}</p>
+      <button type="button" class="px-btn mundo__retry" (click)="retry()">Tentar de novo</button>
+    </div>
   }
   @if (notice(); as text) {
     <p class="mundo__notice" role="status">{{ text }}</p>
   }
   @if (prompt(); as text) {
     <p class="mundo__prompt" role="status"><kbd>E</kbd>{{ promptLabel(text) }}</p>
-  }
+  }
   </div>
 
   @if (tavernMode()) {

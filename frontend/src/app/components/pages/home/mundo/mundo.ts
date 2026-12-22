@@ -1,10 +1,11 @@
 import { Component, DestroyRef, ElementRef, InjectionToken, Injector, PLATFORM_ID, afterNextRender, computed, effect, inject, signal, untracked, viewChild } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
-import { forkJoin, firstValueFrom } from 'rxjs';
+import { firstValueFrom } from 'rxjs';
 import { ShopApi } from '../../../../core/api/shop-api';
 import { PetApi } from '../../../../core/api/pet-api';
-import { AvatarAppearanceDto } from '../../../../core/api/world.models';
+import { AvatarAppearanceDto, PetDto } from '../../../../core/api/world.models';
+import { InventoryDto } from '../../../../core/api/shop.models';
 import { WorldClient } from '../../../../core/realtime/world-client';
 import { HUBS, REALTIME_CHANNEL_FACTORY } from '../../../../core/realtime/realtime-channel';
 import { GameManifestService } from '../../../../core/game/game-manifest';
@@ -41,6 +42,19 @@ export const BUILDINGS: readonly WorldBuilding[] = ['biblioteca', 'academia', 'p
 // Canal Geral da Taberna: a sala "geral" do histórico e o canal das mensagens do hub.
 const GENERAL_THEME = 'geral';
 export const GENERAL_CHANNEL = `taberna:${GENERAL_THEME}`;
+
+// Perfil que não chega (API fora): erro com "Tentar de novo" em vez de "Abrindo o mapa…" para sempre.
+export const PLAYER_TIMEOUT_MS = 10_000;
+
+function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error('O perfil não chegou a tempo.')), ms);
+    promise.then(
+      value => { clearTimeout(timer); resolve(value); },
+      err => { clearTimeout(timer); reject(err); }
+    );
+  });
+}
 
 function hubMessage(err: unknown): string {
   return err instanceof Error && err.message ? err.message.replace(/^.*HubException: /, '') : 'Não deu para enviar agora.';
@@ -88,6 +102,8 @@ export class Mundo {
   private readonly host = viewChild.required<ElementRef<HTMLElement>>('game');
 
   readonly loading = signal(true);
+  // Progresso real do preload do Phaser (0 a 1); nulo enquanto busca perfil e manifest.
+  readonly progress = signal<number | null>(null);
   readonly error = signal<string | null>(null);
   readonly notice = signal<string | null>(null);
   readonly prompt = signal<string | null>(null);
@@ -411,10 +427,13 @@ export class Mundo {
     const run = ++this.startRun;
     const stale = () => this.destroyed || run !== this.startRun;
     this.loading.set(true);
+    this.progress.set(null);
     this.error.set(null);
+    // Só o fim do build() do mapa (bridge.ready) tira a tela de loading; um erro também.
+    let handedOver = false;
     try {
-      // Depois do F5 o perfil ainda está chegando: espera por ele em vez de dar erro.
-      const player = await this.auth.whenPlayer();
+      // Depois do F5 o perfil ainda está chegando: espera por ele (no máximo PLAYER_TIMEOUT_MS) em vez de dar erro.
+      const player = this.auth.player() ?? (await withTimeout(this.auth.whenPlayer(), PLAYER_TIMEOUT_MS));
       if (stale()) return;
       if (!player) {
         this.error.set('Entre na sua conta para abrir o mapa.');
@@ -423,9 +442,17 @@ export class Mundo {
       // Mapa e posição da última visita nesta aba (F5 dentro da Taberna ou da casa volta para lá).
       this.events.restore();
 
-      const [manifest, { inventory, pets }] = await Promise.all([
+      // Inventário e pets só enfeitam o mapa (pet ao lado): se a API falhar, o mapa abre sem eles.
+      const [manifest, inventory, pets] = await Promise.all([
         this.manifest.load(),
-        firstValueFrom(forkJoin({ inventory: this.shopApi.inventory(), pets: this.petApi.list() }))
+        firstValueFrom(this.shopApi.inventory()).catch((err: unknown) => {
+          console.error('[mundo] inventário não carregou', err);
+          return { items: [], equipped: [] } as unknown as InventoryDto;
+        }),
+        firstValueFrom(this.petApi.list()).catch((err: unknown) => {
+          console.error('[mundo] pets não carregaram', err);
+          return [] as PetDto[];
+        })
       ]);
       const petSlot = inventory.equipped.find(e => e.slot === 'Pet');
       const petItem = inventory.items.find(i => i.item.id === petSlot?.itemId)?.item;
@@ -475,7 +502,20 @@ export class Mundo {
           this.ensureHouseHost();
           return this.houseHost()?.pet ?? null;
         },
-        presence: event => this.onPresence(event)
+        presence: event => this.onPresence(event),
+        progress: value => {
+          if (!stale()) this.progress.set(Math.max(0, Math.min(1, value)));
+        },
+        ready: () => {
+          if (!stale()) this.loading.set(false);
+        },
+        fatal: message => {
+          if (stale()) return;
+          this.game?.destroy();
+          this.game = null;
+          this.loading.set(false);
+          this.error.set(`${message} Tente de novo.`);
+        }
       };
 
       if (stale()) return;
@@ -486,12 +526,19 @@ export class Mundo {
         return;
       }
       this.game = game;
+      handedOver = true;
       this.refit();
-    } catch {
-      if (!stale()) this.error.set('Não foi possível abrir o mapa agora. Tente de novo em instantes.');
+    } catch (err) {
+      console.error('[mundo] o mapa não abriu', err);
+      if (!stale()) this.error.set('Não foi possível abrir o mapa agora.');
     } finally {
-      if (run === this.startRun) this.loading.set(false);
+      if (run === this.startRun && !handedOver) this.loading.set(false);
     }
+  }
+
+  // "Tentar de novo" no erro: recria o jogo do zero (perfil, manifest e mapa).
+  retry(): void {
+    void this.start();
   }
 
   private showNotice(text: string): void {

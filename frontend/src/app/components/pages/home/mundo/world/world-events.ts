@@ -1,7 +1,7 @@
 import { Injectable, PLATFORM_ID, computed, effect, inject, signal } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { AuthService } from '../../../../../services/auth';
-import { Vector } from './world-logic';
+import { Vector, knownMap } from './world-logic';
 
 export const WORLD_SESSION_PREFIX = 'devmania:mundo:';
 
@@ -58,10 +58,11 @@ export class WorldEvents {
       const raw = sessionStorage.getItem(key);
       const saved = raw ? (JSON.parse(raw) as Partial<WorldSession>) : null;
       if (!saved || typeof saved.map !== 'string') return;
+      // Só mapas que ainda existem: um mapa removido (o Templo) faria o jogo abrir preto.
       this.positions = new Map(
-        Object.entries(saved.positions ?? {}).filter(([, v]) => v && Number.isFinite(v.x) && Number.isFinite(v.y))
+        Object.entries(saved.positions ?? {}).filter(([map, v]) => knownMap(map) && v && Number.isFinite(v.x) && Number.isFinite(v.y))
       );
-      this.map.set(saved.map);
+      this.map.set(knownMap(saved.map) ? saved.map : 'mundo');
     } catch {
       // Sessão corrompida: começa no mundo.
     }

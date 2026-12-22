@@ -93,6 +93,13 @@ export function assetUrl(relative: string): string {
   return `/game/${relative.replace(/^(\.\.\/)+/, '')}`;
 }
 
+// Mapas que existem em public/game/maps. Um mapa salvo que saiu do jogo (o Templo) volta para o mundo.
+export const MAPS = ['mundo', 'academia', 'biblioteca', 'casa', 'loja', 'taberna', 'veterinario'] as const;
+
+export function knownMap(map: string | null | undefined): boolean {
+  return !!map && (MAPS as readonly string[]).includes(map);
+}
+
 // Lugar com o artigo, para o aviso "E: entrar na Casa".
 export const PLACES: Record<string, string> = {
   casa: 'na Casa',

@@ -349,4 +349,103 @@ describe('Mundo', () => {
     expect(mundo.building()).toBeNull();
     expect(resumed).toBe(2);
   });
+  it('a saved map that left the game (the Temple) opens the world instead of a black screen', async () => {
+    sessionStorage.setItem(`${WORLD_SESSION_PREFIX}u1`, JSON.stringify({ map: 'templo', positions: { templo: { x: 1, y: 1 }, mundo: { x: 5, y: 6 } } }));
+    await open();
+    expect(bridge?.startMap).toBe('mundo');
+    expect(bridge?.lastPosition('templo')).toBeNull();
+    expect(bridge?.lastPosition('mundo')).toEqual({ x: 5, y: 6 });
+  });
+
+  it('opens the map even when the pets or the inventory fail (pet is only decoration)', async () => {
+    const errors = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    TestBed.inject(AuthService).player.set({ userId: 'u1', displayName: 'Arthur', skin: 'orc-2' } as never);
+    const fixture = TestBed.createComponent(Mundo);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const http = TestBed.inject(HttpTestingController);
+    http.expectOne('/game/manifest.json').flush(manifest);
+    http.expectOne(r => r.url.endsWith('/inventory')).flush({ items: [], equipped: [] });
+    http.expectOne(r => r.url.endsWith('/pets')).flush({ code: 'internal_error' }, { status: 500, statusText: 'Erro' });
+    await fixture.whenStable();
+    await new Promise(resolve => setTimeout(resolve));
+
+    expect(bridge).not.toBeNull();
+    expect(bridge?.appearance.pet).toBeNull();
+    expect(fixture.componentInstance.error()).toBeNull();
+    expect(errors).toHaveBeenCalled();
+    errors.mockRestore();
+  });
+
+  it('keeps the loading screen until the map is built, following the real progress', async () => {
+    const fixture = await open();
+    const mundo = fixture.componentInstance;
+    expect(mundo.loading()).toBe(true);
+    bridge?.progress?.(0.5);
+    expect(mundo.progress()).toBe(0.5);
+    bridge?.ready?.();
+    fixture.detectChanges();
+    expect(mundo.loading()).toBe(false);
+  });
+
+  it('a map that fails to load shows a friendly error, and "Tentar de novo" creates the game again', async () => {
+    const errors = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const fixture = await open();
+    const first = bridge;
+    first?.fatal?.('O mapa mundo não carregou.');
+    fixture.detectChanges();
+    expect(destroyed).toBe(true);
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('[role="alert"]')!.textContent).toContain('não carregou');
+
+    (el.querySelector('.mundo__retry') as HTMLButtonElement).click();
+    await fixture.whenStable();
+    const http = TestBed.inject(HttpTestingController);
+    http.expectOne(r => r.url.endsWith('/inventory')).flush({ items: [], equipped: [] });
+    http.expectOne(r => r.url.endsWith('/pets')).flush([]);
+    await fixture.whenStable();
+    await new Promise(resolve => setTimeout(resolve));
+    fixture.detectChanges();
+    expect(bridge).not.toBe(first);
+    expect(fixture.componentInstance.error()).toBeNull();
+    errors.mockRestore();
+  });
+
+  it('a game that fails to start logs the detail and offers "Tentar de novo"', async () => {
+    const errors = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    TestBed.overrideProvider(WORLD_GAME_FACTORY, { useValue: () => Promise.reject(new Error('WebGL off')) });
+    const fixture = await open();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.error()).toContain('Não foi possível abrir o mapa');
+    expect((fixture.nativeElement as HTMLElement).querySelector('.mundo__retry')).not.toBeNull();
+    expect(errors).toHaveBeenCalledWith('[mundo] o mapa não abriu', expect.any(Error));
+    errors.mockRestore();
+  });
+
+  it('creates the game only once, and leaving and coming back creates a fresh one', async () => {
+    let created = 0;
+    TestBed.overrideProvider(WORLD_GAME_FACTORY, {
+      useValue: async (_: HTMLElement, b: WorldBridge) => {
+        created++;
+        bridge = b;
+        return { destroy: () => (destroyed = true), resume: () => undefined, changeSkin: () => undefined, resize: () => undefined } as never;
+      }
+    });
+    const fixture = await open();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(created).toBe(1);
+    fixture.destroy();
+    expect(destroyed).toBe(true);
+
+    const again = TestBed.createComponent(Mundo);
+    again.detectChanges();
+    await again.whenStable();
+    const http = TestBed.inject(HttpTestingController);
+    http.expectOne(r => r.url.endsWith('/inventory')).flush({ items: [], equipped: [] });
+    http.expectOne(r => r.url.endsWith('/pets')).flush([]);
+    await again.whenStable();
+    await new Promise(resolve => setTimeout(resolve));
+    expect(created).toBe(2);
+  });
 });
