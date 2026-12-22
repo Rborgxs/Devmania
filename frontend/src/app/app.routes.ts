@@ -68,6 +68,7 @@ export const routes: Routes = [
       },
       {
         path: 'arena',
+        data: { backdrop: 'arena' },
         loadComponent: () =>
           import('./components/pages/home/arena/arena').then(m => m.Arena)
       },
@@ -91,6 +92,7 @@ export const routes: Routes = [
       },
       {
         path: 'guilda',
+        data: { backdrop: 'guilda' },
         loadComponent: () =>
           import('./components/pages/home/guilda/guilda').then(m => m.Guilda)
       },
@@ -108,6 +110,7 @@ export const routes: Routes = [
       },
       {
         path: 'configuracoes',
+        data: { backdrop: 'configuracoes' },
         loadComponent: () =>
           import('./components/pages/home/settings/settings').then(m => m.Settings)
       }

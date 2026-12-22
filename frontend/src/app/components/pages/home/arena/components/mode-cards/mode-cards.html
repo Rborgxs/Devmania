@@ -1,7 +1,7 @@
 <div class="strip">
   @for (c of cards(); track c.mode) {
-    <article class="card" [class.card--locked]="c.locked" [style.background-image]="c.background" [style.background-position]="c.focus" [style.--mode]="c.color"
-      [attr.aria-label]="c.title + (c.locked ? ', bloqueado' : '')">
+    <article class="card" [class.card--locked]="c.locked" [style.--mode]="c.color" [attr.aria-label]="c.title + (c.locked ? ', bloqueado' : '')">
+      <app-mode-banner class="card__art" [mode]="c.mode" />
       @if (c.locked) {
         <span class="card__lock"><app-px-icon name="lock" [size]="16" /> Desbloqueia na {{ unlockAt[c.mode] }}</span>
       } @else {
@@ -16,7 +16,8 @@
     </article>
   }
 
-  <article class="card card--event" [style.background-image]="tournamentImage" [style.background-position]="tournamentFocus" [attr.data-state]="store.state()" aria-label="Torneio">
+  <article class="card card--event" [style.--mode]="tournamentColor" [attr.data-state]="store.state()" aria-label="Torneio">
+    <app-mode-banner class="card__art" mode="Torneio" />
     <span class="card__tag">Evento</span>
     @if (store.state() !== 'none' && store.state() !== 'blocked') {
       <button type="button" class="card__play" [disabled]="store.busy() || (store.state() === 'ready' && store.iAmReady())"

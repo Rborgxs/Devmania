@@ -39,9 +39,9 @@
     linear-gradient(180deg, rgba(10, 7, 5, 0.55) 0%, transparent 18%, transparent 78%, rgba(10, 7, 5, 0.7) 100%);
 }
 
-/* Academia: sala de pedra. */
+/* Academia: piso e paredes de pedra (stone_bg); a Masmorra usa a parede de tijolos. */
 .building[data-scene='academia'] .building__backdrop {
-  background-image: url('/assets/backgrounds/stonewall_bg.jpeg');
+  background-image: url('/assets/backgrounds/stone_bg.jpeg');
   background-size: auto 40%;
 }
 

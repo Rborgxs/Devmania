@@ -13,15 +13,20 @@
   overflow: hidden;
   opacity: 0.85;
   background-color: var(--px-wood-dark);
-  background-size: cover;
-  background-repeat: no-repeat;
-  image-rendering: pixelated;
   border: 4px solid var(--px-wood-border);
   box-shadow: 0 6px 0 var(--px-shadow);
   transition: opacity 0.15s, transform 0.15s;
 }
 
 .card:hover, .card:focus-within { opacity: 1; }
+
+/* Arte do modo (SVG pixel-art) no fundo do card. */
+.card__art {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+}
 
 /* Fade escuro embaixo, onde ficam o nome e a descrição. */
 .card::before {
@@ -93,7 +98,7 @@
   border: 3px solid var(--px-wood-border);
 }
 
-.card--event .card__title { color: var(--px-gold-light); }
+.card--event .card__title { color: var(--mode, var(--px-gold-light)); }
 
 .card__tag {
   position: absolute;

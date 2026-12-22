@@ -1,5 +1,6 @@
 import { LeagueStandingDto, MyLeagueDto } from '../../../../core/api/league.models';
-import { MODE_CARDS, TOURNAMENT_IMAGE, rankingItems } from './arena.logic';
+import { MODE_CARDS, rankingItems } from './arena.logic';
+import { BANNER_SCENES } from './components/mode-banner/mode-banner.scenes';
 
 function group(size: number, me: number, promotion = 6, relegation = 5): MyLeagueDto {
   const standings: LeagueStandingDto[] = Array.from({ length: size }, (_, i) => ({
@@ -39,8 +40,9 @@ describe('rankingItems', () => {
     expect(zones[zones.length - 1]).toBe('relegation');
   });
 
-  it('each mode card and the tournament have their own banner', () => {
-    const images = [...MODE_CARDS.map(c => c.image), TOURNAMENT_IMAGE];
-    expect(new Set(images).size).toBe(4);
+  it('each mode card and the tournament have their own banner scene, with their own sky', () => {
+    const scenes = [...MODE_CARDS.map(c => BANNER_SCENES[c.mode]), BANNER_SCENES.Torneio];
+    expect(new Set(scenes).size).toBe(4);
+    expect(new Set(scenes.map(s => s.sky.join())).size).toBe(4);
   });
 });

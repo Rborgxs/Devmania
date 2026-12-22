@@ -12,20 +12,27 @@
   overflow: hidden;
 }
 
-/* Masmorra: parede de pedra escura com tijolos e o brilho de duas tochas. */
-.layout[data-backdrop='masmorra'] {
-  background-color: #1d1822;
+/* Fundos das telas principais: as texturas de src/app/assets/backgrounds, com um escurecido por cima
+   (mais forte nas bordas) para o conteúdo ficar legível. Cada tela usa um fundo diferente. */
+.layout[data-backdrop='masmorra'],
+.layout[data-backdrop='arena'],
+.layout[data-backdrop='guilda'],
+.layout[data-backdrop='configuracoes'] {
+  background-color: #17121a;
   background-image:
-    radial-gradient(ellipse 420px 300px at 6% 30%, rgba(255, 150, 60, 0.09), transparent 70%),
-    radial-gradient(ellipse 420px 300px at 96% 52%, rgba(255, 150, 60, 0.07), transparent 70%),
-    linear-gradient(rgba(0, 0, 0, 0.32) 4px, transparent 4px),
-    linear-gradient(90deg, rgba(0, 0, 0, 0.32) 4px, transparent 4px),
-    linear-gradient(90deg, rgba(0, 0, 0, 0.32) 4px, transparent 4px),
-    linear-gradient(180deg, #241d2a, #1a1520);
-  background-size: 100% 100%, 100% 100%, 96px 48px, 96px 96px, 96px 96px, 100% 100%;
-  background-position: 0 0, 0 0, 0 0, 0 0, 48px 48px, 0 0;
+    radial-gradient(ellipse at center, rgba(10, 6, 8, 0.45) 0%, rgba(10, 6, 8, 0.75) 70%, rgba(6, 3, 4, 0.92) 100%),
+    var(--backdrop-image);
+  background-size: 100% 100%, cover;
+  background-position: center, center;
+  image-rendering: pixelated;
 }
 
+.layout[data-backdrop='masmorra'] { --backdrop-image: url('/assets/backgrounds/stonewall_bg.jpeg'); }
+.layout[data-backdrop='arena'] { --backdrop-image: url('/assets/backgrounds/wall_bg.jpeg'); }
+.layout[data-backdrop='guilda'] { --backdrop-image: url('/assets/backgrounds/wood_bg.jpeg'); }
+.layout[data-backdrop='configuracoes'] { --backdrop-image: url('/assets/backgrounds/stone_bg.jpeg'); }
+
+/* Masmorra: o brilho de duas tochas por cima da parede. */
 .layout[data-backdrop='masmorra']::before {
   content: '';
   position: absolute;
