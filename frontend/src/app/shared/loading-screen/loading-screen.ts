@@ -1,8 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { randomTip } from './loading-tips';
 
-// Folha "walk" da skin inicial: 6 quadros de 64 px por linha; a 3ª linha anda para a direita.
-export const LOADING_SPRITE = '/game/characters/skins/cavaleiro-1/walk.png';
+// O galo (pet) andando para a direita: folha de 6×8 quadros de 32 px; o "walk" começa na linha 5 e
+// a direção "direita" é a 4ª, então a linha 8 (6 quadros desenhados).
+export const LOADING_SPRITE = '/game/pets/galo.png';
 
 // Tela de loading do jogo: personagem andando, barra de madeira com preenchimento dourado e uma dica.
 // Com `progress` nulo a barra fica indeterminada; com "Reduzir animações", tudo parado.

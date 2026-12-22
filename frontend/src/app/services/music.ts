@@ -4,7 +4,7 @@ import { NavigationEnd, Router } from '@angular/router';
 import { filter } from 'rxjs';
 import { AudioHub } from './audio-context';
 import { PreferencesService } from './preferences';
-import { TRACKS, Track, TrackName, midiToFrequency, trackForUrl } from './music.tracks';
+import { STEPS_PER_BAR, TRACKS, Track, TrackName, midiToFrequency, trackForUrl } from './music.tracks';
 
 // Volume máximo da música (o slider vai de 0 a 100): fica atrás dos efeitos.
 export const MUSIC_MAX_GAIN = 0.22;
@@ -142,10 +142,42 @@ export class MusicService {
     const melody = track.melody[step];
     const bass = track.bass[step];
     const drum = track.drums[step];
-    if (melody != null) this.tone('square', midiToFrequency(melody), at, length * 0.9, 0.18);
-    if (bass != null) this.tone('triangle', midiToFrequency(bass), at, length * 0.95, 0.45);
+    const chord = track.chords[Math.floor(step / STEPS_PER_BAR) % track.chords.length];
+    // Começo do compasso: o acorde sustentado (pad) que enche o fundo.
+    if (step % STEPS_PER_BAR === 0) this.pad(chord, at, length * STEPS_PER_BAR);
+    // Arpejo baixinho sobre o acorde, uma oitava acima.
+    const arpNote = chord[track.arp[step % track.arp.length] % chord.length];
+    this.tone('triangle', midiToFrequency(arpNote + 12), at, length * 0.8, 0.07);
+    if (melody != null) this.tone('square', midiToFrequency(melody), at, length * 0.9, 0.13);
+    if (bass != null) this.tone('triangle', midiToFrequency(bass), at, length * 0.95, 0.4);
     if (drum === 'k') this.kick(at);
     else if (drum === 'h') this.hat(at);
+  }
+
+  // Acorde longo: cada nota com duas ondas dente-de-serra levemente desafinadas, abafadas por um passa-baixa,
+  // entrando e saindo devagar (clima de suspense).
+  private pad(chord: readonly number[], at: number, length: number): void {
+    const ctx = this.ctx!, out = this.master!;
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(900, at);
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.0001, at);
+    gain.gain.linearRampToValueAtTime(0.05, at + Math.min(0.5, length / 3));
+    gain.gain.setValueAtTime(0.05, at + length * 0.75);
+    gain.gain.linearRampToValueAtTime(0.0001, at + length);
+    filter.connect(gain).connect(out);
+    for (const note of chord) {
+      for (const detune of [-7, 7]) {
+        const osc = ctx.createOscillator();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(midiToFrequency(note), at);
+        osc.detune?.setValueAtTime(detune, at);
+        osc.connect(filter);
+        osc.start(at);
+        osc.stop(at + length + 0.05);
+      }
+    }
   }
 
   private tone(type: OscillatorType, frequency: number, at: number, length: number, level: number): void {

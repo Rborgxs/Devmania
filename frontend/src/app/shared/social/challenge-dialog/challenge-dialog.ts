@@ -7,7 +7,7 @@ import { SocialRealtime } from '../../../services/social-realtime';
 import { PxDialog } from '../../px-dialog/px-dialog';
 import { PxIcon } from '../../px-icon/px-icon';
 import { SheetPreview } from '../../sheet-preview/sheet-preview';
-import { MODE_COLOR, MODE_UNLOCK } from '../social-format';
+import { MODE_COLOR, MODE_UNLOCK, modeLabel } from '../social-format';
 
 const LEAGUE_ORDER: League[] = ['Madeira', 'Pedra', 'Safira', 'Rubi', 'Ametista', 'Diamante', 'Cristal'];
 
@@ -39,6 +39,7 @@ export function modeUnlocked(league: League | null | undefined, mode: GameMode):
   styleUrl: './challenge-dialog.css'
 })
 export class ChallengeDialog {
+  readonly modeLabel = modeLabel;
   readonly target = input.required<ChallengeTarget>();
   readonly closed = output<void>();
 

@@ -1,5 +1,6 @@
-// Trilhas chiptune "medievais" tocadas por código (MusicService). Cada passo é uma colcheia; 32 passos = 4 compassos.
+// Trilhas chiptune "medievais" de suspense tocadas por código (MusicService). Cada passo é uma colcheia; 32 passos = 4 compassos.
 // Notas em MIDI (69 = Lá 440 Hz); null é pausa. Bateria: 'k' bumbo, 'h' chimbal.
+// Para a trilha ficar cheia: um acorde sustentado (pad) por compasso e um arpejo baixinho sobre ele.
 export type TrackName = 'vila' | 'masmorra' | 'duelo';
 export type Drum = 'k' | 'h' | null;
 
@@ -8,63 +9,75 @@ export interface Track {
   melody: readonly (number | null)[];
   bass: readonly (number | null)[];
   drums: readonly Drum[];
+  // Um acorde por compasso (8 passos), tocado como pad e base do arpejo.
+  chords: readonly (readonly number[])[];
+  // Desenho do arpejo: índices das notas do acorde, um por passo (oitava acima).
+  arp: readonly number[];
 }
 
-const _ = null;
-const bar = (pattern: Drum[]): Drum[] => [...pattern, ...pattern, ...pattern, ...pattern];
+export const STEPS_PER_BAR = 8;
 
-// Vila / mapa: Ré dórico, tranquilo.
+const _ = null;
+const bars = (pattern: Drum[]): Drum[] => [...pattern, ...pattern, ...pattern, ...pattern];
+
+// Vila / mapa: Ré menor misterioso (Dm, Si♭, Dó, Lá maior pedindo resolução).
 const VILA: Track = {
-  bpm: 104,
+  bpm: 96,
   melody: [
     74, _, 77, 79, 81, _, 79, 77,
-    76, _, 74, 76, 77, _, 72, _,
-    74, _, 77, 79, 81, _, 84, 83,
-    81, 79, 77, 76, 74, _, _, _
+    77, _, 74, _, 70, _, 74, _,
+    76, _, 79, 76, 72, _, 76, _,
+    73, _, 76, _, 81, _, 79, 76
   ],
   bass: [
-    50, _, 57, _, 50, _, 57, _,
-    48, _, 55, _, 48, _, 55, _,
-    46, _, 53, _, 46, _, 53, _,
-    45, _, 52, _, 45, _, 57, _
+    38, _, 50, _, 38, _, 45, _,
+    34, _, 46, _, 34, _, 41, _,
+    36, _, 48, _, 36, _, 43, _,
+    33, _, 45, _, 33, 37, 40, 45
   ],
-  drums: bar(['k', _, 'h', _, 'k', _, 'h', _])
+  drums: bars(['k', _, 'h', _, _, 'k', 'h', _]),
+  chords: [[50, 53, 57], [46, 50, 53], [48, 52, 55], [45, 49, 52]],
+  arp: [0, 1, 2, 1, 0, 2, 1, 2]
 };
 
-// Masmorra / Arena: Lá menor harmônico, mais lento e escuro.
+// Masmorra / Arena: Lá menor arrastado, com o Mi maior (dominante) e um bumbo de batimento cardíaco.
 const MASMORRA: Track = {
-  bpm: 88,
+  bpm: 78,
   melody: [
-    69, _, 72, _, 76, _, 74, 72,
-    71, _, 67, _, 69, _, _, _,
-    65, _, 69, _, 72, _, 71, 69,
-    68, _, 71, _, 69, _, _, _
+    69, _, _, 72, 71, _, 69, _,
+    _, _, 65, _, 64, _, _, _,
+    62, _, 65, _, 69, _, 68, _,
+    _, _, 71, _, 68, _, 64, _
   ],
   bass: [
-    45, _, _, _, 52, _, _, _,
-    43, _, _, _, 50, _, _, _,
-    41, _, _, _, 48, _, _, _,
-    40, _, _, _, 47, _, _, _
+    33, _, _, _, 33, _, 40, _,
+    29, _, _, _, 29, _, 36, _,
+    26, _, _, _, 26, _, 33, _,
+    28, _, _, _, 28, _, 32, 35
   ],
-  drums: bar(['k', _, _, _, 'h', _, _, _])
+  drums: bars(['k', 'k', _, _, _, _, 'h', _]),
+  chords: [[45, 48, 52], [41, 45, 48], [50, 53, 57], [52, 56, 59]],
+  arp: [0, 2, 1, 2, 0, 2, 1, 2]
 };
 
-// Duelo: Mi frígio, rápido e tenso, baixo em colcheias.
+// Duelo: Mi frígio rápido e tenso, baixo em colcheias e acordes subindo meio tom (Mi m → Fá).
 const DUELO: Track = {
-  bpm: 144,
+  bpm: 140,
   melody: [
     76, _, 77, 76, _, 79, _, 77,
-    76, _, 74, _, 76, _, _, _,
-    76, _, 77, 79, _, 81, _, 83,
+    76, _, 74, _, 76, _, 77, _,
+    79, _, 77, 79, _, 81, _, 83,
     84, 83, 81, 79, 77, _, 76, _
   ],
   bass: [
     40, 40, 52, 40, 40, 52, 40, 52,
     41, 41, 53, 41, 41, 53, 41, 53,
-    38, 38, 50, 38, 38, 50, 38, 50,
-    40, 40, 52, 40, 41, 41, 53, 41
+    43, 43, 55, 43, 43, 55, 43, 55,
+    41, 41, 53, 41, 40, 40, 52, 40
   ],
-  drums: bar(['k', 'h', 'h', 'h', 'k', 'h', 'k', 'h'])
+  drums: bars(['k', 'h', 'h', 'h', 'k', 'h', 'k', 'h']),
+  chords: [[52, 55, 59], [53, 57, 60], [55, 59, 62], [53, 57, 60]],
+  arp: [0, 1, 2, 1, 2, 1, 0, 1]
 };
 
 export const TRACKS: Record<TrackName, Track> = { vila: VILA, masmorra: MASMORRA, duelo: DUELO };

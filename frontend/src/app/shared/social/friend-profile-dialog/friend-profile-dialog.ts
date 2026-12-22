@@ -55,7 +55,7 @@ export class FriendProfileDialog implements OnInit {
     const unlocked = p.league.unlockedModes;
     return [
       { key: 'Overall', label: 'Geral', value: p.ratings.overall === null ? null : Math.round(p.ratings.overall), locked: false },
-      { key: 'Fit', label: 'Fit', value: p.ratings.fit, locked: !unlocked.includes('Fit') },
+      { key: 'Fit', label: 'Feat', value: p.ratings.fit, locked: !unlocked.includes('Fit') },
       { key: 'Fix', label: 'Fix', value: p.ratings.fix, locked: !unlocked.includes('Fix') },
       { key: 'Style', label: 'Style', value: p.ratings.style, locked: !unlocked.includes('Style') }
     ];

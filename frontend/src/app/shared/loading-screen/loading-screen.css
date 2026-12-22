@@ -18,19 +18,19 @@
   width: min(440px, 86vw);
 }
 
-/* Personagem andando: a folha walk em degraus, ampliada 2× sem borrar. */
+/* O galo andando: a linha 8 da folha (6 quadros), ampliada 4× (32 → 128 px) sem borrar. */
 .loading__hero {
   width: 128px;
   height: 128px;
   background-repeat: no-repeat;
-  background-size: 768px 512px;
-  background-position: 0 -256px;
+  background-size: 768px 1024px;
+  background-position: 0 -896px;
   image-rendering: pixelated;
   animation: loading-walk 0.6s steps(6) infinite;
 }
 
 @keyframes loading-walk {
-  to { background-position: -768px -256px; }
+  to { background-position: -768px -896px; }
 }
 
 .loading__label {

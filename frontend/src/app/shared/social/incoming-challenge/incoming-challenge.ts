@@ -2,6 +2,7 @@ import { Component, DestroyRef, PLATFORM_ID, inject, signal } from '@angular/cor
 import { isPlatformBrowser } from '@angular/common';
 import { SocialRealtime } from '../../../services/social-realtime';
 import { PxIcon } from '../../px-icon/px-icon';
+import { modeLabel } from '../social-format';
 
 // Aviso no canto quando um amigo ou membro da guilda te desafia: contagem até expirar, Aceitar e Recusar. Vale em qualquer tela.
 @Component({
@@ -14,7 +15,7 @@ import { PxIcon } from '../../px-icon/px-icon';
         <section class="toast px-wood" role="alertdialog" [attr.aria-labelledby]="'ch-' + c.id">
           <app-px-icon class="toast__icon" name="swords" [size]="28" />
           <div class="toast__body">
-            <p class="toast__title" [id]="'ch-' + c.id"><strong>{{ c.fromName }}</strong> te desafiou no {{ c.mode }}</p>
+            <p class="toast__title" [id]="'ch-' + c.id"><strong>{{ c.fromName }}</strong> te desafiou no {{ modeLabel(c.mode) }}</p>
             <p class="toast__meta">Melhor de 3 · amistoso · expira em <span class="toast__time">{{ clock(c.expiresAt) }}</span></p>
           </div>
           <div class="toast__actions">
@@ -41,6 +42,7 @@ import { PxIcon } from '../../px-icon/px-icon';
   `
 })
 export class IncomingChallenge {
+  readonly modeLabel = modeLabel;
   readonly social = inject(SocialRealtime);
   private readonly now = signal(Date.now());
 

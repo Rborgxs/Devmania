@@ -8,10 +8,12 @@ import { IncomingChallenge } from './shared/social/incoming-challenge/incoming-c
 import { SoundService } from './services/sfx';
 import { MusicService } from './services/music';
 
-// Clique em botão (ou link com cara de botão) toca o "click"; quem já tem appSfx toca o próprio som.
+// Troca de rota que passa disso mostra a tela de loading.
 export const ROUTE_LOADING_DELAY_MS = 250;
 
-export const CLICKABLE = 'button, a.px-btn, [role="tab"], [role="menuitem"]';
+// Todo clique em algo clicável toca o "click" (botões, links, itens da HUD, abas, chaves, cards);
+// quem já tem appSfx toca o próprio som.
+export const CLICKABLE = 'button, a[href], [role="button"], [role="tab"], [role="menuitem"], [role="radio"], [role="switch"], [role="option"], summary, select, input[type="checkbox"], input[type="radio"], label[for]';
 
 @Component({
   selector: 'app-root',

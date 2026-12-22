@@ -45,7 +45,7 @@ export class ProfileDialog implements OnInit {
     const unlocked = (mode: GameModeName) => p.league.unlockedModes.includes(mode);
     return [
       { key: 'overall', label: 'Geral', value: p.ratings.overall === null ? null : Math.round(p.ratings.overall), locked: false },
-      { key: 'fit', label: 'Fit', value: p.ratings.fit, locked: !unlocked('Fit') },
+      { key: 'fit', label: 'Feat', value: p.ratings.fit, locked: !unlocked('Fit') },
       { key: 'fix', label: 'Fix', value: p.ratings.fix, locked: !unlocked('Fix') },
       { key: 'style', label: 'Style', value: p.ratings.style, locked: !unlocked('Style') }
     ];

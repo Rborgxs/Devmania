@@ -20,7 +20,7 @@ describe('ChallengeDialog', () => {
     const el = fixture.nativeElement as HTMLElement;
 
     const modes = Array.from(el.querySelectorAll<HTMLButtonElement>('.mode'));
-    expect(modes.map(m => [m.textContent!.trim(), m.disabled])).toEqual([['Fit', false], ['Fix', false], ['Style', true]]);
+    expect(modes.map(m => [m.textContent!.trim(), m.disabled])).toEqual([['Feat', false], ['Fix', false], ['Style', true]]);
     expect(modes[0].getAttribute('aria-checked')).toBe('true');
     expect(el.querySelector('.chips')!.textContent).toContain('O convite vale 2 minutos');
 

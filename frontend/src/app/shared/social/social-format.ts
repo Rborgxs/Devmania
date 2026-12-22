@@ -10,6 +10,13 @@ export const MODE_COLOR: Record<GameMode | 'Overall', string> = {
   Style: '#a77ef0'
 };
 
+// Nome do modo na tela: o modo "Fit" do backend aparece como "Feat" para o jogador.
+export const MODE_LABEL: Record<GameMode, string> = { Fit: 'Feat', Fix: 'Fix', Style: 'Style' };
+
+export function modeLabel(mode: GameMode | string | null | undefined): string {
+  return mode ? (MODE_LABEL as Record<string, string>)[mode] ?? mode : '';
+}
+
 // Liga em que cada modo libera (regra do backend: Fit desde Madeira, Fix desde Safira, Style desde Rubi).
 export const MODE_UNLOCK: Record<GameMode, League> = { Fit: 'Madeira', Fix: 'Safira', Style: 'Rubi' };
 

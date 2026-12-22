@@ -47,7 +47,7 @@ export function rankingItems(league: MyLeagueDto, maxTop = 6, maxBottom = 3): Ra
 
 // Os três modos da faixa de baixo. A arte de cada card é gerada por código (app-mode-banner), uma cena por modo.
 export const MODE_CARDS = [
-  { mode: 'Fit' as const, title: 'Fit', text: 'Escreva a solução do zero.', bits: '×1.0', color: '#6fd46f' },
+  { mode: 'Fit' as const, title: 'Feat', text: 'Escreva a solução do zero.', bits: '×1.0', color: '#6fd46f' },
   { mode: 'Fix' as const, title: 'Fix', text: 'Ache e conserte o bug.', bits: '×1.2', color: '#5b8fe0' },
   { mode: 'Style' as const, title: 'Style', text: 'Recrie o layout pedido.', bits: '×1.1', color: '#a77ef0' }
 ];

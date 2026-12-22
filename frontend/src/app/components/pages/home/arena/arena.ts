@@ -1,6 +1,5 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { DuelModeModal, DuelQueueType } from './components/duel-mode-modal/duel-mode-modal';
 import { DuelSearchModal } from './components/duel-search-modal/duel-search-modal';
 import { ArenaRanking } from './components/arena-ranking/arena-ranking';
 import { ModeCards } from './components/mode-cards/mode-cards';
@@ -11,7 +10,8 @@ import { TournamentStore } from '../../../../services/tournament-store';
 import { GameMode } from '../../../../core/api/duel.models';
 import { GameModeName, League } from '../../../../core/api/api.models';
 import { leagueLabel } from '../../../../shared/league-label';
-import { MODE_COLOR, MODE_UNLOCK } from '../../../../shared/social/social-format';
+import { MODE_COLOR, MODE_UNLOCK, modeLabel } from '../../../../shared/social/social-format';
+import { SheetPreview } from '../../../../shared/sheet-preview/sheet-preview';
 
 export type ArenaTab = 'ranking' | 'friends';
 
@@ -32,7 +32,7 @@ export const LEAGUE_COLOR: Record<League, string> = {
 @Component({
   selector: 'app-arena',
   standalone: true,
-  imports: [DuelModeModal, DuelSearchModal, ArenaRanking, ModeCards, TournamentDialog, FriendsPanel],
+  imports: [DuelSearchModal, ArenaRanking, ModeCards, TournamentDialog, FriendsPanel, SheetPreview],
   providers: [TournamentStore],
   host: { id: 'arena' },
   templateUrl: './arena.html',
@@ -44,12 +44,13 @@ export class Arena implements OnInit {
   readonly tournament = inject(TournamentStore);
 
   readonly tab = signal<ArenaTab>('ranking');
-  readonly isModeModalOpen = signal(false);
   readonly isSearching = signal(false);
   readonly tournamentOpen = signal(false);
   readonly apiMode = signal<GameMode>('Fit');
 
   readonly player = this.auth.player;
+  readonly skin = computed(() => this.player()?.skin ?? null);
+  readonly heroHeight = 180;
   readonly placementDone = computed(() => this.player()?.league.placementDone ?? true);
   readonly unlocked = computed<GameModeName[]>(() => this.player()?.league.unlockedModes ?? ['Fit']);
   readonly league = computed(() => this.player()?.league.league ?? null);
@@ -68,6 +69,7 @@ export class Arena implements OnInit {
     const r = this.player()?.ratings;
     return (['Fit', 'Fix', 'Style'] as GameMode[]).map(mode => ({
       mode,
+      label: modeLabel(mode),
       value: r ? (mode === 'Fit' ? r.fit : mode === 'Fix' ? r.fix : r.style) : null,
       locked: !this.unlocked().includes(mode),
       color: MODE_COLOR[mode],
@@ -102,12 +104,8 @@ export class Arena implements OnInit {
       void this.router.navigateByUrl('/colocacao');
       return;
     }
+    // Só existe a fila ranqueada: Jogar vai direto para a busca de adversário.
     this.apiMode.set(mode);
-    this.isModeModalOpen.set(true);
-  }
-
-  onQueueTypeSelected(queueType: DuelQueueType): void {
-    this.isModeModalOpen.set(false);
-    if (queueType === 'ranqueado') this.isSearching.set(true);
+    this.isSearching.set(true);
   }
 }

@@ -42,7 +42,7 @@
             [attr.aria-checked]="choice() === o.mode" [disabled]="o.locked" (click)="choice.set(o.mode)"
             [attr.title]="o.locked ? 'Ainda não liberado para os dois' : null">
             @if (o.locked) { <app-px-icon name="lock" [size]="16" /> }
-            {{ o.mode }}
+            {{ modeLabel(o.mode) }}
           </button>
         }
       </div>

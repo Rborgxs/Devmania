@@ -4,6 +4,7 @@ import { TournamentStore } from '../../../../../../services/tournament-store';
 import { TournamentMatch, TournamentPlayer } from '../../../../../../core/api/tournament.models';
 import { PxDialog } from '../../../../../../shared/px-dialog/px-dialog';
 import { PxIcon } from '../../../../../../shared/px-icon/px-icon';
+import { modeLabel } from '../../../../../../shared/social/social-format';
 
 // Pop-up do torneio da semana: regras, prêmios, contagem, inscritos, inscrição e a chave (quartas → semi → final).
 @Component({
@@ -14,6 +15,7 @@ import { PxIcon } from '../../../../../../shared/px-icon/px-icon';
   styleUrl: './tournament-dialog.css'
 })
 export class TournamentDialog {
+  readonly modeLabel = modeLabel;
   readonly closed = output<void>();
   readonly store = inject(TournamentStore);
   private readonly now = signal(Date.now());

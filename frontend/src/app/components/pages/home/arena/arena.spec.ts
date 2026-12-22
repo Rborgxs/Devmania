@@ -86,13 +86,30 @@ describe('Arena', () => {
     const play = cards[0].querySelector('.card__play') as HTMLButtonElement;
     play.focus();
     expect(document.activeElement).toBe(play);
-    expect(play.getAttribute('aria-label')).toBe('Jogar Fit');
+    expect(play.getAttribute('aria-label')).toBe('Jogar Feat');
   });
 
-  it('Jogar without placement goes to /colocacao; with placement opens the queue modal', () => {
+  it('Jogar without placement goes to /colocacao', () => {
     const { el } = open(me('Pedra', false));
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
     (el.querySelector('.card__play') as HTMLButtonElement).click();
     expect(navigate).toHaveBeenCalledWith('/colocacao');
+  });
+
+  it('with placement, Jogar goes straight to the ranked search (no casual mode)', () => {
+    const { fixture, el } = open(me('Safira'));
+    (el.querySelector('.card__play') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(el.querySelector('app-duel-search-modal')).not.toBeNull();
+    expect(el.textContent).not.toContain('Casual');
+  });
+
+  it('shows the player character to the left of the rating levels, and Fit as "Feat"', () => {
+    const { el } = open(me('Safira'));
+    const body = el.querySelector('.rating__body')!;
+    expect(body.firstElementChild!.classList).toContain('rating__hero');
+    expect(body.querySelector('.rating__hero app-sheet-preview')).not.toBeNull();
+    const labels = Array.from(el.querySelectorAll('.mode__label')).map(l => l.textContent!.trim());
+    expect(labels).toEqual(['Feat', 'Fix', 'Style']);
   });
 });

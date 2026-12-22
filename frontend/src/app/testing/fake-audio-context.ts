@@ -16,6 +16,7 @@ class FakeNode {
 export class FakeOscillator extends FakeNode {
   type = 'sine';
   readonly frequency = new FakeParam();
+  readonly detune = new FakeParam();
   started: number | null = null;
   start(at: number) { this.started = at; }
   stop(_at: number) { /* nada */ }

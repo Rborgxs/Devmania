@@ -63,6 +63,23 @@ describe('MusicService', () => {
     expect(ctx.oscillators.length).toBeGreaterThan(0);
   });
 
+  it('fills the background: every track has a chord per bar, played as a sustained pad with an arpeggio', () => {
+    for (const track of Object.values(TRACKS)) {
+      expect(track.chords).toHaveLength(track.melody.length / 8);
+      expect(track.bass).toHaveLength(track.melody.length);
+    }
+    vi.useFakeTimers();
+    setup();
+    document.dispatchEvent(new Event('pointerdown'));
+    vi.advanceTimersByTime(100);
+    const types = ctx.oscillators.map(o => o.type);
+    // Pad (dente-de-serra desafinado), arpejo e baixo (triângulo).
+    expect(types).toContain('sawtooth');
+    expect(types).toContain('triangle');
+    const pad = ctx.oscillators.filter(o => o.type === 'sawtooth');
+    expect(new Set(pad.map(o => o.detune.value)).size).toBe(2);
+  });
+
   it('follows mute and the slider', () => {
     vi.useFakeTimers();
     const { prefs, master } = setup();

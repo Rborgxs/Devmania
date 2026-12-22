@@ -1,6 +1,12 @@
 <div class="arena">
   <section class="rating" aria-labelledby="rating-title">
     <h2 id="rating-title" class="rating__title">Rating</h2>
+    <div class="rating__body">
+    <!-- O personagem do jogador à esquerda dos níveis de rating. -->
+    <div class="rating__hero">
+      <app-sheet-preview [sheetId]="skin()" anim="idle" direction="direita" [height]="heroHeight" [label]="player()?.displayName ?? ''" />
+    </div>
+    <div class="rating__bars">
     <div class="overall">
       <div class="overall__head">
         <span class="overall__label">Geral</span>
@@ -11,7 +17,7 @@
     @for (m of modes(); track m.mode) {
       <div class="mode" [class.mode--locked]="m.locked">
         <div class="mode__head">
-          <span class="mode__label">{{ m.mode }}</span>
+          <span class="mode__label">{{ m.label }}</span>
           @if (m.locked) {
             <span class="mode__lock">Libera na {{ m.unlockAt }}</span>
           } @else {
@@ -24,6 +30,8 @@
     @if (player()?.league?.ratingVisible === false) {
       <p class="rating__hint">O rating aparece a partir de Safira.</p>
     }
+    </div>
+    </div>
   </section>
 
   <section class="crest" aria-label="Liga atual">
@@ -53,9 +61,6 @@
   <app-mode-cards class="arena__cards" [unlocked]="unlocked()" (play)="play($event)" (openTournament)="tournamentOpen.set(true)" />
 </div>
 
-@if (isModeModalOpen()) {
-  <app-duel-mode-modal (close)="isModeModalOpen.set(false)" (select)="onQueueTypeSelected($event)" />
-}
 @if (isSearching()) {
   <app-duel-search-modal [mode]="apiMode()" (cancel)="isSearching.set(false)" />
 }

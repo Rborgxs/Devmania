@@ -18,7 +18,7 @@ describe('IncomingChallenge', () => {
     const fixture = TestBed.createComponent(IncomingChallenge);
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
-    expect(el.querySelector('.toast__title')!.textContent).toContain('NoiteDev te desafiou no Fit');
+    expect(el.querySelector('.toast__title')!.textContent).toContain('NoiteDev te desafiou no Feat');
     expect(el.querySelector('.toast__time')!.textContent).toMatch(/^1:(2|3)\d$/);
 
     (el.querySelector('.px-btn--green') as HTMLButtonElement).click();

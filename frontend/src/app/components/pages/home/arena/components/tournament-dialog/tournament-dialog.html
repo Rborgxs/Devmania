@@ -14,7 +14,7 @@
       <p class="info__kicker">Evento · Torneio</p>
       <h2 id="tournament-title" class="info__title">{{ season()?.theme ?? 'Torneio da semana' }}</h2>
       <p class="info__rules">
-        Chave de 8 duelistas, cada confronto é melhor de 3 no modo <strong>{{ t()?.mode ?? season()?.mode }}</strong>.
+        Chave de 8 duelistas, cada confronto é melhor de 3 no modo <strong>{{ modeLabel(t()?.mode ?? season()?.mode) }}</strong>.
         Quartas na sexta, semifinal no sábado e final no domingo, das 20h às 23h. Duelos do torneio não alteram rating, bits nem ouro.
       </p>
       <p class="info__min">• Liga mínima: <strong>Safira</strong></p>
