@@ -15,6 +15,20 @@ public sealed class PlayerStreakConfiguration : IEntityTypeConfiguration<PlayerS
     }
 }
 
+public sealed class PlayerSettingsConfiguration : IEntityTypeConfiguration<PlayerSettings>
+{
+    public void Configure(EntityTypeBuilder<PlayerSettings> builder)
+    {
+        builder.ToTable("PlayerSettings");
+        builder.HasKey(s => s.UserId);
+        builder.Property(s => s.MentorTips).HasDefaultValue(true);
+        builder.Property(s => s.Invites).HasDefaultValue(true);
+        builder.Property(s => s.Events).HasDefaultValue(true);
+        builder.Property(s => s.PetCare).HasDefaultValue(true);
+        builder.HasOne<ApplicationUser>().WithOne().HasForeignKey<PlayerSettings>(s => s.UserId).OnDelete(DeleteBehavior.Cascade);
+    }
+}
+
 public sealed class InboxMessageConfiguration : IEntityTypeConfiguration<InboxMessage>
 {
     public void Configure(EntityTypeBuilder<InboxMessage> builder)

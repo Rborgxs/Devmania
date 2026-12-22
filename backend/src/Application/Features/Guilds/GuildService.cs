@@ -7,6 +7,8 @@ using DevMania.Domain.Enums;
 using DevMania.Domain.Guilds;
 using DevMania.Domain.Rules;
 
+using DevMania.Application.Features.Social;
+
 namespace DevMania.Application.Features.Guilds;
 
 // Guildas: criação, convites, cargos, desafio do clã, chefe da semana e duelos entre membros (sem rating).
@@ -96,8 +98,8 @@ public sealed class GuildService(
         var invite = new GuildInvite(guild.Id, target.Id, userId, now);
         var sender = await NameOfAsync(userId, cancellationToken);
         guilds.Add(invite);
-        social.Add(InboxMessage.Create(target.Id, InboxKind.GuildInvite, $"Convite para a guilda [{guild.Tag}] {guild.Name}",
-            $"{sender} chamou você para a guilda {guild.Name}.", now, invite.Id));
+        await social.AddNoticeAsync(InboxMessage.Create(target.Id, InboxKind.GuildInvite, $"Convite para a guilda [{guild.Tag}] {guild.Name}",
+            $"{sender} chamou você para a guilda {guild.Name}.", now, invite.Id), cancellationToken);
         await unitOfWork.SaveChangesAsync(cancellationToken);
     }
 

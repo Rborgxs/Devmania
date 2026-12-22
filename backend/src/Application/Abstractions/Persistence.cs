@@ -170,6 +170,9 @@ public interface ISocialRepository
 
     Task<Friendship?> GetFriendshipAsync(Guid id, CancellationToken cancellationToken);
     Task<Friendship?> FindFriendshipAsync(Guid a, Guid b, CancellationToken cancellationToken);
+
+    Task<PlayerSettings?> GetSettingsAsync(Guid userId, CancellationToken cancellationToken);
+    void Add(PlayerSettings settings);
     Task<IReadOnlyList<Friendship>> GetFriendshipsAsync(Guid userId, CancellationToken cancellationToken);
     void Add(Friendship friendship);
     void Remove(Friendship friendship);

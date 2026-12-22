@@ -108,3 +108,21 @@ public sealed record PlayerProfileDto(
     DateTime MasterSince,
     ProfilePetDto? Pet,
     DateTime CreatedAt);
+
+// ---------- Configurações ----------
+
+public sealed record PlayerSettingsDto(bool MentorTips, bool Invites, bool Events, bool PetCare);
+
+public sealed record UpdatePlayerSettingsRequest
+{
+    public bool? MentorTips { get; init; }
+    public bool? Invites { get; init; }
+    public bool? Events { get; init; }
+    public bool? PetCare { get; init; }
+}
+
+public sealed record DeleteAccountRequest
+{
+    [Required(ErrorMessage = "Digite o seu nome de usuário para confirmar.")]
+    public string UserName { get; init; } = string.Empty;
+}

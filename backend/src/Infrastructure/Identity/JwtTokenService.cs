@@ -33,6 +33,8 @@ public sealed class JwtOptions
 
 public sealed class JwtTokenService(IOptions<JwtOptions> options, TimeProvider timeProvider) : IJwtTokenService
 {
+    public const string StampClaim = "sst";
+
     public AccessToken Create(UserAccount user)
     {
         var settings = options.Value;
@@ -52,7 +54,8 @@ public sealed class JwtTokenService(IOptions<JwtOptions> options, TimeProvider t
                 new Claim(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
                 new Claim(JwtRegisteredClaimNames.UniqueName, user.UserName),
                 new Claim(JwtRegisteredClaimNames.Email, user.Email),
-                new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
+                new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
+                new Claim(JwtTokenService.StampClaim, user.SecurityStamp ?? string.Empty)
             ])
         };
 

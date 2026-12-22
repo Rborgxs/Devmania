@@ -139,7 +139,9 @@ public sealed partial class AuthService(
         }, cancellationToken);
 
         logger.LogInformation("Conta criada para o usuário {UserId}", userId);
-        return await IssueTokenAsync(new UserAccount(userId, userName, email), cancellationToken);
+        // Relê a conta: o token leva o SecurityStamp que o cadastro acabou de gerar.
+        var account = await identity.FindByIdAsync(userId, cancellationToken) ?? new UserAccount(userId, userName, email);
+        return await IssueTokenAsync(account, cancellationToken);
     }
 
     public async Task<AuthResponse> LoginAsync(LoginRequest request, CancellationToken cancellationToken)
@@ -203,6 +205,32 @@ public sealed partial class AuthService(
             : "Código incorreto. As tentativas acabaram: peça um novo código.";
         throw AppException.Validation("wrong_code", message);
     }
+
+    // Troca a senha e devolve um token novo: a sessão atual continua e as outras caem.
+    public async Task<AuthResponse> ChangePasswordAsync(Guid userId, ChangePasswordRequest request, CancellationToken cancellationToken)
+    {
+        if (string.Equals(request.CurrentPassword, request.NewPassword, StringComparison.Ordinal))
+        {
+            throw AppException.Validation("same_password", "A nova senha precisa ser diferente da atual.");
+        }
+
+        var result = await identity.ChangePasswordAsync(userId, request.CurrentPassword, request.NewPassword, cancellationToken);
+        switch (result.Status)
+        {
+            case PasswordChangeStatus.WrongPassword:
+                throw AppException.Validation("wrong_password", "A senha atual não confere.");
+            case PasswordChangeStatus.Invalid:
+                throw AppException.Validation("invalid_password", "A nova senha não segue as regras.", result.Errors);
+        }
+
+        var account = await identity.FindByIdAsync(userId, cancellationToken)
+            ?? throw AppException.NotFound("player_not_found", "Jogador não encontrado.");
+        return await IssueTokenAsync(account, cancellationToken);
+    }
+
+    // Sair de todos os dispositivos: o SecurityStamp muda e nenhum token emitido antes vale mais (inclusive este).
+    public Task LogoutAllAsync(Guid userId, CancellationToken cancellationToken) =>
+        identity.RevokeSessionsAsync(userId, cancellationToken);
 
     private async Task<AuthResponse> IssueTokenAsync(UserAccount user, CancellationToken cancellationToken)
     {

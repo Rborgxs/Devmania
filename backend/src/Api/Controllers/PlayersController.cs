@@ -11,8 +11,33 @@ namespace DevMania.Api.Controllers;
 [Authorize]
 [Route("api/v1/players")]
 [Produces("application/json")]
-public sealed class PlayersController(PlayerService players, PlayerOverviewService overview) : ControllerBase
+public sealed class PlayersController(PlayerService players, PlayerOverviewService overview, AccountService account) : ControllerBase
 {
+    [HttpGet("me/settings")]
+    [EndpointSummary("Preferências de aviso no inbox (conselhos, convites, eventos, pet).")]
+    [ProducesResponseType<PlayerSettingsDto>(StatusCodes.Status200OK)]
+    public Task<PlayerSettingsDto> GetSettings(CancellationToken cancellationToken) =>
+        account.GetSettingsAsync(User.GetUserId(), cancellationToken);
+
+    [HttpPut("me/settings")]
+    [EndpointSummary("Liga ou desliga os avisos do inbox; os campos omitidos ficam como estão.")]
+    [ProducesResponseType<PlayerSettingsDto>(StatusCodes.Status200OK)]
+    public Task<PlayerSettingsDto> UpdateSettings(UpdatePlayerSettingsRequest request, CancellationToken cancellationToken) =>
+        account.UpdateSettingsAsync(User.GetUserId(), request, cancellationToken);
+
+    [HttpDelete("me")]
+    [EndpointSummary("Exclui a conta (confirmação pelo nome de usuário): anonimiza os dados e encerra as sessões.")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> DeleteMe([FromBody] DeleteAccountRequest request, CancellationToken cancellationToken)
+    {
+        var userId = User.GetUserId();
+        await account.DeleteAsync(userId, request, cancellationToken);
+        SessionStamp.Forget(HttpContext.RequestServices, userId);
+        return NoContent();
+    }
+
     [HttpGet("me/profile")]
     [EndpointSummary("Pop-up do perfil: ratings, vitórias e derrotas, quests resolvidas, ofensiva, mestre, pet e guilda.")]
     [ProducesResponseType<PlayerProfileDto>(StatusCodes.Status200OK)]

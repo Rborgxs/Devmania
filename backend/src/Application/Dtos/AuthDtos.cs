@@ -60,3 +60,12 @@ public sealed record LoginRequest
 public sealed record AuthResponse(string AccessToken, DateTime ExpiresAt, PlayerMeResponse Player);
 
 public sealed record UserNameAvailabilityResponse(string UserName, bool Available, string? Message);
+
+public sealed record ChangePasswordRequest
+{
+    [Required(ErrorMessage = "Informe a senha atual.")]
+    public string CurrentPassword { get; init; } = string.Empty;
+
+    [Required(ErrorMessage = "Informe a nova senha.")]
+    public string NewPassword { get; init; } = string.Empty;
+}

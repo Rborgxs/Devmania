@@ -43,6 +43,13 @@ public class PlayerProfile
 
     public void MarkSeen(DateTime nowUtc) => LastSeenAt = nowUtc;
 
+    // Conta excluída: o histórico (partidas, livro-razão) fica, sem o nome nem a bio do jogador.
+    public void Anonymize()
+    {
+        DisplayName = "Jogador excluído";
+        Bio = null;
+    }
+
     public void Rename(string displayName)
     {
         var trimmed = displayName?.Trim() ?? string.Empty;

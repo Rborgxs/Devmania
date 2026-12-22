@@ -73,11 +73,20 @@ builder.Services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationSc
                 }
 
                 return Task.CompletedTask;
+            },
+            // Trocar a senha, sair de todos os dispositivos ou excluir a conta muda o SecurityStamp: o token antigo cai.
+            OnTokenValidated = async context =>
+            {
+                if (!await SessionStamp.IsCurrentAsync(context.Principal, context.HttpContext.RequestServices, context.HttpContext.RequestAborted))
+                {
+                    context.Fail("Sessão encerrada.");
+                }
             }
         };
     });
 
 builder.Services.AddGameAuthorization();
+builder.Services.AddMemoryCache();
 
 // ---------- Tempo real: duelo e matchmaking ----------
 builder.Services

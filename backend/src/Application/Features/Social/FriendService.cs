@@ -59,8 +59,8 @@ public sealed class FriendService(
         var friendship = Friendship.Invite(userId, target.Id, now);
         var sender = (await players.GetCardsAsync([userId], cancellationToken)).GetValueOrDefault(userId)?.DisplayName ?? "Um jogador";
         social.Add(friendship);
-        social.Add(InboxMessage.Create(target.Id, InboxKind.FriendInvite, $"{sender} quer ser seu amigo",
-            $"{sender} enviou um convite de amizade.", now, friendship.Id));
+        await social.AddNoticeAsync(InboxMessage.Create(target.Id, InboxKind.FriendInvite, $"{sender} quer ser seu amigo",
+            $"{sender} enviou um convite de amizade.", now, friendship.Id), cancellationToken);
 
         try
         {

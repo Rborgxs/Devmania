@@ -54,6 +54,7 @@ public class DevManiaDbContext(DbContextOptions<DevManiaDbContext> options)
     public DbSet<StyleTemplate> StyleTemplates => Set<StyleTemplate>();
     public DbSet<PetState> PetStates => Set<PetState>();
     public DbSet<PlayerStreak> PlayerStreaks => Set<PlayerStreak>();
+    public DbSet<PlayerSettings> PlayerSettings => Set<PlayerSettings>();
     public DbSet<InboxMessage> InboxMessages => Set<InboxMessage>();
     public DbSet<Friendship> Friendships => Set<Friendship>();
     public DbSet<PlayerTopicStat> PlayerTopicStats => Set<PlayerTopicStat>();

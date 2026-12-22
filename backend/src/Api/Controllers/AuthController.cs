@@ -1,6 +1,7 @@
 using DevMania.Api.Security;
 using DevMania.Application.Dtos;
 using DevMania.Application.Features.Auth;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 
@@ -58,4 +59,31 @@ public sealed class AuthController(AuthService auth) : ControllerBase
     [ProducesResponseType(StatusCodes.Status429TooManyRequests)]
     public Task<AuthResponse> Login(LoginRequest request, CancellationToken cancellationToken) =>
         auth.LoginAsync(request, cancellationToken);
+
+    [HttpPost("password")]
+    [Authorize]
+    [EndpointSummary("Troca a senha (mesma política do cadastro). Devolve um token novo; as outras sessões caem.")]
+    [ProducesResponseType<AuthResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<AuthResponse> ChangePassword(ChangePasswordRequest request, CancellationToken cancellationToken)
+    {
+        var userId = User.GetUserId();
+        var response = await auth.ChangePasswordAsync(userId, request, cancellationToken);
+        SessionStamp.Forget(HttpContext.RequestServices, userId);
+        return response;
+    }
+
+    [HttpPost("logout-all")]
+    [Authorize]
+    [EndpointSummary("Sai de todos os dispositivos: nenhum token emitido antes vale mais (inclusive o atual).")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> LogoutAll(CancellationToken cancellationToken)
+    {
+        var userId = User.GetUserId();
+        await auth.LogoutAllAsync(userId, cancellationToken);
+        SessionStamp.Forget(HttpContext.RequestServices, userId);
+        return NoContent();
+    }
 }

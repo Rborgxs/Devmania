@@ -22,8 +22,8 @@ public sealed class PetCareReminderService(ISocialRepository social, IShopReposi
         foreach (var pet in due)
         {
             var name = names.GetValueOrDefault(pet.ItemId, "Seu pet");
-            social.Add(InboxMessage.Create(pet.UserId, InboxKind.PetCare, $"{name} precisa de você",
-                $"{name} está com fome ({pet.HungerNow(now)}) ou triste ({pet.HappinessNow(now)}). Passe no Veterinário.", now));
+            await social.AddNoticeAsync(InboxMessage.Create(pet.UserId, InboxKind.PetCare, $"{name} precisa de você",
+                $"{name} está com fome ({pet.HungerNow(now)}) ou triste ({pet.HappinessNow(now)}). Passe no Veterinário.", now), cancellationToken);
             pet.CareNoticeSent(now);
         }
 

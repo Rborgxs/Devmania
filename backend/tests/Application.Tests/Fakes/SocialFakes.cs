@@ -14,6 +14,13 @@ public sealed class InMemorySocial(InMemoryShop? shop = null) : ISocialRepositor
 
     public void Add(PlayerStreak streak) => Streaks.Add(streak);
 
+    public List<PlayerSettings> Settings { get; } = [];
+
+    public Task<PlayerSettings?> GetSettingsAsync(Guid userId, CancellationToken cancellationToken) =>
+        Task.FromResult(Settings.SingleOrDefault(s => s.UserId == userId));
+
+    public void Add(PlayerSettings settings) => Settings.Add(settings);
+
     public Task<IReadOnlyList<InboxMessage>> GetInboxAsync(Guid userId, int take, CancellationToken cancellationToken) =>
         Task.FromResult<IReadOnlyList<InboxMessage>>(Messages.Where(m => m.UserId == userId).OrderByDescending(m => m.CreatedAt).Take(take).ToList());
 

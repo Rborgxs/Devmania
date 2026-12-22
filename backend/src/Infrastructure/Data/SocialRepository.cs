@@ -11,6 +11,11 @@ public sealed class SocialRepository(DevManiaDbContext db) : ISocialRepository
 
     public void Add(PlayerStreak streak) => db.PlayerStreaks.Add(streak);
 
+    public Task<PlayerSettings?> GetSettingsAsync(Guid userId, CancellationToken cancellationToken) =>
+        db.PlayerSettings.SingleOrDefaultAsync(s => s.UserId == userId, cancellationToken);
+
+    public void Add(PlayerSettings settings) => db.PlayerSettings.Add(settings);
+
     public async Task<IReadOnlyList<InboxMessage>> GetInboxAsync(Guid userId, int take, CancellationToken cancellationToken) =>
         await db.InboxMessages.AsNoTracking()
             .Where(m => m.UserId == userId)

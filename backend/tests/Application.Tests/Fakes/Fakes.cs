@@ -113,8 +113,10 @@ public sealed class InMemoryEmailCodes : IEmailVerificationRepository
 
 public sealed class FakeIdentityService : IIdentityService
 {
-    private sealed record Account(UserAccount User, string Password)
+    private sealed class Account(UserAccount user, string password)
     {
+        public UserAccount User { get; set; } = user;
+        public string Password { get; set; } = password;
         public int Failures { get; set; }
     }
 
@@ -122,7 +124,7 @@ public sealed class FakeIdentityService : IIdentityService
 
     public UserAccount Seed(string email, string userName, string password)
     {
-        var user = new UserAccount(Guid.NewGuid(), userName, email);
+        var user = new UserAccount(Guid.NewGuid(), userName, email, Guid.NewGuid().ToString("N"));
         accounts.Add(new Account(user, password));
         return user;
     }
@@ -175,6 +177,47 @@ public sealed class FakeIdentityService : IIdentityService
 
     public Task<UserAccount?> FindByUserNameAsync(string userName, CancellationToken cancellationToken) =>
         Task.FromResult(accounts.SingleOrDefault(a => string.Equals(a.User.UserName, userName, StringComparison.OrdinalIgnoreCase))?.User);
+
+    public Task<string?> GetSecurityStampAsync(Guid userId, CancellationToken cancellationToken) =>
+        Task.FromResult(accounts.SingleOrDefault(a => a.User.Id == userId)?.User.SecurityStamp);
+
+    public Task<PasswordChangeResult> ChangePasswordAsync(Guid userId, string currentPassword, string newPassword, CancellationToken cancellationToken)
+    {
+        var account = accounts.Single(a => a.User.Id == userId);
+        if (account.Password != currentPassword)
+        {
+            return Task.FromResult(new PasswordChangeResult(PasswordChangeStatus.WrongPassword, new Dictionary<string, string[]>()));
+        }
+
+        if (newPassword.Length < 8 || !newPassword.Any(char.IsDigit))
+        {
+            return Task.FromResult(new PasswordChangeResult(PasswordChangeStatus.Invalid,
+                new Dictionary<string, string[]> { ["newPassword"] = ["A senha precisa ter 8 caracteres e um número."] }));
+        }
+
+        account.Password = newPassword;
+        account.User = account.User with { SecurityStamp = Guid.NewGuid().ToString("N") };
+        return Task.FromResult(new PasswordChangeResult(PasswordChangeStatus.Changed, new Dictionary<string, string[]>()));
+    }
+
+    public Task RevokeSessionsAsync(Guid userId, CancellationToken cancellationToken)
+    {
+        var account = accounts.Single(a => a.User.Id == userId);
+        account.User = account.User with { SecurityStamp = Guid.NewGuid().ToString("N") };
+        return Task.CompletedTask;
+    }
+
+    public List<Guid> Anonymized { get; } = [];
+
+    public Task AnonymizeAsync(Guid userId, CancellationToken cancellationToken)
+    {
+        var account = accounts.Single(a => a.User.Id == userId);
+        var tag = userId.ToString("N")[..12];
+        account.User = new UserAccount(userId, $"excluido-{tag}", $"excluido-{tag}@devmania.invalid", Guid.NewGuid().ToString("N"));
+        account.Password = Guid.NewGuid().ToString();
+        Anonymized.Add(userId);
+        return Task.CompletedTask;
+    }
 }
 
 public sealed class FakeJwtTokenService : IJwtTokenService

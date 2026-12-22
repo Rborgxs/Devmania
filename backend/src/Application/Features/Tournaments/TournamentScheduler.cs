@@ -7,6 +7,8 @@ using DevMania.Domain.Rules;
 using DevMania.Domain.Tournaments;
 using Microsoft.Extensions.Logging;
 
+using DevMania.Application.Features.Social;
+
 namespace DevMania.Application.Features.Tournaments;
 
 // O relógio do torneio, chamado pelo TournamentJob a cada 5 minutos. Idempotente: rodar de novo não muda nada nem paga em dobro.
@@ -178,8 +180,8 @@ public sealed class TournamentScheduler(
             tournament.Cancel(now);
             foreach (var entry in entries)
             {
-                social.Add(InboxMessage.Create(entry.UserId, InboxKind.TournamentCancelled, $"{title} cancelado",
-                    $"O torneio precisava de {TournamentRules.MinimumEntries} inscritos e teve {entries.Count}. Tente na próxima semana.", now));
+                await social.AddNoticeAsync(InboxMessage.Create(entry.UserId, InboxKind.TournamentCancelled, $"{title} cancelado",
+                    $"O torneio precisava de {TournamentRules.MinimumEntries} inscritos e teve {entries.Count}. Tente na próxima semana.", now), cancellationToken);
             }
 
             logger.LogInformation("Torneio {TournamentId} cancelado com {Count} inscrito(s)", tournament.Id, entries.Count);
@@ -327,8 +329,8 @@ public sealed class TournamentScheduler(
             ledger.Add(profile.Post(Currency.Jewel, amount, LedgerReason.TournamentPrize, "Tournament", tournament.Id.ToString(), now));
             tournaments.Add(new TournamentPrize(tournament.Id, userId, place, amount, now));
             var label = place switch { 1 => "foi campeão", 2 => "foi vice-campeão", _ => "chegou à semifinal" };
-            social.Add(InboxMessage.Create(userId, InboxKind.TournamentPrize, $"Torneio de {tournament.FridayDate:dd/MM}",
-                $"Você {label} e ganhou {amount} joias.", now));
+            await social.AddNoticeAsync(InboxMessage.Create(userId, InboxKind.TournamentPrize, $"Torneio de {tournament.FridayDate:dd/MM}",
+                $"Você {label} e ganhou {amount} joias.", now), cancellationToken);
             paid++;
         }
 

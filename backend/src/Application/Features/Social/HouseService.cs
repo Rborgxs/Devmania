@@ -16,8 +16,8 @@ public sealed class HouseService(ISocialRepository social, IPlayerRepository pla
         }
 
         var host = (await players.GetCardsAsync([hostId], cancellationToken)).GetValueOrDefault(hostId)?.DisplayName ?? "Um amigo";
-        social.Add(InboxMessage.Create(friendId, InboxKind.HouseInvite, $"{host} convidou você para a casa",
-            $"{host} está esperando você. Toque em Visitar para entrar na casa.", calendar.UtcNow, hostId));
+        await social.AddNoticeAsync(InboxMessage.Create(friendId, InboxKind.HouseInvite, $"{host} convidou você para a casa",
+            $"{host} está esperando você. Toque em Visitar para entrar na casa.", calendar.UtcNow, hostId), cancellationToken);
         await unitOfWork.SaveChangesAsync(cancellationToken);
     }
 

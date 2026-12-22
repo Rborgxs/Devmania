@@ -75,7 +75,54 @@ public sealed class IdentityService(UserManager<ApplicationUser> userManager, Ti
         return user is null ? null : ToAccount(user);
     }
 
-    private static UserAccount ToAccount(ApplicationUser user) => new(user.Id, user.UserName!, user.Email!);
+    public async Task<string?> GetSecurityStampAsync(Guid userId, CancellationToken cancellationToken) =>
+        (await userManager.FindByIdAsync(userId.ToString()))?.SecurityStamp;
+
+    public async Task<PasswordChangeResult> ChangePasswordAsync(Guid userId, string currentPassword, string newPassword,
+        CancellationToken cancellationToken)
+    {
+        var user = await userManager.FindByIdAsync(userId.ToString())
+            ?? throw new InvalidOperationException("Usuário não encontrado.");
+        if (!await userManager.CheckPasswordAsync(user, currentPassword))
+        {
+            return new PasswordChangeResult(PasswordChangeStatus.WrongPassword, new Dictionary<string, string[]>());
+        }
+
+        var result = await userManager.ChangePasswordAsync(user, currentPassword, newPassword);
+        if (result.Succeeded)
+        {
+            return new PasswordChangeResult(PasswordChangeStatus.Changed, new Dictionary<string, string[]>());
+        }
+
+        var errors = result.Errors.GroupBy(e => "newPassword").ToDictionary(g => g.Key, g => g.Select(e => e.Description).ToArray());
+        return new PasswordChangeResult(PasswordChangeStatus.Invalid, errors);
+    }
+
+    public async Task RevokeSessionsAsync(Guid userId, CancellationToken cancellationToken)
+    {
+        var user = await userManager.FindByIdAsync(userId.ToString());
+        if (user is not null) await userManager.UpdateSecurityStampAsync(user);
+    }
+
+    public async Task AnonymizeAsync(Guid userId, CancellationToken cancellationToken)
+    {
+        var user = await userManager.FindByIdAsync(userId.ToString());
+        if (user is null) return;
+
+        var tag = user.Id.ToString("N")[..12];
+        user.UserName = $"excluido-{tag}";
+        user.Email = $"excluido-{tag}@devmania.invalid";
+        user.EmailConfirmed = false;
+        user.PasswordHash = null;
+        user.LockoutEnabled = true;
+        user.LockoutEnd = DateTimeOffset.MaxValue;
+        await userManager.UpdateNormalizedUserNameAsync(user);
+        await userManager.UpdateNormalizedEmailAsync(user);
+        await userManager.UpdateAsync(user);
+        await userManager.UpdateSecurityStampAsync(user);
+    }
+
+    private static UserAccount ToAccount(ApplicationUser user) => new(user.Id, user.UserName!, user.Email!, user.SecurityStamp);
 
     private static string FieldFor(string code) => code switch
     {

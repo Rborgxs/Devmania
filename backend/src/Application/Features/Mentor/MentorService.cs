@@ -5,6 +5,8 @@ using DevMania.Domain.Entities;
 using DevMania.Domain.Enums;
 using DevMania.Domain.Mentor;
 
+using DevMania.Application.Features.Social;
+
 namespace DevMania.Application.Features.Mentor;
 
 // O mestre por regras: estatísticas por assunto, conselhos do dia, lembretes e o chat de perguntas prontas.
@@ -58,9 +60,9 @@ public sealed class MentorService(
             var master = activity.MasterId is { } id ? masterNames.GetValueOrDefault(id) : null;
             var days = (int)(now - activity.LastActivityAt).TotalDays;
 
-            social.Add(InboxMessage.Create(activity.UserId, InboxKind.MentorReminder,
+            await social.AddNoticeAsync(InboxMessage.Create(activity.UserId, InboxKind.MentorReminder,
                 master is null ? "O mestre sente sua falta" : $"{master} sente sua falta",
-                MentorRules.ReminderText(stalest, days), now));
+                MentorRules.ReminderText(stalest, days), now), cancellationToken);
 
             var state = await GetOrAddStateAsync(activity.UserId, cancellationToken);
             state.Reminded(now);
