@@ -1,6 +1,6 @@
 import { Component, DestroyRef, PLATFORM_ID, computed, effect, inject, input, signal } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
-import { GameManifestService, animFrames } from '../../core/game/game-manifest';
+import { GameManifestService, SheetDirection, animFrames } from '../../core/game/game-manifest';
 
 // Pausa da pose de repouso entre os ciclos do idle (a mesma do mapa).
 const IDLE_PAUSE_MS = 1800;
@@ -24,6 +24,8 @@ export class SheetPreview {
   // Altura do personagem na tela, em px.
   readonly height = input(96);
   readonly label = input('');
+  // Linha da folha (baixo, esquerda, direita, cima): nas cenas do duelo, um olha para o outro.
+  readonly direction = input<SheetDirection>('baixo');
 
   private readonly manifest = inject(GameManifestService);
   private readonly frame = signal(0);
@@ -35,7 +37,7 @@ export class SheetPreview {
   });
   private readonly frames = computed(() => {
     const anim = this.current();
-    return anim ? animFrames(anim) : [];
+    return anim ? animFrames(anim, this.direction()) : [];
   });
 
   // Escala para a área opaca (bounds) caber na altura pedida.

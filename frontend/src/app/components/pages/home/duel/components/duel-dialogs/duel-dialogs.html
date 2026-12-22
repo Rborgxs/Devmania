@@ -14,6 +14,22 @@
   </div>
 }
 
+@if (skipOpen()) {
+  <div class="duel-dialog__overlay" (click)="skipClosed.emit()">
+    <div class="duel-dialog" role="alertdialog" aria-modal="true" aria-labelledby="skip-ask-title" (click)="$event.stopPropagation()">
+      <h2 id="skip-ask-title" class="duel-dialog__title">Pedir para pular?</h2>
+      <p class="duel-dialog__text">
+        O oponente tem 15 s para aceitar. Se aceitar, o desafio é trocado por outro da mesma dificuldade e o cronômetro
+        recomeça cheio. Restam {{ session.me()?.skipsLeft ?? 0 }} pulo(s).
+      </p>
+      <div class="duel-dialog__actions">
+        <button type="button" class="duel-dialog__btn" (click)="skipClosed.emit()">Cancelar</button>
+        <button type="button" class="duel-dialog__btn duel-dialog__btn--primary" (click)="confirmSkip()">Pedir</button>
+      </div>
+    </div>
+  </div>
+}
+
 @if (forfeitOpen()) {
   <div class="duel-dialog__overlay" (click)="forfeitClosed.emit()">
     <div class="duel-dialog" role="alertdialog" aria-modal="true" aria-labelledby="forfeit-title" (click)="$event.stopPropagation()">

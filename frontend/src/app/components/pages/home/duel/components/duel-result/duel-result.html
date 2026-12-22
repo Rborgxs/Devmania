@@ -1,50 +1,33 @@
-@if (reward() || summary()) {
+@if (scene(); as variant) {
+  <app-battle-scene
+    [variant]="variant"
+    [mySkin]="session.me()?.skin ?? null"
+    [opponentSkin]="session.opponent()?.skin ?? null"
+    [winner]="won() ? 'me' : 'opponent'"
+    [quitter]="won() ? 'opponent' : 'me'"
+    [myDelta]="myDelta()"
+    [opponentDelta]="opponentDelta()"
+    [score]="score()"
+    [bits]="bits()"
+    [gold]="reward()?.gold ?? null"
+    (continue)="backToArena()"
+  />
+} @else if (reward() || summary()) {
   <div class="duel-result__overlay" role="dialog" aria-modal="true" aria-labelledby="duel-result-title">
-    <div class="duel-result" #card>
-      <h1 id="duel-result-title" class="duel-result__title" [class.duel-result__title--defeat]="defeat()">{{ title() }}</h1>
+    <div class="duel-result">
+      <h1 id="duel-result-title" class="duel-result__title">{{ title() }}</h1>
 
       @if (reward(); as reward) {
         <p class="duel-result__reason">{{ reasonText() }}</p>
-
         @if (reward.placement; as placement) {
           <div class="duel-result__placement">
             <span class="duel-result__big">{{ placement.league }} {{ placement.division }}</span>
             <span>{{ placement.points }} de 175 pontos · desafios resolvidos: {{ solvedText() }}</span>
             <span class="duel-result__hint">Seu rating continua em 500. Agora a fila ranqueada está liberada.</span>
           </div>
-        } @else {
+        } @else if (scoreText()) {
           <span class="duel-result__big">{{ scoreText() }}</span>
         }
-
-        <table class="duel-result__table">
-          <tbody>
-            <tr>
-              <td>Ouro</td>
-              <td><strong #gold>+{{ reward.gold }}</strong> (saldo {{ reward.goldBalance }})</td>
-            </tr>
-            @if (reward.ratingVisible && reward.ratingAfter !== null) {
-              <tr>
-                <td>Rating Fit</td>
-                <td>
-                  {{ reward.ratingBefore }} → {{ reward.ratingAfter }}
-                  <span [class.duel-result__up]="(reward.ratingDelta ?? 0) > 0" [class.duel-result__down]="(reward.ratingDelta ?? 0) < 0">
-                    ({{ ratingDeltaText(reward.ratingDelta) }})
-                  </span>
-                </td>
-              </tr>
-            } @else if (unranked()) {
-              <tr>
-                <td>Rating</td>
-                <td>{{ session.kind() === 'Friendly' ? 'Duelo da guilda: não mexe no rating nem nos bits.' : 'Torneio: não mexe no rating nem nos bits.' }}</td>
-              </tr>
-            } @else if (!reward.placement) {
-              <tr>
-                <td>Rating</td>
-                <td>Oculto na sua liga (aparece a partir de Safira).</td>
-              </tr>
-            }
-          </tbody>
-        </table>
       } @else if (summary(); as summary) {
         <p class="duel-result__reason">Esta partida já terminou.</p>
         <table class="duel-result__table">
@@ -59,11 +42,9 @@
         </table>
       }
 
-      <div class="duel-result__actions">
-        <button class="duel-result__primary-btn" type="button" (click)="backToArena()">
-          {{ session.isPlacement() ? 'Ir para a Arena' : session.kind() === 'Friendly' ? 'Voltar à guilda' : 'Buscar outra partida' }}
-        </button>
-      </div>
+      <button class="px-btn px-btn--green duel-result__btn" type="button" (click)="backToArena()">
+        {{ session.isPlacement() ? 'Ir para a Arena' : session.kind() === 'Friendly' ? 'Voltar à guilda' : 'Voltar à Arena' }}
+      </button>
     </div>
   </div>
 }

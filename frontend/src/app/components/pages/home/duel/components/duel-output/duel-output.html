@@ -1,0 +1,92 @@
+<div class="column">
+  <section class="output" aria-label="Output">
+    <header class="output__header">
+      <app-px-icon name="terminal" [size]="20" />
+      <span>{{ session.isStyle() ? 'Prévia' : 'Output' }}</span>
+    </header>
+
+    @if (session.style(); as style) {
+      <div class="output__lines output__lines--style" #lines>
+        <app-style-preview [html]="session.code()" [width]="style.width" [height]="style.height" label="Sua tela"></app-style-preview>
+        @if (session.me()?.styleSubmitted) {
+          <app-style-preview [html]="session.spectateHtml() ?? ''" [width]="style.width" [height]="style.height"
+            [label]="'Tela de ' + opponentName()"></app-style-preview>
+        }
+        <p class="line line--muted" aria-live="polite">{{ styleStatus() }}</p>
+      </div>
+    } @else {
+      <div class="output__lines" #lines aria-live="polite">
+        @if (queueLine(); as line) {
+          <p class="line line--muted">{{ line }}</p>
+        }
+        @if (shown(); as shown) {
+          <p class="line line--muted">
+            [{{ session.lastOutputAt() }}] {{ shown.kind === 'test' ? (session.isFix() ? 'Testando o projeto…' : 'Executando testes públicos…') : 'Enviado para todos os testes…' }}
+          </p>
+          @if (shown.kind === 'test' && session.testing()) {
+            <p class="line line--muted">Rodando…</p>
+          }
+          @if (shown.result; as result) {
+            @if (result.compileError) {
+              <p class="line line--fail">{{ result.message }}</p>
+            }
+            @for (test of result.tests; track test.order) {
+              <p class="line" [class.line--pass]="test.passed" [class.line--fail]="!test.passed">
+                <b>{{ test.passed ? '✔' : '✘' }}</b> {{ testLine(test) }}
+              </p>
+              @for (log of test.logs; track $index) {
+                <p class="line line--log">› {{ log }}</p>
+              }
+            }
+            @if (summary(); as text) {
+              <p class="line line--summary">{{ text }}</p>
+            }
+            @if (shown.kind === 'test' && !result.compileError) {
+              <p class="line line--muted line--gap">Envie para rodar os testes ocultos.</p>
+            } @else if (shown.kind === 'submit' && result.message && !result.compileError) {
+              <p class="line line--muted line--gap">{{ result.message }}</p>
+            }
+          }
+        } @else if (discarded(); as message) {
+          <p class="line line--muted">{{ message }}</p>
+        } @else if (!queueLine()) {
+          <p class="line line--muted">
+            {{ session.isFix() ? 'Testar roda os testes do projeto sem contar; Enviar vale a rodada.' : 'Testar roda os testes públicos; Enviar entra na fila e vale a rodada.' }}
+          </p>
+        }
+      </div>
+    }
+  </section>
+
+  @if (confirmingStyle()) {
+    <div class="confirm" role="alertdialog" aria-label="Confirmar entrega">
+      <span>Entregar assim? Depois de entregar, a tela não muda mais.</span>
+      <div class="confirm__actions">
+        <button class="px-btn" type="button" (click)="confirmingStyle.set(false)">Continuar editando</button>
+        <button class="px-btn px-btn--green" type="button" (click)="confirmStyle()">Entregar</button>
+      </div>
+    </div>
+  }
+
+  <div class="actions" [class.actions--single]="session.isPlacement()">
+    @if (!session.isPlacement()) {
+      <button class="px-btn action action--skip" type="button" [disabled]="!session.canRequestSkip()" (click)="skipRequested.emit()"
+        title="Depois de 30 s de rodada, até 2 vezes por partida, com o aceite do oponente">
+        <app-px-icon name="skip" [size]="20" /> {{ skipLabel() }}
+      </button>
+    }
+    <button class="px-btn action action--forfeit" type="button" [disabled]="session.finished()" (click)="forfeitRequested.emit()">
+      <app-px-icon name="flag" [size]="20" /> {{ session.isPlacement() ? 'Encerrar' : 'Desistir' }}
+    </button>
+  </div>
+
+  <div class="actions">
+    <button class="px-btn px-btn--blue action action--big" type="button"
+      [disabled]="session.isStyle() || session.testing() || !session.isLive()" (click)="session.test()">
+      <app-px-icon name="flask" [size]="24" /> {{ session.testing() ? 'Testando…' : 'Testar' }}
+    </button>
+    <button class="px-btn px-btn--green action action--big" type="button" [disabled]="!session.canSubmit()" (click)="submit()">
+      <app-px-icon name="play" [size]="22" /> {{ session.isStyle() ? 'Entregar' : 'Enviar' }}
+    </button>
+  </div>
+</div>

@@ -8,6 +8,7 @@ import {
   DuelProblemView,
   DuelValidationResultDto,
   FixProgressEvent,
+  OpponentProgressEvent,
   FixRoundView,
   GameMode,
   MatchKind,
@@ -114,6 +115,15 @@ export class DuelSession implements OnDestroy {
   readonly waiting = signal<string[]>([]);
   readonly validating = signal<string | null>(null);
   readonly mySubmission = signal<MySubmission>({ kind: 'idle' });
+
+  // ---------- Testar e o progresso do oponente ----------
+  readonly testing = signal(false);
+  readonly lastTest = signal<DuelValidationResultDto | null>(null);
+  // O Output mostra o que veio por último: o Testar ou o Enviar.
+  readonly lastOutput = signal<'test' | 'submit' | null>(null);
+  readonly lastOutputAt = signal<string | null>(null);
+  readonly opponentProgress = signal<{ passed: number; total: number } | null>(null);
+  readonly reported = signal(false);
 
   // ---------- Conexão ----------
   readonly connection = signal<ConnectionState>('connecting');
@@ -256,6 +266,8 @@ export class DuelSession implements OnDestroy {
       await this.act(c => c.submit(this.matchId()!, this.code()));
       return;
     }
+    this.lastOutput.set('submit');
+    this.lastOutputAt.set(clock());
     if (this.isFix()) {
       // No Fix não há fila: o envio é testado na hora.
       this.mySubmission.set({ kind: 'validating' });
@@ -265,6 +277,22 @@ export class DuelSession implements OnDestroy {
     // O envio já fica como "na fila" até o evento confirmar a posição.
     this.mySubmission.set({ kind: 'queued', position: this.waiting().length + 1 });
     await this.act(c => c.submit(this.matchId()!, this.code()), () => this.mySubmission.set({ kind: 'idle' }));
+  }
+
+  // Testar: só os públicos (no Fix, os do projeto), fora da fila; não conta para a rodada.
+  async test(): Promise<void> {
+    if (!this.client || !this.matchId() || this.testing() || this.isStyle() || !this.isLive()) return;
+    this.testing.set(true);
+    this.lastOutput.set('test');
+    this.lastOutputAt.set(clock());
+    try {
+      this.lastTest.set(await this.client.test(this.matchId()!, this.code()));
+    } catch (error) {
+      this.lastTest.set(null);
+      this.notify('error', hubErrorMessage(error));
+    } finally {
+      this.testing.set(false);
+    }
   }
 
   requestSkip(): Promise<void> {
@@ -296,6 +324,7 @@ export class DuelSession implements OnDestroy {
         await this.client!.report(matchId, reason, comment);
       }
       this.notify('success', 'Denúncia enviada. A moderação vai analisar a partida.');
+      this.reported.set(true);
       return true;
     } catch (error) {
       this.notify('error', hubErrorMessage(error));
@@ -382,6 +411,7 @@ export class DuelSession implements OnDestroy {
     client.on<DuelValidationResultDto>(DuelEvent.ValidationResult, e => this.onValidationResult(e));
     client.on<ValidationDiscardedEvent>(DuelEvent.ValidationDiscarded, e => this.onValidationDiscarded(e));
     client.on<FixProgressEvent>(DuelEvent.FixProgress, e => this.onFixProgress(e));
+    client.on<OpponentProgressEvent>(DuelEvent.OpponentProgress, e => this.onOpponentProgress(e));
     client.on<StyleSubmittedEvent>(DuelEvent.StyleSubmitted, e => this.onStyleSubmitted(e));
     client.on<SpectateSnapshotEvent>(DuelEvent.SpectateSnapshot, e => this.spectateHtml.set(e.html));
     client.on<RoundEvent>(DuelEvent.StyleEvaluating, () => this.onStyleEvaluating());
@@ -421,6 +451,9 @@ export class DuelSession implements OnDestroy {
     this.waiting.set([]);
     this.validating.set(null);
     this.mySubmission.set({ kind: 'idle' });
+    this.lastTest.set(null);
+    this.lastOutput.set(null);
+    this.opponentProgress.set(null);
     this.applyScore(e.score);
     this.players.update(list => list.map(p => ({ ...p, fixSolved: 0, styleSubmitted: false })));
     if (e.fix) {
@@ -504,6 +537,12 @@ export class DuelSession implements OnDestroy {
     const theirs = this.opponent() ? e.scores[this.opponent()!.userId] : undefined;
     const parts = [mine !== undefined ? `você ${mine}` : null, theirs !== undefined ? `adversário ${theirs}` : null].filter(Boolean);
     this.notify('info', parts.length ? `Notas da rodada: ${parts.join(' · ')}.` : 'A avaliação falhou: a tela será trocada.');
+  }
+
+  onOpponentProgress(e: OpponentProgressEvent): void {
+    if (e.playerId !== this.you()) {
+      this.opponentProgress.set({ passed: e.passed, total: e.total });
+    }
   }
 
   onFixProgress(e: FixProgressEvent): void {
@@ -656,4 +695,8 @@ export class DuelSession implements OnDestroy {
     this.client = null;
     await client?.stop();
   }
+}
+
+function clock(): string {
+  return new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 }

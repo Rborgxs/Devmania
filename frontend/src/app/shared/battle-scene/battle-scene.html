@@ -1,0 +1,94 @@
+<div class="scene" [attr.data-variant]="variant()">
+  <div class="scene__glow"></div>
+
+  <!-- Faixa do oponente (em cima, à direita) -->
+  <div class="band band--top" [attr.data-state]="topState()">
+    <div class="band__lines"></div>
+    @if (variant() === 'searching') {
+      <div class="ghost ghost--a"><div class="silhouette"></div></div>
+      <div class="ghost ghost--b"><div class="silhouette"></div></div>
+      <div class="fighter fighter--top fighter--still">
+        <div class="silhouette silhouette--unknown"><span class="silhouette__mark">?</span></div>
+      </div>
+    } @else {
+      <div class="fighter fighter--top" [attr.data-state]="topState()">
+        @if (showOpponent()) {
+          <app-sheet-preview [sheetId]="opponentSkin()" direction="esquerda" [height]="fighterHeight" />
+        } @else {
+          <div class="silhouette"></div>
+        }
+        @if (topState() === 'winner') { <span class="sparkles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span> }
+        @if (topState() === 'quitter') { <span class="dust" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span> }
+      </div>
+      @if (topState() === 'quitter') { <span class="white-flag white-flag--top" aria-hidden="true"></span> }
+    }
+  </div>
+
+  <!-- Sua faixa (embaixo, à esquerda) -->
+  <div class="band band--bottom" [attr.data-state]="bottomState()">
+    <div class="band__lines"></div>
+    <div class="fighter fighter--bottom" [attr.data-state]="bottomState()">
+      @if (showMe()) {
+        <app-sheet-preview [sheetId]="mySkin()" direction="direita" [height]="fighterHeight" />
+      } @else {
+        <div class="silhouette"></div>
+      }
+      @if (bottomState() === 'winner' && variant() !== 'found') { <span class="sparkles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span> }
+      @if (bottomState() === 'quitter') { <span class="dust" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span> }
+    </div>
+    @if (bottomState() === 'quitter') { <span class="white-flag white-flag--bottom" aria-hidden="true"></span> }
+  </div>
+
+  <!-- Selos de rating -->
+  @if (opponentDelta() !== null && opponentDelta() !== 0) {
+    <span class="seal seal--top" [class.seal--up]="opponentDelta()! > 0" [attr.aria-label]="'Rating do oponente ' + opponentDelta()">
+      {{ opponentDelta()! > 0 ? '▲' : '▼' }}{{ seal(opponentDelta()) }}
+    </span>
+  }
+  @if (myDelta() !== null && myDelta() !== 0) {
+    <span class="seal seal--bottom" [class.seal--up]="myDelta()! > 0" [attr.aria-label]="'Seu rating ' + myDelta()">
+      {{ myDelta()! > 0 ? '▲' : '▼' }}{{ seal(myDelta()) }}
+    </span>
+  }
+
+  <!-- Plaquinha -->
+  <div class="plaque" role="status">
+    @switch (variant()) {
+      @case ('searching') {
+        <app-px-icon class="plaque__spin" name="spinner" [size]="30" [stroke]="3" />
+        <span class="plaque__num" [attr.aria-label]="'Procurando oponente há ' + waited()">{{ waited() }}</span>
+      }
+      @case ('found') {
+        <app-px-icon name="swords" [size]="40" [stroke]="2.6" [attr.aria-label]="'Oponente encontrado'" />
+      }
+      @case ('result') {
+        <app-px-icon class="plaque__trophy" name="trophy" [size]="34" [stroke]="2.4" />
+        @if (score(); as s) {
+          <span class="plaque__num" [attr.aria-label]="'Placar ' + s[0] + ' a ' + s[1]">{{ s[0] }} × {{ s[1] }}</span>
+        }
+        @if (bits() !== null) {
+          <span class="plaque__item" [attr.aria-label]="bits() + ' bits'"><app-px-icon name="bits" [size]="26" />+{{ bits() }}</span>
+        }
+        @if (gold() !== null) {
+          <span class="plaque__item" [attr.aria-label]="gold() + ' de ouro'"><app-px-icon class="plaque__coin" name="coin" [size]="26" />+{{ gold() }}</span>
+        }
+      }
+      @case ('forfeit') {
+        <app-px-icon name="flag" [size]="38" [stroke]="2.6" [attr.aria-label]="quitter() === 'me' ? 'Você desistiu' : 'O oponente desistiu'" />
+        @if (gold()) {
+          <span class="plaque__item" [attr.aria-label]="gold() + ' de ouro'"><app-px-icon class="plaque__coin" name="coin" [size]="26" />+{{ gold() }}</span>
+        }
+      }
+    }
+  </div>
+
+  @if (variant() === 'searching') {
+    <button class="action action--cancel" type="button" (click)="cancel.emit()" [attr.aria-label]="actionLabel()">
+      <app-px-icon name="close" [size]="26" [stroke]="3.4" />
+    </button>
+  } @else if (variant() !== 'found') {
+    <button class="action action--continue" type="button" (click)="continue.emit()" [attr.aria-label]="actionLabel()">
+      <app-px-icon name="play" [size]="26" [stroke]="3" />
+    </button>
+  }
+</div>

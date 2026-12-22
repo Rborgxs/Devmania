@@ -1,103 +1,68 @@
-<div class="duel-problem-panel">
-  <div class="duel-problem-panel__tabs" role="tablist">
-    <button type="button" role="tab" class="duel-problem-panel__tab" [class.duel-problem-panel__tab--active]="tab() === 'problem'"
-      [attr.aria-selected]="tab() === 'problem'" (click)="open('problem')">{{ session.isStyle() ? 'Tela' : session.isFix() ? 'Projeto' : 'Problema' }}</button>
-    @if (session.isPlacement()) {
-      <button type="button" role="tab" class="duel-problem-panel__tab" [class.duel-problem-panel__tab--active]="tab() === 'mentor'"
-        [attr.aria-selected]="tab() === 'mentor'" (click)="open('mentor')">
-        Mestre
-        @if (unreadMentor() > 0) { <span class="duel-problem-panel__badge">{{ unreadMentor() }}</span> }
-      </button>
-    }
-    <button type="button" role="tab" class="duel-problem-panel__tab" [class.duel-problem-panel__tab--active]="tab() === 'chat'"
-      [attr.aria-selected]="tab() === 'chat'" (click)="open('chat')">
-      Chat
-      @if (unreadChat() > 0) { <span class="duel-problem-panel__badge">{{ unreadChat() }}</span> }
-    </button>
-  </div>
+<div class="panel">
+  <section class="sheet px-parchment" aria-label="Problema">
+    <header class="sheet__bar">
+      <app-px-icon name="doc" [size]="20" />
+      <span>{{ session.isStyle() ? 'Tela' : session.isFix() ? 'Projeto' : 'Problema' }}</span>
+    </header>
 
-  @switch (tab()) {
-    @case ('problem') {
+    <div class="sheet__body">
       @if (session.style(); as style) {
-        <span class="duel-problem-panel__label">{{ styleDifficulty() }} · {{ style.width }}×{{ style.height }} px</span>
-        <h2 class="duel-problem-panel__title">{{ style.title }}</h2>
-        <p class="duel-problem-panel__description">{{ style.description }}</p>
-
-        <section class="duel-problem-panel__section">
-          <h3 class="duel-problem-panel__heading">Referência</h3>
+        <span class="sheet__label">{{ styleDifficulty() }} · {{ style.width }}×{{ style.height }} px</span>
+        <h2 class="sheet__title">{{ style.title }}</h2>
+        <p class="sheet__text">{{ style.description }}</p>
+        <div class="sheet__box">
+          <span class="sheet__box-label">Referência</span>
           @if (referenceUrl(); as url) {
-            <img class="duel-problem-panel__reference" [src]="url" [alt]="'Tela de referência: ' + style.title"
-              [attr.width]="style.width" [attr.height]="style.height">
+            <img class="sheet__reference" [src]="url" [alt]="'Tela de referência: ' + style.title">
           } @else {
-            <p class="duel-problem-panel__description">Carregando a tela de referência…</p>
+            <p class="sheet__text">Carregando a tela de referência…</p>
           }
-        </section>
-
-        <p class="duel-problem-panel__note">
-          Escreva um documento HTML com o CSS dentro de &lt;style&gt;. Sem script e sem internet: imagens e fontes externas não
-          carregam. Vence a maior nota de semelhança (0 a 100); quem entregar sozinho precisa de pelo menos 50.
-        </p>
+        </div>
+        <p class="sheet__note">HTML com o CSS dentro de &lt;style&gt;, sem script nem internet. Vence a maior semelhança (0 a 100).</p>
       } @else if (session.fix(); as fix) {
-        <span class="duel-problem-panel__label">{{ fixDifficulty() }} · {{ fix.totalBugs }} bugs · {{ fix.files.length }} {{ fix.files.length === 1 ? 'arquivo' : 'arquivos' }}</span>
-        <h2 class="duel-problem-panel__title">{{ fix.title }}</h2>
-        <p class="duel-problem-panel__description">{{ fix.description }}</p>
-
-        <section class="duel-problem-panel__section">
-          <h3 class="duel-problem-panel__heading">Como vencer</h3>
-          <p class="duel-problem-panel__description">
-            {{ fix.totalBugs }} linhas foram removidas do projeto. Cada envio roda os {{ fix.testCount }} testes no servidor;
-            a barra mostra quantos bugs já estão corrigidos. Vence a rodada quem fizer todos os testes passarem primeiro.
-          </p>
-        </section>
-
-        <p class="duel-problem-panel__note">Vale qualquer correção que faça os testes passarem, não só a linha original.</p>
+        <span class="sheet__label">{{ fixDifficulty() }} · {{ fix.totalBugs }} bugs · {{ fix.files.length }} {{ fix.files.length === 1 ? 'arquivo' : 'arquivos' }}</span>
+        <h2 class="sheet__title">{{ fix.title }}</h2>
+        <p class="sheet__text">{{ fix.description }}</p>
+        <div class="sheet__box">
+          <span class="sheet__box-label">Como vencer</span>
+          <p class="sheet__text">{{ fix.totalBugs }} linhas foram removidas. Vence quem fizer os {{ fix.testCount }} testes passarem primeiro.</p>
+        </div>
       } @else if (session.problem(); as problem) {
-        <span class="duel-problem-panel__label">{{ difficulty() }} · {{ problem.testCount }} testes</span>
-        <h2 class="duel-problem-panel__title">{{ problem.title }}</h2>
-        <p class="duel-problem-panel__description">{{ problem.description }}</p>
-
-        <section class="duel-problem-panel__section">
-          <h3 class="duel-problem-panel__heading">Função</h3>
-          <code class="duel-problem-panel__code">{{ problem.functionName }}(…)</code>
-        </section>
-
-        @if (problem.examples.length) {
-          <section class="duel-problem-panel__section">
-            <h3 class="duel-problem-panel__heading">Exemplos</h3>
-            @for (example of problem.examples; track $index) {
-              <div class="duel-problem-panel__example">
-                <code>{{ example.input }}</code>
-                <code>→ {{ example.output }}</code>
-                @if (example.explanation) {
-                  <small>{{ example.explanation }}</small>
-                }
-              </div>
-            }
-          </section>
-        }
-
-        <p class="duel-problem-panel__note">Os testes ficam no servidor: só os exemplos aparecem aqui.</p>
-      } @else {
-        <p class="duel-problem-panel__description">Aguardando o problema da rodada…</p>
-      }
-    }
-    @case ('mentor') {
-      <div class="duel-problem-panel__mentor">
-        @if (master(); as master) {
-          <div class="duel-problem-panel__master">
-            <img [src]="masterAvatar()" [alt]="master.name">
-            <span>{{ master.name }}, {{ master.title }}</span>
+        <span class="sheet__label">{{ difficulty() }}</span>
+        <h2 class="sheet__title">{{ problem.title }}</h2>
+        <p class="sheet__text">{{ problem.description }}</p>
+        @for (example of problem.examples; track $index) {
+          <div class="sheet__box">
+            <span class="sheet__box-label">Exemplo</span>
+            <code>Entrada: {{ example.input }}</code>
+            <code>Saída: {{ example.output }}</code>
+            @if (example.explanation) { <small class="sheet__note">{{ example.explanation }}</small> }
           </div>
         }
-        @for (message of session.mentor(); track $index) {
-          <p class="duel-problem-panel__mentor-line">{{ message.text }}</p>
-        } @empty {
-          <p class="duel-problem-panel__description">Seu mestre vai guiar você a cada desafio.</p>
-        }
-      </div>
-    }
-    @case ('chat') {
-      <app-duel-chat (reportRequested)="reportRequested.emit()"></app-duel-chat>
-    }
-  }
+      } @else {
+        <p class="sheet__text">Aguardando o problema da rodada…</p>
+      }
+
+      @if (session.isPlacement() && session.mentor().length) {
+        <div class="sheet__mentor">
+          @if (master(); as master) {
+            <span class="sheet__box-label"><img class="sheet__master" [src]="masterAvatar()" alt=""> {{ master.name }}</span>
+          }
+          @for (message of session.mentor(); track $index) {
+            <p class="sheet__text">{{ message.text }}</p>
+          }
+        </div>
+      }
+    </div>
+  </section>
+
+  <div class="panel__actions">
+    <button class="px-btn panel__btn" type="button" (click)="chatRequested.emit()">
+      <app-px-icon name="chat" [size]="20" /> Chat
+      @if (unreadChat() > 0) { <span class="panel__badge" [attr.aria-label]="unreadChat() + ' mensagem(ns) nova(s)'">{{ unreadChat() }}</span> }
+    </button>
+    <button class="px-btn panel__btn panel__btn--danger" type="button" [disabled]="!canReport()" (click)="reportRequested.emit()">
+      <app-px-icon name="flag" [size]="20" /> {{ session.reported() ? 'Denunciado' : 'Denunciar' }}
+    </button>
+  </div>
 </div>

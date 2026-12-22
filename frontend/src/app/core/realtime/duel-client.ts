@@ -1,4 +1,4 @@
-import { MatchStateDto, ReportReason } from '../api/duel.models';
+import { DuelValidationResultDto, MatchStateDto, ReportReason } from '../api/duel.models';
 import { RealtimeChannel } from './realtime-channel';
 
 export class DuelClient {
@@ -18,6 +18,11 @@ export class DuelClient {
 
   submit(matchId: string, code: string): Promise<void> {
     return this.channel.invoke('Submit', matchId, code);
+  }
+
+  // Testar: só os testes públicos, fora da fila; o resultado volta só para quem testou.
+  test(matchId: string, code: string): Promise<DuelValidationResultDto> {
+    return this.channel.invoke<DuelValidationResultDto>('Test', matchId, code);
   }
 
   saveDraft(matchId: string, code: string): Promise<void> {

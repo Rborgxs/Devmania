@@ -16,8 +16,10 @@ export class DuelDialogs {
 
   readonly forfeitOpen = input(false);
   readonly reportOpen = input(false);
+  readonly skipOpen = input(false);
   readonly forfeitClosed = output<void>();
   readonly reportClosed = output<void>();
+  readonly skipClosed = output<void>();
 
   readonly reasons = REPORT_REASONS;
   readonly reason = signal<ReportReason | null>(null);
@@ -34,6 +36,11 @@ export class DuelDialogs {
       ? 'Na 1ª rodada você sai sem perder rating, mas também sem ouro. O adversário fica com a vitória.'
       : 'A partida já passou da 1ª rodada: desistir conta como derrota, com perda de rating.';
   });
+
+  confirmSkip(): void {
+    void this.session.requestSkip();
+    this.skipClosed.emit();
+  }
 
   answerSkip(accept: boolean): void {
     void this.session.answerSkip(accept);

@@ -1,121 +1,28 @@
-<div class="duel-editor">
-  <div class="duel-editor__code-area">
-    <div class="duel-editor__toolbar">
-      <span class="duel-editor__function-name">
-        @if (session.style(); as style) {
-          HTML + CSS · {{ style.width }}×{{ style.height }}
-        } @else if (session.isFix()) {
-          JavaScript · {{ session.activeFile() }}
-        } @else if (session.problem(); as problem) {
-          JavaScript · {{ problem.functionName }}(…)
-        }
-      </span>
-      <div class="duel-editor__actions">
-        @if (session.kind() === 'Ranked') {
-          <button class="duel-editor__ghost-btn" type="button" [disabled]="!session.canRequestSkip()" (click)="session.requestSkip()"
-            title="Depois de 30 s de rodada, até 2 vezes por partida, com o aceite do adversário">
-            {{ skipLabel() }}
-          </button>
-        }
-        <button class="duel-editor__ghost-btn duel-editor__ghost-btn--danger" type="button"
-          [disabled]="session.finished()" (click)="forfeitRequested.emit()">
-          {{ session.isPlacement() ? 'Encerrar' : 'Desistir' }}
-        </button>
-        <button class="duel-editor__submit-btn" type="button" [disabled]="!session.canSubmit()" (click)="onSubmitClick()">
-          {{ session.isStyle() ? 'Entregar' : 'Testar' }}
-        </button>
-      </div>
-    </div>
-
-    @if (session.isFix()) {
-      <div class="duel-editor__fix">
-        <div class="duel-editor__files" role="tablist" aria-label="Arquivos do projeto">
-          @for (path of session.filePaths(); track path) {
-            <button type="button" role="tab" class="duel-editor__file"
-              [class.duel-editor__file--active]="path === session.activeFile()"
-              [attr.aria-selected]="path === session.activeFile()" (click)="session.selectFile(path)">
-              {{ path }}
-            </button>
-          }
-        </div>
-        <div class="duel-editor__progress" aria-label="Bugs corrigidos">
-          @for (bar of progressBars(); track bar.label) {
-            <div class="duel-editor__progress-row">
-              <span class="duel-editor__progress-label">{{ bar.label }}</span>
-              <div class="duel-editor__progress-track"
-                role="progressbar" [attr.aria-valuenow]="bar.solved" aria-valuemin="0" [attr.aria-valuemax]="bar.total">
-                <div class="duel-editor__progress-fill" [class.duel-editor__progress-fill--opponent]="!bar.mine"
-                  [style.width.%]="bar.percent"></div>
-              </div>
-              <span class="duel-editor__progress-count">{{ bar.solved }}/{{ bar.total }}</span>
-            </div>
-          }
-        </div>
-      </div>
+<section class="editor" aria-label="Editor de código">
+  <div class="editor__tabs" role="tablist" aria-label="Arquivos">
+    @for (path of tabs(); track path) {
+      <button class="editor__tab" type="button" role="tab" [class.editor__tab--active]="path === activeTab()"
+        [attr.aria-selected]="path === activeTab()" [attr.title]="path" (click)="select(path)">
+        <span class="editor__badge">{{ badge() }}</span> {{ name(path) }}
+      </button>
     }
-
-    @if (confirmingStyle()) {
-      <div class="duel-editor__confirm" role="alertdialog" aria-label="Confirmar entrega">
-        <span>Deseja mesmo entregar assim? Depois de entregar, a tela não muda mais.</span>
-        <button type="button" class="duel-editor__submit-btn" (click)="confirmStyle()">Entregar</button>
-        <button type="button" class="duel-editor__ghost-btn" (click)="confirmingStyle.set(false)">Continuar editando</button>
-      </div>
-    }
-
-    <div class="duel-editor__textarea-wrapper">
-      <app-monaco-editor
-        [value]="session.editorValue()"
-        [version]="session.codeVersion()"
-        [readOnly]="session.finished() || !!session.me()?.styleSubmitted"
-        [language]="session.editorLanguage()"
-        [ariaLabel]="session.isStyle() ? 'Editor da tela do duelo (HTML e CSS)' : 'Editor de código do duelo (JavaScript)'"
-        (valueChange)="session.updateCode($event)"
-        (blocked)="onBlocked()"
-      ></app-monaco-editor>
-    </div>
   </div>
 
-  @if (session.style(); as style) {
-    <div class="duel-editor__style" #terminal>
-      <app-style-preview [html]="session.code()" [width]="style.width" [height]="style.height" label="Sua tela"></app-style-preview>
-      @if (session.me()?.styleSubmitted) {
-        <app-style-preview [html]="session.spectateHtml() ?? ''" [width]="style.width" [height]="style.height"
-          [label]="'Tela de ' + opponentName() + (session.opponent()?.styleSubmitted ? ' (entregue)' : ' (ao vivo)')"></app-style-preview>
-      }
-      <p class="duel-editor__console-line duel-editor__console-line--info" aria-live="polite">{{ styleStatus() }}</p>
-    </div>
-  } @else {
-  <div class="duel-editor__console" #terminal>
-    <span class="duel-editor__console-header">Terminal</span>
-    <div class="duel-editor__console-lines" aria-live="polite">
-      @if (queueLine(); as line) {
-        <p class="duel-editor__console-line duel-editor__console-line--info">{{ line }}</p>
-      }
-      @if (result(); as result) {
-        <p class="duel-editor__console-line" [class.duel-editor__console-line--fail]="!result.passed">
-          {{ result.message }} ({{ result.passedTests }}/{{ result.totalTests }})
-        </p>
-        @for (test of result.tests; track test.order) {
-          <p class="duel-editor__console-line" [class.duel-editor__console-line--fail]="!test.passed">{{ testLine(test) }}</p>
-          @if (!test.hidden && !test.passed && test.inputJson) {
-            <p class="duel-editor__console-detail">entrada {{ test.inputJson }} · esperado {{ test.expectedJson }} · recebido {{ test.actualJson ?? '—' }}</p>
-          }
-          @for (log of test.logs; track $index) {
-            <p class="duel-editor__console-detail">› {{ log }}</p>
-          }
-        }
-      } @else if (discardedMessage()) {
-        <p class="duel-editor__console-line duel-editor__console-line--info">{{ discardedMessage() }}</p>
-      } @else if (!queueLine()) {
-        <p class="duel-editor__console-empty">
-          @if (session.isFix()) {
-            Linhas foram removidas do projeto. Clique em Testar: todos os testes rodam no servidor, e vence quem fizer todos passarem primeiro.
-          } @else {
-            Clique em Testar: seu código entra na fila única da partida e é testado no servidor.
-          }
-        </p>
-      }
-    </div>
+  <div class="editor__body">
+    <app-monaco-editor
+      [value]="session.editorValue()"
+      [version]="session.codeVersion()"
+      [readOnly]="session.finished() || !!session.me()?.styleSubmitted"
+      [language]="session.editorLanguage()"
+      [ariaLabel]="session.isStyle() ? 'Editor da tela do duelo (HTML e CSS)' : 'Editor de código do duelo (JavaScript)'"
+      (valueChange)="session.updateCode($event)"
+      (cursorChange)="cursor.set($event)"
+      (blocked)="onBlocked()"
+    ></app-monaco-editor>
   </div>
-  }
-</div>
+
+  <footer class="editor__status">
+    <span>Ln {{ cursor().line }}, Col {{ cursor().column }} · {{ languageLabel() }}</span>
+    <span class="editor__opponent" aria-live="polite">{{ opponentProgress() }}</span>
+  </footer>
+</section>

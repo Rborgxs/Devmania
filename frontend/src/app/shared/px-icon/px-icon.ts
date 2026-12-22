@@ -28,7 +28,15 @@ const PATHS: Record<string, string> = {
   code: 'M8 7l-5 5 5 5 M16 7l5 5-5 5',
   users: 'M9 11a3 3 0 1 0 0-6a3 3 0 1 0 0 6z M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6 M16 5.3a3 3 0 0 1 0 5.4 M17.5 14.3c2 .8 3.5 3 3.5 5.7',
   'square': 'M5 5h14v14H5z',
-  'square-filled': 'M5 5h14v14H5z M8 8h8v8H8z'
+  'square-filled': 'M5 5h14v14H5z M8 8h8v8H8z',
+  swords: 'M4 4l10 10 M4 4h4 M4 4v4 M20 4L10 14 M20 4h-4 M20 4v4 M12 16l-6 6 M12 16l6 6 M7 13l4 4 M17 13l-4 4',
+  trophy: 'M7 4h10v5a5 5 0 0 1-10 0z M7 6H4v2a3 3 0 0 0 3 3 M17 6h3v2a3 3 0 0 1-3 3 M12 14v4 M8 20h8 M9 18h6',
+  flag: 'M6 21V4 M6 4h11l-2 4 2 4H6',
+  skip: 'M5 6l6 6-6 6 M13 6l6 6-6 6',
+  spinner: 'M12 3a9 9 0 1 0 9 9',
+  bits: 'M12 3l8 4.5v9L12 21l-8-4.5v-9z M12 8v8 M9 10l3-2 3 2',
+  'arrow-up': 'M12 5l7 12H5z',
+  'arrow-down': 'M12 19L5 7h14z'
 };
 
 @Component({

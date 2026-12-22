@@ -1,43 +1,57 @@
-<header class="duel-header">
+<header class="board px-wood">
   @if (session.me(); as me) {
-    <div class="duel-header__player">
-      <img class="duel-header__avatar" [src]="avatarSrc(me.avatarUrl)" [alt]="me.displayName">
-      <div class="duel-header__player-meta">
-        <span class="duel-header__player-name">{{ me.displayName }} (você)</span>
-        <span class="duel-header__player-elo">{{ subtitle(me) }}</span>
-        <span class="duel-header__pips" [attr.aria-label]="'Rodadas vencidas: ' + me.roundsWon">
-          @for (pip of pips(); track pip) {
-            <span class="duel-header__pip" [class.duel-header__pip--won]="pip < me.roundsWon"></span>
-          }
+    <div class="side side--me">
+      <div class="portrait portrait--me">
+        @if (hasSkin(me)) {
+          <app-sheet-preview [sheetId]="me.skin!" [height]="104" [label]="'Sua skin'" />
+        } @else {
+          <span class="portrait__silhouette"></span>
+        }
+      </div>
+      <div class="side__info">
+        <span class="side__tag side__tag--me">VOCÊ</span>
+        <span class="side__name">{{ me.displayName }}</span>
+        <span class="side__meta">
+          @if (leagueLabel(me)) { <span class="league" [attr.data-league]="me.league">{{ leagueLabel(me) }}</span> }
+          @if (me.rating !== null && me.rating !== undefined) { <span class="side__rating">{{ me.rating }}</span> }
+        </span>
+        <span class="pips" [attr.aria-label]="me.roundsWon + ' rodada(s) vencida(s)'">
+          @for (pip of pips(); track pip) { <i class="pip" [class.pip--won]="pip < me.roundsWon"></i> }
         </span>
       </div>
     </div>
   }
 
-  <div class="duel-header__center">
-    <span class="duel-header__round">Rodada {{ session.round() }} de {{ session.maxRounds() }} · {{ difficulty() }}</span>
-    <span class="duel-header__timer" [class.duel-header__timer--urgent]="urgent()" role="timer"
-      [attr.aria-label]="'Tempo restante ' + clock()">{{ clock() }}</span>
+  <div class="center">
+    <span class="center__round">RODADA {{ session.round() }}</span>
+    <div class="timer" [class.timer--urgent]="urgent()" role="timer" [attr.aria-label]="'Tempo da rodada ' + clock()">
+      <app-px-icon name="timer" [size]="30" [stroke]="2.6" />
+      <span class="timer__value">{{ clock() }}</span>
+    </div>
   </div>
 
   @if (session.opponent(); as opponent) {
-    <div class="duel-header__player duel-header__player--opponent">
-      <div class="duel-header__player-meta">
-        <span class="duel-header__player-name">
-          @if (!opponent.isBot) {
-            <span class="duel-header__status" [class.duel-header__status--off]="!opponent.connected"
-              [attr.aria-label]="opponent.connected ? 'Conectado' : 'Desconectado'"></span>
-          }
-          {{ opponent.displayName }}
+    <div class="side side--opponent">
+      <div class="side__info side__info--right">
+        <span class="side__name">{{ opponent.displayName }}</span>
+        <span class="side__meta">
+          @if (opponent.rating !== null && opponent.rating !== undefined) { <span class="side__rating">{{ opponent.rating }}</span> }
+          @if (leagueLabel(opponent)) { <span class="league" [attr.data-league]="opponent.league">{{ leagueLabel(opponent) }}</span> }
         </span>
-        <span class="duel-header__player-elo">{{ subtitle(opponent) }}</span>
-        <span class="duel-header__pips" [attr.aria-label]="'Rodadas vencidas pelo adversário: ' + opponent.roundsWon">
-          @for (pip of pips(); track pip) {
-            <span class="duel-header__pip duel-header__pip--opponent" [class.duel-header__pip--won]="pip < opponent.roundsWon"></span>
-          }
+        <span class="pips" [attr.aria-label]="opponent.roundsWon + ' rodada(s) vencida(s) pelo oponente'">
+          @for (pip of pips(); track pip) { <i class="pip" [class.pip--won]="pip < opponent.roundsWon"></i> }
         </span>
       </div>
-      <img class="duel-header__avatar" [src]="avatarSrc(opponent.avatarUrl)" [alt]="opponent.displayName">
+      <div class="portrait portrait--opponent" [class.portrait--away]="!opponent.connected && !opponent.isBot">
+        @if (hasSkin(opponent)) {
+          <app-sheet-preview [sheetId]="opponent.skin!" [height]="104" [label]="'Skin de ' + opponent.displayName" />
+        } @else {
+          <span class="portrait__silhouette"></span>
+        }
+        @if (bubble(); as text) {
+          <span class="bubble" role="status" [attr.aria-label]="opponent.displayName + ' disse: ' + text">{{ text }}</span>
+        }
+      </div>
     </div>
   }
 </header>

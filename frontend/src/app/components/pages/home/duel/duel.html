@@ -1,57 +1,61 @@
-<div class="duel" [style.--duel-bg]="'url(' + background() + ')'">
+<div class="duel px-page">
   @if (session.fatalError(); as error) {
-    <div class="duel__fatal" role="alert">
+    <div class="duel__fatal px-wood" role="alert">
       <p>{{ error }}</p>
       <div class="duel__fatal-actions">
-        <button type="button" class="duel__btn" (click)="session.retryConnection()">Tentar de novo</button>
-        <button type="button" class="duel__btn" (click)="backToArena()">Voltar à Arena</button>
+        <button type="button" class="px-btn" (click)="session.retryConnection()">Tentar de novo</button>
+        <button type="button" class="px-btn" (click)="backToArena()">Voltar à Arena</button>
       </div>
     </div>
   } @else {
-    <app-duel-header></app-duel-header>
+    <app-duel-header class="duel__header"></app-duel-header>
+
+    <div class="duel__body">
+      <div class="duel__left">
+        <app-duel-problem-panel [unreadChat]="unreadChat()" (chatRequested)="openChat()" (reportRequested)="reportOpen.set(true)"></app-duel-problem-panel>
+        @if (chatOpen()) {
+          <section class="duel__chat px-wood" aria-label="Chat da partida">
+            <header class="duel__chat-bar">
+              <span><app-px-icon name="chat" [size]="18" /> Chat</span>
+              <button class="px-icon-btn" type="button" (click)="chatOpen.set(false)" aria-label="Fechar o chat">
+                <app-px-icon name="close" [size]="14" />
+              </button>
+            </header>
+            <app-duel-chat (reportRequested)="reportOpen.set(true)"></app-duel-chat>
+          </section>
+        }
+      </div>
+
+      <app-duel-editor class="duel__center"></app-duel-editor>
+
+      <app-duel-output class="duel__right" (forfeitRequested)="forfeitOpen.set(true)" (skipRequested)="skipOpen.set(true)"></app-duel-output>
+    </div>
 
     @if (session.opponentGraceLeftMs() !== null && !session.finished()) {
-      <div class="duel__banner duel__banner--warning" role="status">
+      <div class="duel__banner" role="status">
         {{ session.opponent()?.displayName }} caiu. Ele tem {{ graceSeconds() }} s para voltar; continue jogando.
       </div>
     }
-
-    <div class="duel__body">
-      <app-duel-problem-panel (reportRequested)="reportOpen.set(true)"></app-duel-problem-panel>
-      <app-duel-editor (forfeitRequested)="forfeitOpen.set(true)"></app-duel-editor>
-    </div>
   }
-
-  <!-- Palco das animações de embate e de fim de rodada (GSAP). -->
-  <div class="duel__stage" #stage aria-hidden="true">
-    <div class="duel__fighter duel__fighter--left">
-      <div class="duel__hp"><div class="duel__hp-fill" #stageLeftHp></div></div>
-      <img #stageLeft [src]="myAvatar()" alt="">
-    </div>
-    <span class="duel__stage-banner" #stageBanner></span>
-    <div class="duel__fighter duel__fighter--right">
-      <div class="duel__hp"><div class="duel__hp-fill duel__hp-fill--opponent" #stageRightHp></div></div>
-      <img #stageRight [src]="opponentAvatar()" alt="">
-    </div>
-    <div class="duel__flash" #stageFlash></div>
-  </div>
-
-  <div class="duel__swap" #swapBanner role="status">Problema trocado: cronômetro cheio</div>
 
   @if (session.connection() === 'reconnecting') {
     <div class="duel__overlay" role="alert">
-      <p class="duel__overlay-title">Reconectando…</p>
-      <p>Você tem 30 segundos para voltar. Não feche esta aba.</p>
+      <div class="duel__overlay-box px-wood">
+        <p class="duel__overlay-title">Reconectando…</p>
+        <p>Você tem 30 segundos para voltar. Não feche esta aba.</p>
+      </div>
     </div>
   } @else if (session.connection() === 'lost' && !session.fatalError() && !session.finished()) {
     <div class="duel__overlay" role="alert">
-      <p class="duel__overlay-title">Conexão perdida</p>
-      <p>Se você voltar em até 30 segundos, a partida continua de onde parou.</p>
-      <button type="button" class="duel__btn" (click)="session.retryConnection()">Reconectar</button>
+      <div class="duel__overlay-box px-wood">
+        <p class="duel__overlay-title">Conexão perdida</p>
+        <p>Se você voltar em até 30 segundos, a partida continua de onde parou.</p>
+        <button type="button" class="px-btn px-btn--green" (click)="session.retryConnection()">Reconectar</button>
+      </div>
     </div>
   } @else if (session.connection() === 'connecting') {
     <div class="duel__overlay" role="status">
-      <p class="duel__overlay-title">Entrando na partida…</p>
+      <div class="duel__overlay-box px-wood"><p class="duel__overlay-title">Entrando na partida…</p></div>
     </div>
   }
 
@@ -66,9 +70,15 @@
   <app-duel-dialogs
     [forfeitOpen]="forfeitOpen()"
     [reportOpen]="reportOpen()"
+    [skipOpen]="skipOpen()"
     (forfeitClosed)="forfeitOpen.set(false)"
     (reportClosed)="reportOpen.set(false)"
+    (skipClosed)="skipOpen.set(false)"
   ></app-duel-dialogs>
+
+  @if (foundScene() && !session.finished()) {
+    <app-battle-scene variant="found" [mySkin]="session.me()?.skin ?? null" [opponentSkin]="session.opponent()?.skin ?? null" />
+  }
 
   <app-duel-result></app-duel-result>
 </div>

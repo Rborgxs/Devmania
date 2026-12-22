@@ -21,7 +21,7 @@
 
   <form class="duel-chat__form" (ngSubmit)="send()">
     <button type="button" class="duel-chat__icon-btn" (click)="showEmojis.set(!showEmojis())"
-      [attr.aria-expanded]="showEmojis()" aria-label="Emojis">😀</button>
+      [attr.aria-expanded]="showEmojis()" aria-label="Reações rápidas">GG</button>
     <input class="duel-chat__input" name="chat" [ngModel]="text()" (ngModelChange)="text.set($event)"
       [maxlength]="maxLength" placeholder="Mensagem" autocomplete="off" aria-label="Mensagem para o adversário">
     <button type="submit" class="duel-chat__send" [disabled]="!text().trim() || sending()">Enviar</button>
@@ -29,8 +29,5 @@
 
   <div class="duel-chat__footer">
     <span>{{ text().length }}/{{ maxLength }}</span>
-    @if (canReport()) {
-      <button type="button" class="duel-chat__report" (click)="reportRequested.emit()">🚩 Denunciar adversário</button>
-    }
   </div>
 </div>

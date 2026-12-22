@@ -2,98 +2,50 @@
   position: fixed;
   inset: 0;
   z-index: 320;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(0, 0, 0, 0.75);
+  display: grid;
+  place-items: center;
+  background: rgba(8, 5, 4, 0.82);
 }
 
 .duel-dialog {
   display: flex;
   flex-direction: column;
-  gap: var(--space-sm);
-  width: min(26rem, 92vw);
-  padding: var(--space-lg);
-  border: 2px solid var(--color-yellow-primary);
-  border-radius: var(--radius-md);
-  background: var(--color-brown-primary);
+  gap: 12px;
+  width: min(28rem, 92vw);
+  padding: 22px 24px;
   box-sizing: border-box;
+  color: var(--px-text);
+  background: var(--px-wood);
+  border: 4px solid var(--px-wood-border);
+  box-shadow: inset 0 0 0 3px var(--px-wood-inner), 0 6px 0 var(--px-shadow);
 }
 
-.duel-dialog__title {
-  font-family: var(--fonte-title);
-  color: var(--color-yellow-primary);
-  font-size: 1.15rem;
-}
-
-.duel-dialog__text {
-  font-family: var(--fonte-std);
-  color: var(--color-yellow-secundary);
-  font-size: 0.9rem;
-  line-height: 1.5;
-}
-
-.duel-dialog__countdown {
-  font-family: var(--fonte-code);
-  color: var(--color-yellow-primary);
-}
-
-.duel-dialog__reasons {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  border: none;
-  padding: 0;
-}
-
-.duel-dialog__reason {
-  display: flex;
-  align-items: center;
-  gap: var(--space-xs);
-  font-family: var(--fonte-std);
-  color: var(--color-yellow-secundary);
-  cursor: pointer;
-}
-
+.duel-dialog__title { margin: 0; font-family: var(--font-ui); font-size: 1.5rem; color: var(--px-gold-light); }
+.duel-dialog__text { margin: 0; font-family: var(--font-code); font-size: 0.85rem; line-height: 1.6; color: var(--px-text); }
+.duel-dialog__countdown { margin: 0; font-family: var(--font-num); font-size: 1.6rem; color: var(--px-gold-light); }
+.duel-dialog__reasons { display: grid; gap: 6px; margin: 0; padding: 0; border: none; }
+.duel-dialog__reason { display: flex; align-items: center; gap: 8px; font-family: var(--font-ui); font-size: 1.05rem; cursor: pointer; }
 .duel-dialog__comment {
-  padding: var(--space-xs);
-  border: 1px solid var(--color-brown-second);
-  border-radius: var(--radius-sm);
-  background: var(--color-black);
-  color: var(--color-yellow-secundary);
-  font-family: var(--fonte-std);
+  padding: 8px 10px;
+  font-family: var(--font-code);
+  font-size: 0.85rem;
+  color: var(--px-parchment-text);
+  background: var(--px-parchment);
+  border: 3px solid var(--px-wood-border);
   resize: vertical;
 }
-
-.duel-dialog__actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: var(--space-xs);
-}
-
+.duel-dialog__actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 6px; }
 .duel-dialog__btn {
-  padding: var(--space-xs) var(--space-md);
-  border: 2px solid var(--color-brown-second);
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: var(--color-yellow-secundary);
-  font-family: var(--fonte-std);
+  padding: 0.5rem 1rem;
+  font-family: var(--font-ui);
+  font-size: 1.05rem;
+  color: var(--px-text);
+  background: var(--px-wood-dark);
+  border: 3px solid var(--px-wood-border);
+  box-shadow: inset 0 0 0 2px var(--px-wood-inner), 0 4px 0 var(--px-shadow);
   cursor: pointer;
 }
-
-.duel-dialog__btn--primary {
-  border-color: var(--color-yellow-primary);
-  background: var(--color-yellow-primary);
-  color: var(--color-black);
-}
-
-.duel-dialog__btn--danger {
-  border-color: var(--color-danger-strong);
-  background: var(--color-danger-strong);
-  color: var(--color-white);
-}
-
-.duel-dialog__btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
+.duel-dialog__btn:disabled { opacity: 0.5; cursor: default; }
+.duel-dialog__btn--primary { color: #f4ffe8; background: var(--px-green); box-shadow: inset 0 0 0 2px #6cc070, 0 4px 0 var(--px-shadow); }
+.duel-dialog__btn--danger { color: #ffd6cf; background: #6b221b; box-shadow: inset 0 0 0 2px #a8463a, 0 4px 0 var(--px-shadow); }
+.duel-dialog__btn:focus-visible { outline: 2px solid var(--px-gold-light); outline-offset: 2px; }

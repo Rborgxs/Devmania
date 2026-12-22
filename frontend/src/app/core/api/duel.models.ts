@@ -41,6 +41,18 @@ export interface DuelPlayerDto {
   queuePosition: number | null;
   fixSolved: number;
   styleSubmitted: boolean;
+  // Placar e cenas: skin equipada, liga e o rating (só a partir de Safira).
+  skin?: string | null;
+  league?: League | null;
+  division?: number | null;
+  rating?: number | null;
+}
+
+// Progresso do oponente: só a contagem dos testes públicos.
+export interface OpponentProgressEvent {
+  playerId: string;
+  passed: number;
+  total: number;
 }
 
 export interface DuelProblemView {
@@ -177,6 +189,8 @@ export interface MatchRewardDto {
   placement: PlacementResultDto | null;
   bits: number;
   bitsCounted: boolean;
+  opponentId?: string | null;
+  opponentRatingDelta?: number | null;
 }
 
 // ---------- Eventos com payload anônimo no servidor ----------
@@ -267,6 +281,7 @@ export const DuelEvent = {
   ValidationFinished: 'ValidationFinished',
   ValidationDiscarded: 'ValidationDiscarded',
   FixProgress: 'FixProgress',
+  OpponentProgress: 'OpponentProgress',
   StyleSubmitted: 'StyleSubmitted',
   StyleEvaluating: 'StyleEvaluating',
   StyleScores: 'StyleScores',

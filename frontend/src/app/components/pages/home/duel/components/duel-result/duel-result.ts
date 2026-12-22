@@ -1,15 +1,14 @@
-import { Component, ElementRef, PLATFORM_ID, computed, effect, inject, untracked, viewChild } from '@angular/core';
-import { isPlatformBrowser } from '@angular/common';
+import { Component, computed, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { DuelSession } from '../../../../../../services/duel-session';
 import { MatchEndReason, MatchRewardDto } from '../../../../../../core/api/duel.models';
-import { playRewardEntrance } from '../../../../../../shared/animations/duel-animations';
+import { BattleScene, BattleSceneVariant } from '../../../../../../shared/battle-scene/battle-scene';
 import { difficultyLabel } from '../../duel-format';
 
 @Component({
   selector: 'app-duel-result',
   standalone: true,
-  imports: [],
+  imports: [BattleScene],
   host: { id: 'duel-result' },
   templateUrl: './duel-result.html',
   styleUrl: './duel-result.css'
@@ -17,10 +16,6 @@ import { difficultyLabel } from '../../duel-format';
 export class DuelResult {
   readonly session = inject(DuelSession);
   private readonly router = inject(Router);
-  private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
-
-  private readonly card = viewChild<ElementRef<HTMLElement>>('card');
-  private readonly goldValue = viewChild<ElementRef<HTMLElement>>('gold');
 
   readonly reward = this.session.reward;
   readonly summary = this.session.summary;
@@ -69,15 +64,27 @@ export class DuelResult {
     return placement.solved.length ? placement.solved.map(difficultyLabel).join(', ') : 'nenhum';
   });
 
-  constructor() {
-    effect(() => {
-      const reward = this.reward();
-      const card = this.card()?.nativeElement;
-      if (reward && card && this.isBrowser) {
-        untracked(() => void playRewardEntrance(card, this.goldValue()?.nativeElement ?? null, reward.gold));
-      }
-    });
-  }
+  // Vitória e derrota viram a cena de embate; desistência e queda, a cena da bandeira branca.
+  // Colocação, partida anulada e partida já encerrada continuam no cartão.
+  readonly scene = computed<BattleSceneVariant | null>(() => {
+    const reward = this.reward();
+    if (!reward || (reward.result !== 'Victory' && reward.result !== 'Defeat')) return null;
+    return reward.reason === 'Forfeit' || reward.reason === 'Disconnected' ? 'forfeit' : 'result';
+  });
+
+  readonly won = computed(() => this.reward()?.result === 'Victory');
+  readonly score = computed<[number, number] | null>(() => {
+    const reward = this.reward();
+    const me = this.session.you();
+    if (!reward || !me) return null;
+    const theirs = Object.entries(reward.score).find(([id]) => id !== me)?.[1] ?? 0;
+    return [reward.score[me] ?? 0, theirs];
+  });
+
+  // Duelo de guilda e torneio: sem selos de rating e sem bits.
+  readonly myDelta = computed(() => (this.unranked() ? null : this.reward()?.ratingDelta ?? null));
+  readonly opponentDelta = computed(() => (this.unranked() ? null : this.reward()?.opponentRatingDelta ?? null));
+  readonly bits = computed(() => (this.session.kind() === 'Ranked' && this.reward()?.bitsCounted ? this.reward()!.bits : null));
 
   ratingDeltaText(delta: number | null): string {
     if (delta === null) return '';

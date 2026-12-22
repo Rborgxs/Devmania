@@ -2,11 +2,13 @@ import { Component, OnDestroy, OnInit, PLATFORM_ID, computed, inject, input, out
 import { isPlatformBrowser } from '@angular/common';
 import { GameMode } from '../../../../../../core/api/duel.models';
 import { MatchmakingService } from '../../../../../../services/matchmaking';
+import { AuthService } from '../../../../../../services/auth';
+import { BattleScene } from '../../../../../../shared/battle-scene/battle-scene';
 
 @Component({
   selector: 'app-duel-search-modal',
   standalone: true,
-  imports: [],
+  imports: [BattleScene],
   host: { id: 'duel-search-modal' },
   templateUrl: './duel-search-modal.html',
   styleUrl: './duel-search-modal.css'
@@ -16,6 +18,9 @@ export class DuelSearchModal implements OnInit, OnDestroy {
   cancel = output<void>();
 
   readonly matchmaking = inject(MatchmakingService);
+  // A cena da fila mostra a sua skin na faixa de baixo.
+  private readonly auth = inject(AuthService);
+  readonly mySkin = computed(() => this.auth.player()?.skin ?? null);
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
 
   readonly formattedTime = computed(() => {
