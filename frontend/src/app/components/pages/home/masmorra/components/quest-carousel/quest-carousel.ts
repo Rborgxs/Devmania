@@ -4,16 +4,18 @@ import { RouterLink } from '@angular/router';
 import { Difficulty, QuestSummary } from '../../../../../../core/api/api.models';
 import { PxIcon } from '../../../../../../shared/px-icon/px-icon';
 
-const LABEL: Record<Difficulty, string> = { Easy: 'Fácil', Medium: 'Médio', Hard: 'Difícil' };
+const LABEL: Record<Difficulty, string> = { Easy: 'Fácil', Medium: 'Média', Hard: 'Difícil' };
 const IMAGE: Record<Difficulty, string> = {
   Easy: '/assets/backgrounds/bg_quest_3.jpeg',
   Medium: '/assets/backgrounds/bg_quest_2.jpeg',
   Hard: '/assets/backgrounds/bg_quest_1.jpeg'
 };
-// Arrasto mínimo, em px, para passar de quest.
+// Cards por página: as diárias são três, lado a lado.
+export const PAGE_SIZE = 3;
+// Arrasto mínimo, em px, para passar de página.
 export const SWIPE_THRESHOLD = 40;
 
-// Quests do dia num trilho: setas, bolinhas, teclado (← →) e arrastar/deslizar.
+// Quests do dia: 3 cards iguais lado a lado. Com mais de 3, vira carrossel de 3 em 3 (setas, bolinhas, ← → e arrastar).
 @Component({
   selector: 'app-quest-carousel',
   standalone: true,
@@ -26,27 +28,27 @@ export class QuestCarousel {
   readonly quests = input.required<QuestSummary[]>();
   private readonly document = inject(DOCUMENT);
 
-  readonly index = signal(0);
-  readonly current = computed<QuestSummary | null>(() => this.quests()[Math.min(this.index(), this.quests().length - 1)] ?? null);
+  readonly page = signal(0);
+  readonly pages = computed(() => Math.max(1, Math.ceil(this.quests().length / PAGE_SIZE)));
+  readonly paged = computed(() => this.pages() > 1);
+  readonly pageIndexes = computed(() => Array.from({ length: this.pages() }, (_, i) => i));
+  readonly visible = computed(() => {
+    const page = Math.min(this.page(), this.pages() - 1);
+    return this.quests().slice(page * PAGE_SIZE, page * PAGE_SIZE + PAGE_SIZE);
+  });
 
-  // Deslocamento do arrasto em andamento, em px.
-  readonly drag = signal(0);
   private dragStart: number | null = null;
 
-  readonly trackTransform = computed(() => `translateX(calc(${-this.index() * 100}% + ${this.drag()}px))`);
-
   previous(): void {
-    const count = this.quests().length;
-    if (count > 0) this.index.update(i => (i - 1 + count) % count);
+    if (this.paged()) this.page.update(p => (p - 1 + this.pages()) % this.pages());
   }
 
   next(): void {
-    const count = this.quests().length;
-    if (count > 0) this.index.update(i => (i + 1) % count);
+    if (this.paged()) this.page.update(p => (p + 1) % this.pages());
   }
 
-  go(index: number): void {
-    this.index.set(index);
+  go(page: number): void {
+    this.page.set(page);
   }
 
   label(difficulty: Difficulty | null): string {
@@ -62,26 +64,21 @@ export class QuestCarousel {
   }
 
   onPointerDown(event: PointerEvent): void {
-    if (this.quests().length < 2 || (event.target as Element | null)?.closest('a, button')) return;
+    const target = event.target instanceof Element ? event.target : null;
+    if (!this.paged() || target?.closest('a, button')) return;
     this.dragStart = event.clientX;
-    (event.currentTarget as Element).setPointerCapture?.(event.pointerId);
-  }
-
-  onPointerMove(event: PointerEvent): void {
-    if (this.dragStart !== null) this.drag.set(event.clientX - this.dragStart);
   }
 
   onPointerUp(event: PointerEvent): void {
     if (this.dragStart === null) return;
     const dx = event.clientX - this.dragStart;
     this.dragStart = null;
-    this.drag.set(0);
     if (dx <= -SWIPE_THRESHOLD) this.next();
     else if (dx >= SWIPE_THRESHOLD) this.previous();
   }
 
   onKeydown(event: KeyboardEvent): void {
-    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    if (!this.paged() || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')) return;
     const target = event.target instanceof Element ? event.target : null;
     // Não rouba as setas de campos, abas nem de um pop-up aberto (só conta diálogo visível).
     if (target?.closest('input, textarea, select, [contenteditable="true"], [role="tab"], [role="dialog"]')) return;

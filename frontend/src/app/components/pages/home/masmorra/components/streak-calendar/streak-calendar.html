@@ -1,38 +1,32 @@
 <section class="streak" aria-labelledby="streak-title">
   @if (data(); as d) {
-    <header class="streak__head">
-      <app-game-icon class="streak__flame" name="flame" [size]="32" />
-      <div class="streak__count">
-        <span class="streak__kicker">Ofensiva</span>
-        <h2 id="streak-title" class="streak__days">{{ d.current }} {{ d.current === 1 ? 'dia seguido' : 'dias seguidos' }}</h2>
-      </div>
-      <span class="streak__month">Esta semana</span>
-    </header>
+    <app-game-icon class="streak__flame" name="flame" [size]="28" />
 
     <div class="streak__week" role="group" aria-label="Dias desta semana">
       @for (c of cells(); track c.date) {
-        <span class="day" role="img" [attr.aria-label]="cellLabel(c)" [class.day--active]="c.active" [class.day--today]="c.today"
-          [class.day--next]="c.nextReward" [attr.data-date]="c.date">
-          <span class="day__weekday">{{ c.weekday }}</span>
+        <span class="day" role="img" [attr.aria-label]="cellLabel(c)" [title]="cellLabel(c)" [class.day--active]="c.active"
+          [class.day--today]="c.today" [class.day--next]="c.nextReward" [attr.data-date]="c.date">
+          <span class="day__weekday">{{ c.weekday.charAt(0) }}</span>
           <span class="day__mark">
             @if (c.nextReward) {
-              <app-game-icon class="day__chest" name="pouch" [size]="32" />
+              <app-game-icon name="pouch" [size]="16" />
             } @else if (c.active) {
-              <app-game-icon class="day__flame" name="flame" [size]="32" />
+              <app-game-icon name="flame" [size]="16" />
             }
           </span>
-          <span class="day__num">{{ c.day }}</span>
           @if (c.rewarded) {
-            <span class="day__check rpg-sprite rpg-star" style="--s: 0.6" aria-hidden="true"></span>
+            <span class="day__check" aria-hidden="true">✓</span>
           }
         </span>
       }
     </div>
 
-    <p class="streak__next">
-      <app-game-icon name="pouch" [size]="24" />
-      Próxima recompensa: {{ nextLabel() }} · +{{ d.rewardGold }} de ouro
-    </p>
+    <div class="streak__info">
+      <h2 id="streak-title" class="streak__days">{{ d.current }} {{ d.current === 1 ? 'dia seguido' : 'dias seguidos' }}</h2>
+      <p class="streak__next" [title]="'Próxima recompensa: ' + nextLabel() + ' · +' + d.rewardGold + ' de ouro'">
+        Próxima recompensa: {{ nextLabel() }} · +{{ d.rewardGold }} de ouro
+      </p>
+    </div>
   } @else if (failed()) {
     <p class="streak__empty" id="streak-title">Não deu para abrir a ofensiva agora.</p>
   } @else {
