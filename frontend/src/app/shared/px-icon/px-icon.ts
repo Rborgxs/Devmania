@@ -24,7 +24,11 @@ const PATHS: Record<string, string> = {
   comment: 'M4 5h16v11H9l-5 4z M8 9h8 M8 12h5',
   terminal: 'M4 6l5 5-5 5 M11 17h8',
   coin: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z M12 7a5 5 0 1 0 0 10a5 5 0 1 0 0-10z',
-  gem: 'M6 4h12l4 5-10 11L2 9z M2 9h20 M9 4l3 5 3-5 M12 9v11'
+  gem: 'M6 4h12l4 5-10 11L2 9z M2 9h20 M9 4l3 5 3-5 M12 9v11',
+  code: 'M8 7l-5 5 5 5 M16 7l5 5-5 5',
+  users: 'M9 11a3 3 0 1 0 0-6a3 3 0 1 0 0 6z M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6 M16 5.3a3 3 0 0 1 0 5.4 M17.5 14.3c2 .8 3.5 3 3.5 5.7',
+  'square': 'M5 5h14v14H5z',
+  'square-filled': 'M5 5h14v14H5z M8 8h8v8H8z'
 };
 
 @Component({

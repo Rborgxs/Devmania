@@ -1,156 +1,183 @@
 <div class="solutions px-page" [class.solutions--left-closed]="leftCollapsed()" [class.solutions--right-closed]="rightCollapsed()">
-  <!-- Esquerda: Mestre, filtros e linguagem -->
+  <!-- Esquerda: voltar, Mestre, filtros, linguagem e o meu código -->
   @if (!leftCollapsed()) {
-    <aside class="solutions__left px-wood" aria-label="Mestre e filtros">
-      <button class="px-btn solutions__back" type="button" (click)="back()">
-        <app-px-icon name="back" [size]="18" /> Voltar
-      </button>
-
-      @if (data()?.mentor; as mentor) {
-        <div class="mentor">
-          <div class="mentor__head">
-            <img class="mentor__portrait" [src]="mentorImage()" [alt]="mentor.name ?? 'Mestre'">
-            <div>
-              <span class="mentor__kicker">MESTRE</span>
-              <span class="mentor__name">{{ mentor.name ?? 'Mestre' }}</span>
-            </div>
-          </div>
-          <p class="mentor__bubble px-parchment">{{ mentor.comment }}</p>
-        </div>
-      }
-
-      <div class="solutions__group">
-        <span class="solutions__label">FILTRAR</span>
-        @for (f of filters; track f.id) {
-          <button class="solutions__option" type="button" [class.solutions__option--on]="filter() === f.id"
-            [attr.aria-pressed]="filter() === f.id" (click)="setFilter(f.id)">{{ f.label }}</button>
-        }
+    <aside class="side side--left px-wood" aria-label="Mestre e filtros">
+      <div class="side__section">
+        <button class="px-btn side__back" type="button" (click)="back()">
+          <app-px-icon name="back" [size]="18" /> Voltar
+        </button>
       </div>
 
-      <div class="solutions__group">
-        <span class="solutions__label">LINGUAGEM</span>
-        <div class="solutions__langs">
-          @for (lang of data()?.languages ?? []; track lang) {
-            <button class="solutions__lang" type="button" [class.solutions__lang--on]="language() === lang"
-              [attr.aria-pressed]="language() === lang" (click)="setLanguage(lang)">{{ languageShort[lang] }}</button>
+      <div class="side__section side__section--grow">
+        @if (data()?.mentor; as mentor) {
+          <div class="mentor">
+            <div class="mentor__head">
+              <img class="mentor__portrait" [src]="mentorImage()" [alt]="mentor.name ?? 'Mestre'">
+              <div class="mentor__id">
+                <span class="mentor__kicker">MESTRE</span>
+                <span class="mentor__name">{{ mentor.name ?? 'Mestre' }}</span>
+              </div>
+            </div>
+            <p class="mentor__bubble">{{ mentor.comment }}</p>
+          </div>
+          <hr class="side__dash">
+        }
+
+        <div class="side__group">
+          <span class="side__label">FILTRAR</span>
+          @for (f of filters; track f.id) {
+            <button class="filter" type="button" [class.filter--on]="filter() === f.id" [attr.aria-pressed]="filter() === f.id"
+              (click)="setFilter(f.id)">
+              <app-px-icon [name]="filter() === f.id ? 'square-filled' : 'square'" [size]="20" />
+              {{ f.label }}
+            </button>
           }
         </div>
+
+        <div class="side__group">
+          <span class="side__label">LINGUAGEM</span>
+          <div class="langs">
+            @for (lang of data()?.languages ?? []; track lang) {
+              <button class="lang" type="button" [class.lang--on]="language() === lang" [attr.aria-pressed]="language() === lang"
+                [attr.aria-label]="'Linguagem ' + lang" (click)="setLanguage(lang)">
+                <span class="lang__badge" [attr.data-lang]="lang">{{ languageShort[lang] }}</span>
+              </button>
+            }
+          </div>
+        </div>
       </div>
 
-      <button class="px-btn solutions__mine" type="button" [disabled]="!data()?.mine" (click)="myCodeOpen.set(true)">
-        <app-px-icon name="doc" [size]="18" /> Ver meu código
-      </button>
+      <div class="side__section">
+        <button class="px-btn side__mine" type="button" [disabled]="!data()?.mine" (click)="myCodeOpen.set(true)">
+          <app-px-icon name="code" [size]="22" /> Ver meu código
+        </button>
+      </div>
 
-      <button class="solutions__handle solutions__handle--left" type="button" (click)="toggleLeft()" aria-label="Recolher o painel do Mestre">
-        <app-px-icon name="chevron-left" [size]="14" />
+      <button class="handle handle--left" type="button" (click)="toggleLeft()" aria-label="Recolher o painel do Mestre">
+        <app-px-icon name="chevron-left" [size]="12" />
       </button>
     </aside>
   } @else {
-    <button class="solutions__strip" type="button" (click)="toggleLeft()" aria-label="Mostrar o painel do Mestre">
+    <button class="strip" type="button" (click)="toggleLeft()" aria-label="Mostrar o painel do Mestre">
       <app-px-icon name="chevron-right" [size]="16" />
     </button>
   }
 
   <!-- Centro: as soluções -->
-  <main class="solutions__center px-parchment">
-    <header class="solutions__head">
-      <h1 class="solutions__title">Soluções</h1>
-      @if (data(); as page) {
-        <span class="solutions__count">{{ totalLabel() }} · {{ page.questTitle }}</span>
+  <main class="center px-parchment">
+    <header class="center__head">
+      <h1 class="center__title">Soluções</h1>
+      @if (data()) {
+        <span class="center__count">{{ totalLabel() }}</span>
       }
     </header>
 
-    @if (error(); as message) {
-      <p class="solutions__error" role="alert">{{ message }}</p>
-    }
-
-    @if (loading()) {
-      <p class="solutions__empty" role="status">Abrindo o pergaminho das soluções…</p>
-    } @else {
-      <div class="solutions__list">
-        @for (s of items(); track s.id) {
-          <article class="card">
-            <header class="card__head">
-              @if (s.avatarUrl) {
-                <img class="card__avatar" [src]="s.avatarUrl" alt="">
-              } @else {
-                <span class="card__avatar card__avatar--initials" aria-hidden="true">{{ initials(s.displayName) }}</span>
-              }
-              <span class="card__name">{{ s.displayName }}{{ s.mine ? ' (você)' : '' }}</span>
-              <span class="card__lang">{{ languageShort[s.language] }}</span>
-              <span class="card__similar">{{ s.similar }} {{ s.similar === 1 ? 'usuário fez' : 'usuários fizeram' }} semelhante</span>
-            </header>
-
-            <app-code-highlight [code]="s.code" [language]="s.language" />
-
-            <footer class="card__foot">
-              <button class="card__btn" type="button" [class.card__btn--on]="s.likedByMe" [attr.aria-pressed]="s.likedByMe" (click)="toggleLike(s)">
-                <app-px-icon name="heart" [size]="16" /> {{ s.likes }}
-              </button>
-              <button class="card__btn" type="button" [attr.aria-expanded]="!!threads()[s.id]" (click)="toggleComments(s)">
-                <app-px-icon name="comment" [size]="16" /> {{ s.comments }} {{ s.comments === 1 ? 'comentário' : 'comentários' }}
-              </button>
-            </footer>
-
-            @if (threads()[s.id]; as thread) {
-              <div class="thread">
-                @if (thread.loading) {
-                  <p class="thread__empty">Carregando…</p>
-                } @else {
-                  @for (c of thread.items; track c.id) {
-                    <p class="thread__item"><strong>{{ c.displayName }}</strong> {{ c.text }}</p>
-                  } @empty {
-                    <p class="thread__empty">Ninguém comentou ainda.</p>
-                  }
-                }
-                <form class="thread__form" (submit)="$event.preventDefault(); sendComment(s)">
-                  <input class="thread__input" type="text" maxlength="500" placeholder="Comentar nesta solução…" aria-label="Comentar nesta solução"
-                    [value]="thread.draft" (input)="setDraft(s.id, $any($event.target).value)">
-                  <button class="px-btn px-btn--gold thread__send" type="submit" [disabled]="thread.sending || !thread.draft.trim()">Comentar</button>
-                </form>
-              </div>
-            }
-          </article>
-        } @empty {
-          <p class="solutions__empty">
-            {{ filter() === 'Mine' ? 'Você ainda não enviou uma solução nesta linguagem.' : 'Nenhuma solução nesta linguagem ainda.' }}
-          </p>
-        }
-      </div>
-
-      @if (hasMore()) {
-        <button class="px-btn solutions__more" type="button" [disabled]="loadingMore()" (click)="loadMore()">
-          {{ loadingMore() ? 'Carregando…' : 'Carregar mais' }}
-        </button>
+    <div class="center__scroll">
+      @if (error(); as message) {
+        <p class="center__error" role="alert">{{ message }}</p>
       }
-    }
+
+      @if (loading()) {
+        <p class="center__empty" role="status">Abrindo o pergaminho das soluções…</p>
+      } @else {
+        <div class="center__list">
+          @for (s of items(); track s.id) {
+            <article class="card">
+              <header class="card__head">
+                <span class="card__avatar" [style.border-color]="avatarTone(s.userId)">
+                  @if (s.avatarUrl) {
+                    <img [src]="s.avatarUrl" alt="">
+                  } @else {
+                    <span aria-hidden="true">{{ initials(s.displayName) }}</span>
+                  }
+                </span>
+                <span class="card__name">{{ s.displayName }}{{ s.mine ? ' (você)' : '' }}</span>
+                <span class="lang__badge lang__badge--small" [attr.data-lang]="s.language">{{ languageShort[s.language] }}</span>
+                <span class="card__similar">
+                  <app-px-icon name="users" [size]="18" />
+                  {{ s.similar }} {{ s.similar === 1 ? 'usuário fez' : 'usuários fizeram' }} semelhante
+                </span>
+              </header>
+
+              <app-code-highlight [code]="s.code" [language]="s.language" [bare]="true" />
+
+              <footer class="card__foot">
+                <button class="card__like" type="button" [class.card__like--on]="s.likedByMe" [attr.aria-pressed]="s.likedByMe"
+                  [attr.aria-label]="(s.likedByMe ? 'Descurtir' : 'Curtir') + ' a solução de ' + s.displayName" (click)="toggleLike(s)">
+                  <app-px-icon name="heart" [size]="18" /> {{ s.likes }}
+                </button>
+                <button class="card__comments" type="button" [attr.aria-expanded]="!!threads()[s.id]" (click)="toggleComments(s)">
+                  <app-px-icon name="chat" [size]="18" /> {{ s.comments }} {{ s.comments === 1 ? 'comentário' : 'comentários' }}
+                </button>
+              </footer>
+
+              @if (threads()[s.id]; as thread) {
+                <div class="thread">
+                  @if (thread.loading) {
+                    <p class="thread__empty">Carregando…</p>
+                  } @else {
+                    @for (c of thread.items; track c.id) {
+                      <div class="thread__item">
+                        <span class="thread__name">{{ c.displayName }}</span>
+                        <span class="thread__text">{{ c.text }}</span>
+                      </div>
+                    } @empty {
+                      <p class="thread__empty">Ninguém comentou ainda. Seja o primeiro!</p>
+                    }
+                  }
+                  <form class="thread__form" (submit)="$event.preventDefault(); sendComment(s)">
+                    <input class="thread__input" type="text" maxlength="500" placeholder="Comentar nesta solução…" aria-label="Comentar nesta solução"
+                      [value]="thread.draft" (input)="setDraft(s.id, $any($event.target).value)">
+                    <button class="thread__send" type="submit" [disabled]="thread.sending || !thread.draft.trim()">Comentar</button>
+                  </form>
+                </div>
+              }
+            </article>
+          } @empty {
+            <p class="center__empty">
+              {{ filter() === 'Mine' ? 'Você ainda não enviou uma solução nesta linguagem.' : 'Nenhuma solução nesta linguagem ainda.' }}
+            </p>
+          }
+        </div>
+
+        @if (hasMore()) {
+          <button class="px-btn center__more" type="button" [disabled]="loadingMore()" (click)="loadMore()">
+            {{ loadingMore() ? 'Carregando…' : 'Carregar mais' }}
+          </button>
+        }
+      }
+    </div>
   </main>
 
   <!-- Direita: próximas quests (recolhível) -->
   @if (!rightCollapsed()) {
-    <aside class="solutions__right px-wood" aria-label="Próximas quests">
-      <button class="solutions__handle solutions__handle--right" type="button" (click)="toggleRight()" aria-label="Recolher as próximas quests">
-        <app-px-icon name="chevron-right" [size]="14" />
+    <aside class="side side--right px-wood" aria-label="Próximas quests">
+      <div class="side__section">
+        <button class="px-btn px-btn--green side__next" type="button" (click)="goNext()">
+          Próxima quest <app-px-icon name="chevron-right" [size]="20" />
+        </button>
+      </div>
+      <div class="side__section side__section--grow">
+        <span class="side__label">PRÓXIMAS QUESTS</span>
+        <ul class="next">
+          @for (q of data()?.nextQuests ?? []; track q.questId) {
+            <li>
+              <button class="next__item" type="button" (click)="openQuest(q)">
+                <span class="next__title">{{ q.title }}</span>
+                <span class="next__level" [class]="levelClass(q)">{{ levelText(q) }}</span>
+              </button>
+            </li>
+          } @empty {
+            <li class="next__empty">Você venceu tudo por hoje. Volte amanhã!</li>
+          }
+        </ul>
+      </div>
+      <button class="handle handle--right" type="button" (click)="toggleRight()" aria-label="Recolher as próximas quests">
+        <app-px-icon name="chevron-right" [size]="12" />
       </button>
-      <button class="px-btn px-btn--green solutions__next" type="button" (click)="goNext()">
-        <app-px-icon name="play" [size]="18" /> Próxima quest
-      </button>
-      <span class="solutions__label">PRÓXIMAS QUESTS</span>
-      <ul class="next">
-        @for (q of data()?.nextQuests ?? []; track q.questId) {
-          <li>
-            <button class="next__item" type="button" (click)="openQuest(q)">
-              <span class="next__title">{{ q.title }}</span>
-              <span class="next__level" [class]="levelClass(q)">{{ difficultyLabel(q) }}</span>
-            </button>
-          </li>
-        } @empty {
-          <li class="next__empty">Você venceu tudo por hoje. Volte amanhã!</li>
-        }
-      </ul>
     </aside>
   } @else {
-    <button class="solutions__strip" type="button" (click)="toggleRight()" aria-label="Mostrar as próximas quests">
+    <button class="strip" type="button" (click)="toggleRight()" aria-label="Mostrar as próximas quests">
       <app-px-icon name="chevron-left" [size]="16" />
     </button>
   }

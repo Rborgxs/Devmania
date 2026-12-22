@@ -52,8 +52,19 @@ export class Terminal {
 
   testLine(test: TestResult): string {
     const label = test.hidden ? `Teste oculto ${test.order}` : `Teste ${test.order}`;
-    if (test.passed) return `${label}${test.inputJson ? ' · ' + test.inputJson + ' → ' + (test.actualJson ?? test.expectedJson) : ''}`;
-    if (test.hidden || !test.inputJson) return `${label}${test.message ? ': ' + test.message : ''}`;
-    return `${label} · ${test.inputJson} → esperado ${test.expectedJson}, recebido ${test.actualJson ?? '—'}`;
+    const input = test.inputJson ? args(test.inputJson) : null;
+    if (test.passed) return `${label}${input !== null ? ' · ' + input + ' → ' + (test.actualJson ?? test.expectedJson) : ''}`;
+    if (test.hidden || input === null) return `${label}${test.message ? ': ' + test.message : ''}`;
+    return `${label} · ${input} → esperado ${test.expectedJson}, recebido ${test.actualJson ?? test.message ?? '—'}`;
+  }
+}
+
+// A entrada chega como a lista de argumentos: "[[1,2,3]]" vira "[1,2,3]" e "[[1,2],5]" vira "[1,2], 5".
+function args(inputJson: string): string {
+  try {
+    const parsed = JSON.parse(inputJson) as unknown;
+    return Array.isArray(parsed) ? parsed.map(a => JSON.stringify(a)).join(', ') : inputJson;
+  } catch {
+    return inputJson;
   }
 }

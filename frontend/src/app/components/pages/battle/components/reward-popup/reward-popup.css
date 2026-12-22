@@ -22,10 +22,13 @@
 .reward__kicker { margin: 0; font-family: var(--font-ui); font-size: 0.95rem; letter-spacing: 0.2em; color: var(--px-success); }
 .reward__title { margin: 0; font-family: var(--font-title); font-size: 4rem; line-height: 1; color: var(--px-gold-light); text-shadow: 0 4px 0 var(--px-shadow); }
 .reward__chest { image-rendering: pixelated; margin: 6px 0; }
-.reward__gold { display: inline-flex; align-items: center; gap: 12px; margin: 0; font-family: var(--font-num); font-size: 3.2rem; line-height: 1; color: var(--px-gold-light); }
+.reward__gold { display: inline-flex; align-items: center; gap: 14px; margin: 8px 0 4px; font-family: var(--font-num); font-size: 3.6rem; line-height: 1; color: var(--px-gold-light); text-shadow: 0 4px 0 #7a4a14; }
 .reward__gold app-px-icon { color: var(--px-gold); }
 .reward__repeat { margin: 0; font-family: var(--font-ui); color: var(--px-muted); }
 .reward__time {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
   margin: 0;
   padding: 6px 18px;
   font-family: var(--font-num);
@@ -35,3 +38,5 @@
   border: 3px solid var(--px-wood-border);
 }
 .reward__continue { margin-top: 10px; min-width: 14rem; padding: 0.8rem 1.4rem; font-size: 1.35rem; }
+.reward__time-icon { color: var(--px-gold); }
+.reward__kicker { margin-top: 18px; }

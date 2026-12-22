@@ -11,9 +11,9 @@ const MONACO_ID: Record<ProgrammingLanguage, string> = { JavaScript: 'javascript
   standalone: true,
   template: `
     @if (html(); as markup) {
-      <pre class="code" [innerHTML]="markup"></pre>
+      <pre class="code" [class.code--bare]="bare()" [innerHTML]="markup"></pre>
     } @else {
-      <pre class="code">{{ code() }}</pre>
+      <pre class="code" [class.code--bare]="bare()">{{ code() }}</pre>
     }
   `,
   styles: `
@@ -23,11 +23,14 @@ const MONACO_ID: Record<ProgrammingLanguage, string> = { JavaScript: 'javascript
       font-family: var(--font-code); font-size: 0.82rem; line-height: 1.55;
       color: #d4d4d4; background: var(--px-editor); border: 3px solid var(--px-wood-border);
     }
+    .code--bare { border: none; padding: 16px 24px; font-size: 0.9rem; max-height: 420px; }
   `
 })
 export class CodeHighlight {
   readonly code = input.required<string>();
   readonly language = input<ProgrammingLanguage>('JavaScript');
+  // Sem moldura, colado nas bordas do cartão.
+  readonly bare = input(false);
   readonly html = signal<string | null>(null);
 
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));

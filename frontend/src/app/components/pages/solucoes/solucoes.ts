@@ -215,6 +215,19 @@ export class Solucoes implements OnInit {
     return quest.difficulty === 'Easy' ? 'px-level--easy' : quest.difficulty === 'Medium' ? 'px-level--medium' : 'px-level--hard';
   }
 
+  // Cor da moldura do avatar, fixa por jogador.
+  avatarTone(userId: string): string {
+    const tones = ['#4f6aa8', '#b3452f', '#3f8f45', '#7b5bb5', '#c9a23a'];
+    let hash = 0;
+    for (const c of userId) hash = (hash * 31 + c.charCodeAt(0)) >>> 0;
+    return tones[hash % tones.length];
+  }
+
+  levelText(quest: NextQuest): string {
+    if (quest.kind === 'Weekly') return `SEMANAL · NÍVEL ${quest.dayLevel}`;
+    return quest.difficulty === 'Easy' ? 'FÁCIL' : quest.difficulty === 'Medium' ? 'MÉDIO' : 'DIFÍCIL';
+  }
+
   initials(name: string): string {
     return name.split(/\s+/).filter(Boolean).slice(0, 2).map(p => p[0]!.toUpperCase()).join('');
   }

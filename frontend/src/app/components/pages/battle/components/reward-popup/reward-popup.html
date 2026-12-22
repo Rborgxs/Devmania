@@ -42,9 +42,11 @@
         <p class="reward__repeat">Você já tinha resolvido esta quest: sem ouro desta vez.</p>
       }
 
-      <p class="reward__time">Tempo: {{ time() }}</p>
+      <p class="reward__time"><app-px-icon name="timer" [size]="22" class="reward__time-icon" /> Tempo: {{ time() }}</p>
 
-      <button class="px-btn px-btn--green reward__continue" type="button" (click)="continue()">Continuar</button>
+      <button class="px-btn px-btn--green reward__continue" type="button" (click)="continue()">
+        Continuar <app-px-icon name="chevron-right" [size]="20" />
+      </button>
     </section>
   </div>
 }
