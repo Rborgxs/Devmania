@@ -85,7 +85,7 @@ export const routes: Routes = [
       },
       {
         path: 'academia',
-        data: { scroll: true },
+        data: { hud: false, fullBleed: true },
         loadComponent: () =>
           import('./components/pages/home/academia/academia').then(m => m.Academia)
       },
@@ -96,7 +96,7 @@ export const routes: Routes = [
       },
       {
         path: 'veterinario',
-        data: { scroll: true },
+        data: { hud: false, fullBleed: true },
         loadComponent: () =>
           import('./components/pages/home/veterinario/veterinario').then(m => m.Veterinario)
       },

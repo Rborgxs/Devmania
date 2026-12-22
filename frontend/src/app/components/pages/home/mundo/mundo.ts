@@ -16,6 +16,7 @@ import { SkinWardrobe } from './panels/skin-wardrobe/skin-wardrobe';
 import { HouseInvite } from './panels/house-invite/house-invite';
 import { TavernRooms } from './panels/tavern-rooms/tavern-rooms';
 import { Biblioteca } from '../biblioteca/biblioteca';
+import { Academia } from '../academia/academia';
 import { TavernApi } from '../../../../core/api/tavern-api';
 import { ChatLine } from '../../../../core/api/world.models';
 import { WorldEvents } from './world/world-events';
@@ -31,7 +32,7 @@ export const WORLD_GAME_FACTORY = new InjectionToken<WorldGameFactory>('WORLD_GA
 
 // Telas de prédio: camada em tela cheia por cima do jogo (pausado), sem recarregar o Phaser.
 export type WorldBuilding = 'biblioteca' | 'academia' | 'pets' | 'loja';
-export const BUILDINGS: readonly WorldBuilding[] = ['biblioteca'];
+export const BUILDINGS: readonly WorldBuilding[] = ['biblioteca', 'academia'];
 
 // Telas que abrem por cima do jogo, pelo "abre" dos pontos de interação.
 export type WorldPanel = 'skins' | 'perfil' | 'loja' | 'pets' | 'convidar' | 'taberna';
@@ -49,7 +50,7 @@ const PANEL_TITLES: Record<WorldPanel, string> = {
 @Component({
   selector: 'app-mundo',
   standalone: true,
-  imports: [SkinWardrobe, HouseInvite, AccountPanel, Shop, Veterinario, TavernRooms, Biblioteca],
+  imports: [SkinWardrobe, HouseInvite, AccountPanel, Shop, Veterinario, TavernRooms, Biblioteca, Academia],
   host: { id: 'mundo' },
   templateUrl: './mundo.html',
   styleUrl: './mundo.css'

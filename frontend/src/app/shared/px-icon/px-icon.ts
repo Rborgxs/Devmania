@@ -45,7 +45,8 @@ const PATHS: Record<string, string> = {
   mail: 'M3 6h18v12H3z M3 6l9 7 9-7',
   flame: 'M12 3c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 2 1 3 3 3 5 1-2 0-6 0-9z',
   chest: 'M3 10h18v10H3z M3 10V7a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v3 M11 12h2v3h-2z',
-  plus: 'M12 5v14 M5 12h14'
+  plus: 'M12 5v14 M5 12h14',
+  search: 'M10 4a6 6 0 1 0 0 12a6 6 0 1 0 0-12z M15 15l5 5'
 };
 
 @Component({

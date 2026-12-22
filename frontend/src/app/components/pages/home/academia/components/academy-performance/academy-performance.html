@@ -1,0 +1,53 @@
+<section class="perf" aria-labelledby="perf-title">
+  <header class="perf__head">
+    <h2 id="perf-title" class="perf__title">Seu desempenho</h2>
+    <span class="perf__period">últimos 30 dias</span>
+  </header>
+
+  <div class="perf__numbers">
+    <div class="num"><strong>{{ accuracy() ?? '—' }}{{ accuracy() !== null ? '%' : '' }}</strong><span>acertos</span></div>
+    <div class="num"><strong>{{ trainings() }}</strong><span>treinos feitos</span></div>
+    @if (avgTime(); as time) {
+      <div class="num"><strong>{{ time }}</strong><span>tempo médio por questão</span></div>
+    }
+  </div>
+
+  <h3 class="perf__section">Acertos por dia</h3>
+  <div class="chart" role="img" [attr.aria-label]="'Acertos por dia nos últimos ' + days().length + ' dias'">
+    @for (d of days(); track d.date) {
+      <span class="chart__bar" [attr.data-tone]="d.tone" [style.height.%]="d.height" [attr.title]="d.label"></span>
+    } @empty {
+      <span class="chart__empty">Sem treinos nos últimos 30 dias.</span>
+    }
+  </div>
+
+  <h3 class="perf__section">Por assunto</h3>
+  @if (topics().length > 0) {
+    <ul class="topics">
+      @for (t of topics(); track t.label) {
+        <li class="topic">
+          <span class="topic__label">{{ t.label }}</span>
+          <span class="topic__track"><span class="topic__fill" [attr.data-tone]="t.tone" [style.width.%]="t.percent"></span></span>
+          <span class="topic__value" [attr.data-tone]="t.tone">{{ t.percent }}%</span>
+        </li>
+      }
+    </ul>
+  } @else {
+    <p class="perf__empty">Treine um assunto para ver o acerto aqui.</p>
+  }
+
+  <h3 class="perf__section">Últimos treinos</h3>
+  @if (recent().length > 0) {
+    <ul class="recent">
+      @for (s of recent(); track s.id) {
+        <li class="recent__row">
+          <span class="recent__day">{{ s.day }}</span>
+          <span class="recent__what">{{ s.what }}</span>
+          <span class="recent__score" [attr.data-tone]="s.tone">{{ s.score }}</span>
+        </li>
+      }
+    </ul>
+  } @else {
+    <p class="perf__empty">Nenhum treino ainda.</p>
+  }
+</section>

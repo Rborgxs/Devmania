@@ -1,0 +1,73 @@
+<section class="config" aria-labelledby="config-title">
+  <h2 id="config-title" class="config__title">Configurar treino</h2>
+  <button type="button" class="config__back" (click)="back.emit()">
+    <app-px-icon name="chevron-left" [size]="16" /> Escolher outro treino
+  </button>
+
+  <div class="chosen">
+    <span class="chosen__icon">{{ card().icon }}</span>
+    <div class="chosen__text">
+      <strong>{{ card().label }}</strong>
+      <span>{{ card().summary }} · {{ card().problems }} problemas</span>
+    </div>
+    @if (card().accuracy !== null) {
+      <span class="chosen__acc" [attr.data-tone]="card().accuracy! >= 70 ? 'good' : card().accuracy! >= 50 ? 'mid' : 'bad'">{{ card().accuracy }}%</span>
+    }
+  </div>
+
+  <h3 class="config__section" id="diff-label">Dificuldade</h3>
+  <div class="choices choices--3" role="radiogroup" aria-labelledby="diff-label">
+    @for (d of difficulties; track d) {
+      <button type="button" role="radio" class="choice" [attr.data-level]="d" [attr.aria-checked]="difficulty() === d"
+        [class.choice--on]="difficulty() === d" [disabled]="useFree() && difficulty() !== d" (click)="chooseDifficulty(d)">
+        <span class="choice__name">{{ label[d] }}</span>
+        <span class="choice__price"><app-px-icon name="coin" [size]="16" /> {{ pricePer(d) }} por questão</span>
+      </button>
+    }
+  </div>
+
+  <h3 class="config__section" id="count-label">Questões</h3>
+  <div class="counts">
+    <div class="choices" role="radiogroup" aria-labelledby="count-label">
+      @for (n of overview().allowedCounts; track n) {
+        <button type="button" role="radio" class="count" [attr.aria-checked]="count() === n" [class.count--on]="count() === n"
+          [disabled]="useFree() && count() !== n" (click)="chooseCount(n)">{{ n }}</button>
+      }
+    </div>
+    <span class="counts__note">Problemas exclusivos da Academia</span>
+  </div>
+
+  @if (credit(); as c) {
+    <div class="free">
+      <span class="free__gift" aria-hidden="true"></span>
+      <p class="free__text" id="free-label">Você tem <strong>1 treino grátis</strong> ({{ label[c.difficulty].toLowerCase() }}) presente do mestre.</p>
+      <button type="button" role="switch" class="free__switch" [attr.aria-checked]="useFree()" aria-labelledby="free-label"
+        (click)="toggleFree()"><span class="free__knob"></span></button>
+    </div>
+  }
+
+  @if (available() < count()) {
+    <p class="config__warn" role="status">Só há {{ available() }} {{ available() === 1 ? 'problema' : 'problemas' }} nesta dificuldade.</p>
+  }
+
+  <footer class="total">
+    <div class="total__sum">
+      <span class="total__label">Total</span>
+      @if (useFree()) {
+        <span class="total__value total__value--free"><s class="total__old">{{ fullPrice() }}</s> Grátis</span>
+      } @else {
+        <span class="total__value"><app-px-icon name="coin" [size]="26" /> {{ total() }}</span>
+      }
+      @if (missing() > 0) {
+        <span class="total__missing">Faltam {{ missing() }} de ouro</span>
+      }
+    </div>
+    <button type="button" class="px-btn px-btn--green total__go" [disabled]="!canStart()" (click)="start()">
+      {{ busy() ? 'Preparando…' : 'Começar treino' }} <app-px-icon name="play" [size]="18" />
+    </button>
+  </footer>
+
+  @if (error(); as message) {
+    <p class="config__error" role="alert">{{ message }}</p>
+  }
+</section>
