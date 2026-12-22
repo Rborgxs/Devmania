@@ -1617,7 +1617,12 @@
           "name": "Comprar item",
           "request": {
             "method": "POST",
-            "header": [],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "url": {
               "raw": "{{baseUrl}}/api/v1/shop/items/{{itemId}}/purchase",
               "host": [
@@ -1631,7 +1636,17 @@
                 "{{itemId}}",
                 "purchase"
               ]
-            }
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nickname\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Para pet, `nickname` (1 a 20 caracteres) dá o apelido; o corpo é opcional."
           },
           "event": [
             {
@@ -1642,6 +1657,51 @@
                   "// Sem saldo, rode antes \"Dev → Crédito de ouro\". Comprar de novo devolve 409 (item_owned).",
                   "pm.test('200 ou 409 (já tem o item)', () => pm.expect(pm.response.code).to.be.oneOf([200, 409]));",
                   "if (pm.response.code === 200) { pm.test('item no inventário', () => pm.expect(pm.response.json().item.owned).to.be.true); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Trocar o nome do pet",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Bolinha\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/pets/{{itemId}}/name",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "pets",
+                "{{itemId}}",
+                "name"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200 ou 404', () => pm.expect([200, 404]).to.include(pm.response.code));"
                 ]
               }
             }
@@ -3085,6 +3145,38 @@
                 "tavern",
                 "rooms",
                 "javascript",
+                "chat"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Chat do canal Geral",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/tavern/rooms/geral/chat",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "tavern",
+                "rooms",
+                "geral",
                 "chat"
               ]
             }

@@ -30,7 +30,7 @@ public sealed class ChatThrottle(GameCalendar calendar)
     }
 }
 
-// Chat das salas da Taberna ("taberna:<tema>") e do clã ("guild:<id>").
+// Chat das salas da Taberna ("taberna:<tema>" e o Geral) e do clã ("guild:<id>").
 public sealed class ChatService(IChatRepository chat, IGuildRepository guilds, IPlayerRepository players, IUnitOfWork unitOfWork,
     ChatThrottle throttle, GameCalendar calendar, HouseChatStore? houses = null)
 {
@@ -85,7 +85,7 @@ public sealed class ChatService(IChatRepository chat, IGuildRepository guilds, I
 
     private async Task EnsureAccessAsync(Guid userId, string channel, CancellationToken cancellationToken)
     {
-        if (WorldPresence.IsTavern(channel))
+        if (WorldPresence.IsTavernChannel(channel))
         {
             return;
         }

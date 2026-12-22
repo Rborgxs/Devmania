@@ -17,6 +17,14 @@ public sealed class PetsController(PetService pets) : ControllerBase
     [ProducesResponseType<IReadOnlyList<PetDto>>(StatusCodes.Status200OK)]
     public Task<IReadOnlyList<PetDto>> List(CancellationToken cancellationToken) => pets.ListAsync(User.GetUserId(), cancellationToken);
 
+    [HttpPut("{itemId:int}/name")]
+    [EndpointSummary("Dá ou troca o apelido do pet (1 a 20 caracteres).")]
+    [ProducesResponseType<PetDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public Task<PetDto> Rename(int itemId, PetRenameRequest request, CancellationToken cancellationToken) =>
+        pets.RenameAsync(User.GetUserId(), itemId, request.Name, cancellationToken);
+
     [HttpPost("{itemId:int}/care")]
     [EndpointSummary("Cuida do pet: Feed (+40 de fome, 5 de ouro) ou Play (+30 de felicidade, uma vez por hora).")]
     [ProducesResponseType<PetCareResultDto>(StatusCodes.Status200OK)]

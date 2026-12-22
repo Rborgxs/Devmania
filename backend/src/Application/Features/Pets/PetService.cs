@@ -8,7 +8,7 @@ using DevMania.Domain.Rules;
 
 namespace DevMania.Application.Features.Pets;
 
-public sealed record PetDto(int ItemId, string Name, ItemRarity Rarity, string? AssetUrl, int Hunger, int Happiness, bool Sad, bool Equipped,
+public sealed record PetDto(int ItemId, string Name, string? Nickname, ItemRarity Rarity, string? AssetUrl, int Hunger, int Happiness, bool Sad, bool Equipped,
     DateTime? CanPlayAt);
 
 public sealed record PetCareResultDto(PetDto Pet, WalletDto Wallet);
@@ -18,6 +18,11 @@ public enum PetCareAction
 {
     Feed = 1,
     Play = 2
+}
+
+public sealed record PetRenameRequest
+{
+    public string? Name { get; init; }
 }
 
 public sealed record PetCareRequest
@@ -92,6 +97,25 @@ public sealed class PetService(IShopRepository shop, IPlayerRepository players, 
         }, cancellationToken);
     }
 
+    public async Task<PetDto> RenameAsync(Guid userId, int itemId, string? name, CancellationToken cancellationToken)
+    {
+        var item = (await OwnedPetItemsAsync(userId, cancellationToken)).SingleOrDefault(i => i.Id == itemId)
+            ?? throw AppException.NotFound("pet_not_owned", "Você não tem este pet.");
+
+        var now = calendar.UtcNow;
+        var state = await shop.GetPetAsync(userId, itemId, cancellationToken);
+        if (state is null)
+        {
+            state = PetState.Adopt(userId, itemId, now);
+            shop.Add(state);
+        }
+
+        state.Rename(name);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
+        var equipped = await EquippedPetAsync(userId, cancellationToken);
+        return ToDto(item, state, equipped == itemId, now);
+    }
+
     private async Task<IReadOnlyList<Item>> OwnedPetItemsAsync(Guid userId, CancellationToken cancellationToken)
     {
         var inventory = await shop.GetInventoryAsync(userId, cancellationToken);
@@ -102,6 +126,6 @@ public sealed class PetService(IShopRepository shop, IPlayerRepository players, 
     private async Task<int?> EquippedPetAsync(Guid userId, CancellationToken cancellationToken) =>
         (await shop.GetEquippedAsync(userId, cancellationToken)).FirstOrDefault(e => e.Slot == ItemSlot.Pet)?.ItemId;
 
-    private static PetDto ToDto(Item item, PetState state, bool equipped, DateTime now) => new(item.Id, item.Name, item.Rarity, item.AssetUrl,
+    private static PetDto ToDto(Item item, PetState state, bool equipped, DateTime now) => new(item.Id, item.Name, state.Nickname, item.Rarity, item.AssetUrl,
         state.HungerNow(now), state.HappinessNow(now), state.IsSad(now), equipped, state.CanPlayAt(now));
 }

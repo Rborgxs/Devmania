@@ -57,6 +57,7 @@ public sealed class PetStateConfiguration : IEntityTypeConfiguration<PetState>
         });
 
         builder.HasKey(p => new { p.UserId, p.ItemId });
+        builder.Property(p => p.Nickname).HasMaxLength(PetState.NicknameMaxLength);
 
         // Só tem estado o pet que está no inventário.
         builder.HasOne<InventoryItem>().WithOne().HasForeignKey<PetState>(p => new { p.UserId, p.ItemId }).OnDelete(DeleteBehavior.Cascade);

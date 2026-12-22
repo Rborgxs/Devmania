@@ -22,7 +22,10 @@ public sealed class ShopService(
         return items.Select(i => ShopItemDto.From(i, owned.Contains(i.Id), equipped.Contains(i.Id))).ToList();
     }
 
-    public async Task<PurchaseResultDto> PurchaseAsync(Guid userId, int itemId, CancellationToken cancellationToken)
+    public Task<PurchaseResultDto> PurchaseAsync(Guid userId, int itemId, CancellationToken cancellationToken) =>
+        PurchaseAsync(userId, itemId, null, cancellationToken);
+
+    public async Task<PurchaseResultDto> PurchaseAsync(Guid userId, int itemId, string? nickname, CancellationToken cancellationToken)
     {
         try
         {
@@ -39,14 +42,23 @@ public sealed class ShopService(
                 var profile = await players.GetProfileAsync(userId, ct)
                     ?? throw AppException.NotFound("player_not_found", "Jogador não encontrado.");
 
+                // Pet novo chega com fome e felicidade cheias, na mesma transação da compra. O apelido é validado antes de cobrar.
+                PetState? pet = null;
+                if (item.Type == ItemType.Pet)
+                {
+                    pet = PetState.Adopt(userId, item.Id, calendar.UtcNow);
+                    if (nickname is not null)
+                    {
+                        pet.Rename(nickname);
+                    }
+                }
+
                 var (entry, owned) = item.SellTo(profile, calendar.UtcNow);
                 ledger.Add(entry);
                 shop.Add(owned);
-
-                // Pet novo chega com fome e felicidade cheias, na mesma transação da compra.
-                if (item.Type == ItemType.Pet)
+                if (pet is not null)
                 {
-                    shop.Add(PetState.Adopt(userId, item.Id, calendar.UtcNow));
+                    shop.Add(pet);
                 }
                 await unitOfWork.SaveChangesAsync(ct);
 

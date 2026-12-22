@@ -404,7 +404,7 @@ public class MatchmakingServiceTests
     }
 
     [Fact]
-    public async Task Window_OpensEveryMinute_AndNeverUsesABot()
+    public async Task Window_OpensEvery30Seconds_AndNeverUsesABot()
     {
         var a = bed.AddPlayer("Arthur");
         var b = bed.AddPlayer("Lancelot", fitRating: 620);
@@ -415,11 +415,11 @@ public class MatchmakingServiceTests
         await bed.Matchmaking.EnterAsync(b, GameMode.Fit, CancellationToken.None);
 
         await bed.Matchmaking.TickAsync(CancellationToken.None);          // ±50
-        bed.Time.Advance(TimeSpan.FromMinutes(1));
+        bed.Time.Advance(TimeSpan.FromSeconds(30));
         await bed.Matchmaking.TickAsync(CancellationToken.None);          // ±100
         Assert.Null(bed.Registry.ActiveMatchOf(a));
 
-        bed.Time.Advance(TimeSpan.FromMinutes(1));
+        bed.Time.Advance(TimeSpan.FromSeconds(30));
         await bed.Matchmaking.TickAsync(CancellationToken.None);          // ±200
         var live = bed.Registry.ActiveMatchOf(a);
         Assert.NotNull(live);

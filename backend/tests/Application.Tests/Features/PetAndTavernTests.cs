@@ -51,6 +51,41 @@ public sealed class PetServiceTests
     }
 
     [Fact]
+    public async Task BuyingAPet_WithANickname_SavesIt()
+    {
+        await store.PurchaseAsync(userId, 19, "  Bolinha ", CancellationToken.None);
+
+        var pet = Assert.Single(await pets.ListAsync(userId, CancellationToken.None));
+        Assert.Equal(("Bolinha", "Sapo Compilador"), (pet.Nickname, pet.Name));
+    }
+
+    [Fact]
+    public async Task BuyingAPet_WithAnInvalidNickname_ChargesNothing()
+    {
+        var ex = await Assert.ThrowsAsync<DomainException>(() =>
+            store.PurchaseAsync(userId, 19, new string('a', 21), CancellationToken.None));
+
+        Assert.Equal("invalid_pet_name", ex.Code);
+        Assert.Equal(50, Profile.GoldBalance);
+        Assert.Empty(shop.Pets);
+    }
+
+    [Fact]
+    public async Task Rename_ChangesTheNickname_OnlyForOwnedPets()
+    {
+        await store.PurchaseAsync(userId, 19, CancellationToken.None);
+
+        var renamed = await pets.RenameAsync(userId, 19, "Sapinho", CancellationToken.None);
+        Assert.Equal("Sapinho", renamed.Nickname);
+
+        var invalid = await Assert.ThrowsAsync<DomainException>(() => pets.RenameAsync(userId, 19, "   ", CancellationToken.None));
+        Assert.Equal("invalid_pet_name", invalid.Code);
+
+        var notOwned = await Assert.ThrowsAsync<AppException>(() => pets.RenameAsync(userId, 1, "Espadinha", CancellationToken.None));
+        Assert.Equal("pet_not_owned", notOwned.Code);
+    }
+
+    [Fact]
     public async Task List_ShowsTheDecay_AndAdoptsOldPets()
     {
         // Pet comprado antes do cuidado existir: sem estado.

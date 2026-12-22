@@ -17,6 +17,8 @@ public sealed class WorldPresence(GameCalendar calendar)
     public const string Tavern = "taberna";
     public const string TavernPrefix = "taberna:";
     public const string HousePrefix = "casa:";
+    // Canal de chat de todos que estão em qualquer sala da Taberna. Não é sala de presença.
+    public const string TavernGeneral = "taberna:geral";
     public const int MaxMovesPerSecond = 10;
 
     // Salas por tema da Taberna ("taberna:<tema>").
@@ -44,6 +46,8 @@ public sealed class WorldPresence(GameCalendar calendar)
     }
 
     // Tamanho de cada sala (frontend/public/game/maps/taberna.tmj e casa.tmj), em tiles.
+    public static bool IsTavernChannel(string? channel) => channel == TavernGeneral || IsTavern(channel);
+
     public static (double Width, double Height) SizeOf(string room) => IsTavern(room) ? (20, 14) : (18, 14);
 
     public static bool IsTavern(string? room) =>

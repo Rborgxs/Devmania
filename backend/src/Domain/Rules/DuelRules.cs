@@ -18,7 +18,7 @@ public static class DuelRules
     public static readonly TimeSpan SkipAvailableAfter = TimeSpan.FromSeconds(30);
     public static readonly TimeSpan SkipAnswerTimeout = TimeSpan.FromSeconds(15);
     public static readonly TimeSpan ReconnectGrace = TimeSpan.FromSeconds(30);
-    public static readonly TimeSpan MatchmakingStep = TimeSpan.FromMinutes(1);
+    public static readonly TimeSpan MatchmakingStep = TimeSpan.FromSeconds(30);
 
     public static League MatchLeague(int ratingA, int ratingB)
     {

@@ -9,6 +9,7 @@ using DevMania.Application.Features.World;
 using DevMania.Domain.Enums;
 using DevMania.Infrastructure.Data;
 using Microsoft.AspNetCore.Http.Connections;
+using Microsoft.AspNetCore.SignalR;
 using Microsoft.AspNetCore.SignalR.Client;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -31,11 +32,19 @@ public class WorldAndPetsTests(DevManiaApiFactory factory)
     {
         var player = await NewPlayerAsync();
         await player.Client.PostAsJsonAsync("/api/v1/dev/wallet/grant", new { currency = "Gold", amount = 500 });
-        (await player.Client.PostAsync($"/api/v1/shop/items/{Frog}/purchase", null)).EnsureSuccessStatusCode(); // 550 - 90 = 460
+        var tooLong = await player.Client.PostAsJsonAsync($"/api/v1/shop/items/{Frog}/purchase", new { nickname = new string('x', 21) });
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, tooLong.StatusCode);
+        (await player.Client.PostAsJsonAsync($"/api/v1/shop/items/{Frog}/purchase", new { nickname = "Lã" })).EnsureSuccessStatusCode(); // 550 - 90 = 460
 
         var pets = (await player.Client.GetFromJsonAsync<List<PetDto>>("/api/v1/pets", Json))!;
         var pet = Assert.Single(pets);
-        Assert.Equal((Frog, 100, 100, false), (pet.ItemId, pet.Hunger, pet.Happiness, pet.Sad));
+        Assert.Equal((Frog, "Lã", 100, 100, false), (pet.ItemId, pet.Nickname, pet.Hunger, pet.Happiness, pet.Sad));
+
+        var renamed = await player.Client.PutAsJsonAsync($"/api/v1/pets/{Frog}/name", new { name = "Nuvem" });
+        renamed.EnsureSuccessStatusCode();
+        Assert.Equal("Nuvem", (await renamed.Content.ReadFromJsonAsync<PetDto>(Json))!.Nickname);
+        var blank = await player.Client.PutAsJsonAsync($"/api/v1/pets/{Frog}/name", new { name = " " });
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, blank.StatusCode);
 
         var fed = await player.Client.PostAsJsonAsync($"/api/v1/pets/{Frog}/care", new { action = "Feed" });
         fed.EnsureSuccessStatusCode();
@@ -89,6 +98,42 @@ public class WorldAndPetsTests(DevManiaApiFactory factory)
         await worldB.StopAsync();
         var gone = await left.Task.WaitAsync(Timeout);
         Assert.Equal(b.UserId, gone.GetProperty("userId").GetGuid());
+    }
+
+    [MySqlFact]
+    public async Task TavernGeneral_ReachesEveryRoom_ButNotWhoIsOutside()
+    {
+        var a = await NewPlayerAsync();
+        var b = await NewPlayerAsync();
+        var outside = await NewPlayerAsync();
+
+        await using var worldA = Connect(a.Token);
+        await using var worldB = Connect(b.Token);
+        await using var worldOut = Connect(outside.Token);
+        var heardByB = Expect<ChatLineDto>(worldB, "ChatMessage");
+        var heardOutside = Expect<ChatLineDto>(worldOut, "ChatMessage");
+        await worldA.StartAsync();
+        await worldB.StartAsync();
+        await worldOut.StartAsync();
+
+        await worldA.InvokeAsync<List<TavernPlayerDto>>("JoinRoom", "taberna:javascript", 3.0, 4.0);
+        await worldB.InvokeAsync<List<TavernPlayerDto>>("JoinRoom", "taberna:papo", 3.0, 4.0);
+        await Assert.ThrowsAsync<HubException>(() => worldOut.InvokeAsync<List<TavernPlayerDto>>("JoinRoom", "taberna:geral", 1.0, 1.0));
+        await Assert.ThrowsAsync<HubException>(() => worldOut.InvokeAsync("SendGeneralChat", "oi?"));
+
+        await worldA.InvokeAsync("SendGeneralChat", "boa noite, Taberna!");
+        var line = await heardByB.Task.WaitAsync(Timeout);
+        Assert.Equal((a.UserId, "boa noite, Taberna!", "taberna:geral"), (line.UserId, line.Text, line.Channel));
+
+        var tooFast = await Assert.ThrowsAsync<HubException>(() => worldA.InvokeAsync("SendGeneralChat", "de novo"));
+        Assert.Contains("uma mensagem por segundo", tooFast.Message);
+
+        var history = (await b.Client.GetFromJsonAsync<List<ChatLineDto>>("/api/v1/tavern/rooms/geral/chat", Json))!;
+        Assert.Contains(history, l => l.Text == "boa noite, Taberna!");
+        Assert.DoesNotContain((await b.Client.GetFromJsonAsync<List<TavernThemeDto>>("/api/v1/tavern/rooms", Json))!, r => r.Id == "geral");
+
+        await Task.Delay(300);
+        Assert.False(heardOutside.Task.IsCompleted);
     }
 
     private sealed record Player(Guid UserId, string Token, HttpClient Client);

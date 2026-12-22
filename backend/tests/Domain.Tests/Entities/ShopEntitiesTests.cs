@@ -6,6 +6,30 @@ namespace DevMania.Domain.Tests.Entities;
 
 public class ShopEntitiesTests
 {
+    [Theory]
+    [InlineData("A", "A")]
+    [InlineData("  Bolinha  ", "Bolinha")]
+    [InlineData("12345678901234567890", "12345678901234567890")]
+    public void PetRename_AcceptsOneToTwentyCharacters(string input, string expected)
+    {
+        var pet = PetState.Adopt(Guid.NewGuid(), 19, DateTime.UtcNow);
+        pet.Rename(input);
+        Assert.Equal(expected, pet.Nickname);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("   ")]
+    [InlineData("123456789012345678901")]
+    public void PetRename_RejectsEmptyOrLongerThanTwenty(string? input)
+    {
+        var pet = PetState.Adopt(Guid.NewGuid(), 19, DateTime.UtcNow);
+        var error = Assert.Throws<DomainException>(() => pet.Rename(input));
+        Assert.Equal("invalid_pet_name", error.Code);
+        Assert.Null(pet.Nickname);
+    }
+
     private static readonly DateTime Now = new(2026, 12, 15, 15, 0, 0, DateTimeKind.Utc);
 
     [Theory]

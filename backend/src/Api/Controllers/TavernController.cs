@@ -22,7 +22,7 @@ public sealed class TavernController(WorldPresence presence, ChatService chat) :
             .ToList();
 
     [HttpGet("rooms/{theme}/chat")]
-    [EndpointSummary("As últimas 50 mensagens de uma sala da Taberna.")]
+    [EndpointSummary("As últimas 50 mensagens de uma sala da Taberna ou do canal Geral (tema \"geral\").")]
     [ProducesResponseType<IReadOnlyList<ChatLineDto>>(StatusCodes.Status200OK)]
     public Task<IReadOnlyList<ChatLineDto>> Chat(string theme, CancellationToken cancellationToken) =>
         chat.HistoryAsync(User.GetUserId(), WorldPresence.TavernPrefix + theme, cancellationToken);

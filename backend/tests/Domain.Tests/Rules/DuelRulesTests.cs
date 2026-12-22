@@ -46,14 +46,14 @@ public class DuelRulesTests
 
     [Theory]
     [InlineData(0, 50)]
-    [InlineData(59, 50)]
-    [InlineData(60, 100)]
-    [InlineData(120, 200)]
-    [InlineData(180, 250)]
-    [InlineData(240, 300)]
-    [InlineData(300, 350)]
-    [InlineData(600, 600)]
-    public void MatchmakingWindow_GrowsEveryMinute(int seconds, int window)
+    [InlineData(29, 50)]
+    [InlineData(30, 100)]
+    [InlineData(60, 200)]
+    [InlineData(90, 250)]
+    [InlineData(120, 300)]
+    [InlineData(150, 350)]
+    [InlineData(300, 600)]
+    public void MatchmakingWindow_GrowsEvery30Seconds(int seconds, int window)
     {
         Assert.Equal(window, DuelRules.MatchmakingWindow(TimeSpan.FromSeconds(seconds)));
     }

@@ -41,6 +41,14 @@ public sealed class WorldHub(WorldPresence presence, AvatarAppearanceService app
         }
 
         await Groups.AddToGroupAsync(Context.ConnectionId, room);
+        if (WorldPresence.IsTavern(room))
+        {
+            await Groups.AddToGroupAsync(Context.ConnectionId, WorldPresence.TavernGeneral);
+        }
+        else
+        {
+            await Groups.RemoveFromGroupAsync(Context.ConnectionId, WorldPresence.TavernGeneral);
+        }
         // Outra aba do mesmo jogador não é uma entrada nova, mas a posição e a aparência podem ter mudado.
         await Clients.OthersInGroup(room).SendAsync(joined ? "PlayerJoined" : "PlayerMoved",
             joined ? me : new TavernMoveDto(me.UserId, me.X, me.Y, me.Direction, false));
@@ -76,6 +84,18 @@ public sealed class WorldHub(WorldPresence presence, AvatarAppearanceService app
         throw AppException.Conflict("no_chat_here", "O chat fica nas salas da Taberna e nas casas.");
     }
 
+    // Canal Geral: todos que estão em qualquer sala da Taberna. Gravado no banco, com as regras do chat das salas.
+    public async Task SendGeneralChat(string text)
+    {
+        if (!WorldPresence.IsTavern(presence.RoomOf(UserId)))
+        {
+            throw AppException.Conflict("no_chat_here", "O canal Geral é de quem está na Taberna.");
+        }
+
+        var line = await chat.SendAsync(UserId, WorldPresence.TavernGeneral, text, Context.ConnectionAborted);
+        await Clients.Group(WorldPresence.TavernGeneral).SendAsync("ChatMessage", line);
+    }
+
     // Histórico do chat da casa em que o jogador está (vazio fora de uma casa).
     public IReadOnlyList<ChatLineDto> RoomChat()
     {
@@ -96,6 +116,7 @@ public sealed class WorldHub(WorldPresence presence, AvatarAppearanceService app
 
     private async Task LeaveAsync()
     {
+        await Groups.RemoveFromGroupAsync(Context.ConnectionId, WorldPresence.TavernGeneral);
         if (presence.Leave(UserId, Context.ConnectionId) is { } room)
         {
             await Groups.RemoveFromGroupAsync(Context.ConnectionId, room);

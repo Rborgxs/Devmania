@@ -13681,6 +13681,10 @@ namespace DevMania.Infrastructure.Data.Migrations
                     b.Property<DateTime?>("LastPlayedAt")
                         .HasColumnType("datetime(6)");
 
+                    b.Property<string>("Nickname")
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)");
+
                     b.HasKey("UserId", "ItemId");
 
                     b.ToTable("PetStates", null, t =>

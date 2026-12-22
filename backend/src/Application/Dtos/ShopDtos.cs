@@ -27,6 +27,11 @@ public sealed record WalletDto(int Gold, int Jewels);
 
 public sealed record PurchaseResultDto(ShopItemDto Item, WalletDto Wallet);
 
+public sealed record PurchaseRequest
+{
+    public string? Nickname { get; init; }
+}
+
 public sealed record InventoryItemDto(ShopItemDto Item, DateTime AcquiredAt);
 
 public sealed record EquippedSlotDto(ItemSlot Slot, int ItemId);

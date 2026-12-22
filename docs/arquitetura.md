@@ -72,20 +72,21 @@ Os projetos e namespaces se chamam `DevMania.*`; as pastas não têm o prefixo.
 
 **Telas da Prática** (base 1440×900, cabem em 1280×720):
 
-- **Quest** (`/batalha/:id`, `/desafio-semanal/:id`): header com Voltar, a dificuldade entre setas (◀ desativada no Fácil e ▶ no Difícil; no semanal, "SEMANAL · NÍVEL n" sem setas; no treino, as setas trocam de questão), o cronômetro com o olho, a linguagem e os saldos. Abaixo, três colunas: pergaminho com as abas Problema (com Curtir), Pasta, Testes e Chat; o editor com abas de arquivo, Modo foco (Esc sai) e barra de status (rascunho salvo por quest, linguagem e arquivo); e o Output com Testar e Rodar / Enviar.
+- **Quest** (`/batalha/:id`, `/desafio-semanal/:id`): header fino, numa linha só (44 a 56 px), com Voltar, a dificuldade entre setas (◀ desativada no Fácil e ▶ no Difícil; no semanal, "SEMANAL · NÍVEL n" sem setas; no treino, as setas trocam de questão), o cronômetro com o olho, a linguagem e os saldos. Abaixo, três colunas: pergaminho com as abas Problema (com Curtir), Pasta, Testes e Chat; o editor com abas de arquivo, Modo foco (Esc sai) e barra de status (rascunho salvo por quest, linguagem e arquivo); e o Output com Testar e Rodar / Enviar.
 - **Pop-up de recompensa**: baú em pixel art, "+X ouro" e a plaquinha do tempo.
 - **Soluções** (`/quests/:id/solucoes`): Mestre, filtros e linguagem à esquerda; cartões com o código e a conversa no centro; Próxima quest e a lista à direita. As colunas laterais recolhem pela alcinha (escolha salva no navegador).
 
 **Telas principais** (Masmorra, Arena, Mapa, Guilda e Configurações, e também Ligas, Academia, Oficina e Veterinário): o `MainLayout` tem o topo, a página e a HUD; as telas de jogo (quest, duelo, colocação) ficam fora dele.
 
-- **HUD** (`components/layout/hud`): barra de madeira de 92 px presa ao rodapé, com Masmorra · Arena · Mapa · Guilda · Configurações (links com `aria-current="page"`). O item ativo é um botão de pergaminho de 170×104 px que sai por cima da barra; os inativos ficam em `#cdbb95`; nas telas fora da lista nenhum fica ativo. A página reserva o espaço da HUD. "Sair" fica em Configurações.
-- **Topo** (`components/layout/top-bar`): avatar redondo da skin, nome e liga ("Safira III"), que abre o perfil; inbox com o contador de não lidas; um botão único com ouro e joias, que abre o Tesouro.
-- **Área fixa, sem rolagem**: o `main` mede `100dvh` menos o topo (112 px) e a HUD (92 px), com 24 px de respiro acima do item levantado. Cada tela principal cabe nele (grid/flex com `min-height: 0`); o que for comprido rola só por dentro do próprio bloco (cards da Guilda, card do torneio na Arena, acordeão de Configurações).
-- **`data` da rota**: `backdrop` (fundo próprio: a Masmorra usa a parede de pedra), `fullBleed` (sem margem: Masmorra e Mapa), `scroll` (telas secundárias compridas, Ligas, Academia, Oficina e Veterinário, rolam num contêiner interno) e `hud: false` (sem HUD). As telas de prédio do mapa escondem a HUD com `LayoutService.hideHud()` e a devolvem com `showHud()`.
-- **Mapa**: o canvas do Phaser ocupa todo o `main` e acompanha o tamanho do contêiner (`ResizeObserver` → `WorldGame.resize`), não o da janela. Retrato, ouro e inbox ficam no topo, não mais no canto do mapa.
+- **HUD** (`components/layout/hud`): barra de madeira de 68 px presa ao rodapé, centralizada e só da largura dos 5 itens (pontas fechadas com borda e cantos; o fundo da tela aparece dos lados), com Masmorra · Arena · Mapa · Guilda · Configurações (links com `aria-current="page"`). Itens com `clamp(112px, 9vw, 150px)`; o ativo é um botão de pergaminho que sobe ~16 px por cima da barra; os inativos ficam em `#cdbb95`; nas telas fora da lista nenhum fica ativo. A página reserva o espaço da HUD. "Sair" fica em Configurações.
+- **Topo** (`components/layout/top-bar`, até 96 px): avatar redondo com a skin de frente, centrada no círculo; nome e liga ("Safira III"), que abre o perfil; inbox com o contador de não lidas; um botão único com ouro e joias, que abre o Tesouro.
+- **Área fixa, sem rolagem** (de 1280×720 a 1920×1080): o `main` mede `100dvh` menos o topo (`clamp(76px, 11dvh, 96px)`) e a HUD (68 px), com um respiro acima do item levantado. Até 1100 px de largura, as telas de duas ou três colunas passam para uma, e só o bloco da tela rola por dentro. Cada tela principal cabe nele (grid/flex com `min-height: 0`); o que for comprido rola só por dentro do próprio bloco (cards da Guilda, card do torneio na Arena, acordeão de Configurações).
+- **`data` da rota**: `backdrop` (fundo próprio: a Masmorra usa a parede de pedra), `fullBleed` (sem margem: Masmorra e Mapa), `scroll` (telas secundárias compridas, Ligas, Academia, Oficina e Veterinário, rolam num contêiner interno) `hud: false` (sem HUD) e `top: false` (sem o topo: o Mapa, que ocupa a tela inteira com a HUD por cima). As telas de prédio do mapa escondem a HUD com `LayoutService.hideHud()` e a devolvem com `showHud()`.
+- **Mapa**: sem o topo; o canvas do Phaser ocupa a tela e acompanha o tamanho do contêiner (`ResizeObserver`, a janela e o fechamento de prédios e painéis → `WorldGame.resize`, que também ajusta a câmera e a recentraliza no jogador). Cada mapa novo já nasce com o tamanho atual.
 - **Masmorra (Home)**, base 1440×900, sem rolagem, cabe em 1280×720:
-  - à esquerda, o carrossel das quests do dia (selo da dificuldade, "N de 3", "Entrar na quest" ou "Rever" quando resolvida, ‹ › no cartão, bolinhas e setas do teclado) e o desafio semanal (imagem com degradê, "NÍVEL N DE 7", 7 barrinhas, "Enfrentar" e o ouro; a imagem é a constante `WEEKLY_IMAGE`);
-  - à direita, o conselho do mestre (primeiro conselho do dia e etiquetas: os 2 assuntos mais fortes, ≥ 70%, em verde e os 2 mais fracos, < 50%, em vermelho) e a ofensiva discreta (calendário do mês com a sequência, hoje, ✓ nas recompensas e o baú no dia da próxima).
+  - à esquerda, o carrossel das quests do dia, no cartão de antes da nova Home (arte de fundo por dificuldade com véu escuro, selo da dificuldade, ouro ou "Resolvida", título, descrição, exemplo entrada → saída, setas ‹ › e o botão "Lutar"; "Rever" quando resolvida). O trilho passa em degraus pelas setas, pelas bolinhas, pelas setas do teclado (fora de campos e de pop-ups visíveis) e arrastando (40 px); sem transição com reduzir animações. Depois, o desafio semanal (imagem com degradê, "NÍVEL N DE 7", 7 barrinhas, "Enfrentar" e o ouro; a imagem é a constante `WEEKLY_IMAGE`);
+  - à direita, o conselho do mestre (primeiro conselho do dia e etiquetas: os 2 assuntos mais fortes, ≥ 70%, em verde e os 2 mais fracos, < 50%, em vermelho) e a ofensiva discreta: a semana de hoje, de domingo a sábado (dias feitos, hoje em destaque, a estrela nas recompensas e a bolsa no dia da próxima), e "Próxima recompensa: dd/mm". Quando a semana cruza dois meses, o front busca os dois calendários.
+  - A imagem do mestre não leva moldura de CSS em nenhuma tela: o PNG já tem a dele.
   - Cada painel carrega sozinho.
 - **Pop-ups** (`shared/px-dialog`): fundo escurecido, ×, Esc e clique fora; foco preso dentro e devolvido a quem abriu.
   - **Perfil** (`GET /players/me/profile`): skin grande, liga, tag da guilda, bio, "Editar perfil" (Configurações) e "Trocar skin" (`/mundo?casa=1`, a própria casa); barras de rating (Geral, Fit, Fix e Style até 1100, cadeado no modo bloqueado, número só a partir de Safira), vitórias/derrotas ranqueadas, quests resolvidas, ofensiva atual e melhor, mestre e pet equipado, data de entrada.
@@ -108,6 +109,9 @@ Os projetos e namespaces se chamam `DevMania.*`; as pastas não têm o prefixo.
 
 - **Header**: retrato da skin (o bot e quem não tem skin aparecem como silhueta), "VOCÊ", nome, selo da liga, rating (só a partir de Safira) e os quadradinhos das rodadas ganhas; no centro, "RODADA N" e o cronômetro, que fica vermelho e pisca no último minuto; do lado do oponente, um balão com a última mensagem dele no chat por 5 s.
 - **Três colunas** (300 | 1fr | 380): pergaminho do problema (no Style, a imagem de referência) com Chat (gaveta) e Denunciar (uma por partida); o editor com uma aba (no Fix, uma por arquivo) e a barra de status com o progresso do oponente ("Oponente: 1/3 testes", "1/3 bugs", "entregou" ou "editando"); o Output do último Testar ou Enviar (no Style, a prévia), Pular e Desistir com confirmação, Testar e Enviar.
+- **Enviar** (Fit e Fix) só liga depois de o Testar passar nos testes públicos com o código atual; mudar o código desliga de novo. O botão diz o motivo: "Rode Testar e passe nos testes públicos", "O código mudou desde o último teste" ou "Aguardando a validação".
+- **Pedido de pular do adversário**: faixa discreta no topo do editor ("X pediu para pular · Aceitar / Recusar", com os 15 s), sem pop-up e sem travar o editor. A confirmação de quem pede continua num pop-up.
+- **Faixas entre rodadas** (`duel-banner`, ~2 s, com as estrelas e o X de `ui/rpg/win-loose.png`): "Rodada vencida!" ou "Rodada perdida" com o placar da série, "Rodada pulada" quando os dois aceitam o pulo e, na desistência, "X desistiu" ou "Você desistiu" com o resultado. Com reduzir animações, só o texto e o placar.
 - **Cenas de embate** (`shared/battle-scene`), sem texto: duas faixas inclinadas a −9° (oponente em cima, você embaixo), personagens grandes cortados na cintura, plaquinha de pergaminho no meio e botões só com ícone. Com `prefers-reduced-motion`, nada se move.
   - **Procurando** (na Arena, no lugar do diálogo da fila): faixa de cima escura com silhuetas e "?", plaquinha com o tempo de espera e × para sair da fila.
   - **Encontrado**: na primeira entrada da partida (rodada 1, sem reconexão, fora da colocação), 3 s com as duas skins antes de mostrar a tela.
@@ -193,7 +197,7 @@ Sempre em JavaScript, melhor de 3 rodadas (MD3); a última é a mais difícil.
 
 ### 4.6 Matchmaking
 
-Pelo rating do modo: ±50, ±100, ±200, ±250 e depois +50 por minuto; cada faixa espera 1 minuto. Status a cada 5 s. Sem bots no ranqueado.
+Pelo rating do modo: ±50, ±100, ±200, ±250 e depois +50 a cada 30 s; cada faixa espera 30 s (`DuelRules.MatchmakingStep`). Status a cada 5 s. Sem bots no ranqueado.
 
 ### 4.7 Economia
 
@@ -247,24 +251,24 @@ O inbox mostra as 50 mais recentes, agrupadas em hoje, esta semana e antes, com 
 
 ### 4.10 Pets e mapa
 
+- **Apelido** (`PetStates.Nickname`, opcional, 1 a 20 caracteres depois do trim): dado na compra ou trocado no Veterinário; as telas mostram o apelido e, embaixo, a espécie.
 - Fome e felicidade de 0 a 100, caem 2 por hora (calculado na leitura). Alimentar: +40, 5 de ouro. Brincar: +30, uma vez por hora. Abaixo de 30, o pet fica triste (escurecido no mapa).
 - **Mapa top-down** (ortogonal, tiles 16×16, assets da CraftPix) em Phaser com Arcade Physics: setas ou WASD a 6 tiles/s, Shift corre (×1,6), caixa de colisão nos pés, profundidade pelo y, câmera com zoom 3.
 - O personagem é a skin equipada; o pet segue o jogador, e os pets dos outros jogadores da sala também os seguem. Na casa, o pet do dono passeia sozinho pelo cômodo (para todos, mesmo com o dono fora); por isso o dono não tem pet seguidor dentro da própria casa. O idle tem uma pausa entre os ciclos.
-- **Construções** (com o nome sobre o telhado): Casa, Shopping, Biblioteca, Academia, Veterinário, Taberna e Templo. Entra-se com **E**, perto da porta (até 14 px); a saída dos interiores também é com E.
+- **Construções** (com o nome sobre o telhado): Casa, Shopping, Biblioteca, Academia, Veterinário e Taberna. O Templo saiu do mapa (a Guilda fica na HUD). Entra-se com **E**, perto da porta (até 14 px); a saída dos interiores também é com E.
 - **Pontos de interação** (E, até 20 px) pausam o movimento e abrem:
 
   | Onde | Abre |
   |---|---|
   | Casa: guarda-roupa / quadro | Modal: skins do jogador (troca na hora) / pop-up Amigos (só o dono; o visitante vê "Só o dono convida para esta casa.") |
   | Biblioteca, Academia, Veterinário e Shopping: balcão | **Tela de prédio** (abaixo) |
-  | Templo: altar | A tela da Guilda (evento da semana) |
 
 - **Telas de prédio**: camada em tela cheia dentro do `/mundo` (o Phaser fica pausado por trás e não recarrega), sem topo nem HUD. Moldura comum (`shared/building-shell`): "‹ Voltar ao mapa" e o saldo no topo, o mestre do jogador atrás de um balcão com um balão de fala que muda conforme a tela, e o painel principal. "Voltar ao mapa" e Esc fecham e devolvem o jogador em frente ao balcão. `/academia` e `/veterinario` usam os mesmos componentes como rota, com "‹ Voltar".
   - **Biblioteca** (sem backend): trilhas de estudo em `biblioteca.data.ts` (Front-end com JavaScript, Algoritmos para duelos, Back-end com C# e .NET, Git e carreira, Python e dados, Banco de dados), cada uma com módulos e links de documentação oficial, vídeos gratuitos (YouTube e Alura) e práticas. Livro aberto com as trilhas e, ao escolher uma, o roadmap dos módulos (✓ concluído, • estudando, ○ a fazer) com os links do módulo. "Marcar como concluído" fica no navegador (`localStorage`, chave `devmania:biblioteca:<userId>`).
   - **Academia**: ver 4.12.
-  - **Veterinário**: lista dos pets com humor (o menor entre fome e felicidade: Feliz ≥ 60, Bem, Triste < 30) e o pet escolhido com a barra de humor, Alimentar, Brincar (com o tempo que falta) e Levar comigo (equipa no slot Pet). Sem pets, leva ao Shopping na aba Animais.
-  - **Shopping**: abas Skins e Animais e a vitrine do item escolhido (comprar, "Faltam X", equipar). As skins aparecem por personagem e nível (nível 1 é o brinde do inventário, 2 em ouro, 3 em joias); os animais numa grade com a borda na cor da raridade e "Já é seu".
-- **Taberna**: dentro do mapa da Taberna a tela vira três colunas (salas | jogo | chat), sem HUD. À esquerda, as 4 mesas com quantos estão em cada uma e os amigos que estão na Taberna; no meio, o jogo com "Mesa do … · N na sala"; à direita, o chat da mesa (50 últimas, avisos de entrada e saída, 200 caracteres, uma mensagem por segundo, erro do hub embaixo do campo). A última mensagem de cada jogador aparece num balão sobre a cabeça por 5 s. "‹ Sair da taberna" sai pela porta e volta ao mapa.
+  - **Veterinário**: lista dos pets com humor (o menor entre fome e felicidade: Feliz ≥ 60, Bem, Triste < 30) e o pet escolhido com o apelido em destaque (a espécie embaixo), o lápis para trocar o nome, a barra de humor, Alimentar, Brincar (com o tempo que falta) e Levar comigo (equipa no slot Pet). Sem pets, some o painel da direita: fica só a coluna com "Você ainda não tem um pet" e o atalho para o Shopping na aba Animais.
+  - **Shopping**: abas Skins e Animais e a vitrine do item escolhido (comprar, "Faltam X", equipar). As skins aparecem por personagem e nível (nível 1 é o brinde do inventário, 2 em ouro, 3 em joias); os animais numa grade com a borda na cor da raridade e "Já é seu". Comprar um animal abre "Dê um nome ao seu …" (`shared/pet-name-dialog`: 1 a 20 caracteres, sugestão aleatória e 🎲), e a compra leva o apelido.
+- **Taberna**: ao entrar no mapa da Taberna a tela vira três colunas (salas | jogo | chat), sem HUD; o mapa não tem mesas interativas. À esquerda, as 4 mesas com quantos estão em cada uma e os amigos que estão na Taberna; no meio, o jogo com "Mesa do … · N na sala"; à direita, o chat com as abas **Geral** (de toda a Taberna, aberta ao entrar) e **Mesa do …** (50 últimas, avisos de entrada e saída, 200 caracteres, uma mensagem por segundo, erro do hub embaixo do campo). A última mensagem de cada jogador na mesa aparece num balão sobre a cabeça por 5 s (o Geral não tem balão). "‹ Sair da taberna" sai pela porta e volta ao mapa.
 
 - **Casa**: dentro de `casa:<dono>` a tela vira três colunas como na Taberna, sem HUD. À esquerda, "‹ Sair de casa", "Sua casa" ou "Casa de X", a lista "Na casa · N" (o dono primeiro, com o selo Dono; os outros com "chegou às HH:MM", do `JoinedAt` da presença) e "+ Convidar amigos" só para o dono; no meio, o jogo com "N na casa"; à direita, a "Conversa da casa" (o mesmo chat da Taberna). Em casa alheia, o nome e o pet do dono vêm de `GET /players/{dono}/profile`.
 - **Pop-up Amigos** (`shared/social/friends-dialog`): o painel de amigos na variante larga, com duas colunas (adicionar amigo e convites recebidos e enviados | "Seus amigos N", busca e a lista com avatar da skin, Ver perfil, Desafiar e Convidar pra casa). Quem já está na casa fica sem o botão de convite, também no perfil. Esc fecha e devolve o foco; com o perfil ou o desafio aberto por cima, Esc fecha só ele.
@@ -297,6 +301,7 @@ O mestre escolhido no cadastro acompanha o jogador **sem IA**: regras fixas sobr
 
 - Quatro salas por tema: `taberna:javascript`, `taberna:html-css`, `taberna:carreira` e `taberna:papo`. O jogador escolhe a mesa e entra na sala pelo `WorldHub`.
 - **Chat** por sala (`ChatMessages`, canal = nome da sala), até 200 caracteres, uma mensagem por segundo por jogador (em todos os canais), histórico das 50 últimas.
+- **Canal Geral** (`taberna:geral`): chega a todos que estão em qualquer sala da Taberna; as mesmas regras e o mesmo banco. Não é sala de presença (fica fora de `TavernThemes` e da lista de salas). Entrar numa sala põe a conexão no grupo do Geral; sair da Taberna tira. Envio pelo hub `SendGeneralChat(texto)`, só para quem está na Taberna; histórico em `GET /tavern/rooms/geral/chat`.
 - A tela da Taberna (salas, jogo e chat) está em 4.10.
 
 ### 4.14 Guildas e evento da semana
@@ -334,7 +339,7 @@ Hubs fora de `/api/v1`, com o JWT em `access_token`. O jogador é identificado p
 |---|---|---|
 | `/hubs/matchmaking` | `EnterQueue(mode)`, `LeaveQueue()` | `QueueStatus`, `MatchFound` |
 | `/hubs/duel` | `JoinMatch`, `Submit`, `Test` (devolve o resultado), `SaveDraft`, `RequestSkip`, `AnswerSkip`, `Forfeit`, `SendChat`, `Report` | `RoundStarted`, `ValidationQueued`, `ValidationStarted`, `ValidationResult`, `OpponentProgress`, `FixProgress`, `StyleSubmitted`, `StyleEvaluating`, `StyleScores`, `SpectateSnapshot`, `RoundWon`, `SkipRequested`, `SkipAnswered`, `SkipExpired`, `OpponentDisconnected`, `OpponentReconnected`, `ChatMessage`, `MentorMessage`, `MatchEnded` |
-| `/hubs/world` | `JoinRoom(sala, x, y)` (`taberna:<tema>` ou `casa:<anfitrião>`), `Move(x, y, direção, andando)` (até 10/s), `SendChat(texto)` (salas da Taberna e casas, só para quem está na sala), `RoomChat()` (histórico da casa em que o jogador está), `LeaveRoom()` | `PlayerJoined`, `PlayerMoved`, `PlayerLeft`, `ChatMessage` (só para a sala) |
+| `/hubs/world` | `JoinRoom(sala, x, y)` (`taberna:<tema>` ou `casa:<anfitrião>`), `Move(x, y, direção, andando)` (até 10/s), `SendChat(texto)` (salas da Taberna e casas, só para quem está na sala), `SendGeneralChat(texto)` (canal Geral, para toda a Taberna), `RoomChat()` (histórico da casa em que o jogador está), `LeaveRoom()` | `PlayerJoined`, `PlayerMoved`, `PlayerLeft`, `ChatMessage` (para a sala; no Geral, para toda a Taberna) |
 | `/hubs/guild` | `Rejoin()` (depois de entrar numa guilda), `SendChat(texto)` | `ChatMessage` (para o clã), `GuildChanged`, `GuildPresence` (um membro entrou ou saiu), `GuildProgress` (dano no chefe), `DuelChallenged`, `DuelStarted`, `DuelDeclined` (amistosos de guilda e de amigos) |
 
 - O estado das partidas fica em memória (`MatchRegistry`, uma instância); cada evento importante é gravado no MySQL.
@@ -426,8 +431,8 @@ Prefixo `/api/v1` (menos `/health`). 🔒 exige `Authorization: Bearer`. Erros e
 | Duelos 🔒 | `GET /placement`, `POST /placement/start`, `GET /matches/history`, `GET /matches/{id}`, `POST /matches/{id}/report`, `GET /style-templates/{id}/image` |
 | Admin 🔒 | `GET /duel-problems`, `POST /duel-problems`, `POST /duel-problems/{id}/approve` (e-mails em `Admin:Emails`) |
 | Ligas 🔒 | `GET /leagues/me/group`, `GET /leagues/global` |
-| Loja 🔒 | `GET /shop/items`, `POST /shop/items/{id}/purchase`, `GET /inventory`, `PUT` e `DELETE /inventory/equipment/{slot}` |
-| Pets 🔒 | `GET /pets`, `POST /pets/{itemId}/care` (`Feed` ou `Play`) |
+| Loja 🔒 | `GET /shop/items`, `POST /shop/items/{id}/purchase` (corpo opcional `{ nickname }` para pet, 1 a 20 caracteres), `GET /inventory`, `PUT` e `DELETE /inventory/equipment/{slot}` |
+| Pets 🔒 | `GET /pets` (com `Nickname`), `PUT /pets/{itemId}/name` (`{ name }`, 1 a 20 caracteres; `invalid_pet_name`), `POST /pets/{itemId}/care` (`Feed` ou `Play`) |
 | Inbox 🔒 | `GET /inbox`, `POST /inbox/{id}/read`, `POST /inbox/read-all` |
 | Casa 🔒 | `POST /house/invites` (`{ friendId }`, só amigos aceitos) |
 | Mestre 🔒 | `GET /mentor/today` (conselhos do dia), `POST /mentor/chat` (`{ question }`) |
@@ -500,13 +505,13 @@ Os pacotes da CraftPix ficam extraídos em `assets/craftpix/<pacote>/`, na raiz 
 
 | Pasta em `frontend/public/game/` | Conteúdo |
 |---|---|
-| `characters/skins/<id>/` | `idle.png`, `walk.png`, `run.png`: quadros 64×64, 4 linhas (baixo, esquerda, direita, cima) |
-| `characters/npcs/`, `characters/inimigos/` | NPCs e inimigos do Templo (grades no `tools/game/sheets.mjs`) |
+| `characters/skins/<id>/` | `idle.png`, `walk.png`, `run.png`: quadros 64×64, 4 linhas (baixo, esquerda, direita, cima; nas de orc e monstro, baixo, cima, esquerda, direita) |
+| `characters/npcs/`, `characters/inimigos/` | NPCs e inimigos (arte do pacote do templo; grades no `tools/game/sheets.mjs`) |
 | `pets/<id>.png` | Animais: 6 colunas × 8 linhas (idle nas linhas 0–3, andando nas 4–7; baixo, cima, esquerda, direita) |
 | `tilesets/` | Tilesets 16×16 por pacote, mais `colisao.png` (o tile da camada `Colisao`) |
 | `objects/` | Árvores, arbustos e pedras soltos (coleção de imagens no Tiled) |
-| `ui/` | Interface de RPG e ícones |
-| `maps/*.tmj` | mundo (80×60), casa, loja, biblioteca, academia, veterinario, taberna, templo |
+| `ui/` | Interface de RPG e ícones: `ui/icones` (nomes em `shared/game-icon/game-icons.ts`, desenhados por `app-game-icon`) e `ui/rpg` (recortes em `styles.css`, classes `rpg-*`). Antes de desenhar ícone, moldura ou botão em CSS/SVG, use estes |
+| `maps/*.tmj` | mundo (80×60), casa, loja, biblioteca, academia, veterinario, taberna |
 
 As convenções de camadas e objetos e como editar no Tiled estão em [mapas.md](mapas.md). Para acrescentar skin, NPC, pet ou mapa: os PNGs, uma entrada em `tools/game/sheets.mjs` (e em `copy.mjs`) e, se for comprável, um item no seed.
 

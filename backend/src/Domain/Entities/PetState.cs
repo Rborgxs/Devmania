@@ -12,6 +12,10 @@ public class PetState
     public Guid UserId { get; private set; }
     public int ItemId { get; private set; }
 
+    public const int NicknameMaxLength = 20;
+
+    public string? Nickname { get; private set; }
+
     public int Hunger { get; private set; }
 
     public int Happiness { get; private set; }
@@ -41,6 +45,17 @@ public class PetState
         HappinessAt = nowUtc,
         LastCaredAt = nowUtc
     };
+
+    public void Rename(string? nickname)
+    {
+        var name = nickname?.Trim() ?? "";
+        if (name.Length is 0 or > NicknameMaxLength)
+        {
+            throw new DomainException($"O nome do pet precisa ter de 1 a {NicknameMaxLength} caracteres.", "invalid_pet_name");
+        }
+
+        Nickname = name;
+    }
 
     public int HungerNow(DateTime nowUtc) => PetCareRules.Decayed(Hunger, HungerAt, nowUtc);
     public int HappinessNow(DateTime nowUtc) => PetCareRules.Decayed(Happiness, HappinessAt, nowUtc);
