@@ -1,0 +1,36 @@
+<div class="strip">
+  @for (c of cards(); track c.mode) {
+    <article class="card" [class.card--locked]="c.locked" [style.--bg]="'url(' + c.image + ')'" [style.--mode]="c.color"
+      [attr.aria-label]="c.title + (c.locked ? ', bloqueado' : '')">
+      @if (c.locked) {
+        <span class="card__lock"><app-px-icon name="lock" [size]="16" /> Desbloqueia na {{ unlockAt[c.mode] }}</span>
+      } @else {
+        <button type="button" class="card__play" (click)="play.emit(c.mode)" [attr.aria-label]="'Jogar ' + c.title">
+          Jogar <app-px-icon name="play" [size]="14" />
+        </button>
+      }
+      <div class="card__text">
+        <h3 class="card__title">{{ c.title }}</h3>
+        <p class="card__desc">{{ c.text }} Bits {{ c.bits }}</p>
+      </div>
+    </article>
+  }
+
+  <article class="card card--event" [style.--bg]="'url(' + tournamentImage + ')'" [attr.data-state]="store.state()" aria-label="Torneio">
+    <span class="card__tag">Evento</span>
+    @if (store.state() !== 'none' && store.state() !== 'blocked') {
+      <button type="button" class="card__play" [disabled]="store.busy() || (store.state() === 'ready' && store.iAmReady())"
+        (click)="tournamentAction()">
+        {{ store.state() === 'ready' ? (store.iAmReady() ? 'Aguardando' : 'Pronto') : 'Jogar' }}
+        <app-px-icon name="play" [size]="14" />
+      </button>
+    }
+    <div class="card__text">
+      <h3 class="card__title">Torneio</h3>
+      <p class="card__desc">
+        @if (store.board()?.season; as s) { {{ s.theme }} · }
+        <span class="card__state">{{ store.loading() ? 'Carregando…' : store.stateLabel() }}</span>
+      </p>
+    </div>
+  </article>
+</div>

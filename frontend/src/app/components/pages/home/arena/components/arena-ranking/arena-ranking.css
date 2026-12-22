@@ -1,0 +1,36 @@
+:host { display: block; min-height: 0; height: 100%; overflow-y: auto; }
+
+.rows { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+
+.band {
+  margin: 8px 0 4px;
+  font-family: var(--font-ui);
+  font-size: 0.85rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+}
+
+.band[data-zone='promotion'] { color: #6fd46f; }
+.band[data-zone='relegation'] { color: #f08a7a; }
+
+.row {
+  display: grid;
+  grid-template-columns: 52px 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 12px;
+  border-left: 4px solid transparent;
+}
+
+.row[data-zone='promotion'] { border-left-color: #3f8f45; }
+.row[data-zone='relegation'] { border-left-color: #c9503f; }
+.row--me { background: rgba(74, 127, 208, 0.3); box-shadow: inset 0 0 0 2px #4a7fd0; }
+
+.row__pos, .row__value { font-family: var(--font-num); font-size: 1.35rem; color: var(--px-text); }
+.row__name { overflow: hidden; font-family: var(--font-ui); font-size: 1.05rem; color: var(--px-parchment); text-overflow: ellipsis; white-space: nowrap; }
+.row--me .row__name { color: #a9c6ff; }
+.row__value { text-align: right; }
+
+.gap { padding: 0 14px; font-family: var(--font-num); font-size: 1.2rem; line-height: 1; color: var(--px-muted); }
+
+.empty { margin: 24px 6px; font-family: var(--font-ui); font-size: 1.05rem; line-height: 1.5; color: var(--px-muted); }

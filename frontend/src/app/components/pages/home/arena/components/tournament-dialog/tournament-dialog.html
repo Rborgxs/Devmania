@@ -1,0 +1,80 @@
+<app-px-dialog labelledBy="tournament-title" width="min(1240px, 94vw)" (closed)="closed.emit()">
+  <div class="event">
+    @if (season(); as s) {
+      <span class="event__season">Temporada · {{ s.theme }}</span>
+    }
+
+    <section class="trophy" aria-hidden="true">
+      <span class="laurel laurel--left"></span>
+      <span class="medal"><span class="cup"></span></span>
+      <span class="laurel laurel--right"></span>
+    </section>
+
+    <section class="info">
+      <p class="info__kicker">Evento · Torneio</p>
+      <h2 id="tournament-title" class="info__title">{{ season()?.theme ?? 'Torneio da semana' }}</h2>
+      <p class="info__rules">
+        Chave de 8 duelistas, cada confronto é melhor de 3 no modo <strong>{{ t()?.mode ?? season()?.mode }}</strong>.
+        Quartas na sexta, semifinal no sábado e final no domingo, das 20h às 23h. Duelos do torneio não alteram rating, bits nem ouro.
+      </p>
+      <p class="info__min">• Liga mínima: <strong>Safira</strong></p>
+
+      <ol class="prizes">
+        @for (p of prizes(); track p.place) {
+          <li class="prize" [attr.data-tone]="p.tone">
+            <span class="prize__place">{{ p.place }}</span>
+            <app-px-icon name="gem" [size]="22" />
+            <span class="prize__amount">{{ p.amount }} joias</span>
+          </li>
+        }
+      </ol>
+
+      @if (t(); as tour) {
+        <div class="cta">
+          @if (tour.status === 'Open') {
+            @if (tour.isRegistered) {
+              <button type="button" class="px-btn cta__btn" [disabled]="store.busy()" (click)="store.unregister()">Cancelar inscrição</button>
+            } @else {
+              <button type="button" class="cta__btn cta__btn--go" [disabled]="!tour.canRegister || store.busy()" (click)="store.register()">Inscrever-se</button>
+            }
+          }
+          @if (countdown(); as c) {
+            <div class="cta__clock">
+              <span class="cta__label">Fecha em</span>
+              <span class="cta__time">{{ c }}</span>
+              <span class="cta__when">{{ closesLabel() }}</span>
+            </div>
+          }
+        </div>
+        @if (tour.status === 'Open' && !tour.canRegister && !tour.isRegistered && tour.blockedReason) {
+          <p class="info__blocked" role="status">{{ tour.blockedReason }}</p>
+        }
+        <p class="info__entries"><strong>{{ tour.entries }}/{{ tour.capacity }}</strong> inscritos</p>
+      } @else {
+        <p class="info__entries">Nenhum torneio aberto agora. O próximo abre no domingo.</p>
+      }
+      @if (store.error(); as message) {
+        <p class="info__error" role="alert">{{ message }}</p>
+      }
+    </section>
+
+    @if (store.bracket().length > 0) {
+      <section class="bracket" aria-label="Chaveamento">
+        @for (round of store.bracket(); track round.round) {
+          <div class="bracket__round">
+            <h3 class="bracket__name">{{ round.name }}</h3>
+            @for (m of round.matches; track m.id) {
+              <div class="bout">
+                @for (pl of [m.playerA, m.playerB]; track $index) {
+                  <span class="bout__player" [class.bout__player--me]="store.isMe(pl)" [class.bout__player--won]="winner(m, pl)">
+                    {{ pl?.displayName ?? '—' }}
+                  </span>
+                }
+              </div>
+            }
+          </div>
+        }
+      </section>
+    }
+  </div>
+</app-px-dialog>

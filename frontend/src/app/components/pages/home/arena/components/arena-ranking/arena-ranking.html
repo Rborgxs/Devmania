@@ -1,0 +1,38 @@
+@if (error(); as message) {
+  <p class="empty" role="alert">{{ message }}</p>
+} @else if (!league()) {
+  <p class="empty" role="status">Carregando o grupo...</p>
+} @else if (crystal()) {
+  <ol class="rows rows--global" aria-label="Top 100 do Cristal">
+    @for (p of global()?.players ?? []; track p.userId) {
+      <li class="row" [class.row--me]="p.isYou">
+        <span class="row__pos">{{ p.position ? p.position + 'º' : '—' }}</span>
+        <span class="row__name">{{ p.displayName }}{{ p.isYou ? ' (você)' : '' }}</span>
+        <span class="row__value">{{ p.overallRating }}</span>
+      </li>
+    }
+  </ol>
+} @else if (!league()!.inGroup) {
+  <p class="empty">Jogue {{ league()!.minimumMatches }} partidas nesta semana para entrar no grupo.</p>
+} @else {
+  <ol class="rows" aria-label="Grupo da semana">
+    @for (item of items(); track $index) {
+      @switch (item.kind) {
+        @case ('band') {
+          <li class="band" [attr.data-zone]="item.zone" aria-hidden="true">{{ item.label }}</li>
+        }
+        @case ('gap') {
+          <li class="gap" aria-hidden="true">⋮</li>
+        }
+        @case ('row') {
+          <li class="row" [attr.data-zone]="item.zone" [class.row--me]="item.standing.isYou"
+            [attr.aria-label]="item.standing.position + 'º ' + item.standing.displayName + ', ' + item.standing.bits + ' bits' + (item.zone === 'promotion' ? ', zona de promoção' : item.zone === 'relegation' ? ', zona de rebaixamento' : '')">
+            <span class="row__pos">{{ item.standing.position }}º</span>
+            <span class="row__name">{{ item.standing.displayName }}{{ item.standing.isYou ? ' (você)' : '' }}</span>
+            <span class="row__value">{{ item.standing.bits }}</span>
+          </li>
+        }
+      }
+    }
+  </ol>
+}

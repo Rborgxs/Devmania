@@ -1,33 +1,64 @@
 <div class="arena">
-  <header class="arena__header">
-    <h1 class="arena__title">Arena</h1>
-    <p class="arena__subtitle">
-      Enfrente outros magos do reino em duelos de programação. Resolva desafios mais rápido que seu adversário e suba no ranking.
-    </p>
-  </header>
+  <section class="rating" aria-labelledby="rating-title">
+    <h2 id="rating-title" class="rating__title">Rating</h2>
+    <div class="overall">
+      <div class="overall__head">
+        <span class="overall__label">Geral</span>
+        <span class="overall__value" [style.color]="overallColor">{{ overall() ?? '—' }}</span>
+      </div>
+      <span class="track track--big"><span class="track__fill" [style.background]="overallColor" [style.width.%]="width(overall())"></span></span>
+    </div>
+    @for (m of modes(); track m.mode) {
+      <div class="mode" [class.mode--locked]="m.locked">
+        <div class="mode__head">
+          <span class="mode__label">{{ m.mode }}</span>
+          @if (m.locked) {
+            <span class="mode__lock">Libera na {{ m.unlockAt }}</span>
+          } @else {
+            <span class="mode__value" [style.color]="m.color">{{ m.value ?? '—' }}</span>
+          }
+        </div>
+        <span class="track"><span class="track__fill" [style.background]="m.color" [style.width.%]="m.locked ? 0 : width(m.value)"></span></span>
+      </div>
+    }
+    @if (player()?.league?.ratingVisible === false) {
+      <p class="rating__hint">O rating aparece a partir de Safira.</p>
+    }
+  </section>
 
-  <div class="arena__main">
-    <app-mode-selector
-      [placementDone]="placementDone()"
-      (duelRequested)="onDuelRequested($event)"
-    ></app-mode-selector>
+  <section class="crest" aria-label="Liga atual">
+    <span class="crest__rays" aria-hidden="true"></span>
+    <span class="crest__shield" [style.--league]="crestColor()" aria-hidden="true"><span class="crest__gem"></span></span>
+    <p class="crest__name">{{ leagueName() }}</p>
+  </section>
 
-    <app-arena-profile-block></app-arena-profile-block>
+  <section class="side">
+    <div class="tabs" role="tablist" aria-label="Ranking e amigos">
+      <button type="button" role="tab" class="tab" data-tab="ranking" id="tab-ranking" aria-controls="panel-side"
+        [attr.aria-selected]="tab() === 'ranking'" [attr.tabindex]="tab() === 'ranking' ? 0 : -1"
+        (click)="selectTab('ranking')" (keydown)="onTabKey($event)">Ranking</button>
+      <button type="button" role="tab" class="tab" data-tab="friends" id="tab-friends" aria-controls="panel-side"
+        [attr.aria-selected]="tab() === 'friends'" [attr.tabindex]="tab() === 'friends' ? 0 : -1"
+        (click)="selectTab('friends')" (keydown)="onTabKey($event)">Amigos</button>
+    </div>
+    <div class="side__panel" id="panel-side" role="tabpanel" [attr.aria-labelledby]="'tab-' + tab()">
+      @if (tab() === 'ranking') {
+        <app-arena-ranking />
+      } @else {
+        <app-friends-panel />
+      }
+    </div>
+  </section>
 
-    <app-tournament-card></app-tournament-card>
-  </div>
-
-  @if (isModeModalOpen()) {
-    <app-duel-mode-modal
-      (close)="closeModeModal()"
-      (select)="onQueueTypeSelected($event)"
-    ></app-duel-mode-modal>
-  }
-
-  @if (isSearching()) {
-    <app-duel-search-modal
-      [mode]="apiMode()"
-      (cancel)="cancelSearch()"
-    ></app-duel-search-modal>
-  }
+  <app-mode-cards class="arena__cards" [unlocked]="unlocked()" (play)="play($event)" (openTournament)="tournamentOpen.set(true)" />
 </div>
+
+@if (isModeModalOpen()) {
+  <app-duel-mode-modal (close)="isModeModalOpen.set(false)" (select)="onQueueTypeSelected($event)" />
+}
+@if (isSearching()) {
+  <app-duel-search-modal [mode]="apiMode()" (cancel)="isSearching.set(false)" />
+}
+@if (tournamentOpen()) {
+  <app-tournament-dialog (closed)="tournamentOpen.set(false)" />
+}
