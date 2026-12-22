@@ -1,61 +1,46 @@
+:host { display: block; }
+
 .battle {
-  display: flex;
-  flex-direction: column;
+  --battle-left: clamp(260px, 21vw, 300px);
+  --battle-right: clamp(320px, 26.4vw, 380px);
+  display: grid;
+  grid-template-rows: clamp(104px, 13.3vh, 120px) 1fr;
+  gap: 16px;
   height: 100vh;
+  padding: 16px;
   overflow: hidden;
-  background: var(--color-black);
+  box-sizing: border-box;
 }
+
+.battle__header { min-height: 0; }
 
 .battle__body {
   display: grid;
-  grid-template-columns: 1fr 1.4fr;
-  flex: 1;
-  overflow: hidden;
+  grid-template-columns: var(--battle-left) minmax(0, 1fr) var(--battle-right);
+  gap: 16px;
   min-height: 0;
 }
 
-/* Cada coluna com seu próprio scroll vertical, independente da outra. */
-.battle__body > app-info-panel,
-.battle__body > .battle__code-area {
-  min-height: 0;
-  overflow-y: auto;
-  overflow-x: hidden;
-}
+.battle__left, .battle__center { min-height: 0; }
 
-.battle__code-area {
-  display: flex;
-  flex-direction: column;
-}
+.battle__right { display: grid; grid-template-rows: 1fr auto; gap: 16px; min-height: 0; }
+.battle__output { min-height: 0; }
+.battle__actions { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.battle__action { padding: 0.9rem 0.5rem; font-size: 1.35rem; }
 
-/* ===========================
-   RESPONSIVO NOTEBOOK/TABLET
-=========================== */
-@media (max-width: 900px) {
-  .battle {
-    height: auto;
-    min-height: 100vh;
-    overflow: visible;
-  }
-
-  .battle__body {
-    grid-template-columns: 1fr;
-    overflow: visible;
-  }
-
-  .battle__body > app-info-panel {
-    min-height: 40vh;
-  }
-
-  .battle__code-area {
-    min-height: 60vh;
-  }
-}
 .battle__status {
-  margin: 24px;
+  align-self: start;
+  margin: 0;
+  padding: 1rem;
+  font-family: var(--font-ui);
+  color: var(--px-text);
+  background: var(--px-wood);
+  border: 4px solid var(--px-wood-border);
 }
+.battle__status--error { color: var(--px-error); }
 
-.battle__training { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; padding: 0.4rem 1rem; font-family: var(--fonte-std); color: var(--color-yellow-secundary); }
-.battle__training-title { color: var(--color-yellow-primary); margin-right: 0.5rem; }
-.battle__training-item { font-family: var(--fonte-std); font-size: 0.8rem; padding: 0.25rem 0.6rem; border: 1px solid var(--color-brown-second); background: var(--color-black); color: var(--color-yellow-secundary); cursor: pointer; }
-.battle__training-item--active { border-color: var(--color-yellow-primary); }
-.battle__training-item--solved { color: var(--color-success); }
+@media (max-width: 1366px) {
+  .battle { gap: 14px; padding: 14px; }
+  .battle__body { gap: 14px; }
+  .battle__action { font-size: 1.15rem; }
+}

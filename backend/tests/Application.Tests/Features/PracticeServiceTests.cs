@@ -428,7 +428,7 @@ public class PracticeServiceTests
 
 public class TerminalServiceTests
 {
-    private readonly TerminalService terminal = new(new InMemoryTerminal());
+    private readonly TerminalService terminal = new(new InMemoryTerminal(), new InMemoryQuests());
 
     [Theory]
     [InlineData("git status", true, "nothing to commit")]
@@ -437,7 +437,7 @@ public class TerminalServiceTests
     [InlineData("rm -rf /", false, null)]
     public async Task OnlyKnownCommandsAreAccepted(string command, bool accepted, string? output)
     {
-        var response = await terminal.RunAsync(new TerminalCommandRequest { Command = command }, CancellationToken.None);
+        var response = await terminal.RunAsync(Guid.NewGuid(), new TerminalCommandRequest { Command = command }, CancellationToken.None);
 
         Assert.Equal(accepted, response.Accepted);
         if (accepted)
@@ -446,7 +446,7 @@ public class TerminalServiceTests
         }
         else
         {
-            Assert.StartsWith("Comando não reconhecido: rm -rf /.", response.Output);
+            Assert.Equal(TerminalService.NotAllowed, response.Output);
         }
     }
 }

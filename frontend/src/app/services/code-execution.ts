@@ -1,9 +1,10 @@
 import { Injectable, inject } from '@angular/core';
-import { BattleStateService } from './battle-state';
+import { BattleStateService, clockLabel } from './battle-state';
 import { PracticeApi } from '../core/api/practice-api';
 import { AcademyApi } from '../core/api/academy-api';
 import { toApiError } from '../core/api/api-error';
 
+// Testar (só os testes públicos) e Rodar / Enviar (todos, no servidor). O resultado aparece no Output.
 @Injectable({ providedIn: 'root' })
 export class CodeExecutionService {
   private readonly battleState = inject(BattleStateService);
@@ -17,24 +18,26 @@ export class CodeExecutionService {
     this.battleState.running.set(true);
     this.battleState.actionError.set(null);
     this.battleState.showLogs.set(debug);
-    this.battleState.setActiveTab('testes');
     const action = debug ? 'Debug' : 'Rodar';
-    this.battleState.consoleOutput.set({ action, pending: true, response: null, error: null });
+    const at = clockLabel();
+    this.battleState.consoleOutput.set({ action, pending: true, response: null, error: null, at });
 
     const training = this.battleState.training();
+    const files = this.battleState.isProject() ? this.battleState.editedFiles() : undefined;
+    const code = this.battleState.solutionCode();
     const run$ = training
-      ? this.academy.run(training.id, this.battleState.trainingOrder(), this.battleState.currentCode())
-      : this.api.run(quest.id, this.battleState.currentCode(), this.battleState.language());
+      ? this.academy.run(training.id, this.battleState.trainingOrder(), code)
+      : this.api.run(quest.id, code, this.battleState.language(), files);
     run$.subscribe({
       next: result => {
         this.battleState.setRunResult(result);
-        this.battleState.consoleOutput.set({ action, pending: false, response: result, error: null });
+        this.battleState.consoleOutput.set({ action, pending: false, response: result, error: null, at });
         this.battleState.running.set(false);
       },
       error: err => {
         const message = toApiError(err).message;
         this.battleState.actionError.set(message);
-        this.battleState.consoleOutput.set({ action, pending: false, response: null, error: message });
+        this.battleState.consoleOutput.set({ action, pending: false, response: null, error: message, at });
         this.battleState.running.set(false);
       }
     });
@@ -46,39 +49,40 @@ export class CodeExecutionService {
 
     this.battleState.setSubmitPhase('processing');
     this.battleState.actionError.set(null);
-    this.battleState.setActiveTab('resultados');
-    this.battleState.consoleOutput.set({ action: 'Verificar', pending: true, response: null, error: null });
+    const at = clockLabel();
+    this.battleState.consoleOutput.set({ action: 'Verificar', pending: true, response: null, error: null, at });
 
+    const code = this.battleState.solutionCode();
     const training = this.battleState.training();
     if (training) {
-      this.academy.submit(training.id, this.battleState.trainingOrder(), this.battleState.currentCode()).subscribe({
+      this.academy.submit(training.id, this.battleState.trainingOrder(), code).subscribe({
         next: result => {
           this.battleState.setTrainingResult(result);
-          this.battleState.consoleOutput.set({ action: 'Verificar', pending: false, response: { ...result, reward: null, alreadyCompleted: false }, error: null });
+          this.battleState.consoleOutput.set({
+            action: 'Verificar', pending: false, response: { ...result, reward: null, alreadyCompleted: false }, error: null, at
+          });
           this.battleState.setSubmitPhase(result.passed ? 'victory' : 'idle');
         },
-        error: err => {
-          const message = toApiError(err).message;
-          this.battleState.actionError.set(message);
-          this.battleState.consoleOutput.set({ action: 'Verificar', pending: false, response: null, error: message });
-          this.battleState.setSubmitPhase('idle');
-        }
+        error: err => this.fail(err, at)
       });
       return;
     }
 
-    this.api.submit(quest.id, this.battleState.currentCode(), this.battleState.language()).subscribe({
+    const files = this.battleState.isProject() ? this.battleState.editedFiles() : undefined;
+    this.api.submit(quest.id, code, this.battleState.language(), files).subscribe({
       next: result => {
         this.battleState.setSubmitResult(result);
-        this.battleState.consoleOutput.set({ action: 'Verificar', pending: false, response: result, error: null });
+        this.battleState.consoleOutput.set({ action: 'Verificar', pending: false, response: result, error: null, at });
         this.battleState.setSubmitPhase(result.passed ? 'victory' : 'idle');
       },
-      error: err => {
-        const message = toApiError(err).message;
-        this.battleState.actionError.set(message);
-        this.battleState.consoleOutput.set({ action: 'Verificar', pending: false, response: null, error: message });
-        this.battleState.setSubmitPhase('idle');
-      }
+      error: err => this.fail(err, at)
     });
+  }
+
+  private fail(err: unknown, at: string): void {
+    const message = toApiError(err).message;
+    this.battleState.actionError.set(message);
+    this.battleState.consoleOutput.set({ action: 'Verificar', pending: false, response: null, error: message, at });
+    this.battleState.setSubmitPhase('idle');
   }
 }

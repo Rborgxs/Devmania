@@ -1,5 +1,5 @@
 <div class="mentor-chat">
-  <div class="mentor-chat__messages">
+  <div class="mentor-chat__messages" aria-live="polite">
     @for (msg of battleState.mentorMessages(); track msg.id) {
       <div class="mentor-chat__message" [class.mentor-chat__message--user]="msg.sender === 'user'">
         <span class="mentor-chat__text">{{ msg.text }}</span>
@@ -8,36 +8,44 @@
     }
   </div>
 
-  <div class="mentor-chat__hints">
-    <span class="mentor-chat__hints-title">Dicas ({{ wallet.coins() }} moedas)</span>
-
-    @if (battleState.hintsClosed()) {
-      <p class="mentor-chat__hint-locked">As dicas ficam disponíveis só enquanto a quest de hoje não foi resolvida.</p>
-    } @else {
-      @for (hint of battleState.hints(); track hint.order) {
-        <div class="mentor-chat__hint">
-          @if (hint.unlocked) {
-            <span class="mentor-chat__hint-text"><strong>Dica {{ hint.order }}:</strong> {{ hint.text }}</span>
-          } @else {
-            <span class="mentor-chat__hint-locked">Dica {{ hint.order }} bloqueada</span>
-            @if (hint.order === nextHintOrder()) {
-              <button
-                class="mentor-chat__hint-buy"
-                type="button"
-                [disabled]="battleState.buyingHint() !== null || !wallet.hasEnough(hint.price)"
-                (click)="buyHint(hint.order)">
-                {{ battleState.buyingHint() === hint.order ? 'Comprando...' : 'Comprar por ' + hint.price }}
-              </button>
-            }
-          }
-        </div>
-      }
-    }
-  </div>
-
-  <div class="mentor-chat__input-row" role="group" aria-label="Perguntas ao mestre">
+  <div class="mentor-chat__questions" role="group" aria-label="Perguntas ao mestre">
     @for (q of questions; track q.key) {
-      <button class="mentor-chat__send" type="button" [disabled]="asking()" (click)="ask(q.key, q.label)">{{ q.label }}</button>
+      <button class="mentor-chat__question" type="button" [disabled]="asking()" (click)="ask(q.key, q.label)">{{ q.label }}</button>
     }
   </div>
+
+  @if (!battleState.training()) {
+    <div class="mentor-chat__hints">
+      <span class="mentor-chat__hints-title">Dicas (até 3, pagas em ouro)</span>
+
+      @if (battleState.hintsClosed()) {
+        <p class="mentor-chat__hint-locked">As dicas ficam disponíveis só enquanto a quest de hoje não foi resolvida.</p>
+      } @else {
+        @for (hint of battleState.hints(); track hint.order) {
+          <div class="mentor-chat__hint">
+            @if (hint.unlocked) {
+              <span class="mentor-chat__hint-text"><strong>Dica {{ hint.order }}:</strong> {{ hint.text }}</span>
+            } @else if (hint.order === nextHintOrder()) {
+              @if (confirming() === hint.order) {
+                <span class="mentor-chat__hint-text">Abrir a dica {{ hint.order }} por {{ hint.price }} de ouro?</span>
+                <span class="mentor-chat__hint-actions">
+                  <button class="mentor-chat__hint-buy" type="button" [disabled]="battleState.buyingHint() !== null" (click)="confirmHint(hint.order)">
+                    {{ battleState.buyingHint() === hint.order ? 'Abrindo...' : 'Confirmar' }}
+                  </button>
+                  <button class="mentor-chat__hint-cancel" type="button" (click)="confirming.set(null)">Cancelar</button>
+                </span>
+              } @else {
+                <span class="mentor-chat__hint-locked">Dica {{ hint.order }} bloqueada</span>
+                <button class="mentor-chat__hint-buy" type="button" [disabled]="!wallet.hasEnough(hint.price)" (click)="confirming.set(hint.order)">
+                  {{ wallet.hasEnough(hint.price) ? 'Abrir por ' + hint.price : 'Ouro insuficiente' }}
+                </button>
+              }
+            } @else {
+              <span class="mentor-chat__hint-locked">Dica {{ hint.order }} bloqueada</span>
+            }
+          </div>
+        }
+      }
+    </div>
+  }
 </div>

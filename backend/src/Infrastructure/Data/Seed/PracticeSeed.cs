@@ -13,6 +13,7 @@ public static class PracticeSeed
     public static IReadOnlyList<QuestProblemTest> Tests => Data.Value.Tests;
     public static IReadOnlyList<QuestProblemStarter> Starters => Data.Value.Starters;
     public static IReadOnlyList<QuestProblemHint> Hints => Data.Value.Hints;
+    public static IReadOnlyList<QuestProblemFile> Files => Data.Value.Files;
 
     public static int TestId(int problemId, int order) => problemId * 100 + order;
 
@@ -20,7 +21,15 @@ public static class PracticeSeed
         List<QuestProblem> Problems,
         List<QuestProblemTest> Tests,
         List<QuestProblemStarter> Starters,
-        List<QuestProblemHint> Hints);
+        List<QuestProblemHint> Hints,
+        List<QuestProblemFile> Files);
+
+    // Desafios semanais em projeto (practice-projects.json): arquivos e o módulo testado.
+    private sealed record ProjectFile(Dictionary<string, ProjectJson> Projects);
+
+    private sealed record ProjectJson(string Module, List<ProjectFileJson> Files);
+
+    private sealed record ProjectFileJson(string Path, string Content, bool Editable);
 
     private sealed record ProblemFile(List<ProblemJson> Problems);
 
@@ -51,9 +60,14 @@ public static class PracticeSeed
         var file = JsonSerializer.Deserialize<ProblemFile>(stream, options)
             ?? throw new InvalidOperationException("Seed practice-problems.json vazio.");
 
-        var data = new SeedData([], [], [], []);
+        using var projectStream = typeof(PracticeSeed).Assembly.GetManifestResourceStream("DevMania.Seed.PracticeProjects.json")
+            ?? throw new InvalidOperationException("Seed practice-projects.json não encontrado nos recursos embutidos.");
+        var projects = JsonSerializer.Deserialize<ProjectFile>(projectStream, options)?.Projects ?? [];
+
+        var data = new SeedData([], [], [], [], []);
         foreach (var p in file.Problems)
         {
+            var project = projects.GetValueOrDefault(p.Id.ToString());
             data.Problems.Add(new QuestProblem(p.Id, p.Title, p.Description, p.Kind, p.Difficulty, p.WeeklyLevel,
                 p.Rules, p.Restrictions, p.Examples, ReviewStatus.Approved, p.Topic));
 

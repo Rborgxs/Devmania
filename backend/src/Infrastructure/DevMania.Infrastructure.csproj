@@ -27,6 +27,7 @@
     <!-- O nome não pode ser Harness.cs.txt: o MSBuild leria ".cs" como cultura (tcheco). -->
     <EmbeddedResource Include="Sandbox\Harnesses\harness-csharp.txt" LogicalName="DevMania.Harness.cs" />
     <EmbeddedResource Include="Data\Seed\practice-problems.json" LogicalName="DevMania.Seed.PracticeProblems.json" />
+    <EmbeddedResource Include="Data\Seed\practice-projects.json" LogicalName="DevMania.Seed.PracticeProjects.json" />
     <EmbeddedResource Include="Data\Seed\duel-problems.json" LogicalName="DevMania.Seed.DuelProblems.json" />
     <EmbeddedResource Include="Data\Seed\fix-projects.json" LogicalName="DevMania.Seed.FixProjects.json" />
     <EmbeddedResource Include="Data\Seed\style-templates.json" LogicalName="DevMania.Seed.StyleTemplates.json" />

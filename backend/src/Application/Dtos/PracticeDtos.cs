@@ -60,18 +60,32 @@ public sealed record QuestDetailResponse(
     int GoldReward,
     bool Playable,
     bool Completed,
-    DateTime? StartedAt);
+    DateTime? StartedAt,
+    long ElapsedMs,
+    bool Running,
+    long? FinalDurationMs,
+    int Likes,
+    bool LikedByMe,
+    IReadOnlyList<QuestFileDto> Files);
 
-public sealed record StartQuestResponse(int QuestId, DateTime StartedAt, DateTime ServerTime);
+// Arquivo do desafio em projeto; só os editáveis vêm do jogador no envio.
+public sealed record QuestFileDto(string Path, string Content, bool Editable);
+
+public sealed record StartQuestResponse(int QuestId, DateTime StartedAt, DateTime ServerTime, long ElapsedMs, bool Running);
+
+public sealed record QuestLikeResponse(int Likes, bool Liked);
 
 public sealed record CodeRequest
 {
-    [Required(ErrorMessage = "Envie o código.")]
+    // Quest de um arquivo: o código. No desafio em projeto, vale Files.
     [MaxLength(Submission.MaxCodeLength, ErrorMessage = "O código passou do tamanho máximo de 50 mil caracteres.")]
     public string Code { get; init; } = string.Empty;
 
     [Required(ErrorMessage = "Informe a linguagem.")]
     public ProgrammingLanguage? Language { get; init; }
+
+    // Desafio em projeto: caminho → conteúdo, só dos arquivos editáveis.
+    public Dictionary<string, string>? Files { get; init; }
 }
 
 public sealed record TestResultDto(
@@ -98,7 +112,9 @@ public sealed record SubmitResponse(
     int TotalTests,
     IReadOnlyList<TestResultDto> Tests,
     RewardDto? Reward,
-    bool AlreadyCompleted);
+    bool AlreadyCompleted,
+    long? FinalDurationSeconds = null,
+    bool FirstCompletion = false);
 
 public sealed record UnlockHintResponse(int Order, string Text, int Price, int GoldBalance);
 
@@ -107,6 +123,9 @@ public sealed record TerminalCommandRequest
     [Required(ErrorMessage = "Digite um comando.")]
     [MaxLength(TerminalCommand.MaxCommandLength, ErrorMessage = "Comando longo demais.")]
     public string Command { get; init; } = string.Empty;
+
+    // A quest aberta: ls e cat respondem com os arquivos dela.
+    public int? QuestId { get; init; }
 }
 
 public sealed record TerminalCommandResponse(string Command, bool Accepted, string Output);

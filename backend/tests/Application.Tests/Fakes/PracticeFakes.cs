@@ -72,6 +72,21 @@ public sealed class InMemoryProgress : IQuestProgressRepository
     }
 
     public void Add(QuestCompletion completion) => Completions.Add(completion);
+
+    public List<QuestProblemLike> Likes { get; } = [];
+
+    public Task<IReadOnlyList<QuestSession>> GetRunningSessionsAsync(Guid userId, CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<QuestSession>>(Sessions.Where(s => s.UserId == userId && s.Running).ToList());
+
+    public Task<(int Likes, bool LikedByMe)> GetLikesAsync(Guid userId, int questProblemId, CancellationToken cancellationToken) =>
+        Task.FromResult((Likes.Count(l => l.QuestProblemId == questProblemId), Likes.Any(l => l.QuestProblemId == questProblemId && l.UserId == userId)));
+
+    public Task<QuestProblemLike?> GetLikeAsync(Guid userId, int questProblemId, CancellationToken cancellationToken) =>
+        Task.FromResult(Likes.SingleOrDefault(l => l.UserId == userId && l.QuestProblemId == questProblemId));
+
+    public void Add(QuestProblemLike like) => Likes.Add(like);
+
+    public void Remove(QuestProblemLike like) => Likes.Remove(like);
 }
 
 public sealed class InMemorySubmissions : ISubmissionRepository

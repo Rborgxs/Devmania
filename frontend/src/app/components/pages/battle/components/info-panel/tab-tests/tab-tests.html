@@ -8,7 +8,7 @@
   } @else if (battleState.running()) {
     <p class="form-feedback" role="status">Rodando os testes públicos...</p>
   } @else {
-    <p class="form-feedback">Clique em Rodar para testar com os exemplos, ou em Debug para ver também os console.log.</p>
+    <p class="form-feedback">Clique em Testar para rodar os testes públicos. Os ocultos só rodam no Rodar / Enviar.</p>
   }
 
   @for (test of battleState.publicTests(); track test.order) {

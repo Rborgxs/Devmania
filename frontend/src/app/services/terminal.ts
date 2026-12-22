@@ -1,10 +1,11 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { PracticeApi } from '../core/api/practice-api';
 import { toApiError } from '../core/api/api-error';
+import { BattleStateService } from './battle-state';
 
 export interface TerminalLine {
   id: string;
-  type: 'command' | 'output';
+  type: 'command' | 'output' | 'error';
   text: string;
 }
 
@@ -17,6 +18,7 @@ const WELCOME: TerminalLine = {
 @Injectable({ providedIn: 'root' })
 export class TerminalService {
   private readonly api = inject(PracticeApi);
+  private readonly battleState = inject(BattleStateService);
 
   lines = signal<TerminalLine[]>([WELCOME]);
 
@@ -27,19 +29,25 @@ export class TerminalService {
     }
 
     if (trimmed === 'limpar' || trimmed === 'clear') {
-      this.lines.set([WELCOME]);
+      this.clear();
       return;
     }
 
+    // A quest aberta vai junto: ls e cat respondem com os arquivos dela.
+    const questId = this.battleState.training() ? undefined : this.battleState.quest()?.id;
     this.append('command', trimmed);
-    this.api.terminal(trimmed).subscribe({
+    this.api.terminal(trimmed, questId).subscribe({
       next: response => {
         if (response.output) {
-          this.append('output', response.output);
+          this.append(response.accepted ? 'output' : 'error', response.output);
         }
       },
       error: err => this.append('output', toApiError(err).message)
     });
+  }
+
+  clear(): void {
+    this.lines.set([WELCOME]);
   }
 
   private append(type: TerminalLine['type'], text: string): void {

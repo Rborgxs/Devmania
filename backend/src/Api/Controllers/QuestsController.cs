@@ -32,6 +32,21 @@ public sealed class QuestsController(PracticeService practice) : ControllerBase
     public Task<StartQuestResponse> Start(int id, CancellationToken cancellationToken) =>
         practice.StartAsync(User.GetUserId(), id, cancellationToken);
 
+    [HttpPost("{id:int}/pause")]
+    [EndpointSummary("Congela o cronômetro da quest (ao sair da tela sem resolver); abrir de novo continua de onde parou.")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    public async Task<IActionResult> Pause(int id, CancellationToken cancellationToken)
+    {
+        await practice.PauseAsync(User.GetUserId(), id, cancellationToken);
+        return NoContent();
+    }
+
+    [HttpPost("{id:int}/like")]
+    [EndpointSummary("Curte ou descurte a quest (uma curtida por jogador).")]
+    [ProducesResponseType<QuestLikeResponse>(StatusCodes.Status200OK)]
+    public Task<QuestLikeResponse> Like(int id, CancellationToken cancellationToken) =>
+        practice.ToggleLikeAsync(User.GetUserId(), id, cancellationToken);
+
     [HttpPost("{id:int}/run")]
     [EndpointSummary("Rodar/Debug: executa só os testes públicos e devolve o valor retornado e os logs de cada um.")]
     [ProducesResponseType<RunResponse>(StatusCodes.Status200OK)]
@@ -68,5 +83,5 @@ public sealed class TerminalController(TerminalService terminal) : ControllerBas
     [EndpointSummary("Executa um comando.")]
     [ProducesResponseType<TerminalCommandResponse>(StatusCodes.Status200OK)]
     public Task<TerminalCommandResponse> Run(TerminalCommandRequest request, CancellationToken cancellationToken) =>
-        terminal.RunAsync(request, cancellationToken);
+        terminal.RunAsync(User.GetUserId(), request, cancellationToken);
 }

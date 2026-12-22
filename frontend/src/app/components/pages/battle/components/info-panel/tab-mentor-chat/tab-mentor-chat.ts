@@ -18,6 +18,8 @@ export class TabMentorChat {
 
   readonly questions = MENTOR_QUESTIONS;
   readonly asking = signal(false);
+  // Confirmar o preço antes de cobrar a dica.
+  readonly confirming = signal<number | null>(null);
 
   // Chat sem IA: o jogador escolhe uma pergunta pronta e o servidor responde pelo último envio.
   ask(question: MentorQuestion, label: string): void {
@@ -45,6 +47,11 @@ export class TabMentorChat {
   }
 
   buyHint(order: number): void {
+    this.battleState.unlockHint(order);
+  }
+
+  confirmHint(order: number): void {
+    this.confirming.set(null);
     this.battleState.unlockHint(order);
   }
 

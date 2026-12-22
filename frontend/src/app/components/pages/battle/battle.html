@@ -1,28 +1,29 @@
-<div class="battle">
-  <app-battle-navbar></app-battle-navbar>
+<div class="battle px-page">
+  <app-battle-navbar class="battle__header"></app-battle-navbar>
 
   @if (battleState.loading()) {
-    <p class="form-feedback battle__status" role="status">Preparando a quest...</p>
+    <p class="battle__status" role="status">Preparando a quest...</p>
   } @else if (battleState.loadError(); as message) {
-    <p class="form-feedback form-feedback--error battle__status" role="alert">{{ message }}</p>
+    <p class="battle__status battle__status--error" role="alert">{{ message }}</p>
   } @else if (battleState.quest()) {
-    @if (battleState.training(); as training) {
-      <nav class="battle__training" aria-label="Questões do treino">
-        <span class="battle__training-title">{{ training.topicLabel }}</span>
-        @for (item of training.items; track item.order) {
-          <button class="battle__training-item" type="button" [class.battle__training-item--active]="item.order === battleState.trainingOrder()"
-            [class.battle__training-item--solved]="item.solved" (click)="battleState.selectTrainingItem(item.order)">
-            {{ item.solved ? '✔' : '' }} Questão {{ item.order }}
-          </button>
-        }
-      </nav>
-    }
     <div class="battle__body">
-      <app-info-panel></app-info-panel>
+      <app-info-panel class="battle__left"></app-info-panel>
 
-      <div class="battle__code-area">
-        <app-code-editor></app-code-editor>
-        <app-terminal></app-terminal>
+      <app-code-editor class="battle__center"></app-code-editor>
+
+      <div class="battle__right">
+        <app-terminal class="battle__output"></app-terminal>
+        <div class="battle__actions">
+          <button class="px-btn px-btn--blue battle__action" type="button" [disabled]="!canAct() || battleState.running()" (click)="test()">
+            <app-px-icon name="flask" [size]="24" />
+            {{ battleState.running() ? 'Testando…' : 'Testar' }}
+          </button>
+          <button class="px-btn px-btn--green battle__action" type="button"
+            [disabled]="!canAct() || battleState.submitPhase() === 'processing'" (click)="submit()">
+            <app-px-icon name="play" [size]="22" />
+            {{ battleState.submitPhase() === 'processing' ? 'Enviando…' : 'Rodar / Enviar' }}
+          </button>
+        </div>
       </div>
     </div>
   }

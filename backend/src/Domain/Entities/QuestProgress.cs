@@ -1,5 +1,6 @@
 namespace DevMania.Domain.Entities;
 
+// Cronômetro da quest, autoridade do servidor: congela ao sair da quest e continua de onde parou ao voltar.
 public class QuestSession
 {
     private QuestSession()
@@ -11,13 +12,39 @@ public class QuestSession
         UserId = userId;
         QuestId = questId;
         StartedAt = startedAt;
+        ActiveSince = startedAt;
     }
 
     public Guid UserId { get; private set; }
     public int QuestId { get; private set; }
     public DateTime StartedAt { get; private set; }
 
-    public TimeSpan Elapsed(DateTime nowUtc) => nowUtc > StartedAt ? nowUtc - StartedAt : TimeSpan.Zero;
+    // Tempo já corrido até a última pausa.
+    public long AccumulatedMs { get; private set; }
+
+    // Desde quando o cronômetro está correndo; nulo quando congelado.
+    public DateTime? ActiveSince { get; private set; }
+
+    public bool Running => ActiveSince is not null;
+
+    public TimeSpan Elapsed(DateTime nowUtc)
+    {
+        var running = ActiveSince is { } since && nowUtc > since ? nowUtc - since : TimeSpan.Zero;
+        return TimeSpan.FromMilliseconds(AccumulatedMs) + running;
+    }
+
+    public void Pause(DateTime nowUtc)
+    {
+        if (ActiveSince is null)
+        {
+            return;
+        }
+
+        AccumulatedMs = (long)Elapsed(nowUtc).TotalMilliseconds;
+        ActiveSince = null;
+    }
+
+    public void Resume(DateTime nowUtc) => ActiveSince ??= nowUtc;
 }
 
 public class QuestHintUnlock

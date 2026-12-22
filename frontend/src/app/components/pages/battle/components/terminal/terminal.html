@@ -1,58 +1,49 @@
-<div class="terminal">
-  <div class="terminal__header" role="tablist" aria-label="Saída">
-    <button type="button" role="tab" class="terminal__tab" [class.terminal__tab--active]="tab() === 'terminal'"
-      [attr.aria-selected]="tab() === 'terminal'" (click)="tab.set('terminal')">Terminal</button>
-    <button type="button" role="tab" class="terminal__tab" [class.terminal__tab--active]="tab() === 'cmd'"
-      [attr.aria-selected]="tab() === 'cmd'" (click)="tab.set('cmd')">CMD</button>
-  </div>
+<section class="output" aria-label="Output">
+  <header class="output__header">
+    <span class="output__title"><app-px-icon name="terminal" [size]="18" /> Output</span>
+    <button class="px-icon-btn output__clear" type="button" (click)="clear()" aria-label="Limpar o output">
+      <app-px-icon name="trash" [size]="16" />
+    </button>
+  </header>
 
-  @if (tab() === 'terminal') {
-    <div class="terminal__lines" aria-live="polite">
-      @if (output(); as output) {
-        @if (output.pending) {
-          <p class="terminal__line terminal__line--info">
-            {{ output.action === 'Verificar' ? 'Rodando todos os testes no servidor…' : 'Rodando os testes públicos…' }}
+  <div class="output__lines" #scroller aria-live="polite">
+    @if (output(); as out) {
+      <p class="output__line output__line--muted">
+        [{{ out.at }}] {{ out.action === 'Verificar' ? 'Executando todos os testes no servidor…' : 'Executando testes públicos…' }}
+      </p>
+      @if (out.error) {
+        <p class="output__line output__line--fail">{{ out.error }}</p>
+      } @else if (out.response; as response) {
+        @if (response.compileError) {
+          <p class="output__line output__line--fail">{{ response.message }}</p>
+        }
+        @for (test of response.tests; track test.order) {
+          <p class="output__line" [class.output__line--pass]="test.passed" [class.output__line--fail]="!test.passed">
+            <span class="output__mark">{{ test.passed ? '✔' : '✘' }}</span> {{ testLine(test) }}
           </p>
-        } @else if (output.error) {
-          <p class="terminal__line terminal__line--fail">{{ output.error }}</p>
-        } @else if (output.response; as response) {
-          @if (summary(); as summary) {
-            <p class="terminal__line" [class.terminal__line--fail]="!summary.ok">{{ summary.text }}</p>
-          }
-          @for (test of response.tests; track test.order) {
-            <p class="terminal__line" [class.terminal__line--fail]="!test.passed">{{ testLine(test) }}</p>
-            @if (!test.hidden && !test.passed && test.inputJson) {
-              <p class="terminal__detail">entrada {{ test.inputJson }} · esperado {{ test.expectedJson }} · recebido {{ test.actualJson ?? '—' }}</p>
-            }
-            @if (output.action === 'Debug' && !test.hidden && test.actualJson !== null && test.passed) {
-              <p class="terminal__detail">retornou {{ test.actualJson }}</p>
-            }
-            @for (log of test.logs; track $index) {
-              <p class="terminal__detail">› {{ log }}</p>
-            }
+          @for (log of test.logs; track $index) {
+            <p class="output__line output__line--log">› {{ log }}</p>
           }
         }
-      } @else {
-        <p class="terminal__empty">
-          Rodar e Debug testam os exemplos públicos (o Debug mostra os console.log e o retorno). Verificar roda todos os testes e entrega a quest.
-        </p>
-      }
-    </div>
-  } @else {
-    <div class="terminal__lines">
-      @for (line of terminalService.lines(); track line.id) {
-        @if (line.type === 'command') {
-          <div class="terminal__command"><span class="terminal__prompt">$</span> {{ line.text }}</div>
-        } @else {
-          <pre class="terminal__output">{{ line.text }}</pre>
+        @if (summary(); as summary) {
+          <p class="output__line output__line--summary">{{ summary.text }}</p>
         }
       }
-    </div>
+    }
 
-    <form class="terminal__input-row" (ngSubmit)="runCommand()">
-      <span class="terminal__prompt">$</span>
-      <input class="terminal__input" type="text" name="terminalDraft" placeholder="Digite um comando..." autocomplete="off"
-        [ngModel]="draft()" (ngModelChange)="draft.set($event)">
+    <p class="output__line output__line--muted output__section">– CMD –</p>
+    @for (line of terminalService.lines(); track line.id) {
+      @if (line.type === 'command') {
+        <p class="output__line"><span class="output__prompt">aventureiro&#64;devmania:~$</span> {{ line.text }}</p>
+      } @else {
+        <pre class="output__line output__pre" [class.output__line--fail]="line.type === 'error'">{{ line.text }}</pre>
+      }
+    }
+
+    <form class="output__input-row" (ngSubmit)="runCommand()">
+      <label class="output__prompt" for="terminal-input">aventureiro&#64;devmania:~$</label>
+      <input id="terminal-input" class="output__input" type="text" name="terminalDraft" autocomplete="off" spellcheck="false"
+        aria-label="Comando do terminal" [ngModel]="draft()" (ngModelChange)="draft.set($event)">
     </form>
-  }
-</div>
+  </div>
+</section>

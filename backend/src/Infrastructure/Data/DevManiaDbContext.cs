@@ -23,6 +23,8 @@ public class DevManiaDbContext(DbContextOptions<DevManiaDbContext> options)
     public DbSet<QuestProblemTest> QuestProblemTests => Set<QuestProblemTest>();
     public DbSet<QuestProblemStarter> QuestProblemStarters => Set<QuestProblemStarter>();
     public DbSet<QuestProblemHint> QuestProblemHints => Set<QuestProblemHint>();
+    public DbSet<QuestProblemFile> QuestProblemFiles => Set<QuestProblemFile>();
+    public DbSet<QuestProblemLike> QuestProblemLikes => Set<QuestProblemLike>();
     public DbSet<Quest> Quests => Set<Quest>();
     public DbSet<QuestSession> QuestSessions => Set<QuestSession>();
     public DbSet<QuestHintUnlock> QuestHintUnlocks => Set<QuestHintUnlock>();

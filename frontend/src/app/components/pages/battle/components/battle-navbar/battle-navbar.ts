@@ -1,43 +1,60 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, HostListener, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { BattleStateService, LANGUAGE_LABELS } from '../../../../../services/battle-state';
-import { CodeExecutionService } from '../../../../../services/code-execution';
-import { ProgrammingLanguage } from '../../../../../core/api/api.models';
+import { BattleStateService, DIFFICULTY_ORDER, LANGUAGE_LABELS, LANGUAGE_SHORT } from '../../../../../services/battle-state';
+import { WalletService } from '../../../../../services/wallet';
+import { Difficulty, ProgrammingLanguage } from '../../../../../core/api/api.models';
+import { PxIcon } from '../../../../../shared/px-icon/px-icon';
 
-const DIFFICULTY_LABEL = { Easy: 'Fácil', Medium: 'Médio', Hard: 'Difícil' } as const;
-const DIFFICULTY_LEVEL = { Easy: 'facil', Medium: 'medio', Hard: 'dificil' } as const;
+const DIFFICULTY_LABEL: Record<Difficulty, string> = { Easy: 'FÁCIL', Medium: 'MÉDIO', Hard: 'DIFÍCIL' };
+const DIFFICULTY_LEVEL: Record<Difficulty, string> = { Easy: 'easy', Medium: 'medium', Hard: 'hard' };
 
+// Header da Prática: voltar, dificuldade (com setas), cronômetro, linguagem e saldos.
 @Component({
   selector: 'app-battle-navbar',
   standalone: true,
-  imports: [],
+  imports: [PxIcon],
   host: { id: 'battle-navbar' },
   templateUrl: './battle-navbar.html',
   styleUrl: './battle-navbar.css'
 })
 export class BattleNavbar {
-  battleState = inject(BattleStateService);
-  private readonly codeExecution = inject(CodeExecutionService);
+  readonly battleState = inject(BattleStateService);
+  readonly wallet = inject(WalletService);
   private readonly router = inject(Router);
 
   readonly languageLabels = LANGUAGE_LABELS;
+  readonly languageShort = LANGUAGE_SHORT;
+  readonly languageMenuOpen = signal(false);
 
-  readonly questLabel = computed(() => {
+  // Diária: as setas trocam de dificuldade. Semanal: só o rótulo. Treino: as setas trocam de questão.
+  readonly mode = computed<'daily' | 'weekly' | 'training'>(() =>
+    this.battleState.training() ? 'training' : this.battleState.isWeeklyChallenge() ? 'weekly' : 'daily');
+
+  readonly label = computed(() => {
     const quest = this.battleState.quest();
     if (!quest) return '';
     const training = this.battleState.training();
-    if (training) {
-      return `Treino ${DIFFICULTY_LABEL[training.difficulty]} · ${this.battleState.trainingOrder()}/${training.questionCount}`;
-    }
-    return quest.kind === 'Weekly'
-      ? `Desafio semanal · nível ${quest.dayLevel}`
-      : `Quest ${DIFFICULTY_LABEL[quest.difficulty ?? 'Easy']}`;
+    if (training) return `TREINO · ${this.battleState.trainingOrder()}/${training.questionCount}`;
+    if (quest.kind === 'Weekly') return `SEMANAL · NÍVEL ${quest.dayLevel}`;
+    return DIFFICULTY_LABEL[quest.difficulty ?? 'Easy'];
   });
 
-  readonly questLevel = computed(() => {
+  readonly level = computed(() => {
     const quest = this.battleState.quest();
-    return quest?.difficulty ? DIFFICULTY_LEVEL[quest.difficulty] : 'dificil';
+    if (!quest || quest.kind === 'Weekly') return 'weekly';
+    return DIFFICULTY_LEVEL[quest.difficulty ?? 'Easy'];
   });
+
+  private readonly index = computed(() => {
+    if (this.mode() === 'training') return this.battleState.trainingOrder() - 1;
+    return DIFFICULTY_ORDER.indexOf(this.battleState.quest()?.difficulty ?? 'Easy');
+  });
+
+  private readonly lastIndex = computed(() =>
+    this.mode() === 'training' ? (this.battleState.training()?.questionCount ?? 1) - 1 : DIFFICULTY_ORDER.length - 1);
+
+  readonly canPrev = computed(() => this.index() > 0 && this.targetOf(this.index() - 1) !== null);
+  readonly canNext = computed(() => this.index() < this.lastIndex() && this.targetOf(this.index() + 1) !== null);
 
   readonly timer = computed(() => {
     const total = this.battleState.elapsedSeconds();
@@ -46,28 +63,50 @@ export class BattleNavbar {
     return `${minutes}:${seconds}`;
   });
 
-  readonly canAct = computed(() => {
-    const quest = this.battleState.quest();
-    return quest !== null && quest.playable;
-  });
+  readonly gold = computed(() => this.wallet.coins().toLocaleString('pt-BR'));
+  readonly jewels = computed(() => this.wallet.jewels().toLocaleString('pt-BR'));
 
-  onLanguageChange(value: string): void {
-    this.battleState.setLanguage(value as ProgrammingLanguage);
+  prev(): void {
+    this.go(this.index() - 1);
   }
 
-  runTests(): void {
-    this.codeExecution.runPublicTests();
+  next(): void {
+    this.go(this.index() + 1);
   }
 
-  debug(): void {
-    this.codeExecution.runPublicTests(true);
+  toggleLanguageMenu(): void {
+    this.languageMenuOpen.update(open => !open);
   }
 
-  submit(): void {
-    this.codeExecution.submitHiddenTests();
+  chooseLanguage(language: ProgrammingLanguage): void {
+    this.languageMenuOpen.set(false);
+    this.battleState.setLanguage(language);
   }
 
   exitBattle(): void {
     this.router.navigateByUrl(this.battleState.training() ? '/academia' : '/masmorra');
+  }
+
+  @HostListener('document:keydown.escape')
+  closeMenu(): void {
+    this.languageMenuOpen.set(false);
+  }
+
+  private targetOf(index: number): number | null {
+    if (this.mode() === 'training') return index + 1;
+    if (this.mode() !== 'daily') return null;
+    return this.battleState.dailyByDifficulty().get(DIFFICULTY_ORDER[index]) ?? null;
+  }
+
+  // Trocar de dificuldade congela o cronômetro desta quest; voltar continua de onde parou.
+  private go(index: number): void {
+    const target = this.targetOf(index);
+    if (target === null) return;
+    if (this.mode() === 'training') {
+      this.battleState.selectTrainingItem(target);
+      return;
+    }
+    this.battleState.pause();
+    void this.router.navigate(['/batalha', target]);
   }
 }

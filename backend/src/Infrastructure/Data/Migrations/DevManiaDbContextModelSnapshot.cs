@@ -14217,6 +14217,27 @@ namespace DevMania.Infrastructure.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("DevMania.Domain.Entities.QuestProblemFile", b =>
+                {
+                    b.Property<int>("QuestProblemId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Path")
+                        .HasMaxLength(120)
+                        .HasColumnType("varchar(120)");
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<bool>("Editable")
+                        .HasColumnType("tinyint(1)");
+
+                    b.HasKey("QuestProblemId", "Path");
+
+                    b.ToTable("QuestProblemFiles", (string)null);
+                });
+
             modelBuilder.Entity("DevMania.Domain.Entities.QuestProblemHint", b =>
                 {
                     b.Property<int>("QuestProblemId")
@@ -14472,6 +14493,24 @@ namespace DevMania.Infrastructure.Data.Migrations
                             Order = 3,
                             Text = "Dá para fazer em uma passada com dois ponteiros, um em cada ponta, avançando sempre pelo lado mais baixo."
                         });
+                });
+
+            modelBuilder.Entity("DevMania.Domain.Entities.QuestProblemLike", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<int>("QuestProblemId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.HasKey("UserId", "QuestProblemId");
+
+                    b.HasIndex("QuestProblemId");
+
+                    b.ToTable("QuestProblemLikes", (string)null);
                 });
 
             modelBuilder.Entity("DevMania.Domain.Entities.QuestProblemStarter", b =>
@@ -14786,6 +14825,10 @@ namespace DevMania.Infrastructure.Data.Migrations
                     b.Property<string>("InputJson")
                         .IsRequired()
                         .HasColumnType("text");
+
+                    b.Property<string>("Module")
+                        .HasMaxLength(120)
+                        .HasColumnType("varchar(120)");
 
                     b.Property<int>("Order")
                         .HasColumnType("int");
@@ -15513,6 +15556,12 @@ namespace DevMania.Infrastructure.Data.Migrations
                     b.Property<int>("QuestId")
                         .HasColumnType("int");
 
+                    b.Property<long>("AccumulatedMs")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("ActiveSince")
+                        .HasColumnType("datetime(6)");
+
                     b.Property<DateTime>("StartedAt")
                         .HasColumnType("datetime(6)");
 
@@ -15520,7 +15569,12 @@ namespace DevMania.Infrastructure.Data.Migrations
 
                     b.HasIndex("QuestId");
 
-                    b.ToTable("QuestSessions", (string)null);
+                    b.HasIndex("UserId", "ActiveSince");
+
+                    b.ToTable("QuestSessions", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_QuestSessions_Accumulated", "`AccumulatedMs` >= 0");
+                        });
                 });
 
             modelBuilder.Entity("DevMania.Domain.Entities.RecentChallenge", b =>
@@ -15877,7 +15931,7 @@ namespace DevMania.Infrastructure.Data.Migrations
                             Id = 1,
                             Command = "ajuda",
                             MatchPrefix = false,
-                            Response = "Comandos disponíveis:\n  ajuda               mostra esta lista\n  git status          estado do repositório\n  git add .           prepara as alterações\n  git commit -m \"...\" registra as alterações\n  git log             histórico de commits\n  git push            envia para o repositório remoto\n  git pull            busca alterações do remoto\n  git branch          lista as branches\n  ls                  lista os arquivos\n  pwd                 mostra a pasta atual"
+                            Response = "Comandos disponíveis:\n  ajuda               mostra esta lista\n  git status          estado do repositório\n  git add <arquivo>   prepara as alterações (ou \"git add .\")\n  git diff            mostra o que mudou\n  git commit -m \"...\" registra as alterações\n  git log             histórico de commits\n  git push            envia para o repositório remoto\n  git pull            busca alterações do remoto\n  git branch          lista as branches\n  ls                  lista os arquivos da quest\n  cat <arquivo>       mostra um arquivo da quest (o original)\n  pwd                 mostra a pasta atual\n  limpar              limpa o terminal"
                         },
                         new
                         {
@@ -15941,6 +15995,20 @@ namespace DevMania.Infrastructure.Data.Migrations
                             Command = "pwd",
                             MatchPrefix = false,
                             Response = "/home/aventureiro/quest"
+                        },
+                        new
+                        {
+                            Id = 11,
+                            Command = "git add",
+                            MatchPrefix = true,
+                            Response = ""
+                        },
+                        new
+                        {
+                            Id = 12,
+                            Command = "git diff",
+                            MatchPrefix = false,
+                            Response = "diff --git a/solucao b/solucao\n--- a/solucao\n+++ b/solucao\n@@ alterações da sua solução @@"
                         });
                 });
 
@@ -16971,11 +17039,35 @@ namespace DevMania.Infrastructure.Data.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("DevMania.Domain.Entities.QuestProblemFile", b =>
+                {
+                    b.HasOne("DevMania.Domain.Entities.QuestProblem", null)
+                        .WithMany("Files")
+                        .HasForeignKey("QuestProblemId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("DevMania.Domain.Entities.QuestProblemHint", b =>
                 {
                     b.HasOne("DevMania.Domain.Entities.QuestProblem", null)
                         .WithMany("Hints")
                         .HasForeignKey("QuestProblemId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("DevMania.Domain.Entities.QuestProblemLike", b =>
+                {
+                    b.HasOne("DevMania.Domain.Entities.QuestProblem", null)
+                        .WithMany()
+                        .HasForeignKey("QuestProblemId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("DevMania.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
@@ -17308,6 +17400,8 @@ namespace DevMania.Infrastructure.Data.Migrations
 
             modelBuilder.Entity("DevMania.Domain.Entities.QuestProblem", b =>
                 {
+                    b.Navigation("Files");
+
                     b.Navigation("Hints");
 
                     b.Navigation("Starters");

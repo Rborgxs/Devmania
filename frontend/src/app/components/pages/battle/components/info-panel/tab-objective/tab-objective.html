@@ -3,64 +3,52 @@
     <h2 class="objective__title">{{ quest.title }}</h2>
 
     @if (!quest.playable) {
-      <p class="form-feedback">
-        @if (quest.kind === 'Weekly') {
-          Este desafio semanal era do dia {{ quest.date }} e não pode mais ser resolvido.
-        } @else {
-          Esta quest era do dia {{ quest.date }} e não pode mais ser resolvida.
-        }
+      <p class="objective__note">
+        {{ quest.kind === 'Weekly' ? 'Este desafio semanal era do dia ' + quest.date + ' e não pode mais ser resolvido.' : 'Esta quest era do dia ' + quest.date + ' e não pode mais ser resolvida.' }}
       </p>
     } @else if (quest.completed) {
-      <p class="form-feedback">✔ Você já resolveu esta quest. Pode verificar de novo, mas a recompensa é paga uma vez só.</p>
+      <p class="objective__note">Você já resolveu esta quest. Pode enviar de novo, mas a recompensa é paga uma vez só.</p>
     }
 
-    <section class="objective__section">
-      <p class="objective__description">{{ quest.description }}</p>
-    </section>
+    <p class="objective__description">{{ quest.description }}</p>
+
+    @for (example of quest.examples; track example.input) {
+      <div class="objective__example">
+        <span class="objective__label">Exemplo</span>
+        <code>Entrada: {{ example.input }}</code>
+        <code>Saída: {{ example.output }}</code>
+        @if (example.explanation) {
+          <p class="objective__explanation">{{ example.explanation }}</p>
+        }
+      </div>
+    }
 
     @if (quest.rules.length) {
-      <section class="objective__section">
-        <h3 class="objective__heading">Regras</h3>
+      <section>
+        <h3 class="objective__label">Regras</h3>
         <ul class="objective__list">
-          @for (rule of quest.rules; track rule) {
-            <li>{{ rule }}</li>
-          }
+          @for (rule of quest.rules; track rule) { <li>{{ rule }}</li> }
         </ul>
       </section>
     }
 
     @if (quest.restrictions.length) {
-      <section class="objective__section">
-        <h3 class="objective__heading">Restrições</h3>
+      <section>
+        <h3 class="objective__label">Restrições</h3>
         <ul class="objective__list">
-          @for (restriction of quest.restrictions; track restriction) {
-            <li><code>{{ restriction }}</code></li>
-          }
+          @for (restriction of quest.restrictions; track restriction) { <li>{{ restriction }}</li> }
         </ul>
       </section>
     }
-
-    <section class="objective__section">
-      <h3 class="objective__heading">Exemplos</h3>
-      @for (example of quest.examples; track example.input) {
-        <div class="objective__example">
-          <span class="objective__example-label">Entrada:</span>
-          <code>{{ example.input }}</code>
-          <span class="objective__example-label">Saída:</span>
-          <code>{{ example.output }}</code>
-          @if (example.explanation) {
-            <p class="objective__example-explanation">{{ example.explanation }}</p>
-          }
-        </div>
-      }
-    </section>
-
-    <section class="objective__section">
-      <h3 class="objective__heading">Recompensa</h3>
-      <p class="objective__description">
-        {{ quest.goldReward }} moedas de ouro na primeira vez que todos os testes passarem.
-        Além dos {{ quest.publicTests.length }} testes públicos, há {{ quest.hiddenTestCount }} testes ocultos que só rodam ao Verificar.
-      </p>
-    </section>
   </div>
+
+  @if (!battleState.training()) {
+    <footer class="objective__footer">
+      <button class="objective__like" type="button" (click)="battleState.toggleLike()" [attr.aria-pressed]="battleState.likedByMe()"
+        [class.objective__like--on]="battleState.likedByMe()">
+        <app-px-icon name="heart" [size]="18" />
+        Curtir · {{ battleState.likes() }}
+      </button>
+    </footer>
+  }
 }

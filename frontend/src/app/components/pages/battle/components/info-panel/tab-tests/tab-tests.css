@@ -1,47 +1,18 @@
-.tests {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-}
+.tests { display: flex; flex-direction: column; gap: 12px; font-family: var(--font-code); }
+
+.tests .form-feedback { margin: 0; font-size: 0.8rem; color: #5a4128; }
 
 .test-card {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  background: var(--color-black);
-  border: 1px solid var(--color-brown-second);
-  border-radius: 6px;
-  padding: 0.85rem;
+  display: grid;
+  gap: 6px;
+  padding: 10px 12px;
+  background: var(--px-parchment-dark);
+  border: 3px solid var(--px-parchment-inner);
 }
 
-.test-card__index {
-  font-family: var(--fonte-std);
-  color: var(--color-yellow-primary);
-  font-size: 0.8rem;
-}
-
-.test-card__row {
-  display: flex;
-  flex-direction: column;
-  gap: 0.15rem;
-}
-
-.test-card__label {
-  font-family: var(--fonte-std);
-  color: var(--color-gray);
-  font-size: 0.7rem;
-}
-
-.test-card__value {
-  font-family: var(--fonte-code);
-  color: var(--color-yellow-secundary);
-  font-size: 0.85rem;
-}
-
-.test-card__value--pass {
-  color: var(--color-success);
-}
-
-.test-card__value--fail {
-  color: var(--color-danger);
-}
+.test-card__index { font-family: var(--font-ui); font-size: 1rem; color: #5a4128; }
+.test-card__row { display: grid; gap: 2px; }
+.test-card__label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: #6b5134; }
+.test-card__value { font-family: var(--font-code); font-size: 0.82rem; white-space: pre-wrap; word-break: break-word; color: var(--px-parchment-text); }
+.test-card__value--pass { color: #1f6b2a; }
+.test-card__value--fail { color: #9c2a1a; }

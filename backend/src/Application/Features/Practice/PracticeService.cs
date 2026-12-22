@@ -77,6 +77,11 @@ public sealed class PracticeService(
         var completion = await progress.GetCompletionAsync(userId, questId, cancellationToken);
         var session = await progress.GetSessionAsync(userId, questId, cancellationToken);
         var price = quest.HintPrice();
+        var (likes, likedByMe) = await progress.GetLikesAsync(userId, problem.Id, cancellationToken);
+        var now = calendar.UtcNow;
+
+        // Resolvida, o cronômetro mostra o tempo final salvo.
+        var elapsedMs = completion?.DurationMs ?? (long)(session?.Elapsed(now).TotalMilliseconds ?? 0);
 
         return new QuestDetailResponse(
             quest.Id,
@@ -102,7 +107,14 @@ public sealed class PracticeService(
             quest.GoldReward(),
             quest.IsPlayableOn(calendar.Today),
             completion is not null,
-            session?.StartedAt);
+            session?.StartedAt,
+            elapsedMs,
+            completion is null && session?.Running == true,
+            completion?.DurationMs,
+            likes,
+            likedByMe,
+            problem.Files.OrderBy(f => !f.Editable).ThenBy(f => f.Path, StringComparer.Ordinal)
+                .Select(f => new QuestFileDto(f.Path, f.Content, f.Editable)).ToList());
     }
 
     public async Task<StartQuestResponse> StartAsync(Guid userId, int questId, CancellationToken cancellationToken)
@@ -111,7 +123,67 @@ public sealed class PracticeService(
         EnsurePlayable(quest);
 
         var session = await GetOrStartSessionAsync(userId, questId, cancellationToken);
-        return new StartQuestResponse(questId, session.StartedAt, calendar.UtcNow);
+        var completion = await progress.GetCompletionAsync(userId, questId, cancellationToken);
+        var now = calendar.UtcNow;
+
+        // Um cronômetro por vez: abrir esta quest congela as outras, e voltar continua de onde parou.
+        foreach (var other in await progress.GetRunningSessionsAsync(userId, cancellationToken))
+        {
+            if (other.QuestId != questId)
+            {
+                other.Pause(now);
+            }
+        }
+
+        if (completion is null)
+        {
+            session.Resume(now);
+        }
+        else
+        {
+            session.Pause(now);
+        }
+
+        await unitOfWork.SaveChangesAsync(cancellationToken);
+        var elapsed = completion?.DurationMs ?? (long)session.Elapsed(now).TotalMilliseconds;
+        return new StartQuestResponse(questId, session.StartedAt, now, elapsed, session.Running);
+    }
+
+    // Sair da tela da quest sem resolver congela o cronômetro.
+    public async Task PauseAsync(Guid userId, int questId, CancellationToken cancellationToken)
+    {
+        if (await progress.GetSessionAsync(userId, questId, cancellationToken) is { } session)
+        {
+            session.Pause(calendar.UtcNow);
+            await unitOfWork.SaveChangesAsync(cancellationToken);
+        }
+    }
+
+    public async Task<QuestLikeResponse> ToggleLikeAsync(Guid userId, int questId, CancellationToken cancellationToken)
+    {
+        var quest = await LoadQuestAsync(questId, cancellationToken);
+        var problemId = quest.QuestProblemId;
+        if (await progress.GetLikeAsync(userId, problemId, cancellationToken) is { } like)
+        {
+            progress.Remove(like);
+        }
+        else
+        {
+            progress.Add(new QuestProblemLike(userId, problemId, calendar.UtcNow));
+        }
+
+        try
+        {
+            await unitOfWork.SaveChangesAsync(cancellationToken);
+        }
+        catch (UniqueConstraintViolationException)
+        {
+            // Dois cliques ao mesmo tempo: vale o que já está gravado.
+            unitOfWork.ClearTracking();
+        }
+
+        var (likes, liked) = await progress.GetLikesAsync(userId, problemId, cancellationToken);
+        return new QuestLikeResponse(likes, liked);
     }
 
     public async Task<RunResponse> RunAsync(Guid userId, int questId, CodeRequest request, CancellationToken cancellationToken)
@@ -123,11 +195,12 @@ public sealed class PracticeService(
         var starter = StarterFor(quest, language);
         var session = await GetOrStartSessionAsync(userId, questId, cancellationToken);
 
+        var files = ProjectFiles(quest.Problem!, request);
         var publicTests = quest.Problem!.Tests.Where(t => !t.Hidden).OrderBy(t => t.Order).ToList();
-        var result = await ExecuteAsync(language, request.Code, starter.FunctionName, publicTests, cancellationToken);
+        var result = await ExecuteAsync(language, request.Code, starter.FunctionName, publicTests, files, cancellationToken);
         var tests = MapResults(publicTests, result);
 
-        submissions.Add(BuildSubmission(userId, quest, SubmissionKind.Run, request.Code, language, result, tests, session));
+        submissions.Add(BuildSubmission(userId, quest, SubmissionKind.Run, SubmittedCode(quest.Problem!, request), language, result, tests, session));
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
         return new RunResponse(result.Status == SandboxStatus.CompileError, CompileMessage(result),
@@ -146,12 +219,13 @@ public sealed class PracticeService(
         var existingSession = await progress.GetSessionAsync(userId, questId, cancellationToken);
         var session = existingSession ?? await GetOrStartSessionAsync(userId, questId, cancellationToken);
 
+        var files = ProjectFiles(quest.Problem!, request);
         var allTests = quest.Problem!.Tests.OrderBy(t => t.Order).ToList();
-        var result = await ExecuteAsync(language, request.Code, starter.FunctionName, allTests, cancellationToken);
+        var result = await ExecuteAsync(language, request.Code, starter.FunctionName, allTests, files, cancellationToken);
         var tests = MapResults(allTests, result);
         var passed = result.Status == SandboxStatus.Completed && tests.Count > 0 && tests.All(t => t.Passed);
 
-        var submission = BuildSubmission(userId, quest, SubmissionKind.Submit, request.Code, language, result, tests, session);
+        var submission = BuildSubmission(userId, quest, SubmissionKind.Submit, SubmittedCode(quest.Problem!, request), language, result, tests, session);
 
         if (!passed)
         {
@@ -187,6 +261,9 @@ public sealed class PracticeService(
                     && PracticeRewards.GrantsFreeTraining(quest.Kind, quest.Difficulty, duration, random.NextDouble());
 
                 progress.Add(new QuestCompletion(userId, questId, now, (long)duration.TotalMilliseconds, unlocks.Count, gold, freeTraining));
+
+                // Resolvida: o tempo final fica salvo e o cronômetro para.
+                session.Pause(now);
                 if (freeTraining)
                 {
                     mentor.Add(new FreeTrainingCredit(userId, questId, quest.Difficulty!.Value, now));
@@ -213,7 +290,11 @@ public sealed class PracticeService(
             logger.LogInformation("Quest {QuestId} concluída por {UserId}: +{Gold} de ouro", questId, userId, reward.Gold);
         }
 
-        return new SubmitResponse(true, false, "Todos os testes passaram!", tests.Count, tests.Count, tests, reward, AlreadyCompleted: reward is null);
+        // O pop-up mostra o tempo final mesmo quando a quest já tinha sido resolvida (sem ouro).
+        var finalSeconds = reward?.DurationSeconds
+            ?? (await progress.GetCompletionAsync(userId, questId, cancellationToken))?.DurationMs / 1000;
+        return new SubmitResponse(true, false, "Todos os testes passaram!", tests.Count, tests.Count, tests, reward,
+            AlreadyCompleted: reward is null, FinalDurationSeconds: finalSeconds, FirstCompletion: reward is not null);
     }
 
     public async Task<UnlockHintResponse> UnlockHintAsync(Guid userId, int questId, int order, CancellationToken cancellationToken)
@@ -321,10 +402,14 @@ public sealed class PracticeService(
     }
 
     private async Task<SandboxResult> ExecuteAsync(ProgrammingLanguage language, string code, string functionName,
-        IReadOnlyList<QuestProblemTest> tests, CancellationToken cancellationToken)
+        IReadOnlyList<QuestProblemTest> tests, IReadOnlyDictionary<string, string>? files, CancellationToken cancellationToken)
     {
-        var request = new SandboxRequest(language, code, functionName,
-            tests.Select(t => new SandboxTest(t.Id, t.InputJson, t.ExpectedJson, Debug: !t.Hidden)).ToList());
+        // Desafio em projeto: os arquivos vão juntos e cada teste chama a função do seu módulo (modo projeto do harness).
+        var request = files is null
+            ? new SandboxRequest(language, code, functionName,
+                tests.Select(t => new SandboxTest(t.Id, t.InputJson, t.ExpectedJson, Debug: !t.Hidden)).ToList())
+            : new SandboxRequest(ProgrammingLanguage.JavaScript, string.Empty, functionName,
+                tests.Select(t => new SandboxTest(t.Id, t.InputJson, t.ExpectedJson, !t.Hidden, t.Module, functionName)).ToList(), files);
 
         var result = await sandbox.RunAsync(request, cancellationToken);
         if (result.Status == SandboxStatus.Unavailable)
@@ -336,6 +421,39 @@ public sealed class PracticeService(
 
         return result;
     }
+
+    // Os arquivos do projeto: os editáveis vêm do jogador (ou o original, se não vier); os outros, sempre do servidor.
+    private static IReadOnlyDictionary<string, string>? ProjectFiles(QuestProblem problem, CodeRequest request)
+    {
+        if (!problem.IsProject)
+        {
+            if (string.IsNullOrWhiteSpace(request.Code))
+            {
+                throw AppException.Validation("code_required", "Envie o código.");
+            }
+
+            return null;
+        }
+
+        if (request.Language != ProgrammingLanguage.JavaScript)
+        {
+            throw AppException.Validation("language_not_available", "Este desafio é um projeto em JavaScript.");
+        }
+
+        var sent = request.Files ?? [];
+        if (sent.Values.Sum(c => (long)(c?.Length ?? 0)) > Submission.MaxCodeLength)
+        {
+            throw AppException.Validation("code_too_long", "Os arquivos passaram do tamanho máximo de 50 mil caracteres.");
+        }
+
+        return problem.Files.ToDictionary(f => f.Path,
+            f => f.Editable && sent.TryGetValue(f.Path, out var content) && content is not null ? content : f.Content);
+    }
+
+    private static string SubmittedCode(QuestProblem problem, CodeRequest request) => problem.IsProject
+        ? System.Text.Json.JsonSerializer.Serialize(problem.Files.Where(f => f.Editable)
+            .ToDictionary(f => f.Path, f => request.Files?.GetValueOrDefault(f.Path) ?? f.Content))
+        : request.Code;
 
     private static List<TestResultDto> MapResults(IReadOnlyList<QuestProblemTest> tests, SandboxResult result) =>
         TestResultMapper.Map(tests.Select(t => new TestCaseInfo(t.Id, t.Order, t.Hidden, t.InputJson, t.ExpectedJson)).ToList(), result);

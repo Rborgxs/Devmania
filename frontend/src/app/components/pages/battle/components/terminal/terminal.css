@@ -1,114 +1,53 @@
-.terminal {
+:host { display: block; min-height: 0; height: 100%; }
+
+.output {
   display: flex;
   flex-direction: column;
-  height: 220px;
-  background: var(--color-black);
-  border-top: 2px solid var(--color-brown-second);
-  flex-shrink: 0;
+  height: 100%;
+  min-height: 0;
+  background: var(--px-wood);
+  border: 4px solid var(--px-wood-border);
+  box-shadow: inset 0 0 0 3px var(--px-wood-inner), 0 6px 0 var(--px-shadow);
 }
 
-.terminal__header {
-  display: flex;
-  gap: 0.25rem;
-  padding: 0.25rem 0.75rem 0;
-  background: var(--color-brown-primary);
-}
+.output__header { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; }
+.output__title { display: inline-flex; align-items: center; gap: 10px; font-family: var(--font-ui); font-size: 1.4rem; color: var(--px-gold-light); }
+.output__clear { width: 2rem; height: 2rem; }
 
-.terminal__tab {
-  padding: 0.3rem 0.8rem;
-  border: none;
-  border-bottom: 2px solid transparent;
-  background: none;
-  color: var(--color-gray);
-  font-family: var(--fonte-std);
-  font-size: 0.75rem;
-  cursor: pointer;
-}
-
-.terminal__tab--active {
-  color: var(--color-yellow-secundary);
-  border-bottom-color: var(--color-yellow-primary);
-}
-
-.terminal__line {
-  font-family: var(--fonte-code);
-  color: var(--color-success);
-  font-size: 0.8rem;
-}
-
-.terminal__line--fail {
-  color: var(--color-danger);
-}
-
-.terminal__line--info {
-  color: var(--color-yellow-secundary);
-}
-
-.terminal__detail {
-  padding-left: 1rem;
-  font-family: var(--fonte-code);
-  color: var(--color-gray);
-  font-size: 0.75rem;
-  word-break: break-all;
-}
-
-.terminal__empty {
-  font-family: var(--fonte-std);
-  color: var(--color-gray);
-  font-size: 0.78rem;
-  font-style: italic;
-}
-
-.terminal__lines {
+.output__lines {
   flex: 1;
+  min-height: 0;
   overflow-y: auto;
-  padding: 0.6rem 1rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.3rem;
+  margin: 0 6px 6px;
+  padding: 12px 14px;
+  background: var(--px-terminal);
+  border: 3px solid var(--px-wood-border);
+  font-family: var(--font-num);
+  font-size: 1.25rem;
+  line-height: 1.35;
+  color: var(--px-text);
 }
 
-.terminal__command {
-  font-family: var(--fonte-code);
-  color: var(--color-yellow-secundary);
-  font-size: 0.8rem;
-}
+.output__line { margin: 0 0 4px; word-break: break-word; }
+.output__pre { white-space: pre-wrap; font-family: var(--font-num); }
+.output__line--muted { color: var(--px-muted); }
+.output__line--pass { color: var(--px-success); }
+.output__line--fail { color: var(--px-error); }
+.output__line--log { color: #bdb3a0; padding-left: 1rem; }
+.output__line--summary { color: var(--px-gold-light); margin-top: 4px; }
+.output__mark { font-weight: bold; }
+.output__section { margin-top: 12px; }
+.output__prompt { color: var(--px-gold); white-space: nowrap; }
 
-.terminal__output {
-  font-family: var(--fonte-code);
-  color: var(--color-success);
-  font-size: 0.78rem;
-  white-space: pre-wrap;
-  margin-left: 1rem;
-}
-
-.terminal__prompt {
-  color: var(--color-yellow-primary);
-  margin-right: 0.4rem;
-}
-
-.terminal__input-row {
-  display: flex;
-  align-items: center;
-  padding: 0.5rem 1rem;
-  border-top: 1px solid var(--color-brown-second);
-}
-
-.terminal__input {
+.output__input-row { display: flex; align-items: center; gap: 8px; }
+.output__input {
   flex: 1;
-  background: none;
+  min-width: 0;
+  font-family: var(--font-num);
+  font-size: 1.25rem;
+  color: var(--px-text);
+  background: transparent;
   border: none;
   outline: none;
-  color: var(--color-yellow-secundary);
-  font-family: var(--fonte-code);
-  font-size: 0.8rem;
-}
-
-/* ===========================
-   RESPONSIVO MOBILE
-=========================== */
-@media (max-width: 700px) {
-  .terminal {
-    height: 140px;
-  }
+  caret-color: var(--px-text);
 }

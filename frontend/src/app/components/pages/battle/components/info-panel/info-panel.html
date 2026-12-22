@@ -1,27 +1,24 @@
-<div class="info-panel">
-  <nav class="info-panel__tabs">
+<section class="panel px-parchment" aria-label="Quest">
+  <nav class="panel__tabs" role="tablist" aria-label="Abas da quest">
     @for (tab of tabs; track tab.id) {
-      <button
-        class="info-panel__tab"
-        [class.info-panel__tab--active]="battleState.activeTab() === tab.id"
-        type="button"
-        (click)="battleState.setActiveTab(tab.id)"
-      >
-        {{ tab.label }}
+      <button class="panel__tab" type="button" role="tab" [attr.aria-selected]="battleState.activeTab() === tab.id"
+        [class.panel__tab--active]="battleState.activeTab() === tab.id" (click)="battleState.setActiveTab(tab.id)">
+        <app-px-icon [name]="tab.icon" [size]="22" />
+        <span>{{ tab.label }}</span>
       </button>
     }
   </nav>
 
   @if (battleState.actionError(); as message) {
-    <p class="form-feedback form-feedback--error" role="alert">{{ message }}</p>
+    <p class="panel__error" role="alert">{{ message }}</p>
   }
 
-  <div class="info-panel__content">
+  <div class="panel__content" role="tabpanel">
     @switch (battleState.activeTab()) {
-      @case ('objetivo') { <app-tab-objective /> }
+      @case ('problema') { <app-tab-objective /> }
+      @case ('pasta') { <app-tab-files /> }
       @case ('testes') { <app-tab-tests /> }
-      @case ('resultados') { <app-tab-results /> }
-      @case ('mentor') { <app-tab-mentor-chat /> }
+      @case ('chat') { <app-tab-mentor-chat /> }
     }
   </div>
-</div>
+</section>

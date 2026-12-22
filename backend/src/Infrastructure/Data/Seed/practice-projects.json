@@ -1,0 +1,114 @@
+{
+  "projects": {
+    "101": {
+      "module": "src/vogais.js",
+      "files": [
+        {
+          "path": "src/vogais.js",
+          "content": "const { VOGAIS, normalizar } = require('./texto');\n\n// Conte as vogais do texto. Use normalizar() e VOGAIS, de src/texto.js.\nfunction countVowels(text) {\n  return 0;\n}\n\nmodule.exports = { countVowels };\n",
+          "editable": true
+        },
+        {
+          "path": "src/texto.js",
+          "content": "// Ferramentas de texto do escriba (só leitura).\nconst VOGAIS = 'aeiou';\n\nfunction normalizar(texto) {\n  return String(texto).toLowerCase();\n}\n\nmodule.exports = { VOGAIS, normalizar };\n",
+          "editable": false
+        }
+      ]
+    },
+    "102": {
+      "module": "src/pergaminho.js",
+      "files": [
+        {
+          "path": "src/pergaminho.js",
+          "content": "const { separarPalavras } = require('./palavras');\n\n// Inverta a ordem das palavras, separadas por um único espaço.\nfunction reverseWords(sentence) {\n  return '';\n}\n\nmodule.exports = { reverseWords };\n",
+          "editable": true
+        },
+        {
+          "path": "src/palavras.js",
+          "content": "// Separa a frase em palavras, descartando os espaços extras (só leitura).\nfunction separarPalavras(frase) {\n  return frase.split(' ').filter(parte => parte.length > 0);\n}\n\nmodule.exports = { separarPalavras };\n",
+          "editable": false
+        }
+      ]
+    },
+    "103": {
+      "module": "src/raiz.js",
+      "files": [
+        {
+          "path": "src/raiz.js",
+          "content": "const { somaDigitos } = require('./digitos');\n\n// Some os dígitos até sobrar um só. Use somaDigitos(), de src/digitos.js.\nfunction digitalRoot(n) {\n  return 0;\n}\n\nmodule.exports = { digitalRoot };\n",
+          "editable": true
+        },
+        {
+          "path": "src/digitos.js",
+          "content": "// Soma os dígitos de um número inteiro não negativo (só leitura).\nfunction somaDigitos(n) {\n  let soma = 0;\n  while (n > 0) {\n    soma += n % 10;\n    n = Math.floor(n / 10);\n  }\n  return soma;\n}\n\nmodule.exports = { somaDigitos };\n",
+          "editable": false
+        }
+      ]
+    },
+    "104": {
+      "module": "src/selos.js",
+      "files": [
+        {
+          "path": "src/selos.js",
+          "content": "const { Pilha } = require('./pilha');\nconst { ABERTURA_DE, ABERTURAS } = require('./pares');\n\n// Verifique se (), [] e {} estão equilibrados e bem aninhados.\nfunction isBalanced(text) {\n  return false;\n}\n\nmodule.exports = { isBalanced };\n",
+          "editable": true
+        },
+        {
+          "path": "src/pilha.js",
+          "content": "// Uma pilha simples (só leitura).\nclass Pilha {\n  constructor() {\n    this.itens = [];\n  }\n\n  empilhar(item) {\n    this.itens.push(item);\n  }\n\n  desempilhar() {\n    return this.itens.pop();\n  }\n\n  topo() {\n    return this.itens[this.itens.length - 1];\n  }\n\n  vazia() {\n    return this.itens.length === 0;\n  }\n}\n\nmodule.exports = { Pilha };\n",
+          "editable": false
+        },
+        {
+          "path": "src/pares.js",
+          "content": "// Cada fechamento e a sua abertura (só leitura).\nconst ABERTURA_DE = { ')': '(', ']': '[', '}': '{' };\nconst ABERTURAS = '([{';\n\nmodule.exports = { ABERTURA_DE, ABERTURAS };\n",
+          "editable": false
+        }
+      ]
+    },
+    "105": {
+      "module": "src/bardo.js",
+      "files": [
+        {
+          "path": "src/bardo.js",
+          "content": "const { palavras } = require('./tokens');\n\n// Retorne as k palavras mais frequentes; no empate, em ordem alfabética.\nfunction topWords(text, k) {\n  return [];\n}\n\nmodule.exports = { topWords };\n",
+          "editable": true
+        },
+        {
+          "path": "src/tokens.js",
+          "content": "// As palavras do texto, em minúsculas: tudo que não é letra de a a z separa palavras (só leitura).\nfunction palavras(texto) {\n  return texto.toLowerCase().split(/[^a-z]+/).filter(p => p.length > 0);\n}\n\nmodule.exports = { palavras };\n",
+          "editable": false
+        }
+      ]
+    },
+    "106": {
+      "module": "src/troco.js",
+      "files": [
+        {
+          "path": "src/troco.js",
+          "content": "const { tabelaInfinita } = require('./tabela');\n\n// Menor número de moedas para o troco, ou -1 se não der.\nfunction minCoins(coins, amount) {\n  return -1;\n}\n\nmodule.exports = { minCoins };\n",
+          "editable": true
+        },
+        {
+          "path": "src/tabela.js",
+          "content": "// Uma tabela de 0 até o valor, toda preenchida com Infinity: o ponto de partida da programação dinâmica (só leitura).\nfunction tabelaInfinita(valor) {\n  return new Array(valor + 1).fill(Infinity);\n}\n\nmodule.exports = { tabelaInfinita };\n",
+          "editable": false
+        }
+      ]
+    },
+    "107": {
+      "module": "src/muralha.js",
+      "files": [
+        {
+          "path": "src/muralha.js",
+          "content": "const { maximosEsquerda, maximosDireita } = require('./maximos');\n\n// Calcule a água acumulada entre as torres.\nfunction trapWater(heights) {\n  return 0;\n}\n\nmodule.exports = { trapWater };\n",
+          "editable": true
+        },
+        {
+          "path": "src/maximos.js",
+          "content": "// Para cada posição, a torre mais alta até ali vindo da esquerda e vindo da direita (só leitura).\nfunction maximosEsquerda(alturas) {\n  const resultado = [];\n  let maior = 0;\n  for (const altura of alturas) {\n    maior = Math.max(maior, altura);\n    resultado.push(maior);\n  }\n  return resultado;\n}\n\nfunction maximosDireita(alturas) {\n  return maximosEsquerda([...alturas].reverse()).reverse();\n}\n\nmodule.exports = { maximosEsquerda, maximosDireita };\n",
+          "editable": false
+        }
+      ]
+    }
+  }
+}

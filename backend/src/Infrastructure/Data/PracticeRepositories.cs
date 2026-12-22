@@ -21,6 +21,7 @@ public sealed class QuestRepository(DevManiaDbContext db) : IQuestRepository
             .Include(q => q.Problem!).ThenInclude(p => p.Tests)
             .Include(q => q.Problem!).ThenInclude(p => p.Starters)
             .Include(q => q.Problem!).ThenInclude(p => p.Hints)
+            .Include(q => q.Problem!).ThenInclude(p => p.Files)
             .AsSplitQuery()
             .SingleOrDefaultAsync(q => q.Id == questId, cancellationToken);
 
@@ -53,6 +54,20 @@ public sealed class QuestProgressRepository(DevManiaDbContext db) : IQuestProgre
         db.QuestSessions.SingleOrDefaultAsync(s => s.UserId == userId && s.QuestId == questId, cancellationToken);
 
     public void Add(QuestSession session) => db.QuestSessions.Add(session);
+
+    public async Task<IReadOnlyList<QuestSession>> GetRunningSessionsAsync(Guid userId, CancellationToken cancellationToken) =>
+        await db.QuestSessions.Where(s => s.UserId == userId && s.ActiveSince != null).ToListAsync(cancellationToken);
+
+    public async Task<(int Likes, bool LikedByMe)> GetLikesAsync(Guid userId, int questProblemId, CancellationToken cancellationToken) =>
+        (await db.QuestProblemLikes.CountAsync(l => l.QuestProblemId == questProblemId, cancellationToken),
+         await db.QuestProblemLikes.AnyAsync(l => l.QuestProblemId == questProblemId && l.UserId == userId, cancellationToken));
+
+    public Task<QuestProblemLike?> GetLikeAsync(Guid userId, int questProblemId, CancellationToken cancellationToken) =>
+        db.QuestProblemLikes.SingleOrDefaultAsync(l => l.UserId == userId && l.QuestProblemId == questProblemId, cancellationToken);
+
+    public void Add(QuestProblemLike like) => db.QuestProblemLikes.Add(like);
+
+    public void Remove(QuestProblemLike like) => db.QuestProblemLikes.Remove(like);
 
     public async Task<IReadOnlyList<QuestHintUnlock>> GetHintUnlocksAsync(Guid userId, int questId, CancellationToken cancellationToken) =>
         await db.QuestHintUnlocks.Where(u => u.UserId == userId && u.QuestId == questId).OrderBy(u => u.HintOrder).ToListAsync(cancellationToken);

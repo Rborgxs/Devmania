@@ -31,6 +31,8 @@ public sealed class QuestProblemConfiguration : IEntityTypeConfiguration<QuestPr
         builder.HasMany(p => p.Tests).WithOne().HasForeignKey(t => t.QuestProblemId).OnDelete(DeleteBehavior.Cascade);
         builder.HasMany(p => p.Starters).WithOne().HasForeignKey(s => s.QuestProblemId).OnDelete(DeleteBehavior.Cascade);
         builder.HasMany(p => p.Hints).WithOne().HasForeignKey(h => h.QuestProblemId).OnDelete(DeleteBehavior.Cascade);
+        builder.HasMany(p => p.Files).WithOne().HasForeignKey(f => f.QuestProblemId).OnDelete(DeleteBehavior.Cascade);
+        builder.Ignore(p => p.IsProject);
 
         builder.HasData(PracticeSeed.Problems);
     }
@@ -46,6 +48,7 @@ public sealed class QuestProblemTestConfiguration : IEntityTypeConfiguration<Que
         builder.Property(t => t.InputJson).HasColumnType("text").IsRequired();
         builder.Property(t => t.ExpectedJson).HasColumnType("text").IsRequired();
         builder.HasIndex(t => new { t.QuestProblemId, t.Order }).IsUnique();
+        builder.Property(t => t.Module).HasMaxLength(QuestProblemFile.PathMax);
 
         builder.HasData(PracticeSeed.Tests);
     }
@@ -99,8 +102,10 @@ public sealed class QuestSessionConfiguration : IEntityTypeConfiguration<QuestSe
 {
     public void Configure(EntityTypeBuilder<QuestSession> builder)
     {
-        builder.ToTable("QuestSessions");
+        builder.ToTable("QuestSessions", t => t.HasCheckConstraint("CK_QuestSessions_Accumulated", "`AccumulatedMs` >= 0"));
         builder.HasKey(s => new { s.UserId, s.QuestId });
+        builder.Ignore(s => s.Running);
+        builder.HasIndex(s => new { s.UserId, s.ActiveSince });
         builder.HasOne<ApplicationUser>().WithMany().HasForeignKey(s => s.UserId).OnDelete(DeleteBehavior.Cascade);
         builder.HasOne<Quest>().WithMany().HasForeignKey(s => s.QuestId).OnDelete(DeleteBehavior.Cascade);
     }
@@ -164,5 +169,30 @@ public sealed class TerminalCommandConfiguration : IEntityTypeConfiguration<Term
         builder.HasIndex(c => c.Command).IsUnique();
 
         builder.HasData(TerminalCommandSeed.All);
+    }
+}
+
+public sealed class QuestProblemFileConfiguration : IEntityTypeConfiguration<QuestProblemFile>
+{
+    public void Configure(EntityTypeBuilder<QuestProblemFile> builder)
+    {
+        builder.ToTable("QuestProblemFiles");
+        builder.HasKey(f => new { f.QuestProblemId, f.Path });
+        builder.Property(f => f.Path).HasMaxLength(QuestProblemFile.PathMax);
+        builder.Property(f => f.Content).HasColumnType("text").IsRequired();
+
+        builder.HasData(PracticeSeed.Files);
+    }
+}
+
+public sealed class QuestProblemLikeConfiguration : IEntityTypeConfiguration<QuestProblemLike>
+{
+    public void Configure(EntityTypeBuilder<QuestProblemLike> builder)
+    {
+        builder.ToTable("QuestProblemLikes");
+        builder.HasKey(l => new { l.UserId, l.QuestProblemId });
+        builder.HasIndex(l => l.QuestProblemId);
+        builder.HasOne<ApplicationUser>().WithMany().HasForeignKey(l => l.UserId).OnDelete(DeleteBehavior.Cascade);
+        builder.HasOne<QuestProblem>().WithMany().HasForeignKey(l => l.QuestProblemId).OnDelete(DeleteBehavior.Cascade);
     }
 }

@@ -1,51 +1,75 @@
-<nav class="battle-navbar">
-  <div class="battle-navbar__left">
-    <button class="battle-navbar__back" type="button" (click)="exitBattle()" aria-label="Voltar">
-      <img class="battle-navbar__back-icon battle-navbar__back-icon--default" src="/assets/icons/back_icon.png" alt="">
-      <img class="battle-navbar__back-icon battle-navbar__back-icon--hover" src="/assets/icons/back_icon_hover.png" alt="">
+<header class="header px-wood">
+  <div class="header__left">
+    <button class="px-btn header__back" type="button" (click)="exitBattle()">
+      <app-px-icon name="back" [size]="18" />
+      Voltar
     </button>
   </div>
 
-  @if (battleState.quest()) {
-    <div class="battle-navbar__center">
-      <span class="battle-navbar__difficulty" [attr.data-level]="questLevel()">
-        {{ questLabel() }}
-      </span>
+  <div class="header__center">
+    @if (battleState.quest()) {
+      <div class="header__difficulty">
+        @if (mode() !== 'weekly') {
+          <button class="px-icon-btn" type="button" [disabled]="!canPrev()" (click)="prev()"
+            [attr.aria-label]="mode() === 'training' ? 'Questão anterior' : 'Dificuldade anterior'">
+            <app-px-icon name="chevron-left" [size]="18" />
+          </button>
+        }
+        <span class="header__level" [attr.data-level]="level()" aria-live="polite">{{ label() }}</span>
+        @if (mode() !== 'weekly') {
+          <button class="px-icon-btn" type="button" [disabled]="!canNext()" (click)="next()"
+            [attr.aria-label]="mode() === 'training' ? 'Próxima questão' : 'Próxima dificuldade'">
+            <app-px-icon name="chevron-right" [size]="18" />
+          </button>
+        }
+      </div>
 
-      <span class="battle-navbar__timer" title="Tempo desde que você abriu a quest">⏱ {{ timer() }}</span>
+      <div class="header__timer">
+        <app-px-icon name="timer" [size]="18" />
+        <span class="header__time" [class.header__time--hidden]="battleState.timerHidden()"
+          [attr.aria-label]="battleState.timerHidden() ? 'Cronômetro oculto' : 'Tempo na quest ' + timer()">
+          {{ battleState.timerHidden() ? '--:--' : timer() }}
+        </span>
+        <button class="px-icon-btn header__eye" type="button" (click)="battleState.toggleTimer()"
+          [attr.aria-label]="battleState.timerHidden() ? 'Mostrar o cronômetro' : 'Ocultar o cronômetro'"
+          [attr.aria-pressed]="battleState.timerHidden()">
+          <app-px-icon [name]="battleState.timerHidden() ? 'eye-off' : 'eye'" [size]="16" />
+        </button>
+      </div>
+    }
+  </div>
 
-      <label class="battle-navbar__language">
-        <span class="battle-navbar__language-label">Linguagem</span>
-        <select
-          class="battle-navbar__language-select"
-          [value]="battleState.language()"
-          (change)="onLanguageChange($any($event.target).value)"
-        >
-          @for (language of battleState.languages(); track language) {
-            <option [value]="language" [selected]="language === battleState.language()">{{ languageLabels[language] }}</option>
-          }
-        </select>
-      </label>
-    </div>
+  <div class="header__right">
+    @if (battleState.quest()) {
+      <div class="header__language">
+        <button class="px-btn header__language-btn" type="button" (click)="toggleLanguageMenu()"
+          [attr.aria-expanded]="languageMenuOpen()" aria-haspopup="listbox"
+          [attr.aria-label]="'Linguagem: ' + languageLabels[battleState.language()]">
+          <span class="header__lang-badge">{{ languageShort[battleState.language()] }}</span>
+          <app-px-icon name="chevron-down" [size]="16" />
+        </button>
+        @if (languageMenuOpen()) {
+          <ul class="header__menu px-wood" role="listbox" aria-label="Trocar linguagem">
+            @for (language of battleState.languages(); track language) {
+              <li>
+                <button class="header__menu-item" type="button" role="option" [attr.aria-selected]="language === battleState.language()"
+                  (click)="chooseLanguage(language)">
+                  <span class="header__lang-badge">{{ languageShort[language] }}</span> {{ languageLabels[language] }}
+                </button>
+              </li>
+            }
+          </ul>
+        }
+      </div>
+    }
 
-    <div class="battle-navbar__right">
-      <button class="battle-navbar__test-btn" type="button" [disabled]="!canAct() || battleState.running()" (click)="runTests()">
-        {{ battleState.running() ? 'Rodando...' : 'Rodar' }}
-      </button>
-
-      <button class="battle-navbar__test-btn" type="button" [disabled]="!canAct() || battleState.running()" (click)="debug()"
-        title="Roda os testes públicos mostrando os console.log e o valor retornado">
-        Debug
-      </button>
-
-      <button
-        class="battle-navbar__submit-btn"
-        type="button"
-        [disabled]="!canAct() || battleState.submitPhase() === 'processing'"
-        (click)="submit()"
-      >
-        {{ battleState.submitPhase() === 'processing' ? 'Verificando...' : 'Verificar' }}
-      </button>
-    </div>
-  }
-</nav>
+    <span class="header__balance" title="Ouro">
+      <app-px-icon name="coin" [size]="20" class="header__coin" />
+      <span class="header__amount">{{ gold() }}</span>
+    </span>
+    <span class="header__balance" title="Joias">
+      <app-px-icon name="gem" [size]="20" class="header__gem" />
+      <span class="header__amount header__amount--gem">{{ jewels() }}</span>
+    </span>
+  </div>
+</header>

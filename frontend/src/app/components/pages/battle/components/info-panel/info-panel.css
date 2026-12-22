@@ -1,58 +1,37 @@
-.info-panel {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  background: var(--color-brown-primary);
-  border-right: 2px solid var(--color-brown-second);
-  overflow: hidden;
+:host { display: block; min-height: 0; height: 100%; }
+
+.panel { display: flex; flex-direction: column; height: 100%; min-height: 0; overflow: hidden; }
+
+.panel__tabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  background: var(--px-wood);
+  border-bottom: 4px solid var(--px-wood-border);
 }
 
-.info-panel__tabs {
-  display: flex;
-  border-bottom: 2px solid var(--color-brown-second);
-  flex-shrink: 0;
-}
-
-.info-panel__tab {
-  flex: 1;
-  padding: 0.85rem;
-  background: none;
+.panel__tab {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 10px 4px 8px;
+  font-family: var(--font-ui);
+  font-size: 0.9rem;
+  color: var(--px-muted);
+  background: transparent;
   border: none;
-  border-bottom: 3px solid transparent;
-  color: var(--color-gray);
-  font-family: var(--fonte-std);
-  font-size: 0.85rem;
   cursor: pointer;
-  transition: color 0.2s ease-out, border-color 0.2s ease-out, background 0.2s ease-out;
+}
+.panel__tab:hover { color: var(--px-text); }
+.panel__tab--active { background: var(--px-parchment); color: var(--px-parchment-text); }
+.panel__tab:focus-visible { outline: 2px solid var(--px-gold-light); outline-offset: -4px; }
+
+.panel__error {
+  margin: 10px 14px 0;
+  padding: 6px 8px;
+  font-family: var(--font-code);
+  font-size: 0.8rem;
+  color: #7a1c12;
+  border: 2px solid #b3452f;
 }
 
-.info-panel__tab:hover {
-  background: var(--color-brown-second);
-  color: var(--color-yellow-secundary);
-}
-
-.info-panel__tab--active {
-  color: var(--color-yellow-primary);
-  border-bottom-color: var(--color-yellow-primary);
-}
-
-.info-panel__content {
-  flex: 1;
-  overflow-y: auto;
-  padding: 1.25rem;
-}
-
-/* ===========================
-   RESPONSIVO TABLET/MOBILE
-=========================== */
-@media (max-width: 900px) {
-  .info-panel {
-    border-right: none;
-    border-bottom: 2px solid var(--color-brown-second);
-  }
-
-  .info-panel__tab {
-    padding: 0.65rem 0.4rem;
-    font-size: 0.75rem;
-  }
-}
+.panel__content { flex: 1; min-height: 0; overflow-y: auto; padding: 18px 20px; }

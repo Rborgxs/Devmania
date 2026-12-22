@@ -49,6 +49,8 @@ export class MonacoEditor {
   readonly allowClipboard = input(false);
 
   readonly valueChange = output<string>();
+  // Linha e coluna do cursor, para a barra de status.
+  readonly cursorChange = output<{ line: number; column: number }>();
   readonly blocked = output<BlockedAction>();
 
   readonly ready = signal(false);
@@ -131,6 +133,9 @@ export class MonacoEditor {
       ]) {
         instance.addCommand(keys, noop);
       }
+
+      instance.onDidChangeCursorPosition(event =>
+        this.cursorChange.emit({ line: event.position.lineNumber, column: event.position.column }));
 
       instance.onDidChangeModelContent(() => {
         if (!this.applyingExternal) {

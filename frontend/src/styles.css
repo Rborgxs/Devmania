@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Jacquard+12&family=MedievalSharp&family=Metamorphous&family=Quantico:ital,wght@0,400;0,700;1,400;1,700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Jacquard+12&family=JetBrains+Mono:wght@400;700&family=MedievalSharp&family=Metamorphous&family=Quantico:ital,wght@0,400;0,700;1,400;1,700&family=VT323&display=swap');
 
 :root {
     --fonte-title: "Metamorphous", serif;
@@ -50,7 +50,110 @@
     --breakpoint-tablet: 768px;
     --breakpoint-notebook: 1024px;
     --breakpoint-desktop: 1280px;
+
+    /* ===== Tema pixel art (Prática; o Duelo e a Arena reaproveitam) ===== */
+    --px-bg: #1c1720;
+    --px-grid: rgba(255, 255, 255, 0.025);
+    --px-wood: #3a2a1d;
+    --px-wood-dark: #2b1f15;
+    --px-wood-border: #1a120c;
+    --px-wood-inner: #5c4330;
+    --px-shadow: #0d0907;
+    --px-parchment: #e9d8a6;
+    --px-parchment-dark: #dcc58a;
+    --px-parchment-text: #2b1d12;
+    --px-parchment-inner: #b89a62;
+    --px-editor: #1e1e1e;
+    --px-editor-bar: #252526;
+    --px-terminal: #0f0d0b;
+    --px-gold: #e0b84a;
+    --px-gold-light: #f3d27a;
+    --px-success: #8fd18f;
+    --px-error: #ff8a7a;
+    --px-easy: #8fd18f;
+    --px-medium: #f3d27a;
+    --px-hard: #ff8a7a;
+    --px-blue: #4f6aa8;
+    --px-blue-dark: #2f4477;
+    --px-green: #3f8f45;
+    --px-green-dark: #24602a;
+    --px-purple: #7b5bb5;
+    --px-text: #f1e3c0;
+    --px-muted: #b7a47f;
+
+    --font-ui: "MedievalSharp", serif;
+    --font-num: "VT323", monospace;
+    --font-code: "JetBrains Mono", "Consolas", monospace;
+    --font-title: "Jacquard 12", serif;
 }
+
+/* Madeira: borda escura, contorno interno e sombra dura, sem cantos arredondados. */
+.px-wood {
+  background: var(--px-wood);
+  border: 4px solid var(--px-wood-border);
+  box-shadow: inset 0 0 0 3px var(--px-wood-inner), 0 6px 0 var(--px-shadow);
+  color: var(--px-text);
+}
+
+.px-parchment {
+  background: var(--px-parchment);
+  border: 4px solid var(--px-wood-border);
+  box-shadow: inset 0 0 0 3px var(--px-parchment-inner), 0 6px 0 var(--px-shadow);
+  color: var(--px-parchment-text);
+}
+
+.px-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.45rem 0.9rem;
+  font-family: var(--font-ui);
+  font-size: 1rem;
+  color: var(--px-text);
+  background: var(--px-wood-dark);
+  border: 3px solid var(--px-wood-border);
+  box-shadow: inset 0 0 0 2px var(--px-wood-inner), 0 4px 0 var(--px-shadow);
+  cursor: pointer;
+}
+
+.px-btn:hover:not(:disabled) { filter: brightness(1.12); }
+.px-btn:active:not(:disabled) { transform: translateY(3px); box-shadow: inset 0 0 0 2px var(--px-wood-inner), 0 1px 0 var(--px-shadow); }
+.px-btn:disabled { opacity: 0.45; cursor: default; }
+.px-btn:focus-visible { outline: 2px solid var(--px-gold-light); outline-offset: 2px; }
+
+.px-btn--gold { background: var(--px-gold); color: var(--px-parchment-text); box-shadow: inset 0 0 0 2px var(--px-gold-light), 0 4px 0 var(--px-shadow); }
+.px-btn--green { background: var(--px-green); color: #f4ffe8; box-shadow: inset 0 0 0 2px #6cc070, 0 4px 0 var(--px-shadow); }
+.px-btn--blue { background: var(--px-blue); color: #eef2ff; box-shadow: inset 0 0 0 2px #7d95d4, 0 4px 0 var(--px-shadow); }
+
+.px-icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  color: var(--px-gold-light);
+  background: var(--px-wood-dark);
+  border: 3px solid var(--px-wood-border);
+  box-shadow: inset 0 0 0 2px var(--px-wood-inner), 0 3px 0 var(--px-shadow);
+  cursor: pointer;
+}
+
+.px-icon-btn:disabled { opacity: 0.35; cursor: default; }
+.px-icon-btn:focus-visible { outline: 2px solid var(--px-gold-light); outline-offset: 2px; }
+
+/* Fundo das telas do tema, com a grade sutil de 32px. */
+.px-page {
+  background-color: var(--px-bg);
+  background-image:
+    linear-gradient(var(--px-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--px-grid) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+.px-level--easy { color: var(--px-easy); }
+.px-level--medium { color: var(--px-medium); }
+.px-level--hard { color: var(--px-hard); }
 
 html, body, div, span, applet, object, iframe,
 h1, h2, h3, h4, h5, h6, p, blockquote, pre,

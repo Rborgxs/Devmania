@@ -169,12 +169,33 @@ export interface QuestDetail {
   playable: boolean;
   completed: boolean;
   startedAt: string | null;
+  // Cronômetro do servidor: tempo já corrido e se está correndo agora.
+  elapsedMs: number;
+  running: boolean;
+  finalDurationMs: number | null;
+  likes: number;
+  likedByMe: boolean;
+  // Desafio semanal em projeto; vazio nas quests de um arquivo.
+  files: QuestFile[];
+}
+
+export interface QuestFile {
+  path: string;
+  content: string;
+  editable: boolean;
+}
+
+export interface QuestLikeResponse {
+  likes: number;
+  liked: boolean;
 }
 
 export interface StartQuestResponse {
   questId: number;
   startedAt: string;
   serverTime: string;
+  elapsedMs: number;
+  running: boolean;
 }
 
 export interface TestResult {
@@ -216,6 +237,8 @@ export interface SubmitResponse {
   tests: TestResult[];
   reward: RewardDto | null;
   alreadyCompleted: boolean;
+  finalDurationSeconds?: number | null;
+  firstCompletion?: boolean;
 }
 
 export interface UnlockHintResponse {

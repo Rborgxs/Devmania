@@ -52,14 +52,17 @@ public static class TerminalCommandSeed
             Comandos disponíveis:
               ajuda               mostra esta lista
               git status          estado do repositório
-              git add .           prepara as alterações
+              git add <arquivo>   prepara as alterações (ou "git add .")
+              git diff            mostra o que mudou
               git commit -m "..." registra as alterações
               git log             histórico de commits
               git push            envia para o repositório remoto
               git pull            busca alterações do remoto
               git branch          lista as branches
-              ls                  lista os arquivos
+              ls                  lista os arquivos da quest
+              cat <arquivo>       mostra um arquivo da quest (o original)
               pwd                 mostra a pasta atual
+              limpar              limpa o terminal
             """.ReplaceLineEndings("\n")),
         new(2, "git status", "On branch main\nYour branch is up to date with 'origin/main'.\n\nnothing to commit, working tree clean"),
         new(3, "git add .", string.Empty),
@@ -69,6 +72,8 @@ public static class TerminalCommandSeed
         new(7, "git pull", "Already up to date."),
         new(8, "git branch", "* main"),
         new(9, "ls", "README.md  solucao"),
-        new(10, "pwd", "/home/aventureiro/quest")
+        new(10, "pwd", "/home/aventureiro/quest"),
+        new(11, "git add", string.Empty, matchPrefix: true),
+        new(12, "git diff", "diff --git a/solucao b/solucao\n--- a/solucao\n+++ b/solucao\n@@ alterações da sua solução @@")
     ];
 }

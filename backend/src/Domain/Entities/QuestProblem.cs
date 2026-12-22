@@ -62,6 +62,11 @@ public class QuestProblem
     public List<QuestProblemStarter> Starters { get; private set; } = [];
     public List<QuestProblemHint> Hints { get; private set; } = [];
 
+    // Desafio semanal em projeto: vários arquivos, só JavaScript. As diárias não têm arquivos.
+    public List<QuestProblemFile> Files { get; private set; } = [];
+
+    public bool IsProject => Files.Count > 0;
+
     public QuestProblemStarter StarterFor(ProgrammingLanguage language) =>
         Starters.SingleOrDefault(s => s.Language == language)
         ?? throw new DomainException("Este problema não está disponível nessa linguagem.", "language_not_available");
@@ -73,8 +78,9 @@ public class QuestProblemTest
     {
     }
 
-    public QuestProblemTest(int id, int questProblemId, int order, string inputJson, string expectedJson, bool hidden)
+    public QuestProblemTest(int id, int questProblemId, int order, string inputJson, string expectedJson, bool hidden, string? module = null)
     {
+        Module = module;
         Id = id;
         QuestProblemId = questProblemId;
         Order = order;
@@ -92,6 +98,52 @@ public class QuestProblemTest
 
     public string ExpectedJson { get; private set; } = "null";
     public bool Hidden { get; private set; }
+
+    // No projeto, o arquivo que exporta a função testada.
+    public string? Module { get; private set; }
+}
+
+public class QuestProblemFile
+{
+    public const int PathMax = 120;
+
+    private QuestProblemFile()
+    {
+    }
+
+    public QuestProblemFile(int questProblemId, string path, string content, bool editable)
+    {
+        QuestProblemId = questProblemId;
+        Path = path;
+        Content = content;
+        Editable = editable;
+    }
+
+    public int QuestProblemId { get; private set; }
+    public string Path { get; private set; } = string.Empty;
+    public string Content { get; private set; } = string.Empty;
+
+    // Só os arquivos editáveis vêm do jogador; os outros são sempre os do servidor.
+    public bool Editable { get; private set; }
+}
+
+// Curtida da quest, por problema (o mesmo problema volta em outros dias).
+public class QuestProblemLike
+{
+    private QuestProblemLike()
+    {
+    }
+
+    public QuestProblemLike(Guid userId, int questProblemId, DateTime createdAt)
+    {
+        UserId = userId;
+        QuestProblemId = questProblemId;
+        CreatedAt = createdAt;
+    }
+
+    public Guid UserId { get; private set; }
+    public int QuestProblemId { get; private set; }
+    public DateTime CreatedAt { get; private set; }
 }
 
 public class QuestProblemStarter

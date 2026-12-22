@@ -71,6 +71,14 @@ public interface IQuestProgressRepository
     Task<QuestSession?> GetSessionAsync(Guid userId, int questId, CancellationToken cancellationToken);
     void Add(QuestSession session);
 
+    // Cronômetros correndo: abrir uma quest congela os das outras.
+    Task<IReadOnlyList<QuestSession>> GetRunningSessionsAsync(Guid userId, CancellationToken cancellationToken);
+
+    Task<(int Likes, bool LikedByMe)> GetLikesAsync(Guid userId, int questProblemId, CancellationToken cancellationToken);
+    Task<QuestProblemLike?> GetLikeAsync(Guid userId, int questProblemId, CancellationToken cancellationToken);
+    void Add(QuestProblemLike like);
+    void Remove(QuestProblemLike like);
+
     Task<IReadOnlyList<QuestHintUnlock>> GetHintUnlocksAsync(Guid userId, int questId, CancellationToken cancellationToken);
     void Add(QuestHintUnlock unlock);
 

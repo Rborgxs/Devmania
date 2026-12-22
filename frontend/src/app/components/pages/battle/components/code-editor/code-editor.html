@@ -1,25 +1,55 @@
-<div class="code-editor" [class.code-editor--maximized]="isMaximized()">
-  <div class="code-editor__toolbar">
-    <span class="code-editor__function-name">{{ functionLabel() }}</span>
-
-    <div class="code-editor__actions">
-      <button class="code-editor__action" type="button" (click)="copyCode()" title="Copiar código">⧉</button>
-      <button class="code-editor__action" type="button" (click)="restoreCode()" title="Restaurar código inicial">↺</button>
-      <button class="code-editor__action" type="button" (click)="toggleMaximize()" title="Maximizar editor">
-        {{ isMaximized() ? '⤡' : '⤢' }}
-      </button>
+<section class="editor" [class.editor--focus]="focusMode()" aria-label="Editor de código">
+  <div class="editor__bar">
+    <div class="editor__tabs" role="tablist" aria-label="Arquivos abertos">
+      @for (path of battleState.openTabs(); track path) {
+        <div class="editor__tab" role="tab" [attr.aria-selected]="path === battleState.activePath()"
+          [class.editor__tab--active]="path === battleState.activePath()">
+          <button class="editor__tab-open" type="button" (click)="battleState.openFile(path)" [attr.title]="path">
+            <span class="editor__tab-lang">{{ languageShort[battleState.language()] }}</span>
+            <span class="editor__tab-name">{{ name(path) }}</span>
+            @if (!editable(path)) {
+              <app-px-icon name="lock" [size]="13" />
+            }
+          </button>
+          <button class="editor__tab-close" type="button" (click)="battleState.closeTab(path)" [attr.aria-label]="'Fechar ' + name(path)">
+            <app-px-icon name="close" [size]="12" />
+          </button>
+        </div>
+      }
     </div>
+    <button class="editor__focus" type="button" (click)="toggleFocus()" [attr.aria-pressed]="focusMode()">
+      <app-px-icon name="focus" [size]="16" />
+      {{ focusMode() ? 'Sair do foco' : 'Modo foco' }}
+    </button>
   </div>
 
-  <div class="code-editor__body">
-    <app-monaco-editor
-      [value]="battleState.currentCode()"
-      [version]="battleState.codeVersion()"
-      [readOnly]="readOnly()"
-      [language]="monacoLanguage()"
-      [allowClipboard]="true"
-      ariaLabel="Editor de código da quest"
-      (valueChange)="battleState.updateCode($event)"
-    ></app-monaco-editor>
+  <div class="editor__body">
+    @if (battleState.activeFile()) {
+      <app-monaco-editor
+        [value]="battleState.currentCode()"
+        [version]="battleState.codeVersion()"
+        [readOnly]="readOnly()"
+        [language]="monacoLanguage()"
+        [allowClipboard]="true"
+        ariaLabel="Editor de código da quest"
+        (valueChange)="battleState.updateCode($event)"
+        (cursorChange)="cursor.set($event)"
+      ></app-monaco-editor>
+    } @else {
+      <p class="editor__empty">Nenhum arquivo aberto. Abra um pela aba Pasta.</p>
+    }
   </div>
-</div>
+
+  <footer class="editor__status">
+    <span>Ln {{ cursor().line }}, Col {{ cursor().column }} · {{ languageLabel() }}</span>
+    <span class="editor__saved" [class.editor__saved--saving]="battleState.saveState() === 'saving'">
+      @if (battleState.activeFile()?.editable === false) {
+        Só leitura
+      } @else if (battleState.saveState() === 'saving') {
+        Salvando…
+      } @else {
+        Salvo <app-px-icon name="check" [size]="14" />
+      }
+    </span>
+  </footer>
+</section>
