@@ -14,17 +14,17 @@
   @if (showEmojis()) {
     <div class="duel-chat__emojis" role="group" aria-label="Enviar emoji">
       @for (emoji of emojis; track emoji) {
-        <button type="button" class="duel-chat__emoji" (click)="sendEmoji(emoji)" [attr.aria-label]="'Enviar ' + emoji">{{ emoji }}</button>
+        <button appSfx type="button" class="duel-chat__emoji" (click)="sendEmoji(emoji)" [attr.aria-label]="'Enviar ' + emoji">{{ emoji }}</button>
       }
     </div>
   }
 
   <form class="duel-chat__form" (ngSubmit)="send()">
-    <button type="button" class="duel-chat__icon-btn" (click)="showEmojis.set(!showEmojis())"
+    <button appSfx type="button" class="duel-chat__icon-btn" (click)="showEmojis.set(!showEmojis())"
       [attr.aria-expanded]="showEmojis()" aria-label="Reações rápidas">GG</button>
     <input class="duel-chat__input" name="chat" [ngModel]="text()" (ngModelChange)="text.set($event)"
       [maxlength]="maxLength" placeholder="Mensagem" autocomplete="off" aria-label="Mensagem para o adversário">
-    <button type="submit" class="duel-chat__send" [disabled]="!text().trim() || sending()">Enviar</button>
+    <button appSfx type="submit" class="duel-chat__send" [disabled]="!text().trim() || sending()">Enviar</button>
   </form>
 
   <div class="duel-chat__footer">

@@ -57,11 +57,11 @@
   </section>
 
   <div class="panel__actions">
-    <button class="px-btn panel__btn" type="button" (click)="chatRequested.emit()">
+    <button appSfx class="px-btn panel__btn" type="button" (click)="chatRequested.emit()">
       <app-px-icon name="chat" [size]="20" /> Chat
       @if (unreadChat() > 0) { <span class="panel__badge" [attr.aria-label]="unreadChat() + ' mensagem(ns) nova(s)'">{{ unreadChat() }}</span> }
     </button>
-    <button class="px-btn panel__btn panel__btn--danger" type="button" [disabled]="!canReport()" (click)="reportRequested.emit()">
+    <button appSfx class="px-btn panel__btn panel__btn--danger" type="button" [disabled]="!canReport()" (click)="reportRequested.emit()">
       <app-px-icon name="flag" [size]="20" /> {{ session.reported() ? 'Denunciado' : 'Denunciar' }}
     </button>
   </div>

@@ -2,11 +2,12 @@ import { Component, computed, inject, input, output, signal } from '@angular/cor
 import { FormsModule } from '@angular/forms';
 import { DuelSession } from '../../../../../../services/duel-session';
 import { REPORT_REASONS, ReportReason } from '../../../../../../core/api/duel.models';
+import { SfxDirective } from '../../../../../../shared/sfx/sfx.directive';
 
 @Component({
   selector: 'app-duel-dialogs',
   standalone: true,
-  imports: [FormsModule],
+  imports: [FormsModule, SfxDirective],
   host: { id: 'duel-dialogs' },
   templateUrl: './duel-dialogs.html',
   styleUrl: './duel-dialogs.css'

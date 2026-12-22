@@ -7,8 +7,8 @@
         recomeça cheio. Restam {{ session.me()?.skipsLeft ?? 0 }} pulo(s).
       </p>
       <div class="duel-dialog__actions">
-        <button type="button" class="duel-dialog__btn" (click)="skipClosed.emit()">Cancelar</button>
-        <button type="button" class="duel-dialog__btn duel-dialog__btn--primary" (click)="confirmSkip()">Pedir</button>
+        <button appSfx type="button" class="duel-dialog__btn" (click)="skipClosed.emit()">Cancelar</button>
+        <button appSfx type="button" class="duel-dialog__btn duel-dialog__btn--primary" (click)="confirmSkip()">Pedir</button>
       </div>
     </div>
   </div>
@@ -20,8 +20,8 @@
       <h2 id="forfeit-title" class="duel-dialog__title">{{ session.isPlacement() ? 'Encerrar a colocação?' : 'Desistir da partida?' }}</h2>
       <p class="duel-dialog__text">{{ forfeitText() }}</p>
       <div class="duel-dialog__actions">
-        <button type="button" class="duel-dialog__btn" (click)="forfeitClosed.emit()">Continuar jogando</button>
-        <button type="button" class="duel-dialog__btn duel-dialog__btn--danger" (click)="confirmForfeit()">
+        <button appSfx type="button" class="duel-dialog__btn" (click)="forfeitClosed.emit()">Continuar jogando</button>
+        <button appSfx type="button" class="duel-dialog__btn duel-dialog__btn--danger" (click)="confirmForfeit()">
           {{ session.isPlacement() ? 'Encerrar' : 'Desistir' }}
         </button>
       </div>
@@ -47,8 +47,8 @@
       <textarea class="duel-dialog__comment" name="comment" rows="3" maxlength="500" placeholder="Comentário (opcional)"
         [ngModel]="comment()" (ngModelChange)="comment.set($event)" aria-label="Comentário"></textarea>
       <div class="duel-dialog__actions">
-        <button type="button" class="duel-dialog__btn" (click)="reportClosed.emit()">Cancelar</button>
-        <button type="submit" class="duel-dialog__btn duel-dialog__btn--danger" [disabled]="!reason() || sending()">Enviar denúncia</button>
+        <button appSfx type="button" class="duel-dialog__btn" (click)="reportClosed.emit()">Cancelar</button>
+        <button appSfx type="submit" class="duel-dialog__btn duel-dialog__btn--danger" [disabled]="!reason() || sending()">Enviar denúncia</button>
       </div>
     </form>
   </div>

@@ -26,7 +26,7 @@ flowchart LR
 - O **servidor é a autoridade**: cronômetros, filas de validação, resultados, rating, bits, ouro e recompensas são decididos só no backend.
 - Ouro e joias passam sempre pelo **livro-razão** (`LedgerEntries`), numa transação, com o `Version` do perfil como token de concorrência.
 - Os testes ocultos nunca chegam ao navegador: vão ao sandbox pelo `stdin`.
-- No front, tudo que depende do navegador (Phaser, Monaco, SignalR, timers) fica atrás de `isPlatformBrowser`.
+- No front, tudo que depende do navegador (Phaser, Monaco, SignalR, GSAP, Howler, timers) fica atrás de `isPlatformBrowser`.
 
 ## 2. Stack
 
@@ -42,7 +42,7 @@ flowchart LR
 | Observabilidade | Serilog, health checks em `/health` |
 | Documentação da API | Swagger (Swashbuckle, `[EndpointSummary]`) e coleção do Postman |
 | Testes | xUnit, WebApplicationFactory com MySQL real; Vitest no Angular |
-| Front | Angular 21 (signals, standalone, SSR, zoneless), Phaser 3.90 + Tiled, Monaco Editor, GSAP, `@microsoft/signalr` |
+| Front | Angular 21 (signals, standalone, SSR, zoneless), Phaser 3.90 + Tiled, Monaco Editor, GSAP (animações), Howler (sons), `@microsoft/signalr` |
 | CI/CD | GitHub Actions, GitHub Container Registry, Docker Compose numa VPS |
 
 ## 3. Camadas e pastas
@@ -112,6 +112,15 @@ Os projetos e namespaces se chamam `DevMania.*`; as pastas não têm o prefixo.
 - **Enviar** (Fit e Fix) só liga depois de o Testar passar nos testes públicos com o código atual; mudar o código desliga de novo. O botão diz o motivo: "Rode Testar e passe nos testes públicos", "O código mudou desde o último teste" ou "Aguardando a validação".
 - **Pedido de pular do adversário**: faixa discreta no topo do editor ("X pediu para pular · Aceitar / Recusar", com os 15 s), sem pop-up e sem travar o editor. A confirmação de quem pede continua num pop-up.
 - **Faixas entre rodadas** (`duel-banner`, ~2 s, com as estrelas e o X de `ui/rpg/win-loose.png`): "Rodada vencida!" ou "Rodada perdida" com o placar da série, "Rodada pulada" quando os dois aceitam o pulo e, na desistência, "X desistiu" ou "Você desistiu" com o resultado. Com reduzir animações, só o texto e o placar.
+- **Animações do duelo** (GSAP, por `shared/motion`: `injectMotion()` roda cada animação num `gsap.context` do componente, desfeito quando ele sai; o GSAP só carrega no navegador e nunca com reduzir animações):
+  - entrada da tela (placar desce, painéis sobem em sequência) e avisos deslizando da direita;
+  - placar: quem venceu a rodada salta, quem perdeu treme e pisca, a bolinha nova da série gira e acende; "RODADA N" vira ao começar; o cronômetro pulsa a cada segundo nos últimos 10 s;
+  - Output: linhas do teste entram em sequência, as que falharam tremem, o resumo brilha; a borda do editor brilha verde ou vermelha no Testar;
+  - faixa entre rodadas em timeline (entra varrendo, estrelas acendem uma a uma, o X carimba, sai antes do fim);
+  - resultado: painel e prêmios saltam, bits e ouro contam até o valor, vitória solta faíscas em pixel e derrota treme;
+  - a faixa de pedido de pular desce do topo do editor.
+- **Hover do duelo** (CSS em `styles.css`, sob `#duel`): botões sobem 2 px e clareiam, afundam ao clicar; emojis do chat crescem; abas e avisos clareiam. Sem movimento com reduzir animações.
+- **Sons do duelo** (Howler, por `services/sfx.ts`): `DuelSfx` (`duel/duel-sfx.ts`) liga a sessão aos sons, e a diretiva `appSfx` (`shared/sfx`) toca hover e clique nos botões (desabilitado fica mudo). O volume segue "Efeitos" em Configurações (0 = mudo); cada som tem um intervalo mínimo de 80 ms. Arquivo faltando vira silêncio. Quando toca: oponente encontrado, início de rodada, Testar passou ou falhou, envio (fila, validação ou entrega do Style), envio reprovado, rodada vencida ou perdida, pedido de pular e rodada pulada, cada segundo dos últimos 10 s, mensagem nova do oponente, vitória e derrota.
 - **Cenas de embate** (`shared/battle-scene`), sem texto: duas faixas inclinadas a −9° (oponente em cima, você embaixo), personagens grandes cortados na cintura, plaquinha de pergaminho no meio e botões só com ícone. Com `prefers-reduced-motion`, nada se move.
   - **Procurando** (na Arena, no lugar do diálogo da fila): faixa de cima escura com silhuetas e "?", plaquinha com o tempo de espera e × para sair da fila.
   - **Encontrado**: na primeira entrada da partida (rodada 1, sem reconexão, fora da colocação), 3 s com as duas skins antes de mostrar a tela.
@@ -510,6 +519,7 @@ Os pacotes da CraftPix ficam extraídos em `assets/craftpix/<pacote>/`, na raiz 
 | `pets/<id>.png` | Animais: 6 colunas × 8 linhas (idle nas linhas 0–3, andando nas 4–7; baixo, cima, esquerda, direita) |
 | `tilesets/` | Tilesets 16×16 por pacote, mais `colisao.png` (o tile da camada `Colisao`) |
 | `objects/` | Árvores, arbustos e pedras soltos (coleção de imagens no Tiled) |
+| `sfx/` | Efeitos sonoros (`.ogg`, com `.mp3` de reserva), carregados pelo Howler sob demanda: `hover`, `click`, `match-found`, `round-start`, `test-pass`, `test-fail`, `submit`, `round-won`, `round-lost`, `skip`, `tick`, `chat`, `victory`, `defeat` (lista em `SFX`, `services/sfx.ts`). Sem o arquivo, o som fica mudo |
 | `ui/` | Interface de RPG e ícones: `ui/icones` (nomes em `shared/game-icon/game-icons.ts`, desenhados por `app-game-icon`) e `ui/rpg` (recortes em `styles.css`, classes `rpg-*`). Antes de desenhar ícone, moldura ou botão em CSS/SVG, use estes |
 | `maps/*.tmj` | mundo (80×60), casa, loja, biblioteca, academia, veterinario, taberna |
 

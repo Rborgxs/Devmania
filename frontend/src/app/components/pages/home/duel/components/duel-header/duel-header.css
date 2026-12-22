@@ -128,3 +128,13 @@
   .timer__value { font-size: 2.8rem; }
   .pip { width: 20px; height: 20px; }
 }
+
+/* hover nos retratos */
+.portrait { transition: transform 0.15s steps(3), filter 0.15s steps(3); }
+.portrait:hover { transform: translateY(-3px) scale(1.04); filter: brightness(1.15); }
+.portrait--away:hover { filter: grayscale(1) brightness(0.7); }
+.league, .pip { transition: transform 0.12s steps(2); }
+.side:hover .league { transform: translateY(-2px); }
+@media (prefers-reduced-motion: reduce) {
+  .portrait:hover, .side:hover .league { transform: none; }
+}

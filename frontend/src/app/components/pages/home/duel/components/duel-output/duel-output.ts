@@ -1,4 +1,4 @@
-import { Component, DestroyRef, ElementRef, PLATFORM_ID, afterNextRender, computed, inject, output, signal, viewChild } from '@angular/core';
+import { Component, DestroyRef, ElementRef, PLATFORM_ID, afterNextRender, computed, effect, inject, output, signal, viewChild } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { DuelSession } from '../../../../../../services/duel-session';
 import { TestResult } from '../../../../../../core/api/api.models';
@@ -6,12 +6,14 @@ import { BLOCKED_MESSAGE, guardClipboard } from '../../../../../../shared/clipbo
 import { PxIcon } from '../../../../../../shared/px-icon/px-icon';
 import { StylePreview } from '../style-preview/style-preview';
 import { formatClock } from '../../duel-format';
+import { SfxDirective } from '../../../../../../shared/sfx/sfx.directive';
+import { injectMotion } from '../../../../../../shared/motion/motion';
 
 // Coluna da direita: o Output (só leitura) e as ações da rodada.
 @Component({
   selector: 'app-duel-output',
   standalone: true,
-  imports: [PxIcon, StylePreview],
+  imports: [PxIcon, StylePreview, SfxDirective],
   host: { id: 'duel-output' },
   templateUrl: './duel-output.html',
   styleUrl: './duel-output.css'
@@ -25,6 +27,7 @@ export class DuelOutput {
   private readonly lines = viewChild<ElementRef<HTMLElement>>('lines');
   private readonly destroyRef = inject(DestroyRef);
   private lastBlockedNotice = 0;
+  private readonly motion = injectMotion();
 
   readonly opponentName = computed(() => this.session.opponent()?.displayName ?? 'Oponente');
 
@@ -93,6 +96,11 @@ export class DuelOutput {
         if (element) this.destroyRef.onDestroy(guardClipboard(element, () => this.onBlocked()));
       });
     }
+
+    // Resultado novo: as linhas entram em sequência; as que falharam tremem.
+    effect(() => {
+      if (this.shown()?.result) this.revealLines();
+    });
   }
 
   submit(): void {
@@ -106,6 +114,18 @@ export class DuelOutput {
   confirmStyle(): void {
     this.confirmingStyle.set(false);
     void this.session.submit();
+  }
+
+  private revealLines(): void {
+    this.motion.afterRender((gsap, host) => {
+      const lines = host.querySelectorAll('.line--pass, .line--fail, .line--summary');
+      if (!lines.length) return;
+      gsap.from(lines, { x: -16, opacity: 0, duration: 0.22, stagger: 0.06, ease: 'power2.out', clearProps: 'transform,opacity' });
+      const fails = host.querySelectorAll('.line--fail');
+      if (fails.length) gsap.fromTo(fails, { x: 0 }, { keyframes: { x: [0, -5, 5, -3, 3, 0] }, duration: 0.35, delay: 0.06 * lines.length, clearProps: 'transform' });
+      const summary = host.querySelector('.line--summary');
+      if (summary) gsap.fromTo(summary, { textShadow: '0 0 12px rgba(243, 210, 122, 0.9)' }, { textShadow: '0 0 0 rgba(243, 210, 122, 0)', duration: 0.8, delay: 0.06 * lines.length });
+    });
   }
 
   testLine(test: TestResult): string {

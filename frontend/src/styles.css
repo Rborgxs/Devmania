@@ -320,3 +320,25 @@ html.prefs-high-contrast {
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
+
+/* Hover dos botões do duelo e da tela de resultado: sobem 2 px e clareiam; ao clicar, afundam. */
+#duel :is(.px-btn, .duel-dialog__btn, .skip__btn, .duel-chat__send, .duel-chat__icon-btn, .duel-chat__emoji, .editor__tab, .action) {
+  transition: transform 0.12s steps(2), filter 0.12s steps(2);
+}
+#duel :is(.px-btn, .duel-dialog__btn, .skip__btn, .duel-chat__send, .duel-chat__icon-btn, .duel-chat__emoji, .action):hover:not(:disabled) {
+  transform: translateY(-2px);
+  filter: brightness(1.14) saturate(1.1);
+}
+#duel :is(.px-btn, .duel-dialog__btn, .skip__btn, .duel-chat__send, .duel-chat__icon-btn, .duel-chat__emoji, .action):active:not(:disabled) {
+  transform: translateY(2px);
+  filter: brightness(0.95);
+}
+#duel .duel-chat__emoji:hover { transform: translateY(-2px) scale(1.2); }
+#duel .editor__tab:hover:not(.editor__tab--active) { filter: brightness(1.25); }
+#duel .duel__notice:hover { filter: brightness(1.15); transform: translateX(-3px); }
+html.prefs-reduce-motion #duel :is(.px-btn, .duel-dialog__btn, .skip__btn, .duel-chat__send, .duel-chat__icon-btn, .duel-chat__emoji, .action, .duel__notice):is(:hover, :active) {
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  #duel :is(.px-btn, .duel-dialog__btn, .skip__btn, .duel-chat__send, .duel-chat__icon-btn, .duel-chat__emoji, .action, .duel__notice):is(:hover, :active) { transform: none; }
+}

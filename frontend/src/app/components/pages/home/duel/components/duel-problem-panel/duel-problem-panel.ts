@@ -5,12 +5,13 @@ import { DuelSession } from '../../../../../../services/duel-session';
 import { AuthService } from '../../../../../../services/auth';
 import { PxIcon } from '../../../../../../shared/px-icon/px-icon';
 import { difficultyLabel, masterProfileSrc } from '../../duel-format';
+import { SfxDirective } from '../../../../../../shared/sfx/sfx.directive';
 
 // Pergaminho do problema (sem abas nem dicas) e, embaixo, Chat e Denunciar.
 @Component({
   selector: 'app-duel-problem-panel',
   standalone: true,
-  imports: [PxIcon],
+  imports: [PxIcon, SfxDirective],
   host: { id: 'duel-problem-panel' },
   templateUrl: './duel-problem-panel.html',
   styleUrl: './duel-problem-panel.css'

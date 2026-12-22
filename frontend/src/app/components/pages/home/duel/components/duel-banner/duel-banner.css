@@ -12,7 +12,6 @@
   background: rgba(43, 31, 21, 0.94);
   border-block: 6px solid var(--px-wood-border);
   box-shadow: 0 0 0 4px rgba(0, 0, 0, 0.35), inset 0 4px 0 var(--px-wood-inner);
-  animation: banner-in 2s steps(8, end) both;
 }
 
 .banner[data-kind='won'] .banner__strip,
@@ -42,17 +41,6 @@
 .banner__side { display: flex; align-items: center; gap: 10px; }
 .banner__who { min-width: 3.4em; font-family: var(--font-ui); font-size: 1rem; color: var(--px-muted); }
 .banner__stars { display: flex; gap: 4px; }
-
-@keyframes banner-in {
-  0% { transform: translateX(-100%); }
-  15% { transform: translateX(0); }
-  85% { transform: translateX(0); opacity: 1; }
-  100% { transform: translateX(100%); opacity: 0; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .banner__strip { animation: none; }
-}
 
 @media (max-width: 900px) {
   .banner__strip { flex-wrap: wrap; }

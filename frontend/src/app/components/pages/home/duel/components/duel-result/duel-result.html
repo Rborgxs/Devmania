@@ -42,7 +42,7 @@
         </table>
       }
 
-      <button class="px-btn px-btn--green duel-result__btn" type="button" (click)="backToArena()">
+      <button appSfx class="px-btn px-btn--green duel-result__btn" type="button" (click)="backToArena()">
         {{ session.isPlacement() ? 'Ir para a Arena' : session.kind() === 'Friendly' ? 'Voltar à guilda' : 'Voltar à Arena' }}
       </button>
     </div>

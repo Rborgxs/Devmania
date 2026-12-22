@@ -13,6 +13,9 @@ import { BattleScene } from '../../../../shared/battle-scene/battle-scene';
 import { PxIcon } from '../../../../shared/px-icon/px-icon';
 import { SkipNotice } from './components/skip-notice/skip-notice';
 import { DuelBanner } from './components/duel-banner/duel-banner';
+import { DuelSfx } from './duel-sfx';
+import { SfxService } from '../../../../services/sfx';
+import { injectMotion } from '../../../../shared/motion/motion';
 
 // A cena de oponente encontrado fica na tela por 3 segundos antes da partida.
 export const FOUND_SCENE_MS = 3000;
@@ -21,7 +24,7 @@ export const FOUND_SCENE_MS = 3000;
   selector: 'app-duel',
   standalone: true,
   imports: [DuelHeader, DuelProblemPanel, DuelEditor, DuelOutput, DuelResult, DuelDialogs, DuelChat, BattleScene, PxIcon, SkipNotice, DuelBanner],
-  providers: [DuelSession],
+  providers: [DuelSession, DuelSfx],
   host: { id: 'duel' },
   templateUrl: './duel.html',
   styleUrl: './duel.css'
@@ -32,6 +35,8 @@ export class Duel implements OnInit {
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
+  private readonly sfx = inject(SfxService);
+  private readonly motion = injectMotion();
 
   readonly forfeitOpen = signal(false);
   readonly reportOpen = signal(false);
@@ -43,6 +48,21 @@ export class Duel implements OnInit {
   readonly graceSeconds = computed(() => Math.ceil((this.session.opponentGraceLeftMs() ?? 0) / 1000));
 
   constructor() {
+    inject(DuelSfx);
+
+    // Avisos novos entram deslizando da direita.
+    let notices = 0;
+    effect(() => {
+      const count = this.session.notices().length;
+      if (count > notices) {
+        this.motion.afterRender((gsap, host) => {
+          const last = host.querySelector('.duel__notice:last-child');
+          if (last) gsap.from(last, { x: 60, opacity: 0, duration: 0.3, ease: 'power3.out', clearProps: 'transform,opacity' });
+        });
+      }
+      notices = count;
+    });
+
     // Mensagens que chegam com o chat fechado viram o contador do botão.
     let seen = 0;
     effect(() => {
@@ -65,13 +85,27 @@ export class Duel implements OnInit {
     }
 
     void this.session.connect(matchId).then(() => {
+      this.enter();
       // Entrada nova numa partida que acabou de começar: a cena do oponente encontrado.
       const fresh = this.session.isLive() && this.session.round() === 1 && (this.session.remainingMs() ?? 0) > 9 * 60_000;
       if (fresh && !this.session.isPlacement()) {
         this.foundScene.set(true);
+        this.sfx.play('match-found');
         const timer = setTimeout(() => this.foundScene.set(false), FOUND_SCENE_MS);
         this.destroyRef.onDestroy(() => clearTimeout(timer));
       }
+    });
+  }
+
+  // Entrada da tela: o placar desce e os painéis sobem em sequência.
+  private enter(): void {
+    void this.motion.run((gsap, host) => {
+      const header = host.querySelector('.duel__header');
+      const panels = host.querySelectorAll('.duel__left, .duel__center, .duel__right');
+      if (!header || !panels.length) return;
+      const tl = gsap.timeline({ defaults: { ease: 'power3.out', clearProps: 'transform,opacity' } });
+      tl.from(header, { y: -40, opacity: 0, duration: 0.45 });
+      tl.from(panels, { y: 28, opacity: 0, duration: 0.4, stagger: 0.09 }, '-=0.2');
     });
   }
 

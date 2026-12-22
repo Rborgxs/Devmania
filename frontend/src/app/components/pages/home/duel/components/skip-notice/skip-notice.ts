@@ -1,20 +1,22 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, effect, inject } from '@angular/core';
 import { DuelSession } from '../../../../../../services/duel-session';
 import { GameIcon } from '../../../../../../shared/game-icon/game-icon';
+import { SfxDirective } from '../../../../../../shared/sfx/sfx.directive';
+import { injectMotion } from '../../../../../../shared/motion/motion';
 
 // Pedido de pular do adversário: faixa discreta no topo do editor, sem bloquear o código. Expira em 15 s.
 @Component({
   selector: 'app-skip-notice',
   standalone: true,
-  imports: [GameIcon],
+  imports: [GameIcon, SfxDirective],
   template: `
     @if (session.mustAnswerSkip() && !session.finished()) {
       <div class="skip" role="status" aria-live="polite">
         <app-game-icon name="hourglass" [size]="24" />
         <span class="skip__text"><strong>{{ session.opponent()?.displayName }}</strong> pediu para pular</span>
         <span class="skip__time" [attr.aria-label]="'Responda em ' + seconds() + ' segundos'">{{ seconds() }}s</span>
-        <button type="button" class="skip__btn skip__btn--yes" (click)="answer(true)">Aceitar</button>
-        <button type="button" class="skip__btn" (click)="answer(false)">Recusar</button>
+        <button appSfx type="button" class="skip__btn skip__btn--yes" (click)="answer(true)">Aceitar</button>
+        <button appSfx type="button" class="skip__btn" (click)="answer(false)">Recusar</button>
       </div>
     }
   `,
@@ -54,6 +56,18 @@ import { GameIcon } from '../../../../../../shared/game-icon/game-icon';
 export class SkipNotice {
   readonly session = inject(DuelSession);
   readonly seconds = computed(() => Math.ceil((this.session.skipLeftMs() ?? 0) / 1000));
+  private readonly motion = injectMotion();
+
+  constructor() {
+    // A faixa desce do topo do editor.
+    effect(() => {
+      if (!this.session.mustAnswerSkip()) return;
+      this.motion.afterRender((gsap, host) => {
+        const strip = host.querySelector('.skip');
+        if (strip) gsap.from(strip, { yPercent: -120, opacity: 0, duration: 0.35, ease: 'back.out(1.8)', clearProps: 'transform,opacity' });
+      });
+    });
+  }
 
   answer(accept: boolean): void {
     void this.session.answerSkip(accept);

@@ -1,13 +1,14 @@
 import { Component, ElementRef, computed, effect, inject, output, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { DuelSession, MAX_CHAT_LENGTH } from '../../../../../../services/duel-session';
+import { SfxDirective } from '../../../../../../shared/sfx/sfx.directive';
 
 export const DUEL_EMOJIS = ['👍', '👏', '😄', '😅', '😮', '😤', '🔥', '⚔️', '🛡️', '🧠', '🤝', 'GG'];
 
 @Component({
   selector: 'app-duel-chat',
   standalone: true,
-  imports: [FormsModule],
+  imports: [FormsModule, SfxDirective],
   host: { id: 'duel-chat' },
   templateUrl: './duel-chat.html',
   styleUrl: './duel-chat.css'
