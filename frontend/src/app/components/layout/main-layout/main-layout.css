@@ -6,8 +6,8 @@
 
 .layout {
   position: relative;
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-rows: var(--top-height) minmax(0, 1fr);
   height: 100dvh;
   overflow: hidden;
 }
@@ -46,16 +46,26 @@
   .layout[data-backdrop='masmorra']::before { animation: none; }
 }
 
-/* A página reserva o espaço da HUD (e do item levantado): nada fica atrás dela. */
+/* Área fixa entre o topo e a HUD: a página nunca rola. Quem precisar, rola por dentro. */
 .layout__page {
   position: relative;
-  flex: 1;
+  box-sizing: border-box;
+  height: calc(100dvh - var(--top-height) - var(--hud-height));
   min-height: 0;
-  overflow-y: auto;
-  padding: 1.25rem 1.5rem calc(var(--hud-height) + 1.25rem);
+  overflow: hidden;
+  /* 24 px de respiro acima do item levantado da HUD (que sobe ~28 px). */
+  padding: 1.25rem 1.5rem calc(28px + 24px);
 }
 
-.layout__page--bleed {
-  overflow: hidden;
-  padding: 0 0 var(--hud-height);
+.layout__page--bleed { padding: 0; }
+
+.layout--no-hud { --hud-height: 0px; }
+.layout--no-hud .layout__page { padding-bottom: 1.5rem; }
+.layout--no-hud .layout__page--bleed { padding: 0; }
+
+/* Telas secundárias (Ligas, Academia, Oficina, Veterinário): rolam só aqui dentro. */
+.layout__scroll {
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }

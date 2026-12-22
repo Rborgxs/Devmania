@@ -73,16 +73,19 @@ export const routes: Routes = [
       },
       {
         path: 'ligas',
+        data: { scroll: true },
         loadComponent: () =>
           import('./components/pages/home/ligas/ligas').then(m => m.Ligas)
       },
       {
         path: 'mundo',
+        data: { fullBleed: true },
         loadComponent: () =>
           import('./components/pages/home/mundo/mundo').then(m => m.Mundo)
       },
       {
         path: 'academia',
+        data: { scroll: true },
         loadComponent: () =>
           import('./components/pages/home/academia/academia').then(m => m.Academia)
       },
@@ -93,11 +96,13 @@ export const routes: Routes = [
       },
       {
         path: 'veterinario',
+        data: { scroll: true },
         loadComponent: () =>
           import('./components/pages/home/veterinario/veterinario').then(m => m.Veterinario)
       },
       {
         path: 'oficina',
+        data: { scroll: true },
         loadComponent: () =>
           import('./components/pages/home/oficina/oficina').then(m => m.Oficina)
       },

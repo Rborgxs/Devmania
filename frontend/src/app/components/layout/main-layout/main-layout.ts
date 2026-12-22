@@ -9,6 +9,7 @@ import { ProfileDialog } from '../profile-dialog/profile-dialog';
 import { TreasureDialog } from '../treasure-dialog/treasure-dialog';
 import { AuthService } from '../../../services/auth';
 import { HomeDialogs } from '../../../services/home-dialogs';
+import { LayoutService } from '../../../services/layout';
 
 // Layout das telas principais: topo (perfil, inbox e Tesouro), a página e a HUD presa ao rodapé.
 // As telas de jogo (quest, duelo, colocação) ficam fora dele.
@@ -24,8 +25,10 @@ export class MainLayout implements OnInit {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   readonly dialogs = inject(HomeDialogs);
+  private readonly layout = inject(LayoutService);
 
-  // `data: { backdrop: 'masmorra', fullBleed: true }` na rota: fundo próprio e página sem margem.
+  // `data` da rota: `backdrop` (fundo próprio), `fullBleed` (sem margem), `scroll` (tela comprida que rola por dentro)
+  // e `hud: false` (sem a HUD).
   private readonly data = toSignal(
     this.router.events.pipe(
       filter(e => e instanceof NavigationEnd),
@@ -41,6 +44,8 @@ export class MainLayout implements OnInit {
 
   readonly backdrop = computed(() => (this.data()['backdrop'] as string | undefined) ?? 'default');
   readonly fullBleed = computed(() => this.data()['fullBleed'] === true);
+  readonly scroll = computed(() => this.data()['scroll'] === true);
+  readonly hudVisible = computed(() => this.data()['hud'] !== false && !this.layout.hudHidden());
 
   ngOnInit(): void {
     // Sessão salva: busca saldo, ofensiva e inbox atualizados.

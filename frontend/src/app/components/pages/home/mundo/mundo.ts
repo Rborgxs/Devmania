@@ -9,9 +9,6 @@ import { WorldClient } from '../../../../core/realtime/world-client';
 import { HUBS, REALTIME_CHANNEL_FACTORY } from '../../../../core/realtime/realtime-channel';
 import { GameManifestService } from '../../../../core/game/game-manifest';
 import { AuthService } from '../../../../services/auth';
-import { SocialService } from '../../../../services/social';
-import { WalletService } from '../../../../services/wallet';
-import { SheetPreview } from '../../../../shared/sheet-preview/sheet-preview';
 import { AccountPanel } from '../settings/components/account-panel/account-panel';
 import { Shop } from '../oficina/components/shop/shop';
 import { Veterinario } from '../veterinario/veterinario';
@@ -47,15 +44,13 @@ const PANEL_TITLES: Record<WorldPanel, string> = {
 @Component({
   selector: 'app-mundo',
   standalone: true,
-  imports: [SheetPreview, SkinWardrobe, HouseInvite, AccountPanel, Shop, Veterinario, TavernRooms],
+  imports: [SkinWardrobe, HouseInvite, AccountPanel, Shop, Veterinario, TavernRooms],
   host: { id: 'mundo' },
   templateUrl: './mundo.html',
   styleUrl: './mundo.css'
 })
 export class Mundo {
   private readonly auth = inject(AuthService);
-  readonly social = inject(SocialService);
-  readonly coins = inject(WalletService).coins;
   readonly player = this.auth.player;
   private readonly shopApi = inject(ShopApi);
   private readonly petApi = inject(PetApi);
@@ -85,10 +80,12 @@ export class Mundo {
   private game: WorldGame | null = null;
   private readonly destroyRef = inject(DestroyRef);
   private noticeTimer: ReturnType<typeof setTimeout> | null = null;
+  private resizeObserver: ResizeObserver | null = null;
 
   constructor() {
     this.destroyRef.onDestroy(() => {
       if (this.noticeTimer) clearTimeout(this.noticeTimer);
+      this.resizeObserver?.disconnect();
       this.game?.destroy();
       this.game = null;
     });
@@ -101,6 +98,13 @@ export class Mundo {
 
     if (isPlatformBrowser(inject(PLATFORM_ID))) {
       afterNextRender(() => {
+        // O jogo acompanha o tamanho do contêiner (topo e HUD mudam a área), não o da janela.
+        this.resizeObserver = new ResizeObserver(entries => {
+          const box = entries[0]?.contentRect;
+          if (box && box.width > 0 && box.height > 0) this.game?.resize(Math.floor(box.width), Math.floor(box.height));
+        });
+        this.resizeObserver.observe(this.host().nativeElement);
+
         // "Visitar" no inbox abre o mapa na casa do anfitrião (mesmo com o mapa já aberto).
         const subscription = this.route.queryParamMap.subscribe(params => {
           const host = params.get('visitar');

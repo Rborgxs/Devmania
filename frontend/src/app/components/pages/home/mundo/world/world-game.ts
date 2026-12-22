@@ -32,6 +32,8 @@ export interface WorldGame {
   // Troca de sala sem sair do mapa (os temas da Taberna).
   switchRoom(room: string): void;
   sendChat(text: string): Promise<void>;
+  // Novo tamanho do contêiner, em px.
+  resize(width: number, height: number): void;
 }
 
 const ZOOM = 3;
@@ -55,7 +57,8 @@ export function createWorldGame(parent: HTMLElement, bridge: WorldBridge): World
     changeSkin: id => world()?.changeSkin(id),
     resume: () => world()?.resume(),
     switchRoom: room => world()?.switchRoom(room),
-    sendChat: text => world()?.sendChat(text) ?? Promise.reject(new Error('Sem sala.'))
+    sendChat: text => world()?.sendChat(text) ?? Promise.reject(new Error('Sem sala.')),
+    resize: (width, height) => game.scale.resize(width, height)
   };
 }
 

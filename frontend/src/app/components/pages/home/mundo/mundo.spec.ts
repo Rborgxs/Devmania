@@ -13,12 +13,14 @@ describe('Mundo', () => {
   let destroyed: boolean;
   let resumed: number;
   let skins: string[];
+  let sizes: [number, number][];
 
   beforeEach(() => {
     bridge = null;
     destroyed = false;
     resumed = 0;
     skins = [];
+    sizes = [];
     TestBed.configureTestingModule({
       imports: [Mundo],
       providers: [
@@ -29,7 +31,12 @@ describe('Mundo', () => {
           provide: WORLD_GAME_FACTORY,
           useValue: async (_: HTMLElement, b: WorldBridge) => {
             bridge = b;
-            return { destroy: () => (destroyed = true), resume: () => resumed++, changeSkin: (id: string) => skins.push(id) };
+            return {
+              destroy: () => (destroyed = true),
+              resume: () => resumed++,
+              changeSkin: (id: string) => skins.push(id),
+              resize: (w: number, h: number) => sizes.push([w, h])
+            };
           }
         }
       ]
@@ -54,6 +61,18 @@ describe('Mundo', () => {
     await new Promise(resolve => setTimeout(resolve));
     return fixture;
   }
+
+  it('has no corner HUD (it lives in the top bar now) and resizes the game with its container', async () => {
+    const fixture = await open();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('.hud')).toBeNull();
+
+    const container = el.querySelector('.mundo__game')!;
+    const stub = (globalThis as unknown as { ResizeObserverStub: { trigger(t: Element, w: number, h: number): void } }).ResizeObserverStub;
+    stub.trigger(container, 1440.6, 696.2);
+    stub.trigger(container, 0, 0); // escondido: ignora
+    expect(sizes).toEqual([[1440, 696]]);
+  });
 
   it('starts the game with the equipped skin and pet, and shows the prompt', async () => {
     const fixture = await open();

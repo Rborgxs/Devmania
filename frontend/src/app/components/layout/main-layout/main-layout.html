@@ -1,9 +1,15 @@
-<div class="layout px-page" [attr.data-backdrop]="backdrop()">
+<div class="layout px-page" [attr.data-backdrop]="backdrop()" [class.layout--no-hud]="!hudVisible()">
   <app-top-bar />
   <main class="layout__page" [class.layout__page--bleed]="fullBleed()">
-    <router-outlet />
+    @if (scroll()) {
+      <div class="layout__scroll">
+        <router-outlet />
+      </div>
+    } @else {
+      <router-outlet />
+    }
   </main>
-  <app-hud />
+  <app-hud [hidden]="!hudVisible()" />
 </div>
 
 <app-inbox-panel />

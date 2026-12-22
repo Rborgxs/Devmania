@@ -1,29 +1,6 @@
 <div class="mundo">
   <div class="mundo__game" #game aria-label="Mapa do mundo"></div>
 
-  @if (player(); as p) {
-    <section class="hud" aria-label="Seu personagem">
-      <div class="hud__portrait"><app-sheet-preview [sheetId]="p.skin" [height]="56" label="Sua skin"></app-sheet-preview></div>
-      <div class="hud__info">
-        <span class="hud__name">{{ p.displayName }}</span>
-        <div class="hud__stats">
-          <span class="hud__stat" title="Ofensiva diária">
-            <span class="hud__icon hud__icon--streak"></span>{{ social.streak() }}
-          </span>
-          <span class="hud__stat" title="Ouro">
-            <span class="hud__icon hud__icon--coin"></span>{{ coins() }}
-          </span>
-        </div>
-      </div>
-      <button class="hud__inbox" type="button" (click)="social.show()" title="Inbox">
-        <span class="hud__icon hud__icon--inbox"></span>
-        @if (social.unread() > 0) {
-          <span class="hud__badge">{{ social.unread() }}</span>
-        }
-      </button>
-    </section>
-  }
-
   @if (loading()) {
     <p class="mundo__overlay" role="status">Abrindo o mapa…</p>
   }

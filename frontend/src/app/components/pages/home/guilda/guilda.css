@@ -1,4 +1,25 @@
-.guild { display: grid; gap: 1rem; padding: 1rem; font-family: var(--fonte-std); color: var(--color-yellow-secundary); }
+:host { display: block; height: 100%; }
+
+/* Cabe na área entre o topo e a HUD: cabeçalho e abas fixos; o card de baixo (conteúdo da aba ou a lista de guildas) rola por dentro. */
+.guild {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  height: 100%;
+  min-height: 0;
+  font-family: var(--fonte-std);
+  color: var(--color-yellow-secundary);
+}
+
+.guild > * { flex: none; }
+
+.guild > .guild__card:last-child {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  align-content: start;
+  overscroll-behavior: contain;
+}
 .guild__title { margin: 0; font-size: 1.6rem; color: var(--color-yellow-primary); }
 .guild__subtitle { margin: 0.25rem 0 0; color: var(--color-gray); font-size: 0.85rem; }
 .guild__message { margin: 0; padding: 0.5rem 0.75rem; border: 1px solid var(--color-brown-second); background: var(--color-brown-primary); }

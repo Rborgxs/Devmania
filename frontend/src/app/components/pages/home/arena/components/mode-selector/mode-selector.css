@@ -1,7 +1,11 @@
+:host { display: block; height: 100%; }
+
 .mode-selector {
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
+  height: 100%;
+  min-height: 0;
 }
 
 .mode-selector__title {
@@ -12,8 +16,10 @@
 
 .mode-selector__cards {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1rem;
+  flex: 1;
+  min-height: 0;
 }
 
 .mode-card {
@@ -21,6 +27,7 @@
   flex-direction: column;
   align-items: center;
   gap: 0.6rem;
+  min-height: 0;
   padding: 1.25rem;
   background: var(--color-brown-primary);
   border: 2px solid var(--color-brown-second);
@@ -39,7 +46,11 @@
 }
 
 .mode-card__image {
-  width: 10rem;
+  /* Encolhe com a altura disponível em vez de empurrar o botão para baixo da HUD. */
+  width: 100%;
+  max-width: 10rem;
+  min-height: 0;
+  flex: 1 1 auto;
   height: auto;
   object-fit: contain;
   image-rendering: pixelated;

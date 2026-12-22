@@ -6,6 +6,7 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { MainLayout } from './main-layout';
 import { AuthService } from '../../../services/auth';
 import { WalletService } from '../../../services/wallet';
+import { LayoutService } from '../../../services/layout';
 import { LedgerPageDto, PlayerMe, PlayerProfileDto } from '../../../core/api/api.models';
 
 @Component({ standalone: true, template: '<p class="page">página</p>' })
@@ -47,7 +48,10 @@ describe('MainLayout', () => {
             component: MainLayout,
             children: [
               { path: 'masmorra', data: { backdrop: 'masmorra', fullBleed: true }, component: Page },
-              { path: 'ligas', component: Page }
+              { path: 'ligas', data: { scroll: true }, component: Page },
+              { path: 'oficina', data: { scroll: true }, component: Page },
+              { path: 'arena', component: Page },
+              { path: 'predio', data: { hud: false }, component: Page }
             ]
           }
         ])
@@ -88,6 +92,49 @@ describe('MainLayout', () => {
     harness.detectChanges();
     expect($('.layout')!.getAttribute('data-backdrop')).toBe('default');
     expect($('.layout__page')!.classList.contains('layout__page--bleed')).toBe(false);
+  });
+
+  it('never scrolls the page; long secondary screens scroll inside their own container', async () => {
+    const { harness, $ } = await open('/arena');
+    expect(getComputedStyle($('.layout__page')!).overflow).toBe('hidden');
+    expect($('.layout__scroll')).toBeNull();
+
+    await harness.navigateByUrl('/ligas');
+    harness.detectChanges();
+    const inner = $('.layout__scroll')!;
+    expect(inner.querySelector('.page')).not.toBeNull();
+    expect(getComputedStyle(inner).overflowY).toBe('auto');
+  });
+
+  it('keeps /ligas and /oficina out of the HUD (no active item)', async () => {
+    const { harness, el } = await open('/ligas');
+    expect(el.querySelector('.hud__item--active')).toBeNull();
+    await harness.navigateByUrl('/oficina');
+    harness.detectChanges();
+    expect(el.querySelector('.hud__item--active')).toBeNull();
+  });
+
+  it('hides the HUD with data: { hud: false } and with LayoutService.hideHud()', async () => {
+    const { harness, el, $ } = await open('/arena');
+    const hud = () => el.querySelector('app-hud') as HTMLElement;
+    expect(hud().hidden).toBe(false);
+
+    await harness.navigateByUrl('/predio');
+    harness.detectChanges();
+    expect(hud().hidden).toBe(true);
+    expect($('.layout')!.classList.contains('layout--no-hud')).toBe(true);
+
+    await harness.navigateByUrl('/arena');
+    harness.detectChanges();
+    expect(hud().hidden).toBe(false);
+
+    const layout = TestBed.inject(LayoutService);
+    layout.hideHud();
+    harness.detectChanges();
+    expect(hud().hidden).toBe(true);
+    layout.showHud();
+    harness.detectChanges();
+    expect(hud().hidden).toBe(false);
   });
 
   it('opens the profile from the avatar and closes it with ×, Esc and a click outside', async () => {
