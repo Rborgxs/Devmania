@@ -28,13 +28,13 @@ describe('SfxService', () => {
 
   afterEach(() => vi.useRealTimers());
 
-  it('loads each sound once, from ogg with mp3 fallback, at the effects volume', async () => {
+  it('loads each sound once, from its own file, at the effects volume', async () => {
     const { sfx, prefs, created, plays } = setup();
     prefs.set('effects', 50);
     sfx.play('round-won');
     await flush();
     expect(created).toHaveLength(1);
-    expect(created[0].src).toEqual(['/game/sfx/round-won.ogg', '/game/sfx/round-won.mp3']);
+    expect(created[0].src).toEqual(['/game/sfx/round-won.ogg']);
     expect(created[0].volume).toBeCloseTo(0.5);
     expect(plays).toEqual(['/game/sfx/round-won.ogg']);
   });

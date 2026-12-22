@@ -6,24 +6,27 @@ import { SOUND_FACTORY, SoundHandle } from './sfx-token';
 export { SOUND_FACTORY } from './sfx-token';
 export type { SoundFactory, SoundHandle, SoundOptions } from './sfx-token';
 
-export const SFX = [
-  'hover',
-  'click',
-  'match-found',
-  'round-start',
-  'test-pass',
-  'test-fail',
-  'submit',
-  'round-won',
-  'round-lost',
-  'skip',
-  'tick',
-  'chat',
-  'victory',
-  'defeat'
-] as const;
+// Arquivo de cada som em public/game/sfx (pacotes CC0 do Kenney). O Howler escolhe pelo formato, não pela existência:
+// por isso um arquivo por som, com a extensão certa.
+export const SFX_FILES = {
+  hover: 'hover.wav',
+  click: 'click.wav',
+  'match-found': 'match-found.ogg',
+  'round-start': 'round-start.wav',
+  'test-pass': 'test-pass.wav',
+  'test-fail': 'test-fail.wav',
+  submit: 'submit.ogg',
+  'round-won': 'round-won.ogg',
+  'round-lost': 'round-lost.ogg',
+  skip: 'skip.wav',
+  tick: 'tick.wav',
+  chat: 'chat.wav',
+  victory: 'victory.ogg',
+  defeat: 'defeat.ogg'
+} as const;
 
-export type SfxName = (typeof SFX)[number];
+export type SfxName = keyof typeof SFX_FILES;
+export const SFX = Object.keys(SFX_FILES) as SfxName[];
 
 export const SFX_BASE = '/game/sfx';
 export const SFX_THROTTLE_MS = 80;
@@ -67,7 +70,7 @@ export class SfxService {
     let sound = this.sounds.get(name);
     if (!sound) {
       sound = this.factory({
-        src: [`${SFX_BASE}/${name}.ogg`, `${SFX_BASE}/${name}.mp3`],
+        src: [`${SFX_BASE}/${SFX_FILES[name]}`],
         volume: master * (GAIN[name] ?? 1),
         onError: () => this.broken.add(name)
       }).catch(() => {
