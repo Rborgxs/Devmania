@@ -12,7 +12,9 @@ import {
   FixRoundView,
   GameMode,
   MatchKind,
+  MatchEndReason,
   MatchRewardDto,
+  DuelResultKind,
   MatchStateDto,
   MatchSummaryDto,
   MentorMessageEvent,
@@ -77,7 +79,7 @@ export type DuelVisualEvent =
   | { type: 'clash'; round: number }
   | { type: 'problemSwap'; reason: ProblemChangeReason }
   | { type: 'roundResult'; round: number; youWon: boolean }
-  | { type: 'matchEnd' };
+  | { type: 'matchEnd'; reason: MatchEndReason; result: DuelResultKind };
 
 @Injectable()
 export class DuelSession implements OnDestroy {
@@ -119,6 +121,8 @@ export class DuelSession implements OnDestroy {
   // ---------- Testar e o progresso do oponente ----------
   readonly testing = signal(false);
   readonly lastTest = signal<DuelValidationResultDto | null>(null);
+  // Código que o último Testar rodou: o Enviar só libera com o teste passando neste mesmo código.
+  readonly testedCode = signal<string | null>(null);
   // O Output mostra o que veio por último: o Testar ou o Enviar.
   readonly lastOutput = signal<'test' | 'submit' | null>(null);
   readonly lastOutputAt = signal<string | null>(null);
@@ -179,13 +183,22 @@ export class DuelSession implements OnDestroy {
     return started === null ? null : Math.max(0, started + SKIP_AVAILABLE_AFTER_MS - this.serverNowMs());
   });
 
-  readonly canSubmit = computed(() => {
+  // Por que o Enviar está desligado (nulo: pode enviar). No Fit e no Fix, só depois de passar no Testar com o código atual.
+  readonly submitBlock = computed<string | null>(() => {
+    if (!this.isLive() || (this.remainingMs() ?? 0) <= 0) return 'A rodada não está aberta.';
     if (this.isStyle()) {
-      return this.isLive() && !this.me()?.styleSubmitted && !this.styleEvaluating() && (this.remainingMs() ?? 0) > 0;
+      if (this.me()?.styleSubmitted) return 'Você já entregou esta tela.';
+      return this.styleEvaluating() ? 'Aguardando a avaliação.' : null;
     }
     const state = this.mySubmission().kind;
-    return this.isLive() && state !== 'queued' && state !== 'validating' && (this.remainingMs() ?? 0) > 0;
+    if (state === 'queued' || state === 'validating') return 'Aguardando a validação.';
+    if (this.testing()) return 'Testando...';
+    if (!this.lastTest()?.passed || this.testedCode() === null) return 'Rode Testar e passe nos testes públicos.';
+    if (this.testedCode() !== this.code()) return 'O código mudou desde o último teste.';
+    return null;
   });
+
+  readonly canSubmit = computed(() => this.submitBlock() === null);
 
   readonly canRequestSkip = computed(
     () =>
@@ -285,10 +298,13 @@ export class DuelSession implements OnDestroy {
     this.testing.set(true);
     this.lastOutput.set('test');
     this.lastOutputAt.set(clock());
+    const code = this.code();
     try {
-      this.lastTest.set(await this.client.test(this.matchId()!, this.code()));
+      this.lastTest.set(await this.client.test(this.matchId()!, code));
+      this.testedCode.set(code);
     } catch (error) {
       this.lastTest.set(null);
+      this.testedCode.set(null);
       this.notify('error', hubErrorMessage(error));
     } finally {
       this.testing.set(false);
@@ -452,6 +468,7 @@ export class DuelSession implements OnDestroy {
     this.validating.set(null);
     this.mySubmission.set({ kind: 'idle' });
     this.lastTest.set(null);
+    this.testedCode.set(null);
     this.lastOutput.set(null);
     this.opponentProgress.set(null);
     this.applyScore(e.score);
@@ -606,7 +623,7 @@ export class DuelSession implements OnDestroy {
     this.waiting.set([]);
     this.validating.set(null);
     this.wallet.setBalance(e.goldBalance);
-    this.visualEvents.next({ type: 'matchEnd' });
+    this.visualEvents.next({ type: 'matchEnd', reason: e.reason, result: e.result });
     // Liga, divisão e saldo novos (a colocação libera o ranqueado).
     this.auth.refreshPlayer().subscribe({ error: () => undefined });
   }

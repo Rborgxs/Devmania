@@ -63,14 +63,53 @@ describe('Shopping', () => {
     expect(el.querySelector('.building__balance')!.textContent).toContain('1.130');
   });
 
-  it('opens on the Animals tab with rarity borders, "Já é seu" and the vet note', () => {
+  it('opens on the Animals tab with rarity borders and "Já é seu", without the old notes', () => {
     const { el } = open(1250, 8, 'pets');
     expect(el.querySelector('[role="tab"][aria-selected="true"]')!.textContent).toContain('Animais');
     const animals = Array.from(el.querySelectorAll('.animal'));
     expect(animals.length).toBe(2);
     expect(animals[1].classList.contains('animal--owned')).toBe(true);
     expect(animals[1].textContent).toContain('Já é seu');
-    expect(el.querySelector('.showcase__note')!.textContent).toContain('Veterinário');
-    expect(el.querySelector('.catalog__count')!.textContent).toContain('1 de 2 são seus');
+    expect(el.querySelector('.showcase__note')).toBeNull();
+    expect(el.querySelector('.catalog__count')).toBeNull();
+    expect(el.textContent).not.toContain('Chega com humor');
+  });
+
+  it('asks for the pet name before buying and sends it with the purchase', () => {
+    const { fixture, el } = open(1250, 8, 'pets');
+    (el.querySelector('.buy') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    http.expectNone(r => r.url.endsWith('/purchase'));
+
+    const dialog = el.querySelector('app-pet-name-dialog')!;
+    expect(dialog.textContent).toContain('Dê um nome ao seu Ovelha');
+    const input = dialog.querySelector('.pet-name__input') as HTMLInputElement;
+    const confirm = dialog.querySelector('.pet-name__confirm') as HTMLButtonElement;
+    expect(input.value.length).toBeGreaterThan(0);
+
+    input.value = '   ';
+    input.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    expect(confirm.disabled).toBe(true);
+
+    input.value = 'x'.repeat(21);
+    input.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    expect(confirm.disabled).toBe(true);
+
+    input.value = ' Lã ';
+    input.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    expect(confirm.disabled).toBe(false);
+    confirm.click();
+    fixture.detectChanges();
+
+    const req = http.expectOne(r => r.url.endsWith('/shop/items/20/purchase'));
+    expect(req.request.body).toEqual({ nickname: 'Lã' });
+    req.flush({ item: { ...SHOP[2], owned: true }, wallet: { gold: 1160, jewels: 8 } });
+    http.expectOne(r => r.url.endsWith('/inventory')).flush(INVENTORY);
+    fixture.detectChanges();
+    expect(el.querySelector('app-pet-name-dialog')).toBeNull();
+    expect(el.querySelector('.showcase__msg')!.textContent).toContain('Lã agora é seu');
   });
 });

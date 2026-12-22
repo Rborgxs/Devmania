@@ -16,15 +16,15 @@
           </div>
           <h2 class="showcase__name">{{ item.name }}</h2>
           <p class="showcase__desc">{{ item.description }}</p>
-          <p class="showcase__note">
-            @if (item.slot === 'Pet') {
-              Chega com humor <strong>100</strong>. Ele cai com o tempo, então visite o <strong>Veterinário</strong> para alimentar e brincar.
-            } @else if (!item.owned) {
-              Você usa <strong>{{ equippedSkinName() }}</strong>. Ao comprar, a nova skin fica no seu baú e pode ser equipada quando quiser.
-            } @else {
-              Já é sua. Troque quando quiser.
-            }
-          </p>
+          @if (item.slot !== 'Pet') {
+            <p class="showcase__note">
+              @if (!item.owned) {
+                Você usa <strong>{{ equippedSkinName() }}</strong>. Ao comprar, a nova skin fica no seu baú e pode ser equipada quando quiser.
+              } @else {
+                Já é sua. Troque quando quiser.
+              }
+            </p>
+          }
 
           <div class="showcase__buy">
             @if (item.owned) {
@@ -80,7 +80,6 @@
         } @else {
           <header class="catalog__head">
             <h2 class="catalog__title">Animais da fazenda</h2>
-            <span class="catalog__count">Todos em ouro · {{ ownedPets() }} de {{ allPets().length }} são seus</span>
           </header>
           <div class="chips" role="radiogroup" aria-label="Filtro">
             @for (f of petFilters; track f.id) {
@@ -110,3 +109,7 @@
     </div>
   </div>
 </app-building-shell>
+
+@if (naming(); as pet) {
+  <app-pet-name-dialog [species]="pet.name" [sheetId]="pet.assetUrl" (confirmed)="confirmPetName($event)" (closed)="naming.set(null)" />
+}

@@ -52,6 +52,8 @@ export interface WorldGame {
   // Troca de sala sem sair do mapa (os temas da Taberna).
   switchRoom(room: string): void;
   sendChat(text: string): Promise<void>;
+  // Canal Geral da Taberna (todas as salas).
+  sendGeneralChat(text: string): Promise<void>;
   // Novo tamanho do contêiner, em px.
   resize(width: number, height: number): void;
   // Sai pela porta do mapa atual que leva a `destino` ("Sair da taberna").
@@ -81,7 +83,12 @@ export function createWorldGame(parent: HTMLElement, bridge: WorldBridge): World
     resume: () => world()?.resume(),
     switchRoom: room => world()?.switchRoom(room),
     sendChat: text => world()?.sendChat(text) ?? Promise.reject(new Error('Sem sala.')),
-    resize: (width, height) => game.scale.resize(width, height),
+    sendGeneralChat: text => world()?.sendGeneralChat(text) ?? Promise.reject(new Error('Sem sala.')),
+    resize: (width, height) => {
+      if (width <= 0 || height <= 0) return;
+      game.scale.resize(width, height);
+      world()?.fit(width, height);
+    },
     leave: destino => world()?.leaveBy(destino)
   };
 }
@@ -358,6 +365,8 @@ class WorldScene extends Phaser.Scene {
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.leaveRoom());
     this.bridge.mapChanged(this.mapId);
     this.ready = true;
+    // Troca de mapa: a cena nova usa o tamanho atual do contêiner.
+    this.fit(this.scale.width, this.scale.height);
   }
 
   private sheetOr(id: string | null | undefined, fallback: string, group: 'skins' | 'pets'): Sheet {
@@ -498,6 +507,15 @@ class WorldScene extends Phaser.Scene {
     this.frozen = false;
   }
 
+  // Câmera do tamanho do contêiner, centrada no jogador (mapa menor que a tela fica no meio).
+  fit(width: number, height: number): void {
+    if (!this.ready || !this.player || width <= 0 || height <= 0) return;
+    const camera = this.cameras.main;
+    camera.setSize(width, height);
+    camera.centerOn(this.player.x, this.player.y);
+    camera.startFollow(this.player, true, 0.2, 0.2);
+  }
+
   override update(time: number, deltaMs: number): void {
     if (!this.ready) return;
     this.animateTiles(time);
@@ -599,13 +617,18 @@ class WorldScene extends Phaser.Scene {
     return this.world ? this.world.sendChat(text) : Promise.reject(new Error('Sem sala.'));
   }
 
+  sendGeneralChat(text: string): Promise<void> {
+    return this.world ? this.world.sendGeneralChat(text) : Promise.reject(new Error('Sem sala.'));
+  }
+
   private async joinRoom(room: string): Promise<void> {
     try {
       const world = this.bridge.connectWorld();
       this.world = world;
       world.onChat(line => {
         this.bridge.chat(line);
-        this.showBubble(line.userId, line.text);
+        // O Geral chega de todas as salas: balão só para o chat da sala.
+        if (line.channel === this.room) this.showBubble(line.userId, line.text);
       });
       world.onPlayerJoined(player => {
         this.addOther(player);

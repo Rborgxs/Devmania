@@ -85,8 +85,12 @@
       [disabled]="session.isStyle() || session.testing() || !session.isLive()" (click)="session.test()">
       <app-px-icon name="flask" [size]="24" /> {{ session.testing() ? 'Testando…' : 'Testar' }}
     </button>
-    <button class="px-btn px-btn--green action action--big" type="button" [disabled]="!session.canSubmit()" (click)="submit()">
+    <button class="px-btn px-btn--green action action--big action--submit" type="button" [disabled]="!session.canSubmit()" (click)="submit()"
+      [attr.title]="session.submitBlock()" [attr.aria-describedby]="session.submitBlock() ? 'submit-why' : null">
       <app-px-icon name="play" [size]="22" /> {{ session.isStyle() ? 'Entregar' : 'Enviar' }}
     </button>
+    @if (session.submitBlock(); as why) {
+      <span id="submit-why" class="sr-only">{{ why }}</span>
+    }
   </div>
 </div>

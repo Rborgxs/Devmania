@@ -290,3 +290,33 @@ html.prefs-high-contrast {
   --px-parchment-inner: #6a5434;
   --color-gray: #e8dcc0;
 }
+
+/* Recortes de public/game/ui/rpg (folhas sem metadados; coordenadas medidas nos PNGs). --s é a escala. */
+.rpg-sprite {
+  --s: 1;
+  display: inline-block;
+  flex: none;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+}
+
+.rpg-star,
+.rpg-star--off,
+.rpg-x {
+  background-image: url('/game/ui/rpg/win-loose.png');
+  background-size: calc(448px * var(--s)) calc(416px * var(--s));
+}
+
+.rpg-star { width: calc(29px * var(--s)); height: calc(28px * var(--s)); background-position: calc(-161px * var(--s)) calc(-386px * var(--s)); }
+.rpg-star--off { width: calc(29px * var(--s)); height: calc(28px * var(--s)); background-position: calc(-241px * var(--s)) calc(-386px * var(--s)); }
+.rpg-x { width: calc(25px * var(--s)); height: calc(25px * var(--s)); background-position: calc(-316px * var(--s)) calc(-387px * var(--s)); }
+
+/* Só para leitores de tela. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

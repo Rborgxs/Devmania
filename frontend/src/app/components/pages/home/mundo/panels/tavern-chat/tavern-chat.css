@@ -20,6 +20,37 @@
   border-bottom: 4px solid var(--px-wood-border);
 }
 
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Abas da Taberna: Geral (todas as salas) e a mesa atual. */
+.chat__tabs { display: flex; gap: 6px; padding: 12px 16px 0; border-bottom: 4px solid var(--px-wood-border); }
+
+.chat__tab {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 10px;
+  overflow: hidden;
+  font-family: var(--font-ui);
+  font-size: clamp(1rem, 2.2dvh, 1.2rem);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--px-muted);
+  background: var(--px-wood-dark);
+  border: 3px solid var(--px-wood-border);
+  border-bottom: 0;
+  cursor: pointer;
+}
+
+.chat__tab[aria-selected='true'] { color: var(--px-gold-light); background: var(--px-wood-inner); }
+.chat__tab:focus-visible { outline: 2px solid var(--px-gold-light); outline-offset: -4px; }
+
 .chat__feed {
   display: flex;
   flex-direction: column;

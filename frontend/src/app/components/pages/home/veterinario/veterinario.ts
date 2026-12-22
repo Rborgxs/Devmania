@@ -8,6 +8,8 @@ import { PetCareAction, PetDto } from '../../../../core/api/world.models';
 import { WalletService } from '../../../../services/wallet';
 import { BuildingShell } from '../../../../shared/building-shell/building-shell';
 import { SheetPreview } from '../../../../shared/sheet-preview/sheet-preview';
+import { PxIcon } from '../../../../shared/px-icon/px-icon';
+import { PetNameDialog } from '../../../../shared/pet-name-dialog/pet-name-dialog';
 import { FEED_COST, SAD_BELOW, humor, mood, petSpeech, playCooldownMinutes, species } from './veterinario.logic';
 
 export type VetMode = 'map' | 'route';
@@ -16,7 +18,7 @@ export type VetMode = 'map' | 'route';
 @Component({
   selector: 'app-veterinario',
   standalone: true,
-  imports: [BuildingShell, SheetPreview, RouterLink],
+  imports: [BuildingShell, SheetPreview, RouterLink, PxIcon, PetNameDialog],
   host: { id: 'veterinario' },
   templateUrl: './veterinario.html',
   styleUrl: './veterinario.css'
@@ -35,6 +37,7 @@ export class Veterinario implements OnInit {
   readonly selectedId = signal<number | null>(null);
   readonly busy = signal(false);
   readonly error = signal<string | null>(null);
+  readonly renaming = signal(false);
 
   readonly sadBelow = SAD_BELOW;
   readonly feedCost = FEED_COST;
@@ -54,7 +57,7 @@ export class Veterinario implements OnInit {
     if (list === null) return 'Deixa eu ver quem está aqui...';
     if (list.length === 0) return 'Você ainda não tem pets. Passe no Shopping, na aba Animais!';
     const sad = list.find(p => mood(p) === 'Triste');
-    if (sad) return `O ${sad.name} está tristinho. Uma comida e um pouco de brincadeira resolvem!`;
+    if (sad) return `O ${sad.nickname || sad.name} está tristinho. Uma comida e um pouco de brincadeira resolvem!`;
     return 'Todos bem cuidados! Volte de vez em quando para dar um carinho.';
   });
 
@@ -94,6 +97,25 @@ export class Veterinario implements OnInit {
       },
       error: err => {
         this.error.set(toApiError(err).message);
+        this.busy.set(false);
+      }
+    });
+  }
+
+  rename(name: string): void {
+    const pet = this.pet();
+    if (!pet || this.busy()) return;
+    this.busy.set(true);
+    this.error.set(null);
+    this.api.rename(pet.itemId, name).subscribe({
+      next: renamed => {
+        this.pets.update(list => list?.map(p => (p.itemId === pet.itemId ? renamed : p)) ?? null);
+        this.renaming.set(false);
+        this.busy.set(false);
+      },
+      error: err => {
+        this.error.set(toApiError(err).message);
+        this.renaming.set(false);
         this.busy.set(false);
       }
     });

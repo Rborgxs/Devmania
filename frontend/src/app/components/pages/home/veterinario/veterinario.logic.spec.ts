@@ -2,7 +2,7 @@ import { PetDto } from '../../../../core/api/world.models';
 import { humor, mood, petSpeech, playCooldownMinutes, species } from './veterinario.logic';
 
 function pet(extra: Partial<PetDto> = {}): PetDto {
-  return { itemId: 1, name: 'Torresmo', rarity: 'Uncommon', assetUrl: 'porquinho', hunger: 80, happiness: 90, sad: false, equipped: false, canPlayAt: null, ...extra };
+  return { itemId: 1, name: 'Torresmo', nickname: null, rarity: 'Uncommon', assetUrl: 'porquinho', hunger: 80, happiness: 90, sad: false, equipped: false, canPlayAt: null, ...extra };
 }
 
 describe('veterinario.logic', () => {

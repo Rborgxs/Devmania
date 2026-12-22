@@ -9,6 +9,11 @@
   box-shadow: 0 6px 0 var(--px-shadow);
 }
 
+/* Sem pet: só a coluna da esquerda, com o convite para o Shopping. */
+.vet--empty { grid-template-columns: minmax(0, min(560px, 100%)); justify-content: center; }
+.vet__no-pet { font-size: clamp(1.05rem, 2.2dvh, 1.25rem); }
+.vet__no-pet-hint { margin: 0; color: #6b4a33; }
+
 .list {
   min-height: 0;
   overflow-y: auto;
@@ -82,6 +87,10 @@
   background: radial-gradient(ellipse at 50% 45%, #4a3626, var(--px-wood) 65%);
   box-shadow: inset 0 0 0 3px var(--px-wood-inner);
 }
+
+.stage__title { display: flex; align-items: center; gap: 12px; }
+.stage__rename { flex: none; }
+.stage__species { margin: 2px 0 0; font-family: var(--font-ui); font-size: clamp(1rem, 2.2dvh, 1.2rem); color: var(--px-muted); }
 
 .stage__name { margin: 0; font-family: var(--font-title); font-size: clamp(2.4rem, 5.6dvh, 3.6rem); color: var(--px-gold-light); text-shadow: 0 4px 0 var(--px-shadow); }
 

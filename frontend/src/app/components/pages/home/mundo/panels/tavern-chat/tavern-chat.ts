@@ -1,4 +1,4 @@
-import { Component, ElementRef, effect, input, output, signal, viewChild } from '@angular/core';
+import { Component, ElementRef, computed, effect, input, output, signal, viewChild } from '@angular/core';
 import { ChatLine } from '../../../../../../core/api/world.models';
 import { SheetPreview } from '../../../../../../shared/sheet-preview/sheet-preview';
 
@@ -32,7 +32,14 @@ export class TavernChat {
   // Guilda: cor e selo de cargo por jogador.
   readonly nameColors = input<ReadonlyMap<string, string>>(new Map());
   readonly badges = input<ReadonlyMap<string, string>>(new Map());
+  // Taberna: o canal Geral (todas as salas) numa aba ao lado da mesa, aberta ao entrar.
+  readonly generalFeed = input<TavernFeedItem[] | null>(null);
   readonly send = output<string>();
+  readonly sendGeneral = output<string>();
+
+  readonly tab = signal<'geral' | 'mesa'>('geral');
+  readonly onGeneral = computed(() => this.generalFeed() !== null && this.tab() === 'geral');
+  readonly shown = computed(() => (this.onGeneral() ? this.generalFeed()! : this.feed()));
 
   readonly draft = signal('');
   readonly max = CHAT_MAX;
@@ -41,17 +48,31 @@ export class TavernChat {
 
   constructor() {
     effect(() => {
-      this.feed();
+      this.shown();
       const el = this.list()?.nativeElement;
       if (el) queueMicrotask(() => (el.scrollTop = el.scrollHeight));
     });
+  }
+
+  selectTab(tab: 'geral' | 'mesa'): void {
+    this.tab.set(tab);
+  }
+
+  onTabKey(event: KeyboardEvent): void {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    event.preventDefault();
+    event.stopPropagation();
+    const next = this.tab() === 'geral' ? 'mesa' : 'geral';
+    this.tab.set(next);
+    (event.currentTarget as HTMLElement).parentElement?.querySelector<HTMLElement>(`[data-tab="${next}"]`)?.focus();
   }
 
   submit(event: Event): void {
     event.preventDefault();
     const text = this.draft().trim();
     if (!text) return;
-    this.send.emit(text.slice(0, CHAT_MAX));
+    if (this.onGeneral()) this.sendGeneral.emit(text.slice(0, CHAT_MAX));
+    else this.send.emit(text.slice(0, CHAT_MAX));
     this.draft.set('');
   }
 

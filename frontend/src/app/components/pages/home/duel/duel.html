@@ -27,6 +27,7 @@
       </div>
 
       <app-duel-editor class="duel__center"></app-duel-editor>
+      <app-skip-notice class="duel__skip" />
 
       <app-duel-output class="duel__right" (forfeitRequested)="forfeitOpen.set(true)" (skipRequested)="skipOpen.set(true)"></app-duel-output>
     </div>
@@ -81,4 +82,5 @@
   }
 
   <app-duel-result></app-duel-result>
+  <app-duel-banner />
 </div>

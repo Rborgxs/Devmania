@@ -1,5 +1,9 @@
-<div class="layout px-page" [attr.data-backdrop]="backdrop()" [class.layout--no-hud]="!hudVisible()">
-  <app-top-bar />
+<div class="layout px-page" [attr.data-backdrop]="backdrop()" [class.layout--no-hud]="!hudVisible()" [class.layout--no-top]="!topVisible()">
+  @if (topVisible()) {
+    <app-top-bar />
+  } @else {
+    <span></span>
+  }
   <main class="layout__page" [class.layout__page--bleed]="fullBleed()">
     @if (scroll()) {
       <div class="layout__scroll">

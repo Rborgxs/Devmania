@@ -38,6 +38,14 @@ export const WORLD_GAME_FACTORY = new InjectionToken<WorldGameFactory>('WORLD_GA
 export type WorldBuilding = 'biblioteca' | 'academia' | 'pets' | 'loja';
 export const BUILDINGS: readonly WorldBuilding[] = ['biblioteca', 'academia', 'pets', 'loja'];
 
+// Canal Geral da Taberna: a sala "geral" do histórico e o canal das mensagens do hub.
+const GENERAL_THEME = 'geral';
+export const GENERAL_CHANNEL = `taberna:${GENERAL_THEME}`;
+
+function hubMessage(err: unknown): string {
+  return err instanceof Error && err.message ? err.message.replace(/^.*HubException: /, '') : 'Não deu para enviar agora.';
+}
+
 // Telas que abrem por cima do jogo, pelo "abre" dos pontos de interação.
 export type WorldPanel = 'skins';
 
@@ -57,7 +65,7 @@ interface HouseHost {
   selector: 'app-mundo',
   standalone: true,
   imports: [SkinWardrobe, Veterinario, TavernRooms, TavernChat, HouseSide, FriendsDialog, PxIcon, Biblioteca, Academia, Shopping],
-  host: { id: 'mundo' },
+  host: { id: 'mundo', '(window:resize)': 'refit()' },
   templateUrl: './mundo.html',
   styleUrl: './mundo.css'
 })
@@ -73,6 +81,7 @@ export class Mundo {
   private readonly createGame = inject(WORLD_GAME_FACTORY);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
+  private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
   // Anfitrião da casa que o jogador está visitando (nulo: a própria casa).
   private visiting: string | null = null;
 
@@ -90,6 +99,8 @@ export class Mundo {
   private readonly tavern = inject(TavernApi);
   readonly tavernTheme = signal('papo');
   readonly chatLines = signal<ChatLine[]>([]);
+  // Canal Geral: todos que estão na Taberna, em qualquer sala.
+  readonly generalLines = signal<ChatLine[]>([]);
   // Avisos de entrada e saída, misturados ao chat pela hora.
   private readonly notices = signal<{ id: string; text: string; at: number }[]>([]);
   // Quem está na sala (sem mim): nome, skin e hora de chegada, para o avatar do chat, a contagem e a lista da casa.
@@ -133,6 +144,7 @@ export class Mundo {
     const notices = this.notices().map(n => ({ kind: 'notice' as const, id: n.id, at: n.at, text: n.text }));
     return [...lines, ...notices].sort((a, b) => a.at - b.at).map(({ at: _at, ...item }) => item as TavernFeedItem);
   });
+  readonly generalFeed = computed<TavernFeedItem[]>(() => this.generalLines().map(line => ({ kind: 'line' as const, id: `g${line.id}`, line })));
   readonly titles = PANEL_TITLES;
 
   private game: WorldGame | null = null;
@@ -191,11 +203,11 @@ export class Mundo {
         this.resizeObserver.observe(this.host().nativeElement);
 
         // "Visitar" no inbox abre o mapa na casa do anfitrião (mesmo com o mapa já aberto).
-        // "Ir ao Veterinário" chega com ?predio=pets e abre a tela do prédio por cima do mapa.
+        // "Ir ao Veterinário" chega com ?predio=pets e abre a tela do prédio por cima do mapa (&aba=animais no Shopping).
         const subscription = this.route.queryParamMap.subscribe(params => {
           const building = params.get('predio');
           if (building && (BUILDINGS as readonly string[]).includes(building)) {
-            this.shopTab.set('skins');
+            this.shopTab.set(params.get('aba') === 'animais' ? 'pets' : 'skins');
             this.building.set(building as WorldBuilding);
           }
           const host = params.get('visitar');
@@ -226,12 +238,6 @@ export class Mundo {
     if ((BUILDINGS as readonly string[]).includes(abre)) {
       this.shopTab.set('skins');
       this.building.set(abre as WorldBuilding);
-      return;
-    }
-    if (abre === 'taberna') {
-      // As mesas ficam na coluna ao lado: o balcão só devolve o controle.
-      this.showNotice('Escolha uma mesa na coluna à esquerda.');
-      this.game?.resume();
       return;
     }
     if (abre in SCREENS) {
@@ -311,8 +317,12 @@ export class Mundo {
 
   sendChat(text: string): void {
     this.tavernError.set(null);
-    this.game?.sendChat(text).catch((err: unknown) =>
-      this.tavernError.set(err instanceof Error && err.message ? err.message.replace(/^.*HubException: /, '') : 'Não deu para enviar agora.'));
+    this.game?.sendChat(text).catch((err: unknown) => this.tavernError.set(hubMessage(err)));
+  }
+
+  sendGeneralChat(text: string): void {
+    this.tavernError.set(null);
+    this.game?.sendGeneralChat(text).catch((err: unknown) => this.tavernError.set(hubMessage(err)));
   }
 
   private loadChat(): void {
@@ -320,6 +330,7 @@ export class Mundo {
     this.notices.set([]);
     this.tavernError.set(null);
     this.tavern.chat(this.tavernTheme()).subscribe({ next: lines => this.chatLines.set(lines.slice(-CHAT_HISTORY)), error: () => undefined });
+    this.tavern.chat(GENERAL_THEME).subscribe({ next: lines => this.generalLines.set(lines.slice(-CHAT_HISTORY)), error: () => undefined });
   }
 
   // "E: entrar na Biblioteca" vira "Entrar na Biblioteca".
@@ -339,11 +350,22 @@ export class Mundo {
     this.building.set(null);
     this.game?.resume();
     this.host().nativeElement.focus();
+    this.refit();
+  }
+
+  // Reaplica o tamanho do contêiner depois que o layout muda (prédio fechado, painel, janela).
+  refit(): void {
+    if (!this.browser) return;
+    requestAnimationFrame(() => {
+      const box = this.host().nativeElement.getBoundingClientRect();
+      this.game?.resize(Math.floor(box.width), Math.floor(box.height));
+    });
   }
 
   closePanel(): void {
     this.panel.set(null);
     this.game?.resume();
+    this.refit();
   }
 
   private async start(start: { map: string; spawn: string | null } | null = null): Promise<void> {
@@ -397,7 +419,9 @@ export class Mundo {
         connectWorld: () => new WorldClient(this.createChannel(HUBS.world)),
         onError: message => this.showNotice(message),
         chat: line => {
-          if (line.channel === this.roomFor(this.events.map())) {
+          if (line.channel === GENERAL_CHANNEL) {
+            this.generalLines.update(lines => (lines.some(l => l.id === line.id) ? lines : [...lines, line].slice(-CHAT_HISTORY)));
+          } else if (line.channel === this.roomFor(this.events.map())) {
             this.chatLines.update(lines => (lines.some(l => l.id === line.id) ? lines : [...lines, line].slice(-CHAT_HISTORY)));
           }
         },

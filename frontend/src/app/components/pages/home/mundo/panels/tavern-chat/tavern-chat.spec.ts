@@ -47,4 +47,41 @@ describe('TavernChat', () => {
     expect(sent).toEqual(['a'.repeat(200)]);
     expect(fixture.componentInstance.draft()).toBe('');
   });
+
+  it('with the Geral feed, opens on the Geral tab and sends there; the table tab sends to the table', () => {
+    const { fixture, el } = open(false);
+    const general: TavernFeedItem[] = [
+      { kind: 'line', id: 'g1', line: { id: 9, channel: 'taberna:geral', userId: 'u4', displayName: 'Lambda', text: 'boa noite!', createdAt: '2026-12-22T12:00:00Z' } }
+    ];
+    fixture.componentRef.setInput('generalFeed', general);
+    fixture.detectChanges();
+    const general$: string[] = [];
+    const table$: string[] = [];
+    fixture.componentInstance.sendGeneral.subscribe(t => general$.push(t));
+    fixture.componentInstance.send.subscribe(t => table$.push(t));
+
+    const tabs = Array.from(el.querySelectorAll<HTMLButtonElement>('.chat__tab'));
+    expect(tabs.map(t => t.textContent!.trim())).toEqual(['Geral', 'Mesa do Papo livre']);
+    expect(tabs[0].getAttribute('aria-selected')).toBe('true');
+    expect(el.textContent).toContain('boa noite!');
+    expect(el.textContent).not.toContain('cheguei!');
+
+    const input = () => el.querySelector('.chat__input') as HTMLInputElement;
+    const say = (text: string) => {
+      input().value = text;
+      input().dispatchEvent(new Event('input'));
+      fixture.detectChanges();
+      (el.querySelector('.chat__form') as HTMLFormElement).dispatchEvent(new Event('submit'));
+      fixture.detectChanges();
+    };
+    expect(input().placeholder).toBe('Fale com toda a Taberna...');
+    say('oi, Taberna');
+
+    tabs[1].click();
+    fixture.detectChanges();
+    expect(el.textContent).toContain('cheguei!');
+    say('oi, mesa');
+    expect(general$).toEqual(['oi, Taberna']);
+    expect(table$).toEqual(['oi, mesa']);
+  });
 });

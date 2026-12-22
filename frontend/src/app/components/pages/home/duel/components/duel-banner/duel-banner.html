@@ -1,0 +1,31 @@
+@if (banner(); as b) {
+  <div class="banner" [attr.data-kind]="b.kind" role="status" aria-live="assertive">
+    <div class="banner__strip">
+      @if (b.kind === 'lost' || b.kind === 'forfeit-loss') {
+        <span class="rpg-sprite rpg-x banner__mark" style="--s: 2" aria-hidden="true"></span>
+      }
+      <div class="banner__body">
+        <p class="banner__title">{{ b.title }}</p>
+        <p class="banner__subtitle">{{ b.subtitle }}</p>
+      </div>
+      <div class="banner__score" [attr.aria-label]="'Placar ' + b.you + ' a ' + b.them">
+        <span class="banner__side">
+          <span class="banner__who">Você</span>
+          <span class="banner__stars">
+            @for (i of stars; track i) {
+              <span class="rpg-sprite" style="--s: 1.4" [class.rpg-star]="i < b.you" [class.rpg-star--off]="i >= b.you" aria-hidden="true"></span>
+            }
+          </span>
+        </span>
+        <span class="banner__side">
+          <span class="banner__who">Rival</span>
+          <span class="banner__stars">
+            @for (i of stars; track i) {
+              <span class="rpg-sprite" style="--s: 1.4" [class.rpg-star]="i < b.them" [class.rpg-star--off]="i >= b.them" aria-hidden="true"></span>
+            }
+          </span>
+        </span>
+      </div>
+    </div>
+  </div>
+}

@@ -6,6 +6,7 @@ import { AuthService } from '../../../../services/auth';
 import { BuildingShell } from '../../../../shared/building-shell/building-shell';
 import { PxIcon } from '../../../../shared/px-icon/px-icon';
 import { SheetPreview } from '../../../../shared/sheet-preview/sheet-preview';
+import { PetNameDialog } from '../../../../shared/pet-name-dialog/pet-name-dialog';
 import { PetFilter, RARITY_LABEL, filterPets, missingLabel, skinFamilies } from './shopping.logic';
 
 export type ShoppingTab = 'skins' | 'pets';
@@ -22,7 +23,7 @@ const PET_FILTERS: { id: PetFilter; label: string }[] = [
 @Component({
   selector: 'app-shopping',
   standalone: true,
-  imports: [BuildingShell, PxIcon, SheetPreview],
+  imports: [BuildingShell, PxIcon, SheetPreview, PetNameDialog],
   templateUrl: './shopping.html',
   styleUrl: './shopping.css'
 })
@@ -37,6 +38,8 @@ export class Shopping implements OnInit {
   readonly tab = signal<ShoppingTab>('skins');
   readonly petFilter = signal<PetFilter>('all');
   readonly selectedId = signal<number | null>(null);
+  // Animal à espera de um nome antes da compra.
+  readonly naming = signal<ShopItemDto | null>(null);
 
   readonly petFilters = PET_FILTERS;
   readonly rarity = RARITY_LABEL;
@@ -45,7 +48,6 @@ export class Shopping implements OnInit {
   readonly families = computed(() => skinFamilies(this.shop.items(), this.ownedItems()));
   readonly pets = computed(() => filterPets(this.shop.items(), this.petFilter()));
   readonly allPets = computed(() => this.shop.items().filter(i => i.slot === 'Pet'));
-  readonly ownedPets = computed(() => this.allPets().filter(p => p.owned).length);
 
   private readonly catalog = computed(() => [
     ...this.families().flatMap(f => f.levels.filter((l): l is ShopItemDto => l !== null)),
@@ -107,7 +109,15 @@ export class Shopping implements OnInit {
   }
 
   buy(item: ShopItemDto): void {
-    if (!item.owned && this.canAfford(item)) this.shop.purchase(item);
+    if (item.owned || !this.canAfford(item)) return;
+    if (item.slot === 'Pet') this.naming.set(item);
+    else this.shop.purchase(item);
+  }
+
+  confirmPetName(nickname: string): void {
+    const item = this.naming();
+    this.naming.set(null);
+    if (item) this.shop.purchase(item, nickname);
   }
 
   equip(item: ShopItemDto): void {

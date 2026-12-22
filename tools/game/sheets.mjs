@@ -2,16 +2,21 @@
 // rows: a direção de cada linha (folhas direcionais); sem rows, os quadros vão em sequência a partir de start.
 const CHARACTER_ROWS = ['baixo', 'esquerda', 'direita', 'cima'];
 const ANIMAL_ROWS = ['baixo', 'cima', 'esquerda', 'direita'];
+// As folhas de orc e monstro vêm na ordem baixo, cima, esquerda, direita.
+const SWAPPED_ROWS = ['baixo', 'cima', 'esquerda', 'direita'];
 
-const skin = (id, idle) => ({
-  id,
-  frame: 64,
-  anims: {
-    idle: { file: `characters/skins/${id}/idle.png`, frames: idle, rows: CHARACTER_ROWS },
-    walk: { file: `characters/skins/${id}/walk.png`, frames: 6, rows: CHARACTER_ROWS },
-    run: { file: `characters/skins/${id}/run.png`, frames: 8, rows: CHARACTER_ROWS }
-  }
-});
+const skin = (id, idle) => {
+  const rows = /^(orc|monstro)-/.test(id) ? SWAPPED_ROWS : CHARACTER_ROWS;
+  return {
+    id,
+    frame: 64,
+    anims: {
+      idle: { file: `characters/skins/${id}/idle.png`, frames: idle, rows },
+      walk: { file: `characters/skins/${id}/walk.png`, frames: 6, rows },
+      run: { file: `characters/skins/${id}/run.png`, frames: 8, rows }
+    }
+  };
+};
 
 export const SKINS = [1, 2, 3].flatMap(n => [skin(`cavaleiro-${n}`, 12), skin(`monstro-${n}`, 4), skin(`orc-${n}`, 4)]);
 

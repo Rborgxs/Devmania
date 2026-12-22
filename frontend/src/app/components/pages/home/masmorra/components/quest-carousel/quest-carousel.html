@@ -1,59 +1,71 @@
 <section class="carousel" aria-roledescription="carrossel" aria-label="Quests do dia">
   @if (current(); as quest) {
-    <article class="card px-parchment" [attr.aria-label]="'Quest ' + (index() + 1) + ' de ' + quests().length">
-      <div class="card__body">
-        <div class="card__meta">
-          <span class="card__seal" [attr.data-level]="level(quest.difficulty)">{{ label(quest.difficulty) }}</span>
-          <span class="card__count">{{ index() + 1 }} de {{ quests().length }}</span>
-          @if (quest.completed) {
-            <span class="card__done"><app-px-icon name="check" [size]="16" /> Resolvida</span>
+    <article class="quest-card" [attr.aria-label]="'Quest ' + (index() + 1) + ' de ' + quests().length">
+      <img class="quest-card__bg" [src]="image(quest)" alt="" draggable="false" />
+      <div class="quest-card__scrim"></div>
+
+      <div class="quest-card__content">
+        <div class="quest-card__header">
+          <span class="quest-card__difficulty card__seal" [attr.data-level]="level(quest.difficulty)" title="Dificuldade">
+            {{ label(quest.difficulty) }}
+          </span>
+          <span class="quest-card__reward">
+            @if (quest.completed) {
+              <span class="card__done"><app-px-icon name="check" [size]="16" /> Resolvida</span>
+            } @else {
+              <span class="card__gold" [attr.aria-label]="'Vale ' + quest.goldReward + ' de ouro'">
+                <span class="quest-card__coin-icon"></span> +{{ quest.goldReward }}
+              </span>
+            }
+          </span>
+        </div>
+
+        <div class="quest-carousel__viewport" (pointerdown)="onPointerDown($event)" (pointermove)="onPointerMove($event)"
+          (pointerup)="onPointerUp($event)" (pointercancel)="onPointerUp($event)">
+          <div class="quest-carousel__track" [class.quest-carousel__track--dragging]="drag() !== 0" [style.transform]="trackTransform()">
+            @for (daily of quests(); track daily.id; let i = $index) {
+              <div class="quest-carousel__slide" [attr.aria-hidden]="i !== index()">
+                <h2 class="quest-card__title card__title">{{ daily.title }}</h2>
+                <p class="quest-card__description">{{ daily.description }}</p>
+                @if (daily.example; as example) {
+                  <div class="quest-card__io">
+                    <span class="quest-card__io-label">Entrada → Saída esperada</span>
+                    <code class="quest-card__io-line">{{ example.input }} → {{ example.output }}</code>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        </div>
+
+        <div class="quest-carousel__dots">
+          @for (q of quests(); track q.id; let i = $index) {
+            <button type="button" class="quest-carousel__dot dot" [class.dot--active]="i === index()"
+              [attr.aria-current]="i === index() ? 'true' : null" [attr.aria-label]="'Ir para a quest ' + (i + 1)" (click)="go(i)"></button>
           }
         </div>
 
-        <h2 class="card__title">{{ quest.title }}</h2>
-        <p class="card__description">{{ quest.description }}</p>
-
-        <div class="card__actions">
+        <div class="quest-card__footer">
+          <div class="quest-card__arrows">
+            <button type="button" class="quest-card__nav card__arrow" aria-label="Quest anterior" (click)="previous()" [disabled]="quests().length < 2">
+              <img class="quest-card__nav-icon" src="/assets/icons/back_icon.png" alt="" />
+            </button>
+            <button type="button" class="quest-card__nav card__arrow" aria-label="Próxima quest" (click)="next()" [disabled]="quests().length < 2">
+              <img class="quest-card__nav-icon" src="/assets/icons/next_icon.png" alt="" />
+            </button>
+          </div>
           @if (quest.completed) {
             <a class="px-btn card__start card__start--review" [routerLink]="['/quests', quest.id, 'solucoes']">Rever</a>
           } @else {
-            <a class="px-btn px-btn--green card__start" [routerLink]="['/batalha', quest.id]">
-              Entrar na quest <app-px-icon name="play" [size]="16" />
+            <a class="quest-card__start card__start" [routerLink]="['/batalha', quest.id]" aria-label="Lutar">
+              <img class="quest-card__start-img" src="/assets/icons/lutar_button.png" alt="" />
             </a>
-            <span class="card__gold" [attr.aria-label]="'Vale ' + quest.goldReward + ' de ouro'">
-              <app-px-icon name="coin" [size]="24" /> +{{ quest.goldReward }}
-            </span>
           }
         </div>
       </div>
-
-      <div class="card__art" aria-hidden="true">
-        <span class="scroll">
-          <span class="scroll__line"></span>
-          <span class="scroll__line scroll__line--long"></span>
-          <span class="scroll__line scroll__line--short"></span>
-          <span class="scroll__seal"></span>
-        </span>
-      </div>
-
-      <div class="card__nav">
-        <button type="button" class="card__arrow" aria-label="Quest anterior" (click)="previous()" [disabled]="quests().length < 2">
-          <app-px-icon name="chevron-left" [size]="20" />
-        </button>
-        <button type="button" class="card__arrow" aria-label="Próxima quest" (click)="next()" [disabled]="quests().length < 2">
-          <app-px-icon name="chevron-right" [size]="20" />
-        </button>
-      </div>
     </article>
-
-    <div class="dots">
-      @for (q of quests(); track q.id; let i = $index) {
-        <button type="button" class="dot" [class.dot--active]="i === index()" [attr.aria-current]="i === index() ? 'true' : null"
-          [attr.aria-label]="'Ir para a quest ' + (i + 1)" (click)="go(i)"></button>
-      }
-    </div>
   } @else {
-    <article class="card card--empty px-parchment">
+    <article class="quest-card quest-card--empty">
       <p>Nenhuma quest hoje. Volte amanhã!</p>
     </article>
   }

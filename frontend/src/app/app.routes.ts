@@ -79,7 +79,7 @@ export const routes: Routes = [
       },
       {
         path: 'mundo',
-        data: { fullBleed: true },
+        data: { fullBleed: true, top: false },
         loadComponent: () =>
           import('./components/pages/home/mundo/mundo').then(m => m.Mundo)
       },

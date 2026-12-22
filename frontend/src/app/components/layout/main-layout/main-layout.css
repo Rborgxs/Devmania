@@ -1,6 +1,6 @@
 :host {
-  --hud-height: 92px;
-  --top-height: 112px;
+  --hud-height: 68px;
+  --top-height: clamp(76px, 11dvh, 96px);
   display: block;
 }
 
@@ -53,11 +53,15 @@
   height: calc(100dvh - var(--top-height) - var(--hud-height));
   min-height: 0;
   overflow: hidden;
-  /* 24 px de respiro acima do item levantado da HUD (que sobe ~28 px). */
-  padding: 1.25rem 1.5rem calc(28px + 24px);
+  /* Respiro acima do item levantado da HUD (que sobe ~16 px). */
+  padding: clamp(0.5rem, 1.6dvh, 1.25rem) clamp(1rem, 1.6vw, 1.5rem) calc(16px + clamp(8px, 2dvh, 20px));
 }
 
 .layout__page--bleed { padding: 0; }
+
+.layout--no-top { --top-height: 0px; }
+/* Sem topo (mapa): a tela ocupa tudo e a HUD fica por cima, com o mapa aparecendo dos lados dela. */
+.layout--no-top .layout__page--bleed { height: 100dvh; }
 
 .layout--no-hud { --hud-height: 0px; }
 .layout--no-hud .layout__page { padding-bottom: 1.5rem; }

@@ -26,8 +26,6 @@ export class DuelDialogs {
   readonly comment = signal('');
   readonly sending = signal(false);
 
-  readonly skipSeconds = computed(() => Math.ceil((this.session.skipLeftMs() ?? 0) / 1000));
-
   readonly forfeitText = computed(() => {
     if (this.session.isPlacement()) {
       return 'A colocação termina agora, com os pontos dos desafios que você já resolveu.';
@@ -40,10 +38,6 @@ export class DuelDialogs {
   confirmSkip(): void {
     void this.session.requestSkip();
     this.skipClosed.emit();
-  }
-
-  answerSkip(accept: boolean): void {
-    void this.session.answerSkip(accept);
   }
 
   confirmForfeit(): void {

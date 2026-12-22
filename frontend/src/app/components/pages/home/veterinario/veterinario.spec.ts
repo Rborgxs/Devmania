@@ -5,8 +5,8 @@ import { WalletService } from '../../../../services/wallet';
 import { LayoutService } from '../../../../services/layout';
 import { PetDto } from '../../../../core/api/world.models';
 
-const cat: PetDto = { itemId: 9, name: 'Bolacha', rarity: 'Rare', assetUrl: 'gato', hunger: 80, happiness: 90, sad: false, equipped: true, canPlayAt: null };
-const pig: PetDto = { itemId: 5, name: 'Torresmo', rarity: 'Uncommon', assetUrl: 'porquinho', hunger: 22, happiness: 60, sad: true, equipped: false, canPlayAt: null };
+const cat: PetDto = { itemId: 9, name: 'Bolacha', nickname: null, rarity: 'Rare', assetUrl: 'gato', hunger: 80, happiness: 90, sad: false, equipped: true, canPlayAt: null };
+const pig: PetDto = { itemId: 5, name: 'Torresmo', nickname: null, rarity: 'Uncommon', assetUrl: 'porquinho', hunger: 22, happiness: 60, sad: true, equipped: false, canPlayAt: null };
 
 describe('Veterinario', () => {
   let http: HttpTestingController;
@@ -64,11 +64,37 @@ describe('Veterinario', () => {
     expect(play.textContent).toContain('de novo em 25 min');
   });
 
-  it('without pets, offers the Shopping', () => {
+  it('without pets, hides the right panel and offers the Shopping (Animais)', () => {
     const { fixture, el } = open([]);
+    expect(el.querySelector('.stage')).toBeNull();
+    expect(el.querySelector('.vet')!.classList.contains('vet--empty')).toBe(true);
+    expect(el.querySelector('.list__empty')!.textContent).toContain('Você ainda não tem um pet');
     let opened = false;
     fixture.componentInstance.openShop.subscribe(() => (opened = true));
-    (el.querySelector('.list__empty button') as HTMLButtonElement).click();
+    (el.querySelector('.vet__shop') as HTMLButtonElement).click();
     expect(opened).toBe(true);
+  });
+
+  it('shows the nickname with the species below, and renames with the pencil', () => {
+    const { fixture, el } = open([{ ...pig, nickname: 'Bacon' }]);
+    expect(el.querySelector('.stage__name')!.textContent).toContain('Bacon');
+    expect(el.querySelector('.stage__species')!.textContent).toContain('Torresmo');
+
+    (el.querySelector('.stage__rename') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    const input = el.querySelector('.pet-name__input') as HTMLInputElement;
+    expect(input.value).toBe('Bacon');
+    input.value = 'Linguiça';
+    input.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    (el.querySelector('.pet-name__confirm') as HTMLButtonElement).click();
+
+    const req = http.expectOne(r => r.url.endsWith('/pets/5/name'));
+    expect(req.request.method).toBe('PUT');
+    expect(req.request.body).toEqual({ name: 'Linguiça' });
+    req.flush({ ...pig, nickname: 'Linguiça' });
+    fixture.detectChanges();
+    expect(el.querySelector('.stage__name')!.textContent).toContain('Linguiça');
+    expect(el.querySelector('app-pet-name-dialog')).toBeNull();
   });
 });

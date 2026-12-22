@@ -2,7 +2,7 @@
   <button type="button" class="top__me" (click)="dialogs.show('profile')" aria-label="Abrir o perfil" data-testid="open-profile">
     <span class="top__avatar">
       @if (skin()) {
-        <app-sheet-preview [sheetId]="skin()" [height]="132" />
+        <app-sheet-preview [sheetId]="skin()" [height]="58" direction="baixo" />
       }
     </span>
     <span class="top__identity">

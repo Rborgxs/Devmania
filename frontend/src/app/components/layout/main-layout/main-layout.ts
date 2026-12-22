@@ -28,7 +28,7 @@ export class MainLayout implements OnInit {
   private readonly layout = inject(LayoutService);
 
   // `data` da rota: `backdrop` (fundo próprio), `fullBleed` (sem margem), `scroll` (tela comprida que rola por dentro)
-  // e `hud: false` (sem a HUD).
+  // `hud: false` (sem a HUD) e `top: false` (sem o topo, como no mapa).
   private readonly data = toSignal(
     this.router.events.pipe(
       filter(e => e instanceof NavigationEnd),
@@ -45,6 +45,7 @@ export class MainLayout implements OnInit {
   readonly backdrop = computed(() => (this.data()['backdrop'] as string | undefined) ?? 'default');
   readonly fullBleed = computed(() => this.data()['fullBleed'] === true);
   readonly scroll = computed(() => this.data()['scroll'] === true);
+  readonly topVisible = computed(() => this.data()['top'] !== false);
   readonly hudVisible = computed(() => this.data()['hud'] !== false && !this.layout.hudHidden());
 
   ngOnInit(): void {

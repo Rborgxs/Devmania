@@ -1,0 +1,59 @@
+:host { position: fixed; inset: 0; z-index: 120; display: grid; place-items: center; pointer-events: none; }
+
+.banner { width: 100%; }
+
+/* Faixa de madeira atravessando a tela, entrando em degraus. */
+.banner__strip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(16px, 3vw, 40px);
+  padding: clamp(14px, 2.6dvh, 26px) 24px;
+  background: rgba(43, 31, 21, 0.94);
+  border-block: 6px solid var(--px-wood-border);
+  box-shadow: 0 0 0 4px rgba(0, 0, 0, 0.35), inset 0 4px 0 var(--px-wood-inner);
+  animation: banner-in 2s steps(8, end) both;
+}
+
+.banner[data-kind='won'] .banner__strip,
+.banner[data-kind='forfeit-win'] .banner__strip { border-color: var(--px-gold); }
+.banner[data-kind='lost'] .banner__strip,
+.banner[data-kind='forfeit-loss'] .banner__strip { border-color: #8a2b2b; }
+.banner[data-kind='skipped'] .banner__strip { border-color: #4a7fd1; }
+
+.banner__body { display: grid; gap: 4px; text-align: center; }
+
+.banner__title {
+  margin: 0;
+  font-family: var(--font-title);
+  font-size: clamp(2rem, 6dvh, 3.4rem);
+  line-height: 1;
+  color: var(--px-gold-light);
+  text-shadow: 0 4px 0 var(--px-shadow);
+}
+
+.banner[data-kind='lost'] .banner__title,
+.banner[data-kind='forfeit-loss'] .banner__title { color: #ff9a8a; }
+.banner[data-kind='skipped'] .banner__title { color: #9db8ff; }
+
+.banner__subtitle { margin: 0; font-family: var(--font-ui); font-size: clamp(1rem, 2.4dvh, 1.3rem); color: var(--px-text); }
+
+.banner__score { display: grid; gap: 6px; }
+.banner__side { display: flex; align-items: center; gap: 10px; }
+.banner__who { min-width: 3.4em; font-family: var(--font-ui); font-size: 1rem; color: var(--px-muted); }
+.banner__stars { display: flex; gap: 4px; }
+
+@keyframes banner-in {
+  0% { transform: translateX(-100%); }
+  15% { transform: translateX(0); }
+  85% { transform: translateX(0); opacity: 1; }
+  100% { transform: translateX(100%); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .banner__strip { animation: none; }
+}
+
+@media (max-width: 900px) {
+  .banner__strip { flex-wrap: wrap; }
+}

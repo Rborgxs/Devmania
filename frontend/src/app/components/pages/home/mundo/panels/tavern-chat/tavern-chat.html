@@ -1,8 +1,18 @@
 <section class="chat" aria-labelledby="chat-title">
-  <h2 id="chat-title" class="chat__title">{{ heading() }}</h2>
+  @if (generalFeed() !== null) {
+    <h2 id="chat-title" class="chat__title sr-only">Chat da Taberna</h2>
+    <div class="chat__tabs" role="tablist" aria-label="Canais do chat">
+      <button type="button" role="tab" class="chat__tab" data-tab="geral" [attr.aria-selected]="tab() === 'geral'"
+        [attr.tabindex]="tab() === 'geral' ? 0 : -1" (click)="selectTab('geral')" (keydown)="onTabKey($event)">Geral</button>
+      <button type="button" role="tab" class="chat__tab" data-tab="mesa" [attr.aria-selected]="tab() === 'mesa'"
+        [attr.tabindex]="tab() === 'mesa' ? 0 : -1" (click)="selectTab('mesa')" (keydown)="onTabKey($event)">Mesa do {{ table() }}</button>
+    </div>
+  } @else {
+    <h2 id="chat-title" class="chat__title">{{ heading() }}</h2>
+  }
   <ol class="chat__feed" #list aria-live="polite">
     <li class="chat__notice">— Mostrando as {{ history }} últimas mensagens —</li>
-    @for (item of feed(); track item.id) {
+    @for (item of shown(); track item.id) {
       @if (item.kind === 'notice') {
         <li class="chat__notice">— {{ item.text }} —</li>
       } @else {
@@ -30,8 +40,8 @@
   </ol>
   <form class="chat__form" (submit)="submit($event)">
     <div class="chat__row">
-      <input class="chat__input" type="text" [attr.maxlength]="max" [placeholder]="placeholder() ?? 'Fale com a mesa do ' + table() + '...'"
-        [attr.aria-label]="inputLabel()" [value]="draft()" (input)="draft.set($any($event.target).value)" (keydown)="$event.stopPropagation()">
+      <input class="chat__input" type="text" [attr.maxlength]="max" [placeholder]="onGeneral() ? 'Fale com toda a Taberna...' : placeholder() ?? 'Fale com a mesa do ' + table() + '...'"
+        [attr.aria-label]="onGeneral() ? 'Mensagem para toda a Taberna' : inputLabel()" [value]="draft()" (input)="draft.set($any($event.target).value)" (keydown)="$event.stopPropagation()">
       <button class="chat__send" type="submit" [disabled]="!draft().trim()" aria-label="Enviar">➤</button>
     </div>
     <div class="chat__meta">

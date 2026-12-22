@@ -41,14 +41,12 @@
 
   @if (sideMode()) {
     <p class="mundo__help mundo__help--tavern">Ande com <strong>WASD</strong> · {{ houseMode() ? 'E para interagir' : 'converse pelo chat ao lado' }}</p>
-  } @else {
-    <p class="mundo__help">Setas ou WASD para andar, Shift para correr, E para interagir.</p>
   }
   </div>
 
   @if (tavernMode()) {
-    <app-tavern-chat class="mundo__chat" [feed]="feed()" [table]="tableName()" [myId]="player()?.userId ?? null"
-      [skins]="chatSkins()" [error]="tavernError()" (send)="sendChat($event)" />
+    <app-tavern-chat class="mundo__chat" [feed]="feed()" [generalFeed]="generalFeed()" [table]="tableName()" [myId]="player()?.userId ?? null"
+      [skins]="chatSkins()" [error]="tavernError()" (send)="sendChat($event)" (sendGeneral)="sendGeneralChat($event)" />
   }
   @if (houseMode()) {
     <app-tavern-chat class="mundo__chat" [feed]="feed()" table="casa" heading="Conversa da casa" placeholder="Fale com quem está na casa..."

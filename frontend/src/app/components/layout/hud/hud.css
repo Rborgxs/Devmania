@@ -4,36 +4,55 @@
   right: 0;
   bottom: 0;
   z-index: 40;
-  display: block;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
 }
 
 :host([hidden]) { display: none; }
 
-/* Barra de madeira de 92 px; os itens têm 104 px e ficam alinhados embaixo, então o ativo sobe por cima dela. */
+/* Barra centralizada só do tamanho dos 5 itens, com as pontas fechadas; o fundo da tela aparece dos lados.
+   O item ativo é mais alto e sobe por cima dela. */
 .hud {
   position: relative;
   display: flex;
-  justify-content: center;
   align-items: flex-end;
-  height: 92px;
+  width: max-content;
+  max-width: 100vw;
+  height: var(--hud-bar, 68px);
+  pointer-events: auto;
   background: #3a2a1d;
-  border-top: 4px solid #1a120c;
-  box-shadow: inset 0 3px 0 #5c4330;
+  border: 4px solid #1a120c;
+  border-bottom: 0;
+  box-shadow: inset 0 3px 0 #5c4330, inset 3px 0 0 #5c4330, inset -3px 0 0 #5c4330;
 }
+
+/* Cantos do tema: quadradinhos escuros nas pontas de cima. */
+.hud::before,
+.hud::after {
+  content: '';
+  position: absolute;
+  top: -4px;
+  width: 8px;
+  height: 8px;
+  background: #0d0907;
+}
+.hud::before { left: -4px; }
+.hud::after { right: -4px; }
 
 .hud__item {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 2px;
   box-sizing: border-box;
-  width: 170px;
-  height: 88px;
+  width: clamp(112px, 9vw, 150px);
+  height: calc(var(--hud-bar, 68px) - 4px);
   color: #cdbb95;
   background: transparent;
   font-family: var(--font-ui, 'MedievalSharp', serif);
-  font-size: 1.15rem;
+  font-size: clamp(0.9rem, 0.75vw + 0.35rem, 1.05rem);
   text-decoration: none;
   border-left: 3px solid #1a120c;
 }
@@ -43,25 +62,26 @@
 
 .hud__item:focus-visible {
   outline: 3px solid #f3d27a;
-  outline-offset: -7px;
+  outline-offset: -6px;
 }
 
-/* Ativo: pergaminho de 170×104, levantado acima da barra. */
+/* Ativo: pergaminho levantado ~16 px acima da barra, proporcional a ela. */
 .hud__item--active {
   align-self: flex-end;
-  height: 104px;
-  margin-bottom: 12px;
+  height: calc(var(--hud-bar, 68px) + 12px);
+  margin-bottom: 4px;
   color: #2b1d12;
-  font-size: 1.3rem;
+  font-size: clamp(1rem, 0.8vw + 0.4rem, 1.15rem);
   background: #e9d8a6;
   border: 4px solid #1a120c;
-  box-shadow: 0 6px 0 #0d0907;
+  box-shadow: 0 5px 0 #0d0907;
 }
 
 .hud__item--active:focus-visible { outline-offset: 3px; }
 .hud__item--active + .hud__item { border-left: 0; }
 
-@media (max-width: 900px) {
-  .hud__item { width: auto; flex: 1; font-size: 0.95rem; }
+@media (max-width: 700px) {
+  .hud { width: 100vw; border-left: 0; border-right: 0; }
+  .hud__item { width: auto; flex: 1; font-size: 0.85rem; }
   .hud__item--active { flex: 1.15; }
 }

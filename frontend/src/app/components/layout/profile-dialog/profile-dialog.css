@@ -160,17 +160,16 @@
 .companion__portrait {
   width: 72px;
   height: 72px;
-  object-fit: cover;
+  object-fit: contain;
   image-rendering: pixelated;
-  border: 4px solid #8f6ae0;
-  background: var(--px-terminal);
 }
 
 .companion__portrait--pet {
   display: grid;
   place-items: center;
   overflow: hidden;
-  border-color: #e08f3a;
+  background: var(--px-terminal);
+  border: 4px solid #e08f3a;
 }
 
 .companion--pet span:not(.companion__sad) { color: var(--px-success); }

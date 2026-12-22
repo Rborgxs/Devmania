@@ -96,9 +96,9 @@
           "fps": 4,
           "rows": [
             "baixo",
+            "cima",
             "esquerda",
-            "direita",
-            "cima"
+            "direita"
           ],
           "rowOffset": 0,
           "framesByRow": [
@@ -116,9 +116,9 @@
           "fps": 10,
           "rows": [
             "baixo",
+            "cima",
             "esquerda",
-            "direita",
-            "cima"
+            "direita"
           ],
           "rowOffset": 0,
           "framesByRow": [
@@ -136,9 +136,9 @@
           "fps": 14,
           "rows": [
             "baixo",
+            "cima",
             "esquerda",
-            "direita",
-            "cima"
+            "direita"
           ],
           "rowOffset": 0,
           "framesByRow": [
@@ -170,9 +170,9 @@
           "fps": 4,
           "rows": [
             "baixo",
+            "cima",
             "esquerda",
-            "direita",
-            "cima"
+            "direita"
           ],
           "rowOffset": 0,
           "framesByRow": [
@@ -190,9 +190,9 @@
           "fps": 10,
           "rows": [
             "baixo",
+            "cima",
             "esquerda",
-            "direita",
-            "cima"
+            "direita"
           ],
           "rowOffset": 0,
           "framesByRow": [
@@ -210,9 +210,9 @@
           "fps": 14,
           "rows": [
             "baixo",
+            "cima",
             "esquerda",
-            "direita",
-            "cima"
+            "direita"
           ],
           "rowOffset": 0,
           "framesByRow": [
@@ -318,9 +318,9 @@
           "fps": 4,
           "rows": [
             "baixo",
+            "cima",
             "esquerda",
-            "direita",
-            "cima"
+            "direita"
           ],
           "rowOffset": 0,
           "framesByRow": [
@@ -338,9 +338,9 @@
           "fps": 10,
           "rows": [
             "baixo",
+            "cima",
             "esquerda",
-            "direita",
-            "cima"
+            "direita"
           ],
           "rowOffset": 0,
           "framesByRow": [
@@ -358,9 +358,9 @@
           "fps": 14,
           "rows": [
             "baixo",
+            "cima",
             "esquerda",
-            "direita",
-            "cima"
+            "direita"
           ],
           "rowOffset": 0,
           "framesByRow": [
@@ -392,9 +392,9 @@
           "fps": 4,
           "rows": [
             "baixo",
+            "cima",
             "esquerda",
-            "direita",
-            "cima"
+            "direita"
           ],
           "rowOffset": 0,
           "framesByRow": [
@@ -412,9 +412,9 @@
           "fps": 10,
           "rows": [
             "baixo",
+            "cima",
             "esquerda",
-            "direita",
-            "cima"
+            "direita"
           ],
           "rowOffset": 0,
           "framesByRow": [
@@ -432,9 +432,9 @@
           "fps": 14,
           "rows": [
             "baixo",
+            "cima",
             "esquerda",
-            "direita",
-            "cima"
+            "direita"
           ],
           "rowOffset": 0,
           "framesByRow": [
@@ -540,9 +540,9 @@
           "fps": 4,
           "rows": [
             "baixo",
+            "cima",
             "esquerda",
-            "direita",
-            "cima"
+            "direita"
           ],
           "rowOffset": 0,
           "framesByRow": [
@@ -560,9 +560,9 @@
           "fps": 10,
           "rows": [
             "baixo",
+            "cima",
             "esquerda",
-            "direita",
-            "cima"
+            "direita"
           ],
           "rowOffset": 0,
           "framesByRow": [
@@ -580,9 +580,9 @@
           "fps": 14,
           "rows": [
             "baixo",
+            "cima",
             "esquerda",
-            "direita",
-            "cima"
+            "direita"
           ],
           "rowOffset": 0,
           "framesByRow": [
@@ -614,9 +614,9 @@
           "fps": 4,
           "rows": [
             "baixo",
+            "cima",
             "esquerda",
-            "direita",
-            "cima"
+            "direita"
           ],
           "rowOffset": 0,
           "framesByRow": [
@@ -634,9 +634,9 @@
           "fps": 10,
           "rows": [
             "baixo",
+            "cima",
             "esquerda",
-            "direita",
-            "cima"
+            "direita"
           ],
           "rowOffset": 0,
           "framesByRow": [
@@ -654,9 +654,9 @@
           "fps": 14,
           "rows": [
             "baixo",
+            "cima",
             "esquerda",
-            "direita",
-            "cima"
+            "direita"
           ],
           "rowOffset": 0,
           "framesByRow": [
@@ -1864,10 +1864,6 @@
     {
       "id": "taberna",
       "file": "/game/maps/taberna.tmj"
-    },
-    {
-      "id": "templo",
-      "file": "/game/maps/templo.tmj"
     }
   ]
 }

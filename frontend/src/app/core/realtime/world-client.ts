@@ -26,6 +26,11 @@ export class WorldClient {
     return this.channel.invoke('SendChat', text);
   }
 
+  // Canal Geral da Taberna: chega a quem está em qualquer sala dela.
+  sendGeneralChat(text: string): Promise<void> {
+    return this.channel.invoke('SendGeneralChat', text);
+  }
+
   // Histórico do chat da casa (em memória no servidor); vazio fora de uma casa.
   roomChat(): Promise<ChatLine[]> {
     return this.channel.invoke<ChatLine[]>('RoomChat');

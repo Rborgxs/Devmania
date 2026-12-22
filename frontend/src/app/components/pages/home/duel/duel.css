@@ -5,10 +5,10 @@
   --duel-right: clamp(320px, 26.4vw, 380px);
   position: relative;
   display: grid;
-  grid-template-rows: clamp(110px, 14.4vh, 130px) 1fr;
-  gap: 16px;
-  height: 100vh;
-  padding: 16px;
+  grid-template-rows: clamp(96px, 13dvh, 130px) minmax(0, 1fr);
+  gap: clamp(8px, 1.6dvh, 16px);
+  height: 100dvh;
+  padding: clamp(8px, 1.6dvh, 16px);
   box-sizing: border-box;
   overflow: hidden;
 }
@@ -17,6 +17,9 @@
 .duel__body { display: grid; grid-template-columns: var(--duel-left) minmax(0, 1fr) var(--duel-right); gap: 16px; min-height: 0; }
 .duel__left { position: relative; min-height: 0; }
 .duel__center, .duel__right { min-height: 0; }
+
+/* Pedido de pular: no topo do editor, por cima dele, sem bloquear o resto. */
+.duel__skip { grid-column: 2; grid-row: 1; z-index: 15; align-self: start; justify-self: center; margin-top: 8px; }
 
 .duel__chat {
   position: absolute;

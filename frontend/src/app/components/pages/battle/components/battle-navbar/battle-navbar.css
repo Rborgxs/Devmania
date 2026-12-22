@@ -4,22 +4,23 @@
   display: grid;
   grid-template-columns: var(--battle-left, 300px) 1fr var(--battle-right, 380px);
   align-items: center;
-  gap: 16px;
+  gap: 12px;
   height: 100%;
-  padding: 12px 20px;
+  padding: 4px 12px;
   font-family: var(--font-ui);
 }
 
 .header__left { display: flex; align-items: center; }
-.header__back { font-size: 1.2rem; padding: 0.5rem 1.1rem; }
+.header__back { font-size: 1rem; padding: 0.25rem 0.8rem; }
 
-.header__center { display: grid; justify-items: center; gap: 8px; }
-.header__difficulty { display: flex; align-items: center; gap: 18px; }
+/* Uma linha só: dificuldade com ‹ › e o cronômetro lado a lado. */
+.header__center { display: flex; align-items: center; justify-content: center; gap: clamp(14px, 2vw, 32px); }
+.header__difficulty { display: flex; align-items: center; gap: 10px; }
 .header__level {
-  min-width: 9rem;
+  min-width: 7rem;
   text-align: center;
   font-family: var(--font-ui);
-  font-size: 1.15rem;
+  font-size: 1rem;
   letter-spacing: 0.25em;
 }
 .header__level[data-level='easy'] { color: var(--px-easy); }
@@ -28,13 +29,13 @@
 .header__level[data-level='weekly'] { color: var(--px-gold-light); letter-spacing: 0.12em; }
 
 .header__timer { display: flex; align-items: center; gap: 8px; color: var(--px-gold); }
-.header__time { font-family: var(--font-num); font-size: 2rem; line-height: 1; color: var(--px-text); min-width: 4.2ch; text-align: center; }
+.header__time { font-family: var(--font-num); font-size: 1.5rem; line-height: 1; color: var(--px-text); min-width: 4.2ch; text-align: center; }
 .header__time--hidden { color: var(--px-muted); }
-.header__eye { width: 1.9rem; height: 1.9rem; }
+.header__eye { width: 1.6rem; height: 1.6rem; }
 
-.header__right { display: flex; align-items: center; justify-content: flex-end; gap: 12px; }
+.header__right { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
 .header__language { position: relative; }
-.header__language-btn { padding: 0.35rem 0.6rem; }
+.header__language-btn { padding: 0.15rem 0.5rem; }
 .header__lang-badge {
   display: inline-grid;
   place-items: center;
@@ -74,20 +75,24 @@
 .header__balance {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 0.35rem 0.8rem;
+  gap: 6px;
+  padding: 0.1rem 0.6rem;
   background: var(--px-wood-dark);
   border: 3px solid var(--px-wood-border);
   box-shadow: inset 0 0 0 2px var(--px-wood-inner);
 }
 .header__coin { color: var(--px-gold); }
 .header__gem { color: #a98bff; }
-.header__amount { font-family: var(--font-num); font-size: 1.7rem; line-height: 1; color: var(--px-gold-light); }
+.header__amount { font-family: var(--font-num); font-size: 1.35rem; line-height: 1; color: var(--px-gold-light); }
 .header__amount--gem { color: #c8b5ff; }
 
 @media (max-width: 1366px) {
-  .header { padding: 10px 14px; }
-  .header__time { font-size: 1.7rem; }
-  .header__amount { font-size: 1.45rem; }
-  .header__back { font-size: 1.05rem; }
+  .header { padding: 4px 10px; }
+  .header__time { font-size: 1.35rem; }
+  .header__amount { font-size: 1.2rem; }
+  .header__back { font-size: 0.95rem; }
+}
+
+@media (max-width: 1100px) {
+  .header { grid-template-columns: auto 1fr auto; }
 }

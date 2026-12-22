@@ -9,20 +9,15 @@
   box-shadow: inset 0 0 0 3px var(--px-wood-dark), 0 0 0 4px var(--px-wood-border), 0 8px 0 4px var(--px-shadow);
 }
 
-/* Retrato redondo "saindo" pelo canto superior direito. */
+/* Retrato "saindo" pelo canto superior direito. O PNG já tem a moldura: sem borda de CSS. */
 .mentor__portrait {
   position: absolute;
   top: -52px;
   right: -22px;
   width: 140px;
   height: 140px;
-  object-fit: cover;
-  object-position: top;
+  object-fit: contain;
   image-rendering: pixelated;
-  border-radius: 50%;
-  background: #241d2a;
-  border: 5px solid #a77bf0;
-  box-shadow: 0 0 0 5px var(--px-wood-border);
 }
 
 .mentor__title {

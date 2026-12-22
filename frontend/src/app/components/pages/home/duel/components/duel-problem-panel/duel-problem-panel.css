@@ -31,7 +31,7 @@
 .sheet__box-label { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-ui); font-size: 1rem; color: #5a4128; }
 .sheet__reference { max-width: 100%; height: auto; border: 3px solid var(--px-wood-border); image-rendering: pixelated; }
 .sheet__mentor { display: grid; gap: 6px; padding-top: 10px; border-top: 3px dashed var(--px-parchment-inner); }
-.sheet__master { width: 28px; height: 28px; border: 2px solid var(--px-purple); image-rendering: pixelated; }
+.sheet__master { width: 28px; height: 28px; object-fit: contain; image-rendering: pixelated; }
 
 .panel__actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .panel__btn { position: relative; padding: 0.7rem 0.5rem; font-size: 1.25rem; }

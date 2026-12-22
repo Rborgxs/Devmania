@@ -62,6 +62,24 @@ describe('DuelOutput', () => {
     session.ngOnDestroy();
   });
 
+  it('Enviar stays disabled until Testar passes, and again when the code changes', async () => {
+    const { fixture, session, button } = await setup();
+    expect(button('.action--submit').disabled).toBe(true);
+    expect(button('.action--submit').title).toBe('Rode Testar e passe nos testes públicos.');
+
+    channel.respond('Test', () => ({ passed: true, compileError: false, message: '3/3', passedTests: 3, totalTests: 3, tests: [] }));
+    await session.test();
+    fixture.detectChanges();
+    expect(button('.action--submit').disabled).toBe(false);
+    expect(button('.action--submit').hasAttribute('title')).toBe(false);
+
+    session.updateCode(session.code() + '\n// mexi');
+    fixture.detectChanges();
+    expect(button('.action--submit').disabled).toBe(true);
+    expect(button('.action--submit').title).toBe('O código mudou desde o último teste.');
+    session.ngOnDestroy();
+  });
+
   it('Testar runs the public tests through the hub and shows them in the Output', async () => {
     const { fixture, session } = await setup();
     channel.respond('Test', () => ({

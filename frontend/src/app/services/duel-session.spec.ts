@@ -176,9 +176,41 @@ describe('DuelSession', () => {
     expect(session.notices().at(-1)?.text).toContain('cronômetro cheio');
   });
 
+  async function passTest(): Promise<void> {
+    channel.respond('Test', () => ({ passed: true, compileError: false, message: 'Passou nos testes públicos.', passedTests: 3, totalTests: 3, tests: [] }));
+    await session.test();
+  }
+
+  it('Enviar só libera depois de passar no Testar com o código atual', async () => {
+    await connect();
+    session.updateCode('function solve1() { return 1; }');
+    expect(session.canSubmit()).toBe(false);
+    expect(session.submitBlock()).toBe('Rode Testar e passe nos testes públicos.');
+
+    channel.respond('Test', () => ({ passed: false, compileError: false, message: '1 de 3 falhou.', passedTests: 2, totalTests: 3, tests: [] }));
+    await session.test();
+    expect(session.canSubmit()).toBe(false);
+
+    await passTest();
+    expect(session.canSubmit()).toBe(true);
+    expect(session.submitBlock()).toBeNull();
+
+    session.updateCode('function solve1() { return 2; }');
+    expect(session.canSubmit()).toBe(false);
+    expect(session.submitBlock()).toBe('O código mudou desde o último teste.');
+
+    session.updateCode('function solve1() { return 1; }');
+    expect(session.canSubmit()).toBe(true);
+
+    await session.submit();
+    expect(channel.calls('Submit').length).toBe(1);
+    expect(session.submitBlock()).toBe('Aguardando a validação.');
+  });
+
   it('fila de validação: envia, espera, é testado e recebe o resultado', async () => {
     await connect();
     session.updateCode('function solve1() { return 1; }');
+    await passTest();
 
     await session.submit();
     expect(channel.calls('Submit')[0].args).toEqual([MATCH, 'function solve1() { return 1; }']);
@@ -204,6 +236,7 @@ describe('DuelSession', () => {
 
   it('envio recusado pelo servidor volta ao estado livre e mostra a mensagem', async () => {
     await connect();
+    await passTest();
     channel.fail('Submit', 'Escreva o código antes de testar.');
 
     await session.submit();
@@ -317,7 +350,7 @@ describe('DuelSession', () => {
     expect(session.reward()).toEqual(reward);
     expect(session.isLive()).toBe(false);
     expect(TestBed.inject(WalletService).coins()).toBe(110);
-    expect(visuals).toContainEqual({ type: 'matchEnd' });
+    expect(visuals).toContainEqual({ type: 'matchEnd', reason: 'RoundsWon', result: 'Victory' });
   });
 
   it('chat: envia texto aparado e recebe as mensagens', async () => {
@@ -387,6 +420,7 @@ describe('DuelSession', () => {
     it('submits without a queue and shows each player progress', async () => {
       await connect(fixState());
       channel.respond('Submit', () => undefined);
+      await passTest();
 
       await session.submit();
       expect(session.mySubmission().kind).toBe('validating');

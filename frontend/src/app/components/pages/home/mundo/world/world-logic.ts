@@ -100,8 +100,7 @@ export const PLACES: Record<string, string> = {
   biblioteca: 'na Biblioteca',
   academia: 'na Academia',
   veterinario: 'no Veterinário',
-  taberna: 'na Taberna',
-  templo: 'no Templo'
+  taberna: 'na Taberna'
 };
 
 export function doorLabel(destino: string): string {

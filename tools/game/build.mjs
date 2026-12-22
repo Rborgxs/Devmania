@@ -14,7 +14,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const sourceRoot = join(root, 'assets/craftpix');
 const gameRoot = join(root, 'frontend/public/game');
 
-const MAPS = ['mundo', 'casa', 'loja', 'biblioteca', 'academia', 'veterinario', 'taberna', 'templo'];
+const MAPS = ['mundo', 'casa', 'loja', 'biblioteca', 'academia', 'veterinario', 'taberna'];
 
 if (!existsSync(sourceRoot)) {
   console.error(`Não achei ${sourceRoot}. Extraia os pacotes da CraftPix em assets/craftpix/<pacote>/.`);

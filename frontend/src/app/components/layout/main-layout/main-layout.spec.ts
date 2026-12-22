@@ -51,7 +51,8 @@ describe('MainLayout', () => {
               { path: 'ligas', data: { scroll: true }, component: Page },
               { path: 'oficina', data: { scroll: true }, component: Page },
               { path: 'arena', component: Page },
-              { path: 'predio', data: { hud: false }, component: Page }
+              { path: 'predio', data: { hud: false }, component: Page },
+              { path: 'mundo', data: { fullBleed: true, top: false }, component: Page }
             ]
           }
         ])
@@ -112,6 +113,17 @@ describe('MainLayout', () => {
     await harness.navigateByUrl('/oficina');
     harness.detectChanges();
     expect(el.querySelector('.hud__item--active')).toBeNull();
+  });
+
+  it('on the map (data: { top: false }) hides the top bar but keeps the HUD', async () => {
+    const { harness, el, $ } = await open('/mundo');
+    expect($('app-top-bar')).toBeNull();
+    expect($('.layout')!.classList.contains('layout--no-top')).toBe(true);
+    expect(el.querySelector('nav[aria-label="Navegação principal"]')).not.toBeNull();
+
+    await harness.navigateByUrl('/arena');
+    harness.detectChanges();
+    expect($('app-top-bar')).not.toBeNull();
   });
 
   it('hides the HUD with data: { hud: false } and with LayoutService.hideHud()', async () => {

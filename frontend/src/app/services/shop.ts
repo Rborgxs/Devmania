@@ -113,19 +113,22 @@ export class ShopService {
     return this.wallet.hasEnough(item.price, item.currency);
   }
 
-  purchase(item: ShopItemDto): void {
+  purchase(item: ShopItemDto, nickname?: string): void {
     if (item.owned || this.busyItemId() !== null) {
       return;
     }
 
     this.busyItemId.set(item.id);
     this.message.set(null);
-    this.api.purchase(item.id).subscribe({
+    this.api.purchase(item.id, nickname).subscribe({
       next: result => {
         this.busyItemId.set(null);
         this.wallet.setBalance(result.wallet.gold, result.wallet.jewels);
         this.items.update(items => items.map(i => (i.id === item.id ? { ...i, owned: true } : i)));
-        this.message.set({ kind: 'success', text: `${item.name} agora é seu. Equipe no Inventário.` });
+        this.message.set({
+          kind: 'success',
+          text: nickname ? `${nickname} agora é seu. Cuide dele no Veterinário.` : `${item.name} agora é seu. Equipe no Inventário.`
+        });
         if (this.inventory()) {
           this.loadInventory();
         }

@@ -167,9 +167,9 @@
 .msg__icon[data-tone='green'] { background: var(--px-green); }
 .msg__icon[data-tone='gray'] { background: #5b5450; color: #d7cfc6; }
 .msg__icon[data-tone='neutral'] { background: var(--px-wood-inner); }
-.msg__icon[data-tone='master'] { background: var(--px-wood-dark); }
+.msg__icon[data-tone='master'] { background: none; border: 0; }
 
-.msg__portrait { width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; }
+.msg__portrait { width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; }
 
 .msg__content { flex: 1; min-width: 0; }
 

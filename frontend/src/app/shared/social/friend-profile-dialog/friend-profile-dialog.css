@@ -16,7 +16,7 @@
 .hero__rating { font-family: var(--font-num); font-size: 1.4rem; color: var(--px-gold-light); }
 .hero__pair { display: grid; gap: 8px; justify-items: center; margin-top: 8px; }
 .pair { display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-ui); color: var(--px-text); }
-.pair img { width: 34px; height: 34px; object-fit: cover; image-rendering: pixelated; border: 3px solid #8f6ae0; }
+.pair img { width: 34px; height: 34px; object-fit: contain; image-rendering: pixelated; }
 
 .info { display: flex; flex-direction: column; gap: 12px; padding: 36px 44px 28px; }
 .info__name { margin: 0; font-family: var(--font-title); font-size: 2.6rem; color: var(--px-gold-light); }

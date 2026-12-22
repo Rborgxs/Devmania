@@ -1,17 +1,18 @@
 <app-building-shell scene="veterinario" heading="Veterinário" [speech]="speech()"
   [backLabel]="mode() === 'map' ? 'Voltar ao mapa' : 'Voltar'" (back)="back()">
-  <div class="vet">
+  <div class="vet" [class.vet--empty]="pets()?.length === 0">
     <section class="list" aria-labelledby="pets-title">
       <h2 id="pets-title" class="list__title">Seus pets</h2>
       @if (pets() === null) {
         <p class="list__empty" role="status">Chamando os bichinhos...</p>
       } @else if (pets()!.length === 0) {
-        <div class="list__empty">
-          <p>Nenhum pet por aqui ainda.</p>
+        <div class="list__empty vet__no-pet">
+          <p>Você ainda não tem um pet.</p>
+          <p class="vet__no-pet-hint">Os animais ficam no Shopping, na aba Animais. Depois é só voltar aqui para cuidar dele.</p>
           @if (mode() === 'map') {
-            <button type="button" class="px-btn px-btn--green" (click)="goShop()">Ir ao Shopping</button>
+            <button type="button" class="px-btn px-btn--green vet__shop" (click)="goShop()">Ir ao Shopping · Animais</button>
           } @else {
-            <a class="px-btn px-btn--green" routerLink="/mundo">Ir ao Shopping no mapa</a>
+            <a class="px-btn px-btn--green vet__shop" routerLink="/mundo" [queryParams]="{ predio: 'loja', aba: 'animais' }">Ir ao Shopping · Animais</a>
           }
         </div>
       } @else {
@@ -22,7 +23,7 @@
                 <span class="pet__sprite"><app-sheet-preview [sheetId]="p.assetUrl" [height]="56" [label]="p.name" /></span>
                 <span class="pet__info">
                   <span class="pet__name">
-                    {{ p.name }}
+                    {{ p.nickname || p.name }}
                     @if (p.equipped) { <span class="pet__with">Com você</span> }
                   </span>
                   <span class="pet__kind">{{ species(p) }} · <span [attr.data-mood]="mood(p)">{{ mood(p) }}</span></span>
@@ -35,9 +36,16 @@
       }
     </section>
 
+    @if (pets()?.length !== 0) {
     <section class="stage" aria-live="polite">
       @if (pet(); as p) {
-        <h2 class="stage__name">{{ p.name }}</h2>
+        <div class="stage__title">
+          <h2 class="stage__name">{{ p.nickname || p.name }}</h2>
+          <button type="button" class="px-icon-btn stage__rename" title="Trocar o nome" aria-label="Trocar o nome" (click)="renaming.set(true)">
+            <app-px-icon name="edit" [size]="18" />
+          </button>
+        </div>
+        @if (p.nickname) { <p class="stage__species">{{ p.name }}</p> }
         <div class="stage__scene">
           <p class="stage__speech">“{{ petLine() }}”</p>
           <app-sheet-preview [sheetId]="p.assetUrl" [height]="220" [label]="p.name" />
@@ -74,5 +82,11 @@
         <p class="stage__error" role="alert">{{ message }}</p>
       }
     </section>
+    }
   </div>
 </app-building-shell>
+
+@if (renaming() && pet(); as p) {
+  <app-pet-name-dialog [species]="p.name" [sheetId]="p.assetUrl" [initial]="p.nickname || p.name" [busy]="busy()"
+    (confirmed)="rename($event)" (closed)="renaming.set(false)" />
+}

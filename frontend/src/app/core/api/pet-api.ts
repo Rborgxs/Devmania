@@ -12,6 +12,10 @@ export class PetApi {
     return this.http.get<PetDto[]>(`${API_BASE}/pets`);
   }
 
+  rename(itemId: number, name: string): Observable<PetDto> {
+    return this.http.put<PetDto>(`${API_BASE}/pets/${itemId}/name`, { name });
+  }
+
   care(itemId: number, action: PetCareAction): Observable<PetCareResultDto> {
     return this.http.post<PetCareResultDto>(`${API_BASE}/pets/${itemId}/care`, { action });
   }

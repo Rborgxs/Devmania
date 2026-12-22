@@ -11,6 +11,8 @@ import { DuelDialogs } from './components/duel-dialogs/duel-dialogs';
 import { DuelChat } from './components/duel-chat/duel-chat';
 import { BattleScene } from '../../../../shared/battle-scene/battle-scene';
 import { PxIcon } from '../../../../shared/px-icon/px-icon';
+import { SkipNotice } from './components/skip-notice/skip-notice';
+import { DuelBanner } from './components/duel-banner/duel-banner';
 
 // A cena de oponente encontrado fica na tela por 3 segundos antes da partida.
 export const FOUND_SCENE_MS = 3000;
@@ -18,7 +20,7 @@ export const FOUND_SCENE_MS = 3000;
 @Component({
   selector: 'app-duel',
   standalone: true,
-  imports: [DuelHeader, DuelProblemPanel, DuelEditor, DuelOutput, DuelResult, DuelDialogs, DuelChat, BattleScene, PxIcon],
+  imports: [DuelHeader, DuelProblemPanel, DuelEditor, DuelOutput, DuelResult, DuelDialogs, DuelChat, BattleScene, PxIcon, SkipNotice, DuelBanner],
   providers: [DuelSession],
   host: { id: 'duel' },
   templateUrl: './duel.html',

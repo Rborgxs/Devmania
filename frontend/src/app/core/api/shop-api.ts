@@ -15,8 +15,9 @@ export class ShopApi {
     return this.http.get<ShopItemDto[]>(`${API_BASE}/shop/items`, { params });
   }
 
-  purchase(itemId: number): Observable<PurchaseResultDto> {
-    return this.http.post<PurchaseResultDto>(`${API_BASE}/shop/items/${itemId}/purchase`, {});
+  // nickname: apelido do pet comprado (1 a 20 caracteres).
+  purchase(itemId: number, nickname?: string): Observable<PurchaseResultDto> {
+    return this.http.post<PurchaseResultDto>(`${API_BASE}/shop/items/${itemId}/purchase`, nickname ? { nickname } : {});
   }
 
   inventory(): Observable<InventoryDto> {

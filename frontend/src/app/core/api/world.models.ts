@@ -4,6 +4,7 @@ import { ItemRarity, WalletDto } from './shop.models';
 export interface PetDto {
   itemId: number;
   name: string;
+  nickname: string | null;
   rarity: ItemRarity;
   assetUrl: string | null;
   hunger: number;

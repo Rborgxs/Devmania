@@ -1,4 +1,4 @@
-// Vila 80×60: praça no centro, construções em volta e o templo ao sul.
+// Vila 80×60: praça no centro e as construções em volta.
 import { GameMap } from '../lib/gamemap.mjs';
 import { T, area, edgeRoads, furniture, packMap, road, stampRel } from './common.mjs';
 
@@ -15,10 +15,6 @@ const FACADES = {
     pack: 'vidreiro', file: 'Exterior.tmx', crop: [5, 2, 13, 12], door: [5, 9],
     skip: /^walls_grass$|^grass_details$/i,
     solid: /^walls$|^supplies$|^tent$|^barrel$|^cart$|^sign$/i
-  },
-  templo: {
-    pack: 'templo', file: 'Ruined_temple_exterior.tmx', crop: [2, 0, 19, 14], door: [9, 8],
-    solid: /^house$|^bricks$|^statues$|^columns$/i
   }
 };
 
@@ -29,8 +25,7 @@ export const BUILDINGS = [
   { id: 'casa', name: 'Casa', facade: 'casa', at: [3, 22] },
   { id: 'loja', name: 'Shopping', facade: 'loja', at: [64, 23] },
   { id: 'veterinario', name: 'Veterinário', facade: 'casa', at: [4, 38] },
-  { id: 'taberna', name: 'Taberna', facade: 'loja', at: [55, 33], sign: 'ui/icones/icon67-1.png' },
-  { id: 'templo', name: 'Templo', facade: 'templo', at: [30, 44] }
+  { id: 'taberna', name: 'Taberna', facade: 'loja', at: [55, 33], sign: 'ui/icones/icon67-1.png' }
 ];
 
 const PLAZA = { x: 33, y: 24, w: 14, h: 11 };
@@ -48,7 +43,7 @@ export function build(sourceRoot, gameRoot) {
   const map = new GameMap('mundo', WIDTH, HEIGHT, gameRoot);
   map.fill('Chao', 0, 0, WIDTH, HEIGHT, ...T.grass);
 
-  // Praça, a estrada leste-oeste, a norte-sul até o templo e a do norte.
+  // Praça, a estrada leste-oeste, a norte-sul e a do norte.
   area(map, PLAZA.x, PLAZA.y, PLAZA.w, PLAZA.h);
   road(map, 19, ROAD_Y + 1, 62, ROAD_Y + 1);
   road(map, ROAD_X, 12, ROAD_X, 42);
@@ -83,7 +78,7 @@ export function build(sourceRoot, gameRoot) {
     }
     if (building.sign) map.image(building.sign, door[0] + 2, door[1]);
 
-    // O tile em frente à porta (e os vizinhos, nos degraus do templo) é sempre andável.
+    // O tile em frente à porta (e os vizinhos) é sempre andável.
     map.unblock(front[0] - 1, front[1], 3, 1);
     // A porta é o próprio tile da porta: o jogador chega perto e aperta E.
     map.door(building.id, 'entrada', door[0], door[1], 1, 1);
@@ -92,7 +87,7 @@ export function build(sourceRoot, gameRoot) {
   }
 
   // Liga cada construção às estradas, contornando as casas (todas as portas ficam embaixo).
-  const { biblioteca, academia, casa, loja, veterinario, taberna, templo } = doors;
+  const { biblioteca, academia, casa, loja, veterinario, taberna } = doors;
   road(map, biblioteca.outside[0], biblioteca.outside[1], biblioteca.outside[0], 15);
   road(map, academia.outside[0], academia.outside[1], academia.outside[0], 15);
   road(map, casa.outside[0], casa.outside[1], 19, ROAD_Y + 1);
@@ -102,9 +97,6 @@ export function build(sourceRoot, gameRoot) {
   road(map, taberna.outside[0], taberna.outside[1], 52, 40);
   road(map, 52, 40, ROAD_X, 40);
   road(map, ROAD_X, 42, 26, 42);
-  road(map, 26, 42, 26, 55);
-  road(map, 26, 55, templo.front[0], 55);
-  road(map, templo.front[0], 55, templo.front[0], templo.front[1]);
 
   // As estradas não passam por dentro das fachadas.
   const inFootprint = (x, y) => footprints.some(([fx, fy, fw, fh]) => x >= fx && x < fx + fw && y >= fy && y < fy + fh);
