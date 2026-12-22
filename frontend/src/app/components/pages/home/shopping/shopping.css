@@ -80,7 +80,7 @@
 }
 
 .showcase__note strong { color: var(--px-text); }
-.showcase__buy { margin-top: auto; padding-top: 16px; }
+.showcase__buy { display: grid; justify-items: center; gap: 6px; margin-top: auto; padding-top: 16px; }
 
 .buy {
   display: inline-flex;

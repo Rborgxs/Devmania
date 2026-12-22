@@ -1,5 +1,5 @@
 import { ShopItemDto } from '../../../../core/api/shop.models';
-import { filterPets, missingLabel, skinFamilies } from './shopping.logic';
+import { filterPets, skinFamilies } from './shopping.logic';
 
 function item(id: number, assetUrl: string, extra: Partial<ShopItemDto> = {}): ShopItemDto {
   return {
@@ -36,11 +36,5 @@ describe('shopping.logic', () => {
     expect(filterPets(pets, 'all').map(p => p.id)).toEqual([10, 11]);
     expect(filterPets(pets, 'Common').map(p => p.id)).toEqual([11]);
     expect(filterPets(pets, 'mine-not').map(p => p.id)).toEqual([11]);
-  });
-
-  it('says how much is missing, in gold or jewels', () => {
-    expect(missingLabel({ price: 120, currency: 'Gold' }, 100)).toBe('Faltam 20 de ouro');
-    expect(missingLabel({ price: 12, currency: 'Jewel' }, 8)).toBe('Faltam 4 joias');
-    expect(missingLabel({ price: 12, currency: 'Jewel' }, 11)).toBe('Faltam 1 joia');
   });
 });

@@ -36,9 +36,13 @@
                 </span>
               } @else {
                 <span class="mentor-chat__hint-locked">Dica {{ hint.order }} bloqueada</span>
-                <button class="mentor-chat__hint-buy" type="button" [disabled]="!wallet.hasEnough(hint.price)" (click)="confirming.set(hint.order)">
-                  {{ wallet.hasEnough(hint.price) ? 'Abrir por ' + hint.price : 'Ouro insuficiente' }}
+                <button class="mentor-chat__hint-buy" type="button" [disabled]="!wallet.hasEnough(hint.price)" (click)="confirming.set(hint.order)"
+                  [title]="wallet.hasEnough(hint.price) ? '' : shortfall(hint.price)">
+                  Abrir por {{ hint.price }} de ouro
                 </button>
+                @if (!wallet.hasEnough(hint.price)) {
+                  <app-price-shortfall [price]="hint.price" [balance]="wallet.coins()" />
+                }
               }
             } @else {
               <span class="mentor-chat__hint-locked">Dica {{ hint.order }} bloqueada</span>

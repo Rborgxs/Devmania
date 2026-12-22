@@ -10,6 +10,7 @@ import { BuildingShell } from '../../../../shared/building-shell/building-shell'
 import { SheetPreview } from '../../../../shared/sheet-preview/sheet-preview';
 import { PxIcon } from '../../../../shared/px-icon/px-icon';
 import { PetNameDialog } from '../../../../shared/pet-name-dialog/pet-name-dialog';
+import { PriceShortfall, shortfallTitle } from '../../../../shared/price/price';
 import { FEED_COST, SAD_BELOW, humor, mood, petSpeech, playCooldownMinutes, species } from './veterinario.logic';
 
 export type VetMode = 'map' | 'route';
@@ -18,7 +19,7 @@ export type VetMode = 'map' | 'route';
 @Component({
   selector: 'app-veterinario',
   standalone: true,
-  imports: [BuildingShell, SheetPreview, RouterLink, PxIcon, PetNameDialog],
+  imports: [BuildingShell, SheetPreview, RouterLink, PxIcon, PetNameDialog, PriceShortfall],
   host: { id: 'veterinario' },
   templateUrl: './veterinario.html',
   styleUrl: './veterinario.css'
@@ -41,6 +42,7 @@ export class Veterinario implements OnInit {
 
   readonly sadBelow = SAD_BELOW;
   readonly feedCost = FEED_COST;
+  readonly feedShortfall = computed(() => shortfallTitle(FEED_COST, this.wallet.coins()));
   readonly humor = humor;
   readonly mood = mood;
   readonly species = species;

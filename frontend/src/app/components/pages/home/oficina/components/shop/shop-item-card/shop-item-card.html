@@ -29,10 +29,14 @@
         class="shop-item-card__action-btn"
         type="button"
         [disabled]="!canAfford() || busy()"
+        [title]="canAfford() ? '' : shortfall()"
         (click)="onActionClick()"
       >
-        {{ busy() ? 'Comprando...' : canAfford() ? 'Comprar' : (item().currency === 'Gold' ? 'Ouro insuficiente' : 'Joias insuficientes') }}
+        {{ busy() ? 'Comprando...' : 'Comprar · ' + realPrice() }}
       </button>
+      @if (!canAfford()) {
+        <app-price-shortfall [price]="item().price" [balance]="balance()" [currency]="item().currency" />
+      }
     }
   </div>
 </div>

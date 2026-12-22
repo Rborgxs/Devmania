@@ -90,9 +90,16 @@
           </div>
         </fieldset>
 
-        <button type="submit" class="px-btn px-btn--gold create__submit field--wide" [disabled]="!canCreate()">
-          @if (missingGold() > 0) { Faltam {{ missingGold() }} de ouro } @else { Criar guilda }
-        </button>
+        <!-- Sempre o valor real; sem ouro, desabilitado com o saldo em vermelho e o motivo no tooltip. -->
+        <div class="create__buy field--wide">
+          <button type="submit" class="px-btn px-btn--gold create__submit" [disabled]="!canCreate()"
+            [title]="missingGold() > 0 ? shortfall() : ''" [attr.aria-describedby]="missingGold() > 0 ? 'guild-short' : null">
+            Criar guilda · {{ costLabel() }}
+          </button>
+          @if (missingGold() > 0) {
+            <app-price-shortfall id="guild-short" [price]="creationCost()" [balance]="coins()" />
+          }
+        </div>
       </form>
     </section>
   </div>

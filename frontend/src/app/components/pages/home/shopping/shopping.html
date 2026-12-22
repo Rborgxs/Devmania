@@ -36,7 +36,11 @@
                 Comprar por <app-px-icon [name]="item.currency === 'Gold' ? 'coin' : 'gem'" [size]="24" /> {{ item.price }}
               </button>
             } @else {
-              <button type="button" class="buy" disabled>{{ missing(item) }}</button>
+              <!-- Sem saldo: o mesmo preço real, desabilitado, e o saldo em vermelho ao lado. -->
+              <button type="button" class="buy buy--short" disabled [title]="shortfall(item)" [attr.aria-describedby]="'short-' + item.id">
+                Comprar por <app-px-icon [name]="item.currency === 'Gold' ? 'coin' : 'gem'" [size]="24" /> {{ item.price }}
+              </button>
+              <app-price-shortfall [id]="'short-' + item.id" [price]="item.price" [balance]="balanceFor(item)" [currency]="item.currency" />
             }
           </div>
         } @else {

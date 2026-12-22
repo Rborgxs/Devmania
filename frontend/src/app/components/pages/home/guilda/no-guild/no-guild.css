@@ -50,6 +50,7 @@
 .emblem__color[aria-checked='true'] { outline: 3px solid var(--px-gold); outline-offset: 1px; }
 .emblem__icon:focus-visible, .emblem__color:focus-visible { outline: 3px solid var(--px-blue); outline-offset: 2px; }
 
+.create__buy { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .create__submit { justify-self: start; }
 
 @media (max-width: 900px) {

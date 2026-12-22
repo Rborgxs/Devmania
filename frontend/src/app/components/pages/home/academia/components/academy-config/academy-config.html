@@ -59,11 +59,13 @@
         <span class="total__value"><app-px-icon name="coin" [size]="26" /> {{ total() }}</span>
       }
       @if (missing() > 0) {
-        <span class="total__missing">Faltam {{ missing() }} de ouro</span>
+        <app-price-shortfall id="academy-short" class="total__missing" [price]="total()" [balance]="coins()" />
       }
     </div>
-    <button type="button" class="px-btn px-btn--green total__go" [disabled]="!canStart()" (click)="start()">
-      {{ busy() ? 'Preparando…' : 'Começar treino' }} <app-px-icon name="play" [size]="18" />
+    <!-- O botão mostra sempre o valor real; sem ouro, fica desabilitado e o tooltip explica. -->
+    <button type="button" class="px-btn px-btn--green total__go" [disabled]="!canStart()" (click)="start()"
+      [title]="missing() > 0 ? shortfall() : ''" [attr.aria-describedby]="missing() > 0 ? 'academy-short' : null">
+      {{ busy() ? 'Preparando…' : 'Começar treino' }} · {{ useFree() ? 'Grátis' : priceLabel() }} <app-px-icon name="play" [size]="18" />
     </button>
   </footer>
 

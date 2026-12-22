@@ -46,6 +46,17 @@ describe('Veterinario', () => {
     expect(el.querySelector('.humor__value')!.textContent).toContain('Bem');
   });
 
+  it('without gold, Alimentar keeps the real price, is disabled and shows the balance in red', () => {
+    const { fixture, el } = open();
+    TestBed.inject(WalletService).setBalance(2, 0);
+    fixture.detectChanges();
+    const feed = el.querySelector('.action--feed') as HTMLButtonElement;
+    expect(feed.disabled).toBe(true);
+    expect(feed.textContent).toMatch(/\d+ de ouro/);
+    expect(feed.title).toMatch(/^Falta ouro: você tem 2 de \d+\.$/);
+    expect(feed.querySelector('.price-shortfall__balance')!.textContent).toBe('2 de ouro');
+  });
+
   it('takes the pet along (equip) and hides the button for the one already with you', () => {
     const { fixture, el } = open();
     (el.querySelector('.action--take') as HTMLButtonElement).click();

@@ -44,13 +44,17 @@ describe('Shopping', () => {
     expect(el.querySelector('.buy')!.textContent).toContain('Comprar por');
   });
 
-  it('disables buying without balance and says how much is missing', () => {
+  it('without balance, shows the real price disabled, the balance in red and why in the tooltip', () => {
     const { fixture, el } = open(1250, 8);
     Array.from(el.querySelectorAll<HTMLButtonElement>('.item')).find(b => b.textContent!.includes('Cavaleiro Real'))!.click();
     fixture.detectChanges();
     const buy = el.querySelector('.buy') as HTMLButtonElement;
     expect(buy.disabled).toBe(true);
-    expect(buy.textContent).toContain('Faltam 4 joias');
+    expect(buy.textContent).toContain('Comprar por');
+    expect(buy.textContent).toContain('12');
+    expect(buy.textContent).not.toContain('Faltam');
+    expect(buy.title).toBe('Faltam joias: você tem 8 de 12.');
+    expect(el.querySelector('.price-shortfall__balance')!.textContent).toBe('8 joias');
   });
 
   it('buys and updates the wallet without reloading the page', () => {

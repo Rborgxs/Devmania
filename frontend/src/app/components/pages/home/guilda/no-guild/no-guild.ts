@@ -6,12 +6,13 @@ import { toApiError } from '../../../../../core/api/api-error';
 import { WalletService } from '../../../../../services/wallet';
 import { PxIcon } from '../../../../../shared/px-icon/px-icon';
 import { GuildEmblem } from '../emblem/emblem';
+import { PriceShortfall, formatPrice, shortfallTitle } from '../../../../../shared/price/price';
 
 // Sem guilda: convites recebidos, a busca de guildas e a criação (100 de ouro, nome e tag únicos, emblema).
 @Component({
   selector: 'app-guild-none',
   standalone: true,
-  imports: [PxIcon, GuildEmblem],
+  imports: [PxIcon, GuildEmblem, PriceShortfall],
   templateUrl: './no-guild.html',
   styleUrl: './no-guild.css'
 })
@@ -38,6 +39,9 @@ export class NoGuild implements OnInit {
   readonly error = signal<string | null>(null);
 
   readonly missingGold = computed(() => Math.max(0, this.creationCost() - this.wallet.coins()));
+  readonly coins = computed(() => this.wallet.coins());
+  readonly costLabel = computed(() => formatPrice(this.creationCost()));
+  readonly shortfall = computed(() => shortfallTitle(this.creationCost(), this.wallet.coins()));
   readonly canCreate = computed(() =>
     !this.busy() && this.missingGold() === 0 && this.name().trim().length >= 3 && /^[A-Z0-9]{2,4}$/.test(this.tag().trim())
     && !this.availability().nameTaken && !this.availability().tagTaken);

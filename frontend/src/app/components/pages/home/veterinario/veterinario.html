@@ -63,9 +63,13 @@
         </div>
 
         <div class="actions">
-          <button type="button" class="action action--feed" [disabled]="busy() || !wallet.hasEnough(feedCost)" (click)="care('Feed')">
+          <button type="button" class="action action--feed" [disabled]="busy() || !wallet.hasEnough(feedCost)" (click)="care('Feed')"
+            [title]="wallet.hasEnough(feedCost) ? '' : feedShortfall()" [attr.aria-describedby]="wallet.hasEnough(feedCost) ? null : 'feed-short'">
             <span class="action__name">Alimentar</span>
             <span class="action__hint">+40 · {{ feedCost }} de ouro</span>
+            @if (!wallet.hasEnough(feedCost)) {
+              <app-price-shortfall id="feed-short" class="action__short" [price]="feedCost" [balance]="wallet.coins()" />
+            }
           </button>
           <button type="button" class="action action--play" [disabled]="busy() || cooldown() !== null" (click)="care('Play')">
             <span class="action__name">Brincar</span>

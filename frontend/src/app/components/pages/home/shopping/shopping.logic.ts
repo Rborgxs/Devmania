@@ -52,8 +52,3 @@ export const RARITY_LABEL: Record<ItemRarity, string> = {
   Legendary: 'Lendário',
   Mythic: 'Mítico'
 };
-
-export function missingLabel(item: Pick<ShopItemDto, 'price' | 'currency'>, balance: number): string {
-  const missing = Math.max(0, item.price - balance);
-  return item.currency === 'Gold' ? `Faltam ${missing} de ouro` : `Faltam ${missing} ${missing === 1 ? 'joia' : 'joias'}`;
-}

@@ -108,7 +108,12 @@ describe('Academia', () => {
     fixture.detectChanges();
 
     expect(el.querySelector('.total__value')!.textContent).toContain('60');
-    expect(el.querySelector('.total__missing')!.textContent).toContain('Faltam 10 de ouro');
-    expect((el.querySelector('.total__go') as HTMLButtonElement).disabled).toBe(true);
+    // O botão mostra o preço real (não "Faltam"), desabilitado, com o saldo em vermelho ao lado.
+    const go = el.querySelector('.total__go') as HTMLButtonElement;
+    expect(go.disabled).toBe(true);
+    expect(go.textContent).toContain('60 de ouro');
+    expect(go.title).toBe('Falta ouro: você tem 50 de 60.');
+    expect(el.querySelector('.total__missing .price-shortfall__balance')!.textContent).toBe('50 de ouro');
+    expect(el.textContent).not.toContain('Faltam');
   });
 });

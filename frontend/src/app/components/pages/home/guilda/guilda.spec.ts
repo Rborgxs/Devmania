@@ -247,7 +247,7 @@ describe('Guilda', () => {
     expect(el.querySelector('.note--error')!.textContent).toBe('Passe a liderança para outro membro antes de sair.');
   });
 
-  it('without a guild: creating is off without 100 gold ("Faltam X"), and on with the gold sends the emblem', async () => {
+  it('without a guild: creating shows the real price, off without 100 gold, and on with the gold sends the emblem', async () => {
     const { fixture, el } = await open(withGuild(null));
     const wallet = TestBed.inject(WalletService);
     wallet.setBalance(40);
@@ -258,7 +258,9 @@ describe('Guilda', () => {
     fixture.detectChanges();
     const submit = el.querySelector('.create__submit') as HTMLButtonElement;
     expect(submit.disabled).toBe(true);
-    expect(submit.textContent).toContain('Faltam 60 de ouro');
+    expect(submit.textContent).toContain('Criar guilda · 100 de ouro');
+    expect(submit.title).toBe('Falta ouro: você tem 40 de 100.');
+    expect(el.querySelector('.create__buy .price-shortfall__balance')!.textContent).toBe('40 de ouro');
 
     wallet.setBalance(150);
     fixture.detectChanges();

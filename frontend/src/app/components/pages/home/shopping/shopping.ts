@@ -7,7 +7,8 @@ import { BuildingShell } from '../../../../shared/building-shell/building-shell'
 import { PxIcon } from '../../../../shared/px-icon/px-icon';
 import { SheetPreview } from '../../../../shared/sheet-preview/sheet-preview';
 import { PetNameDialog } from '../../../../shared/pet-name-dialog/pet-name-dialog';
-import { PetFilter, RARITY_LABEL, filterPets, missingLabel, skinFamilies } from './shopping.logic';
+import { PetFilter, RARITY_LABEL, filterPets, skinFamilies } from './shopping.logic';
+import { PriceShortfall, shortfallTitle } from '../../../../shared/price/price';
 
 export type ShoppingTab = 'skins' | 'pets';
 
@@ -23,7 +24,7 @@ const PET_FILTERS: { id: PetFilter; label: string }[] = [
 @Component({
   selector: 'app-shopping',
   standalone: true,
-  imports: [BuildingShell, PxIcon, SheetPreview, PetNameDialog],
+  imports: [BuildingShell, PxIcon, SheetPreview, PetNameDialog, PriceShortfall],
   templateUrl: './shopping.html',
   styleUrl: './shopping.css'
 })
@@ -104,8 +105,13 @@ export class Shopping implements OnInit {
     return this.wallet.hasEnough(item.price, item.currency);
   }
 
-  missing(item: ShopItemDto): string {
-    return missingLabel(item, item.currency === 'Gold' ? this.wallet.coins() : this.wallet.jewels());
+  balanceFor(item: ShopItemDto): number {
+    return item.currency === 'Gold' ? this.wallet.coins() : this.wallet.jewels();
+  }
+
+  // Tooltip do botão sem saldo: "Falta ouro: você tem 45 de 120."
+  shortfall(item: ShopItemDto): string {
+    return shortfallTitle(item.price, this.balanceFor(item), item.currency);
   }
 
   buy(item: ShopItemDto): void {

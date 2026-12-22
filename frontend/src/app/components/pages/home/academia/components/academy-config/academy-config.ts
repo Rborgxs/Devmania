@@ -6,13 +6,14 @@ import { Difficulty } from '../../../../../../core/api/api.models';
 import { toApiError } from '../../../../../../core/api/api-error';
 import { WalletService } from '../../../../../../services/wallet';
 import { PxIcon } from '../../../../../../shared/px-icon/px-icon';
+import { PriceShortfall, formatPrice, shortfallTitle } from '../../../../../../shared/price/price';
 import { DIFFICULTY_LABEL, TopicCard, trainingTotal } from '../../academia.logic';
 
 // Tela 2 da Academia: dificuldade, quantidade, o treino grátis do mestre e o total.
 @Component({
   selector: 'app-academy-config',
   standalone: true,
-  imports: [PxIcon],
+  imports: [PxIcon, PriceShortfall],
   templateUrl: './academy-config.html',
   styleUrl: './academy-config.css'
 })
@@ -57,6 +58,9 @@ export class AcademyConfig {
   readonly fullPrice = computed(() => this.pricePer(this.difficulty()) * this.count());
   readonly total = computed(() => trainingTotal(this.pricePer(this.difficulty()), this.count(), this.useFree()));
   readonly missing = computed(() => Math.max(0, this.total() - this.wallet.coins()));
+  readonly coins = computed(() => this.wallet.coins());
+  readonly priceLabel = computed(() => formatPrice(this.total()));
+  readonly shortfall = computed(() => shortfallTitle(this.total(), this.wallet.coins()));
 
   readonly available = computed(() => {
     const topic = this.overview().topics.find(t => t.topic === this.card().topic);

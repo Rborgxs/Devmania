@@ -4,10 +4,12 @@ import { MENTOR_QUESTIONS, MentorQuestion } from '../../../../../../core/api/men
 import { toApiError } from '../../../../../../core/api/api-error';
 import { BattleStateService } from '../../../../../../services/battle-state';
 import { WalletService } from '../../../../../../services/wallet';
+import { PriceShortfall, shortfallTitle } from '../../../../../../shared/price/price';
 
 @Component({
   selector: 'app-tab-mentor-chat',
   standalone: true,
+  imports: [PriceShortfall],
   templateUrl: './tab-mentor-chat.html',
   styleUrl: './tab-mentor-chat.css'
 })
@@ -20,6 +22,10 @@ export class TabMentorChat {
   readonly asking = signal(false);
   // Confirmar o preço antes de cobrar a dica.
   readonly confirming = signal<number | null>(null);
+
+  shortfall(price: number): string {
+    return shortfallTitle(price, this.wallet.coins());
+  }
 
   // Chat sem IA: o jogador escolhe uma pergunta pronta e o servidor responde pelo último envio.
   ask(question: MentorQuestion, label: string): void {
