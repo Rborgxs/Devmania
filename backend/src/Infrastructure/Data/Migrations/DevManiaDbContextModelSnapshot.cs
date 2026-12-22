@@ -16341,6 +16341,102 @@ namespace DevMania.Infrastructure.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("DevMania.Domain.Solutions.QuestSolution", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("char(36)");
+
+                    b.Property<int>("Attempts")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasColumnType("mediumtext");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<long>("DurationMs")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("Language")
+                        .HasColumnType("int");
+
+                    b.Property<string>("NormalizedHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("char(64)")
+                        .IsFixedLength();
+
+                    b.Property<int>("QuestProblemId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("char(36)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("QuestProblemId", "Language", "NormalizedHash");
+
+                    b.HasIndex("UserId", "QuestProblemId", "Language")
+                        .IsUnique();
+
+                    b.ToTable("QuestSolutions", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_QuestSolutions_Attempts", "`Attempts` >= 1");
+                        });
+                });
+
+            modelBuilder.Entity("DevMania.Domain.Solutions.SolutionComment", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<Guid>("SolutionId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("char(36)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("SolutionId", "Id");
+
+                    b.ToTable("SolutionComments", (string)null);
+                });
+
+            modelBuilder.Entity("DevMania.Domain.Solutions.SolutionLike", b =>
+                {
+                    b.Property<Guid>("SolutionId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.HasKey("SolutionId", "UserId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("SolutionLikes", (string)null);
+                });
+
             modelBuilder.Entity("DevMania.Domain.Tournaments.Tournament", b =>
                 {
                     b.Property<Guid>("Id")
@@ -17257,6 +17353,51 @@ namespace DevMania.Infrastructure.Data.Migrations
 
             modelBuilder.Entity("DevMania.Domain.Mentor.PlayerTopicStat", b =>
                 {
+                    b.HasOne("DevMania.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("DevMania.Domain.Solutions.QuestSolution", b =>
+                {
+                    b.HasOne("DevMania.Domain.Entities.QuestProblem", null)
+                        .WithMany()
+                        .HasForeignKey("QuestProblemId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("DevMania.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("DevMania.Domain.Solutions.SolutionComment", b =>
+                {
+                    b.HasOne("DevMania.Domain.Solutions.QuestSolution", null)
+                        .WithMany()
+                        .HasForeignKey("SolutionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("DevMania.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("DevMania.Domain.Solutions.SolutionLike", b =>
+                {
+                    b.HasOne("DevMania.Domain.Solutions.QuestSolution", null)
+                        .WithMany()
+                        .HasForeignKey("SolutionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.HasOne("DevMania.Infrastructure.Identity.ApplicationUser", null)
                         .WithMany()
                         .HasForeignKey("UserId")

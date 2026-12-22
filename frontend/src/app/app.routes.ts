@@ -32,6 +32,12 @@ export const routes: Routes = [
       import('./components/pages/battle/battle').then(m => m.Battle)
   },
   {
+    path: 'quests/:questId/solucoes',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./components/pages/solucoes/solucoes').then(m => m.Solucoes)
+  },
+  {
     path: 'treino/:sessionId',
     canActivate: [authGuard],
     loadComponent: () =>

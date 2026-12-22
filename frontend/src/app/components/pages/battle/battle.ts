@@ -6,6 +6,7 @@ import { InfoPanel } from './components/info-panel/info-panel';
 import { CodeEditor } from './components/code-editor/code-editor';
 import { Terminal } from './components/terminal/terminal';
 import { SubmitFlow } from './components/submit-flow/submit-flow';
+import { RewardPopup } from './components/reward-popup/reward-popup';
 import { BattleStateService } from '../../../services/battle-state';
 import { CodeExecutionService } from '../../../services/code-execution';
 import { PxIcon } from '../../../shared/px-icon/px-icon';
@@ -14,7 +15,7 @@ import { PxIcon } from '../../../shared/px-icon/px-icon';
 @Component({
   selector: 'app-battle',
   standalone: true,
-  imports: [BattleNavbar, InfoPanel, CodeEditor, Terminal, SubmitFlow, PxIcon],
+  imports: [BattleNavbar, InfoPanel, CodeEditor, Terminal, SubmitFlow, RewardPopup, PxIcon],
   host: { id: 'battle' },
   templateUrl: './battle.html',
   styleUrl: './battle.css'

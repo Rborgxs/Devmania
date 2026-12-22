@@ -1,3 +1,4 @@
+@if (battleState.training()) {
 @if (battleState.submitPhase() === 'victory') {
   <div class="submit-flow__overlay">
     <div class="submit-flow__victory">
@@ -65,4 +66,6 @@
       </button>
     </div>
   </div>
+}
+
 }

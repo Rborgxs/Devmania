@@ -15,6 +15,7 @@ using DevMania.Application.Features.Players;
 using DevMania.Application.Features.Practice;
 using DevMania.Application.Features.Shop;
 using DevMania.Application.Features.Social;
+using DevMania.Application.Features.Solutions;
 using DevMania.Application.Features.Tournaments;
 using DevMania.Application.Abstractions;
 using Microsoft.Extensions.DependencyInjection;
@@ -67,6 +68,11 @@ public static class DependencyInjection
         // Mestre por regras.
         services.AddScoped<MentorService>();
         services.AddScoped<AcademyService>();
+
+        // Soluções da Prática.
+        services.AddSingleton<CommentThrottle>();
+        services.AddScoped<SolutionRecorder>();
+        services.AddScoped<SolutionService>();
 
         // Taberna e guildas (o GuildService fala com o hub: fica em AddLiveDuels).
         services.AddSingleton<ChatThrottle>();

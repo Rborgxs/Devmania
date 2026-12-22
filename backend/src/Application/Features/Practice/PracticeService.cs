@@ -3,6 +3,7 @@ using DevMania.Application.Common;
 using DevMania.Application.Dtos;
 using DevMania.Application.Features.Guilds;
 using DevMania.Application.Features.Social;
+using DevMania.Application.Features.Solutions;
 using DevMania.Domain.Entities;
 using DevMania.Domain.Enums;
 using DevMania.Domain.Guilds;
@@ -26,6 +27,7 @@ public sealed class PracticeService(
     StreakService streaks,
     IMentorRepository mentor,
     GuildActivityRecorder guildActivity,
+    SolutionRecorder solutionRecorder,
     ILogger<PracticeService> logger)
 {
     public async Task<TodayResponse> GetTodayAsync(Guid userId, CancellationToken cancellationToken)
@@ -291,8 +293,12 @@ public sealed class PracticeService(
         }
 
         // O pop-up mostra o tempo final mesmo quando a quest já tinha sido resolvida (sem ouro).
-        var finalSeconds = reward?.DurationSeconds
-            ?? (await progress.GetCompletionAsync(userId, questId, cancellationToken))?.DurationMs / 1000;
+        var completion = await progress.GetCompletionAsync(userId, questId, cancellationToken);
+        var finalSeconds = reward?.DurationSeconds ?? completion?.DurationMs / 1000;
+
+        // A solução que passou entra na lista pública da quest (a mais recente por linguagem).
+        await solutionRecorder.RecordAsync(userId, questId, quest.Problem!, language, SubmittedCode(quest.Problem!, request),
+            completion?.DurationMs ?? 0, cancellationToken);
         return new SubmitResponse(true, false, "Todos os testes passaram!", tests.Count, tests.Count, tests, reward,
             AlreadyCompleted: reward is null, FinalDurationSeconds: finalSeconds, FirstCompletion: reward is not null);
     }
