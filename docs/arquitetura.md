@@ -232,17 +232,20 @@ O inbox mostra as 50 mais recentes. **Amigos**: convite pelo nome de usuário; u
 - **Mapa top-down** (ortogonal, tiles 16×16, assets da CraftPix) em Phaser com Arcade Physics: setas ou WASD a 6 tiles/s, Shift corre (×1,6), caixa de colisão nos pés, profundidade pelo y, câmera com zoom 3.
 - O personagem é a skin equipada; o pet segue o jogador. O idle tem uma pausa entre os ciclos.
 - **Construções** (com o nome sobre o telhado): Casa, Shopping, Biblioteca, Academia, Veterinário, Taberna e Templo. Entra-se com **E**, perto da porta (até 14 px); a saída dos interiores também é com E.
-- **Pontos de interação** (E, até 20 px) abrem telas por cima do jogo e pausam o movimento:
+- **Pontos de interação** (E, até 20 px) pausam o movimento e abrem:
 
   | Onde | Abre |
   |---|---|
-  | Casa: guarda-roupa / mesa / convites | Skins do jogador (troca na hora) / perfil / convidar amigos |
-  | Shopping: vendedor e balcão | A loja (skins e pets) |
-  | Veterinário: balcão | Os pets |
-  | Academia: instrutor | A tela da Academia |
-  | Taberna: mesas | As salas por tema, com chat |
+  | Casa: guarda-roupa / mesa / convites | Modal: skins do jogador (troca na hora) / perfil / convidar amigos |
+  | Biblioteca, Academia, Veterinário e Shopping: balcão | **Tela de prédio** (abaixo) |
   | Templo: altar | A tela da Guilda (evento da semana) |
-  | Biblioteca | "Em breve" |
+
+- **Telas de prédio**: camada em tela cheia dentro do `/mundo` (o Phaser fica pausado por trás e não recarrega), sem topo nem HUD. Moldura comum (`shared/building-shell`): "‹ Voltar ao mapa" e o saldo no topo, o mestre do jogador atrás de um balcão com um balão de fala que muda conforme a tela, e o painel principal. "Voltar ao mapa" e Esc fecham e devolvem o jogador em frente ao balcão. `/academia` e `/veterinario` usam os mesmos componentes como rota, com "‹ Voltar".
+  - **Biblioteca** (sem backend): trilhas de estudo em `biblioteca.data.ts` (Front-end com JavaScript, Algoritmos para duelos, Back-end com C# e .NET, Git e carreira, Python e dados, Banco de dados), cada uma com módulos e links de documentação oficial, vídeos gratuitos (YouTube e Alura) e práticas. Livro aberto com as trilhas e, ao escolher uma, o roadmap dos módulos (✓ concluído, • estudando, ○ a fazer) com os links do módulo. "Marcar como concluído" fica no navegador (`localStorage`, chave `devmania:biblioteca:<userId>`).
+  - **Academia**: ver 4.12.
+  - **Veterinário**: lista dos pets com humor (o menor entre fome e felicidade: Feliz ≥ 60, Bem, Triste < 30) e o pet escolhido com a barra de humor, Alimentar, Brincar (com o tempo que falta) e Levar comigo (equipa no slot Pet). Sem pets, leva ao Shopping na aba Animais.
+  - **Shopping**: abas Skins e Animais e a vitrine do item escolhido (comprar, "Faltam X", equipar). As skins aparecem por personagem e nível (nível 1 é o brinde do inventário, 2 em ouro, 3 em joias); os animais numa grade com a borda na cor da raridade e "Já é seu".
+- **Taberna**: dentro do mapa da Taberna a tela vira três colunas (salas | jogo | chat), sem HUD. À esquerda, as 4 mesas com quantos estão em cada uma e os amigos que estão na Taberna; no meio, o jogo com "Mesa do … · N na sala"; à direita, o chat da mesa (50 últimas, avisos de entrada e saída, 200 caracteres, uma mensagem por segundo, erro do hub embaixo do campo). A última mensagem de cada jogador aparece num balão sobre a cabeça por 5 s. "‹ Sair da taberna" sai pela porta e volta ao mapa.
 
 - **Salas multiplayer**: as salas da Taberna (`taberna:<tema>`) e cada casa (`casa:<anfitrião>`), pelo `WorldHub`. Na casa entram só o dono e os amigos dele.
 
@@ -267,11 +270,13 @@ O mestre escolhido no cadastro acompanha o jogador **sem IA**: regras fixas sobr
 - **Treino grátis**: o crédito que a quest diária rápida marca (4.1) paga uma sessão de 1 questão na dificuldade da quest; cada crédito é usado uma vez.
 - Problemas próprios (`TrainingProblems`), separados dos de quest e de duelo, sempre em JavaScript. O sorteio não repete questões na sessão; as resolvidas nos últimos 7 dias só entram se faltar problema novo.
 - Rodar e Verificar como na Prática. Treino não paga ouro, mas cada questão resolvida conta para a guilda (4.14).
+- **Tela**: à esquerda, "Treinos" com busca, ordenação (complexidade ↑/↓, menor acerto, nome) e filtros (recomendados pelo mestre, mais fracos, nunca treinados); um card por assunto com o número de problemas, o acerto e a complexidade (fixa no front: Arrays e Strings 1, Objetos e Matemática 2, Pilhas e filas e Recursão 3). O assunto de menor acerto ganha o selo "Dica do mestre". Ao escolher, "Configurar treino": dificuldade com o preço, quantidade, o treino grátis (switch que trava 1 questão na dificuldade do crédito) e o total. À direita, "Seu desempenho" dos últimos 30 dias: acerto, treinos feitos, tempo médio, barras por dia, acerto por assunto e os últimos treinos.
 
 ### 4.13 Taberna
 
 - Quatro salas por tema: `taberna:javascript`, `taberna:html-css`, `taberna:carreira` e `taberna:papo`. O jogador escolhe a mesa e entra na sala pelo `WorldHub`.
 - **Chat** por sala (`ChatMessages`, canal = nome da sala), até 200 caracteres, uma mensagem por segundo por jogador (em todos os canais), histórico das 50 últimas.
+- A tela da Taberna (salas, jogo e chat) está em 4.10.
 
 ### 4.14 Guildas e evento da semana
 

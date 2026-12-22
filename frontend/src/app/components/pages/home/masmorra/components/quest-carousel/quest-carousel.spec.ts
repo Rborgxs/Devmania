@@ -14,6 +14,8 @@ const QUESTS = [quest(1, 'Soma dos pares', 'Easy'), quest(2, 'O mapa do tesouro'
 
 describe('QuestCarousel', () => {
   function render(quests = QUESTS) {
+    // O jsdom é compartilhado entre os arquivos: um diálogo esquecido por outra spec bloquearia as setas.
+    document.querySelectorAll('[aria-modal="true"]').forEach(node => node.remove());
     TestBed.configureTestingModule({ imports: [QuestCarousel], providers: [provideRouter([])] });
     const fixture = TestBed.createComponent(QuestCarousel);
     fixture.componentRef.setInput('quests', quests);

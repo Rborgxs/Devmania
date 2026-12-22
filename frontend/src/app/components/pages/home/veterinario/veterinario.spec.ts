@@ -1,54 +1,74 @@
 import { TestBed } from '@angular/core/testing';
-import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { provideHttpClient } from '@angular/common/http';
-import { provideRouter } from '@angular/router';
+import { HttpTestingController } from '@angular/common/http/testing';
 import { Veterinario } from './veterinario';
 import { WalletService } from '../../../../services/wallet';
+import { LayoutService } from '../../../../services/layout';
 import { PetDto } from '../../../../core/api/world.models';
 
-const frog: PetDto = {
-  itemId: 19, name: 'Sapo Compilador', rarity: 'Common', assetUrl: null, hunger: 60, happiness: 90, sad: false, equipped: true, canPlayAt: null
-};
+const cat: PetDto = { itemId: 9, name: 'Bolacha', rarity: 'Rare', assetUrl: 'gato', hunger: 80, happiness: 90, sad: false, equipped: true, canPlayAt: null };
+const pig: PetDto = { itemId: 5, name: 'Torresmo', rarity: 'Uncommon', assetUrl: 'porquinho', hunger: 22, happiness: 60, sad: true, equipped: false, canPlayAt: null };
 
 describe('Veterinario', () => {
-  beforeEach(() => {
-    TestBed.configureTestingModule({
-      imports: [Veterinario],
-      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()]
-    });
+  let http: HttpTestingController;
+
+  function open(pets: PetDto[] = [cat, pig], mode: 'map' | 'route' = 'map') {
+    TestBed.configureTestingModule({ imports: [Veterinario] });
+    http = TestBed.inject(HttpTestingController);
+    TestBed.inject(WalletService).setBalance(1250, 0);
+    const fixture = TestBed.createComponent(Veterinario);
+    fixture.componentRef.setInput('mode', mode);
+    fixture.detectChanges();
+    http.expectOne(r => r.url.endsWith('/pets')).flush(pets);
+    fixture.detectChanges();
+    return { fixture, el: fixture.nativeElement as HTMLElement };
+  }
+
+  it('lists the pets with species and mood, starting on the sad one, and hides the HUD', () => {
+    const { el } = open();
+    expect(TestBed.inject(LayoutService).hudHidden()).toBe(true);
+    const items = Array.from(el.querySelectorAll('.pet'));
+    expect(items[0].textContent).toContain('Com você');
+    expect(items[1].textContent).toContain('Porco · Triste');
+    expect(el.querySelector('.stage__name')!.textContent).toContain('Torresmo');
+    expect(el.querySelector('.stage__speech')!.textContent).toContain('Oinc... tô com fome.');
+    expect(el.querySelector('.humor__value')!.textContent).toContain('22/100');
+    expect(el.querySelector('.building__speech')!.textContent).toContain('O Torresmo está tristinho');
   });
 
-  it('lists the pets and feeds one, updating the wallet', () => {
-    const fixture = TestBed.createComponent(Veterinario);
+  it('feeds the pet and updates the wallet', () => {
+    const { fixture, el } = open();
+    (el.querySelector('.action--feed') as HTMLButtonElement).click();
+    const req = http.expectOne(r => r.url.endsWith('/pets/5/care'));
+    expect(req.request.body).toEqual({ action: 'Feed' });
+    req.flush({ pet: { ...pig, hunger: 45, sad: false }, wallet: { gold: 1245, jewels: 0 } });
     fixture.detectChanges();
-    const http = TestBed.inject(HttpTestingController);
-    http.expectOne(r => r.url.endsWith('/pets')).flush([frog]);
-    fixture.detectChanges();
-
-    expect(fixture.nativeElement.textContent).toContain('Sapo Compilador');
-
-    fixture.componentInstance.care(frog, 'Feed');
-    const request = http.expectOne(r => r.url.endsWith('/pets/19/care'));
-    expect(request.request.body).toEqual({ action: 'Feed' });
-    request.flush({ pet: { ...frog, hunger: 100 }, wallet: { gold: 45, jewels: 2 } });
-
-    expect(fixture.componentInstance.pets()![0].hunger).toBe(100);
-    expect(TestBed.inject(WalletService).coins()).toBe(45);
+    expect(TestBed.inject(WalletService).coins()).toBe(1245);
+    expect(el.querySelector('.humor__value')!.textContent).toContain('Bem');
   });
 
-  it('waits an hour between plays', () => {
-    const fixture = TestBed.createComponent(Veterinario);
-    const later = new Date(Date.now() + 30 * 60_000).toISOString();
-    expect(fixture.componentInstance.canPlay({ ...frog, canPlayAt: later })).toBe(false);
-    expect(fixture.componentInstance.playLabel({ ...frog, canPlayAt: later })).toBe('Brincar (em 30 min)');
-    expect(fixture.componentInstance.canPlay(frog)).toBe(true);
+  it('takes the pet along (equip) and hides the button for the one already with you', () => {
+    const { fixture, el } = open();
+    (el.querySelector('.action--take') as HTMLButtonElement).click();
+    const req = http.expectOne(r => r.url.endsWith('/inventory/equipment/Pet'));
+    expect(req.request.body).toEqual({ itemId: 5 });
+    req.flush({ items: [], equipped: [] });
+    fixture.detectChanges();
+    expect(el.querySelector('.action--take')).toBeNull();
   });
 
-  it('points to the Workshop when there are no pets', () => {
-    const fixture = TestBed.createComponent(Veterinario);
-    fixture.detectChanges();
-    TestBed.inject(HttpTestingController).expectOne(r => r.url.endsWith('/pets')).flush([]);
-    fixture.detectChanges();
-    expect(fixture.nativeElement.textContent).toContain('Comprar na Oficina');
+  it('shows the play cooldown', () => {
+    const later = new Date(Date.now() + 25 * 60_000).toISOString();
+    const { el } = open([{ ...cat, canPlayAt: later }]);
+    const play = el.querySelector('.action--play') as HTMLButtonElement;
+    expect(play.disabled).toBe(true);
+    expect(play.textContent).toContain('de novo em 25 min');
+  });
+
+  it('without pets, offers the Shopping', () => {
+    const { fixture, el } = open([]);
+    let opened = false;
+    fixture.componentInstance.openShop.subscribe(() => (opened = true));
+    (el.querySelector('.list__empty button') as HTMLButtonElement).click();
+    expect(opened).toBe(true);
   });
 });

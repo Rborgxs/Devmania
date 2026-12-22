@@ -4,6 +4,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { provideRouter } from '@angular/router';
 import { Mundo, WORLD_GAME_FACTORY } from './mundo';
 import { AuthService } from '../../../../services/auth';
+import { LayoutService } from '../../../../services/layout';
 import type { WorldBridge } from './world/world-game';
 
 const manifest = { version: 2, tileSize: 16, skins: [], npcs: [], inimigos: [], pets: [], objects: [], maps: [] };
@@ -14,6 +15,7 @@ describe('Mundo', () => {
   let resumed: number;
   let skins: string[];
   let sizes: [number, number][];
+  let left: string[];
 
   beforeEach(() => {
     bridge = null;
@@ -21,6 +23,7 @@ describe('Mundo', () => {
     resumed = 0;
     skins = [];
     sizes = [];
+    left = [];
     TestBed.configureTestingModule({
       imports: [Mundo],
       providers: [
@@ -35,7 +38,9 @@ describe('Mundo', () => {
               destroy: () => (destroyed = true),
               resume: () => resumed++,
               changeSkin: (id: string) => skins.push(id),
-              resize: (w: number, h: number) => sizes.push([w, h])
+              resize: (w: number, h: number) => sizes.push([w, h]),
+              leave: (destino: string) => left.push(destino),
+              switchRoom: () => undefined
             };
           }
         }
@@ -81,7 +86,7 @@ describe('Mundo', () => {
 
     bridge?.prompt('E: guarda-roupa');
     fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('.mundo__prompt')?.textContent).toContain('guarda-roupa');
+    expect(fixture.nativeElement.querySelector('.mundo__prompt')?.textContent).toContain('Guarda-roupa');
 
     fixture.destroy();
     expect(destroyed).toBe(true);
@@ -99,12 +104,70 @@ describe('Mundo', () => {
     expect(resumed).toBe(1);
   });
 
-  it('screens that do not exist yet only show "em breve"', async () => {
+  it.each(['biblioteca', 'academia', 'pets', 'loja'] as const)('opens the %s building as a full-screen layer and hides the HUD', async name => {
+    const fixture = await open();
+    bridge?.interact(name);
+    fixture.detectChanges();
+    expect(fixture.componentInstance.building()).toBe(name);
+    expect(fixture.componentInstance.panel()).toBeNull();
+    expect(fixture.nativeElement.querySelector('app-building-shell')).not.toBeNull();
+    expect(TestBed.inject(LayoutService).hudHidden()).toBe(true);
+  });
+
+  it('"Voltar ao mapa" and Esc close the building and resume the game', async () => {
     const fixture = await open();
     bridge?.interact('biblioteca');
-    expect(fixture.componentInstance.panel()).toBeNull();
-    expect(fixture.componentInstance.notice()).toBe('Biblioteca: em breve.');
+    fixture.detectChanges();
+    (fixture.nativeElement.querySelector('.building__back') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.building()).toBeNull();
     expect(resumed).toBe(1);
+    expect(TestBed.inject(LayoutService).hudHidden()).toBe(false);
+
+    bridge?.interact('biblioteca');
+    fixture.detectChanges();
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    fixture.detectChanges();
+    expect(fixture.componentInstance.building()).toBeNull();
+    expect(resumed).toBe(2);
+  });
+
+  it('the wardrobe still opens in the modal', async () => {
+    const fixture = await open();
+    bridge?.interact('skins');
+    expect(fixture.componentInstance.panel()).toBe('skins');
+    expect(fixture.componentInstance.building()).toBeNull();
+  });
+
+  it('in the tavern map, switches to rooms | game | chat without the HUD, and "Sair da taberna" leaves by the door', async () => {
+    const fixture = await open();
+    bridge?.mapChanged('taberna');
+    fixture.detectChanges();
+    const http = TestBed.inject(HttpTestingController);
+    http.expectOne(r => r.url.endsWith('/tavern/rooms/papo/chat')).flush([
+      { id: 1, channel: 'taberna:papo', userId: 'u2', displayName: 'NoiteDev', text: 'oi!', createdAt: '2026-12-22T01:38:00Z' }
+    ]);
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('.mundo--taberna')).not.toBeNull();
+    expect(TestBed.inject(LayoutService).hudHidden()).toBe(true);
+    expect(el.querySelector('.mundo__table-name')!.textContent).toContain('Mesa do Papo livre');
+    expect(el.querySelector('.msg__text')!.textContent).toContain('oi!');
+
+    bridge?.presence?.({ kind: 'snapshot', players: [{ userId: 'u2', displayName: 'NoiteDev', skin: 'monstro-1' }] });
+    bridge?.presence?.({ kind: 'joined', players: [{ userId: 'u3', displayName: 'Closura', skin: 'orc-1' }] });
+    fixture.detectChanges();
+    expect(el.querySelector('.mundo__table-count')!.textContent).toContain('3 na sala');
+    expect(Array.from(el.querySelectorAll('.chat__notice')).map(n => n.textContent)).toContain('— Closura entrou na sala —');
+
+    (el.querySelector('.rooms__leave') as HTMLButtonElement).click();
+    expect(left).toEqual(['mundo']);
+
+    bridge?.mapChanged('mundo');
+    fixture.detectChanges();
+    expect(el.querySelector('.mundo--taberna')).toBeNull();
+    expect(TestBed.inject(LayoutService).hudHidden()).toBe(false);
   });
 
   it('joins the tavern room and the house room of the player', async () => {

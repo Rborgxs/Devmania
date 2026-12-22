@@ -1,4 +1,4 @@
-import { Injectable, PLATFORM_ID, computed, inject, signal } from '@angular/core';
+import { Injectable, PLATFORM_ID, computed, inject, linkedSignal } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { AuthService } from '../../../../services/auth';
 
@@ -11,23 +11,15 @@ type Progress = Record<string, number[]>;
 export class BibliotecaProgress {
   private readonly auth = inject(AuthService);
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
-  private readonly state = signal<Progress>({});
-  private loadedFor: string | null = null;
-
   private readonly key = computed(() => {
     const id = this.auth.player()?.userId;
     return id ? `${PROGRESS_PREFIX}${id}` : null;
   });
 
-  private ensureLoaded(): void {
-    const key = this.key();
-    if (key === this.loadedFor) return;
-    this.loadedFor = key;
-    this.state.set(this.read(key));
-  }
+  // Relido do navegador sempre que muda o usuário; as marcações da visita ficam aqui.
+  private readonly state = linkedSignal<Progress>(() => this.read(this.key()));
 
   done(trailId: string): number[] {
-    this.ensureLoaded();
     return this.state()[trailId] ?? [];
   }
 
@@ -36,7 +28,6 @@ export class BibliotecaProgress {
   }
 
   toggle(trailId: string, index: number): void {
-    this.ensureLoaded();
     const current = new Set(this.state()[trailId] ?? []);
     if (current.has(index)) current.delete(index);
     else current.add(index);

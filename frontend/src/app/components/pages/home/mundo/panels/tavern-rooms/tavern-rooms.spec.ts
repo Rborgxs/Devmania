@@ -1,56 +1,55 @@
 import { TestBed } from '@angular/core/testing';
-import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController } from '@angular/common/http/testing';
 import { TavernRooms } from './tavern-rooms';
 
 describe('TavernRooms', () => {
-  beforeEach(() => {
-    TestBed.configureTestingModule({
-      imports: [TavernRooms],
-      providers: [provideHttpClient(), provideHttpClientTesting()]
-    });
-  });
-
-  function open(current = 'papo') {
+  function open(current = 'javascript') {
+    TestBed.configureTestingModule({ imports: [TavernRooms] });
+    const http = TestBed.inject(HttpTestingController);
     const fixture = TestBed.createComponent(TavernRooms);
     fixture.componentRef.setInput('current', current);
-    fixture.componentRef.setInput('lines', []);
     fixture.detectChanges();
-    TestBed.inject(HttpTestingController).expectOne(r => r.url.endsWith('/tavern/rooms')).flush([
-      { id: 'javascript', name: 'JavaScript', players: 3 },
-      { id: 'papo', name: 'Papo livre', players: 1 }
+    http.expectOne(r => r.url.endsWith('/friends')).flush({
+      friends: [
+        { friendshipId: 'f1', userId: 'u2', displayName: 'NoiteDev', avatarUrl: null, status: 'Accepted', incoming: false, since: '2026-12-01', where: 'Na Taberna · JavaScript' },
+        { friendshipId: 'f2', userId: 'u3', displayName: 'Grunt.js', avatarUrl: null, status: 'Accepted', incoming: false, since: '2026-12-01', where: 'Na Taberna · Papo livre' },
+        { friendshipId: 'f3', userId: 'u4', displayName: 'Longe', avatarUrl: null, status: 'Accepted', incoming: false, since: '2026-12-01', where: null }
+      ],
+      incoming: [], outgoing: []
+    });
+    http.expectOne(r => r.url.endsWith('/tavern/rooms')).flush([
+      { id: 'javascript', name: 'JavaScript', players: 12 },
+      { id: 'papo', name: 'Papo livre', players: 21 }
     ]);
     fixture.detectChanges();
-    return fixture;
+    return { fixture, el: fixture.nativeElement as HTMLElement };
   }
 
-  it('lists the themes with how many players are in each, marking the current one', () => {
-    const fixture = open();
-    const buttons = Array.from(fixture.nativeElement.querySelectorAll('.tavern__theme')) as HTMLButtonElement[];
-
-    expect(buttons.map(b => b.textContent?.replace(/\s+/g, ' ').trim())).toEqual(['JavaScript 3', 'Papo livre 1']);
-    expect(buttons[1].getAttribute('aria-checked')).toBe('true');
-    expect(buttons[0].getAttribute('aria-checked')).toBe('false');
+  it('lists the tables with icon, summary and players, marking the current one', () => {
+    const { el } = open();
+    const rooms = Array.from(el.querySelectorAll('.room'));
+    expect(rooms[0].textContent).toContain('JavaScript');
+    expect(rooms[0].textContent).toContain('■ 12');
+    expect(rooms[0].getAttribute('aria-checked')).toBe('true');
+    expect(rooms[1].querySelector('.mug')).not.toBeNull();
   });
 
-  it('asks to change room when a theme is chosen', () => {
-    const fixture = open();
+  it('shows friends in the tavern: "aqui" for this table, "em <sala>" for the others', () => {
+    const { el } = open();
+    const friends = Array.from(el.querySelectorAll('.friend')).map(f =>
+      `${f.querySelector('.friend__name')!.textContent!.trim()} ${f.querySelector('.friend__where')!.textContent!.trim()}`);
+    expect(friends).toEqual(['NoiteDev aqui', 'Grunt.js em Papo livre']);
+  });
+
+  it('emits the chosen table and the leave', () => {
+    const { fixture, el } = open();
     const chosen: string[] = [];
+    let left = false;
     fixture.componentInstance.choose.subscribe(id => chosen.push(id));
-
-    (fixture.nativeElement.querySelector('.tavern__theme') as HTMLButtonElement).click();
-
-    expect(chosen).toEqual(['javascript']);
-  });
-
-  it('shows no theme when the list fails', () => {
-    const fixture = TestBed.createComponent(TavernRooms);
-    fixture.componentRef.setInput('current', 'papo');
-    fixture.componentRef.setInput('lines', []);
-    fixture.detectChanges();
-    TestBed.inject(HttpTestingController).expectOne(r => r.url.endsWith('/tavern/rooms'))
-      .flush('falhou', { status: 500, statusText: 'Erro' });
-
-    expect(fixture.componentInstance.themes()).toEqual([]);
+    fixture.componentInstance.leave.subscribe(() => (left = true));
+    (el.querySelectorAll('.room')[1] as HTMLButtonElement).click();
+    (el.querySelector('.rooms__leave') as HTMLButtonElement).click();
+    expect(chosen).toEqual(['papo']);
+    expect(left).toBe(true);
   });
 });
