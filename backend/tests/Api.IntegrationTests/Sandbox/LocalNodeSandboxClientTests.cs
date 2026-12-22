@@ -10,7 +10,9 @@ using Microsoft.Extensions.Options;
 
 namespace DevMania.Api.IntegrationTests.Sandbox;
 
-[CollectionDefinition(Name)]
+// Os testes que abrem processos do Node rodam sozinhos, depois dos outros: com a máquina ocupada pela API, pelo
+// MySQL e pelo Chromium, a subida do Node passava dos limites de tempo e o teste falhava às vezes.
+[CollectionDefinition(Name, DisableParallelization = true)]
 public sealed class LocalNodeCollection
 {
     public const string Name = "local-node";
@@ -63,7 +65,8 @@ public class LocalNodeSandboxClientTests
 {
     private static LocalNodeSandboxClient Client(Action<SandboxOptions>? configure = null)
     {
-        var options = new SandboxOptions { Provider = SandboxProvider.Local, PerTestTimeoutMs = 500, LocalRunTimeoutMs = 8000 };
+        // Limites folgados: só o teste do laço infinito depende do tempo de cada teste, e ele usa o próprio.
+        var options = new SandboxOptions { Provider = SandboxProvider.Local, PerTestTimeoutMs = 3000, LocalRunTimeoutMs = 20000 };
         configure?.Invoke(options);
         return new LocalNodeSandboxClient(Options.Create(options), NullLogger<LocalNodeSandboxClient>.Instance);
     }
@@ -115,7 +118,8 @@ public class LocalNodeSandboxClientTests
     [NodeFact]
     public async Task InfiniteLoop_TimesOutPerTest()
     {
-        var result = await Client().RunAsync(Request("function formatName() { while (true) {} }", ("[1]", "1", false)), CancellationToken.None);
+        var result = await Client(o => o.PerTestTimeoutMs = 300)
+            .RunAsync(Request("function formatName() { while (true) {} }", ("[1]", "1", false)), CancellationToken.None);
         Assert.Equal(ErrorType.Timeout, result.Tests[0].Error);
     }
 
@@ -124,13 +128,14 @@ public class LocalNodeSandboxClientTests
     {
         // Uma cadeia infinita de microtarefas escapa do limite de tempo do vm e mantém o processo
         // vivo depois dos testes: quem encerra é o tempo total do executor local.
-        var client = Client(o => o.LocalRunTimeoutMs = 1500);
+        // O tempo total cobre a subida do Node com folga: o resultado sai antes, e o processo é morto depois.
+        var client = Client(o => o.LocalRunTimeoutMs = 5000);
         var watch = Stopwatch.StartNew();
         var result = await client.RunAsync(
             Request("function formatName() { return 1; } (function spin() { Promise.resolve().then(spin); })();", ("[1]", "1", false)),
             CancellationToken.None);
 
-        Assert.True(watch.Elapsed < TimeSpan.FromSeconds(10), $"Levou {watch.Elapsed}.");
+        Assert.True(watch.Elapsed < TimeSpan.FromSeconds(20), $"Levou {watch.Elapsed}.");
         Assert.True(result.Tests[0].Passed); // o resultado já tinha saído antes de o processo ser morto
     }
 

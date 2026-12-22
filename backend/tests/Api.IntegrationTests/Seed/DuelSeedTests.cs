@@ -59,7 +59,7 @@ public class DuelSeedTests
         var references = JsonSerializer.Deserialize<Dictionary<int, string>>(
             await File.ReadAllTextAsync(Path.Combine(AppContext.BaseDirectory, "Seed", "duel-reference-solutions.json")))!;
         var client = new LocalNodeSandboxClient(
-            Options.Create(new SandboxOptions { Provider = SandboxProvider.Local, PerTestTimeoutMs = 2000, LocalRunTimeoutMs = 20000 }),
+            Options.Create(new SandboxOptions { Provider = SandboxProvider.Local, PerTestTimeoutMs = 5000, LocalRunTimeoutMs = 60000 }),
             NullLogger<LocalNodeSandboxClient>.Instance);
 
         var failures = new System.Collections.Concurrent.ConcurrentBag<string>();

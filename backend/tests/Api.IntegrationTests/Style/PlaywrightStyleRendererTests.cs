@@ -42,7 +42,8 @@ public sealed class ChromiumTheoryAttribute : TheoryAttribute
     }
 }
 
-[CollectionDefinition(Name)]
+// Sozinha, como a do Node: os testes medem tempo e comparam pixels.
+[CollectionDefinition(Name, DisableParallelization = true)]
 public sealed class ChromiumCollection : ICollectionFixture<RendererFixture>
 {
     public const string Name = "chromium";
@@ -51,7 +52,15 @@ public sealed class ChromiumCollection : ICollectionFixture<RendererFixture>
 public sealed class RendererFixture : IAsyncLifetime
 {
     public PlaywrightStyleRenderer Renderer { get; } = new(NullLogger<PlaywrightStyleRenderer>.Instance);
-    public Task InitializeAsync() => Task.CompletedTask;
+    // Abre o Chromium antes dos testes: a primeira tela pagava a subida do navegador e estourava os limites de tempo.
+    public async Task InitializeAsync()
+    {
+        if (Chromium.Available.Value)
+        {
+            await Renderer.RenderAsync("<!DOCTYPE html><html><body></body></html>", 10, 10, CancellationToken.None);
+        }
+    }
+
     public async Task DisposeAsync() => await Renderer.DisposeAsync();
 }
 

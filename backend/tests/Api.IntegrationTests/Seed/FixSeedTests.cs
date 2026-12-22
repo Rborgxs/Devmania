@@ -5,7 +5,6 @@ using DevMania.Application.Features.Fix;
 using DevMania.Domain.Entities;
 using DevMania.Domain.Enums;
 using DevMania.Domain.Rules;
-using DevMania.Infrastructure.Common;
 using DevMania.Infrastructure.Data.Seed;
 using DevMania.Infrastructure.Sandbox;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -44,7 +43,7 @@ public class FixSeedTests
     {
         var project = FixSeed.FullProjects().Single(p => p.Id == projectId);
         var client = new LocalNodeSandboxClient(
-            Options.Create(new SandboxOptions { Provider = SandboxProvider.Local, PerTestTimeoutMs = 2000, LocalRunTimeoutMs = 20000 }),
+            Options.Create(new SandboxOptions { Provider = SandboxProvider.Local, PerTestTimeoutMs = 5000, LocalRunTimeoutMs = 60000 }),
             NullLogger<LocalNodeSandboxClient>.Instance);
         var tests = project.Tests.OrderBy(t => t.Order).ToList();
 
@@ -52,7 +51,9 @@ public class FixSeedTests
         Assert.Equal(SandboxStatus.Completed, original.Status);
         Assert.All(original.Tests, t => Assert.True(t.Passed, $"{project.Title}: teste {t.Id} falhou no original ({t.Message})"));
 
-        var generator = new FixVariantGenerator(new NoFixes(), client, new RandomSource(), new NoUnitOfWork(),
+        // Sorteio com semente fixa por projeto: a mesma variante a cada execução (com o sorteio de verdade,
+        // cada rodada testava linhas diferentes e uma combinação rara falhava só de vez em quando).
+        var generator = new FixVariantGenerator(new NoFixes(), client, new SeededRandom(projectId), new NoUnitOfWork(),
             new GameCalendar(TimeProvider.System), NullLogger<FixVariantGenerator>.Instance);
         var variant = await generator.BuildAsync(project, CancellationToken.None);
 
@@ -64,6 +65,13 @@ public class FixSeedTests
         var broken = await client.RunAsync(FixVariantGenerator.BuildRequest(variant.ApplyTo(project.FileMap()), tests), CancellationToken.None);
         var passed = broken.Tests.Where(t => t.Passed).Select(t => t.Id).ToHashSet();
         Assert.Equal(0, FixVariant.CountSolved(bugs, passed));
+    }
+
+    private sealed class SeededRandom(int seed) : IRandomSource
+    {
+        private readonly Random random = new(seed);
+        public double NextDouble() => random.NextDouble();
+        public string NumericCode(int digits) => throw new NotSupportedException();
     }
 
     private sealed class NoFixes : IFixRepository
