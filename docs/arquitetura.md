@@ -65,7 +65,7 @@ Os projetos e namespaces se chamam `DevMania.*`; as pastas não têm o prefixo.
 | `core/api` | Clientes HTTP (`*-api.ts`) e DTOs (`*.models.ts`) |
 | `core/realtime` | Canal SignalR e clientes dos hubs (`duel-client`, `matchmaking-client`, `world-client`, `guild-client`) |
 | `services` | Estado da tela em signals (sessão, carteira, batalha, duelo, loja, inbox e amigos) |
-| `components/layout` | Barra lateral, cabeçalho, painel do inbox e a landing page |
+| `components/layout` | Layout das telas principais (topo, HUD), pop-ups do perfil e do Tesouro, painel do inbox e a landing page |
 | `components/pages` | Telas: Masmorra, Prática e treino (`battle`), Soluções, Arena (com o card do torneio), duelo, colocação, Ligas, Mapa, Academia, Guilda, Oficina, Veterinário, Ajustes, login e cadastro |
 
 **Tema pixel art** (variáveis globais em `frontend/src/styles.css`, reaproveitadas pelo Duelo e pela Arena): fundo `--px-bg` com grade de 32px; madeira (`.px-wood`: `#3a2a1d`, borda 4px, contorno interno e sombra dura sem desfoque), pergaminho (`.px-parchment`: `#e9d8a6`), editor `#1e1e1e` e terminal `#0f0d0b`; destaques dourado, verde e vermelho; fontes MedievalSharp (interface), VT323 (números, cronômetro e terminal), JetBrains Mono (código e enunciado) e Jacquard 12 (títulos). Ícones em SVG de traço (`shared/px-icon`), sem emoji. Monaco e o destaque de sintaxe (`shared/code-highlight`, `monaco.editor.colorize`) só no navegador.
@@ -75,6 +75,19 @@ Os projetos e namespaces se chamam `DevMania.*`; as pastas não têm o prefixo.
 - **Quest** (`/batalha/:id`, `/desafio-semanal/:id`): header com Voltar, a dificuldade entre setas (◀ desativada no Fácil e ▶ no Difícil; no semanal, "SEMANAL · NÍVEL n" sem setas; no treino, as setas trocam de questão), o cronômetro com o olho, a linguagem e os saldos. Abaixo, três colunas: pergaminho com as abas Problema (com Curtir), Pasta, Testes e Chat; o editor com abas de arquivo, Modo foco (Esc sai) e barra de status (rascunho salvo por quest, linguagem e arquivo); e o Output com Testar e Rodar / Enviar.
 - **Pop-up de recompensa**: baú em pixel art, "+X ouro" e a plaquinha do tempo.
 - **Soluções** (`/quests/:id/solucoes`): Mestre, filtros e linguagem à esquerda; cartões com o código e a conversa no centro; Próxima quest e a lista à direita. As colunas laterais recolhem pela alcinha (escolha salva no navegador).
+
+**Telas principais** (Masmorra, Arena, Mapa, Guilda e Configurações, e também Ligas, Academia, Oficina e Veterinário): o `MainLayout` tem o topo, a página e a HUD; as telas de jogo (quest, duelo, colocação) ficam fora dele.
+
+- **HUD** (`components/layout/hud`): barra de madeira de 92 px presa ao rodapé, com Masmorra · Arena · Mapa · Guilda · Configurações (links com `aria-current="page"`). O item ativo é um botão de pergaminho levantado 26 px; nas telas fora da lista nenhum fica ativo. A página reserva o espaço da HUD. "Sair" fica em Configurações.
+- **Topo** (`components/layout/top-bar`): avatar redondo da skin, nome e liga ("Safira III"), que abre o perfil; inbox com o contador de não lidas; um botão único com ouro e joias, que abre o Tesouro.
+- **Rota com fundo próprio**: `data: { backdrop, fullBleed }` (a Masmorra usa a parede de pedra e uma página sem margem nem rolagem).
+- **Masmorra (Home)**, base 1440×900, sem rolagem, cabe em 1280×720:
+  - à esquerda, o carrossel das quests do dia (selo da dificuldade, "N de 3", "Entrar na quest" ou "Rever" quando resolvida, ‹ › no cartão, bolinhas e setas do teclado) e o desafio semanal (imagem com degradê, "NÍVEL N DE 7", 7 barrinhas, "Enfrentar" e o ouro; a imagem é a constante `WEEKLY_IMAGE`);
+  - à direita, o conselho do mestre (primeiro conselho do dia e etiquetas: os 2 assuntos mais fortes, ≥ 70%, em verde e os 2 mais fracos, < 50%, em vermelho) e a ofensiva discreta (calendário do mês com a sequência, hoje, ✓ nas recompensas e o baú no dia da próxima).
+  - Cada painel carrega sozinho.
+- **Pop-ups** (`shared/px-dialog`): fundo escurecido, ×, Esc e clique fora; foco preso dentro e devolvido a quem abriu.
+  - **Perfil** (`GET /players/me/profile`): skin grande, liga, tag da guilda, bio, "Editar perfil" (Configurações) e "Trocar skin" (`/mundo?casa=1`, a própria casa); barras de rating (Geral, Fit, Fix e Style até 1100, cadeado no modo bloqueado, número só a partir de Safira), vitórias/derrotas ranqueadas, quests resolvidas, ofensiva atual e melhor, mestre e pet equipado, data de entrada.
+  - **Tesouro** (`GET /players/me/ledger`): saldos, histórico com as abas Histórico / Só ouro / Só joias (7 por página), mercado de joias desativado ("Em breve") e como ganhar ouro e joias.
 
 **Tela do duelo** (`/duelo/:id`, mesmo tema; você em azul `#4a7fd0`, o oponente em vermelho `#c9503f`):
 
@@ -191,6 +204,8 @@ Motivos do livro-razão: `SignupBonus`, `QuestReward`, `HintPurchase`, `DuelRewa
 - Dia seguinte soma 1; pular um dia zera; guarda a atual e a maior (`PlayerStreaks`).
 - A cada 7 dias seguidos, 20 de ouro (`StreakReward`).
 - Registrada dentro da mesma transação da quest ou do fechamento do duelo (`StreakService`).
+- **Próxima recompensa** (`StreakRules.NextRewardDate`), supondo que o jogador jogue todo dia a partir de hoje: jogou hoje → o próximo múltiplo de 7 (quem acabou de fechar 7 recebe a próxima em 7 dias); jogou ontem → hoje conta como o dia seguinte; sequência quebrada → hoje é o dia 1, recompensa em 6 dias.
+- **Calendário** (`GET /players/me/streak`): marca os dias da sequência visível (os N dias que terminam no último dia ativo; uma sequência quebrada não aparece) e os dias com `StreakReward` no livro-razão. Não há registro diário à parte.
 
 ### 4.9 Inbox e amigos
 
@@ -373,7 +388,7 @@ Prefixo `/api/v1` (menos `/health`). 🔒 exige `Authorization: Bearer`. Erros e
 | Área | Rotas |
 |---|---|
 | Cadastro | `POST /auth/email-code`, `POST /auth/email-code/verify`, `GET /auth/username-available`, `POST /auth/register`, `POST /auth/login`, `GET /masters` |
-| Perfil 🔒 | `GET /players/me` (saldos, liga, ratings, ofensiva, não lidas), `PUT /players/me` |
+| Perfil 🔒 | `GET /players/me` (saldos, liga, ratings, ofensiva, não lidas), `PUT /players/me`, `GET /players/me/profile` (pop-up do perfil), `GET /players/me/streak` (`year`, `month`; calendário da ofensiva), `GET /players/me/ledger` (`currency` = `Gold` ou `Jewel`, `page`, `pageSize` até 50; motivo em texto) |
 | Prática 🔒 | `GET /quests/today`, `GET /quests/{id}`, `POST /quests/{id}/start`, `/pause`, `/like`, `/run`, `/submit` (no projeto, `files`), `/hints/{ordem}`, `POST /terminal/commands` (`{ command, questId? }`) |
 | Soluções 🔒 | `GET /quests/{id}/solutions` (`filter` = `Likes`, `Used` ou `Mine`; `language`, `page`, `pageSize`), `POST /solutions/{id}/like`, `GET` e `POST /solutions/{id}/comments` |
 | Duelos 🔒 | `GET /placement`, `POST /placement/start`, `GET /matches/history`, `GET /matches/{id}`, `POST /matches/{id}/report`, `GET /style-templates/{id}/image` |
