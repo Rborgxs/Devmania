@@ -62,6 +62,15 @@ O projeto não depende da porta 3306: ela vem só da Connection String. Se outro
 Get-NetTCPConnection -LocalPort 3306 -State Listen -ErrorAction SilentlyContinue | ForEach-Object { Get-Process -Id $_.OwningProcess }
 ```
 
+No Prompt de Comando (cmd), o `netstat` mostra o número do processo (última coluna) e o `tasklist` diz qual programa ele é:
+
+```cmd
+netstat -ano | findstr :3306
+tasklist /FI "PID eq 1234"
+```
+
+Troque `1234` pelo número que aparecer no `netstat`.
+
 Se aparecer um processo (outro MySQL, o MariaDB do XAMPP...), a porta está em uso. Se não aparecer nada e mesmo assim a conexão falhar, é bloqueio do firewall ou da rede. Nos dois casos, escolha uma das formas abaixo para usar a 3307.
 
 Com o MySQL instalado, abra o `my.ini` (normalmente em `C:\ProgramData\MySQL\MySQL Server 8.0\my.ini`), troque `port=3306` por `port=3307` na seção `[mysqld]` e reinicie o serviço num PowerShell aberto como administrador (o nome do serviço pode variar):
@@ -115,6 +124,12 @@ Com a API rodando, este comando cria dez contas na mesma liga (Safira 2), sem am
 
 ```powershell
 Invoke-RestMethod -Method Post -Uri http://localhost:5103/api/v1/dev/players/seed -ContentType "application/json" -Body '{ "count": 10, "league": "Safira", "division": 2, "friends": false }'
+```
+
+No Prompt de Comando (cmd), o mesmo comando usa o `curl`, que já vem no Windows 10 e 11:
+
+```cmd
+curl -X POST http://localhost:5103/api/v1/dev/players/seed -H "Content-Type: application/json" -d "{\"count\": 10, \"league\": \"Safira\", \"division\": 2, \"friends\": false}"
 ```
 
 A resposta lista as contas criadas. Os nomes de usuário são o prefixo seguido de um número livre (`teste1`, `teste2`...), o e-mail é `<usuário>@devmania.test` e a senha padrão é `teste1234`. Para entrar no jogo, use o nome de usuário ou o e-mail com essa senha na tela de login.
