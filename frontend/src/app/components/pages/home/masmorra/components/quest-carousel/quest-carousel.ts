@@ -1,5 +1,5 @@
-import { Component, computed, inject, input, signal } from '@angular/core';
-import { DOCUMENT } from '@angular/common';
+import { Component, DestroyRef, PLATFORM_ID, computed, inject, input, signal } from '@angular/core';
+import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { Difficulty, QuestSummary } from '../../../../../../core/api/api.models';
 import { PxIcon } from '../../../../../../shared/px-icon/px-icon';
@@ -10,17 +10,24 @@ const IMAGE: Record<Difficulty, string> = {
   Medium: '/assets/backgrounds/bg_quest_2.jpeg',
   Hard: '/assets/backgrounds/bg_quest_1.jpeg'
 };
-// Cards por página: as diárias são três, lado a lado.
-export const PAGE_SIZE = 3;
-// Arrasto mínimo, em px, para passar de página.
+// Arrasto mínimo, em px, para passar de quest.
 export const SWIPE_THRESHOLD = 40;
+// O carrossel passa sozinho a cada AUTOPLAY_MS (pausa com o mouse em cima, com o foco dentro ou com a aba oculta).
+export const AUTOPLAY_MS = 6000;
 
-// Quests do dia: 3 cards iguais lado a lado. Com mais de 3, vira carrossel de 3 em 3 (setas, bolinhas, ← → e arrastar).
+// Quests do dia num card largo no mesmo formato do desafio semanal (imagem com degradê, título grande e ações embaixo):
+// uma quest por vez, passando com as setas, as bolinhas, o teclado (← →) ou arrastando.
 @Component({
   selector: 'app-quest-carousel',
   standalone: true,
   imports: [RouterLink, PxIcon],
-  host: { '(document:keydown)': 'onKeydown($event)' },
+  host: {
+    '(document:keydown)': 'onKeydown($event)',
+    '(mouseenter)': 'paused.set(true)',
+    '(mouseleave)': 'paused.set(false)',
+    '(focusin)': 'paused.set(true)',
+    '(focusout)': 'paused.set(false)'
+  },
   templateUrl: './quest-carousel.html',
   styleUrl: './quest-carousel.css'
 })
@@ -28,27 +35,58 @@ export class QuestCarousel {
   readonly quests = input.required<QuestSummary[]>();
   private readonly document = inject(DOCUMENT);
 
-  readonly page = signal(0);
-  readonly pages = computed(() => Math.max(1, Math.ceil(this.quests().length / PAGE_SIZE)));
-  readonly paged = computed(() => this.pages() > 1);
-  readonly pageIndexes = computed(() => Array.from({ length: this.pages() }, (_, i) => i));
-  readonly visible = computed(() => {
-    const page = Math.min(this.page(), this.pages() - 1);
-    return this.quests().slice(page * PAGE_SIZE, page * PAGE_SIZE + PAGE_SIZE);
-  });
+  readonly index = signal(0);
+  readonly current = computed<QuestSummary | null>(() => this.quests()[Math.min(this.index(), this.quests().length - 1)] ?? null);
+  readonly many = computed(() => this.quests().length > 1);
 
   private dragStart: number | null = null;
+  readonly paused = signal(false);
+  private timer: ReturnType<typeof setInterval> | null = null;
+  private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
+
+  constructor() {
+    if (!this.browser) return;
+    this.restartTimer();
+    inject(DestroyRef).onDestroy(() => this.stopTimer());
+  }
 
   previous(): void {
-    if (this.paged()) this.page.update(p => (p - 1 + this.pages()) % this.pages());
+    const count = this.quests().length;
+    if (count > 1) this.index.update(i => (i - 1 + count) % count);
+    this.restartTimer();
   }
 
   next(): void {
-    if (this.paged()) this.page.update(p => (p + 1) % this.pages());
+    this.advance();
+    this.restartTimer();
   }
 
-  go(page: number): void {
-    this.page.set(page);
+  go(index: number): void {
+    this.index.set(index);
+    this.restartTimer();
+  }
+
+  // Passo automático: não passa com o mouse em cima, com o foco dentro, com um pop-up aberto ou com a aba oculta.
+  private tick(): void {
+    if (this.paused() || this.document.visibilityState === 'hidden' || this.visibleModal()) return;
+    this.advance();
+  }
+
+  private advance(): void {
+    const count = this.quests().length;
+    if (count > 1) this.index.update(i => (i + 1) % count);
+  }
+
+  private restartTimer(): void {
+    // Só no navegador: no servidor (SSR) um intervalo seguraria a renderização.
+    if (!this.browser) return;
+    this.stopTimer();
+    this.timer = setInterval(() => this.tick(), AUTOPLAY_MS);
+  }
+
+  private stopTimer(): void {
+    if (this.timer) clearInterval(this.timer);
+    this.timer = null;
   }
 
   label(difficulty: Difficulty | null): string {
@@ -65,7 +103,7 @@ export class QuestCarousel {
 
   onPointerDown(event: PointerEvent): void {
     const target = event.target instanceof Element ? event.target : null;
-    if (!this.paged() || target?.closest('a, button')) return;
+    if (!this.many() || target?.closest('a, button')) return;
     this.dragStart = event.clientX;
   }
 
@@ -78,7 +116,7 @@ export class QuestCarousel {
   }
 
   onKeydown(event: KeyboardEvent): void {
-    if (!this.paged() || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')) return;
+    if (!this.many() || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')) return;
     const target = event.target instanceof Element ? event.target : null;
     // Não rouba as setas de campos, abas nem de um pop-up aberto (só conta diálogo visível).
     if (target?.closest('input, textarea, select, [contenteditable="true"], [role="tab"], [role="dialog"]')) return;

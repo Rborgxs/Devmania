@@ -7,6 +7,7 @@
       "title": "O Maior Tesouro",
       "description": "O tesoureiro quer saber qual é o baú mais valioso. Dada uma lista de números (com pelo menos um elemento), retorne o maior.",
       "functionName": "maiorValor",
+      "hints": ["Use uma variável para guardar o maior visto até agora; Math.max(...nums) também resolve.", "Um laço for...of passando por cada número, comparando com o maior guardado.", "let maior = nums[0];\nfor (const n of nums) { if (n > maior) maior = n; }\nreturn maior;"],
       "starter": "function maiorValor(nums) {\n  // Seu código aqui.\n}\n",
       "examples": [
         {"input":"maiorValor([3,9,2])","output":"9"},
@@ -28,6 +29,7 @@
       "title": "Moedas Pares",
       "description": "Some apenas os números pares da lista. Lista vazia ou sem pares soma 0.",
       "functionName": "somaPares",
+      "hints": ["O operador % (resto) diz se é par: n % 2 === 0.", "Um acumulador começando em 0 e um laço que soma só quando a condição é verdadeira.", "let soma = 0;\nfor (const n of nums) { if (n % 2 === 0) soma += n; }\nreturn soma;"],
       "starter": "function somaPares(nums) {\n  // Seu código aqui.\n}\n",
       "examples": [
         {"input":"somaPares([1,2,3,4])","output":"6"},
@@ -49,6 +51,7 @@
       "title": "A Roda da Fortuna",
       "description": "Gire a lista k posições para a direita: os últimos k elementos passam para o começo. k pode ser maior que o tamanho da lista.",
       "functionName": "rotacionar",
+      "hints": ["Reduza k com k % nums.length e use slice para cortar a lista.", "Duas fatias: os últimos k elementos e o resto, juntadas com concat ou spread.", "if (nums.length === 0) return [];\nconst r = k % nums.length;\nreturn [...nums.slice(nums.length - r), ...nums.slice(0, nums.length - r)];"],
       "starter": "function rotacionar(nums, k) {\n  // Seu código aqui.\n}\n",
       "examples": [
         {"input":"rotacionar([1,2,3,4,5], 2)","output":"[4,5,1,2,3]"},
@@ -70,6 +73,7 @@
       "title": "O Vice-Campeão",
       "description": "Retorne o segundo maior valor distinto da lista, ou null se não existir.",
       "functionName": "segundoMaior",
+      "hints": ["Um Set remove os repetidos: [...new Set(nums)].", "Guarde dois valores (maior e segundo) e atualize os dois num único laço, ignorando iguais.", "let a = -Infinity, b = -Infinity;\nfor (const n of nums) {\n  if (n > a) { b = a; a = n; } else if (n < a && n > b) b = n;\n}\nreturn b === -Infinity ? null : b;"],
       "starter": "function segundoMaior(nums) {\n  // Seu código aqui.\n}\n",
       "examples": [
         {"input":"segundoMaior([4,1,9,7])","output":"7"},
@@ -91,6 +95,7 @@
       "title": "A Melhor Campanha",
       "description": "Dada uma lista (não vazia) de ganhos e perdas, retorne a maior soma possível de um trecho contínuo (com pelo menos um elemento).",
       "functionName": "maiorSubarray",
+      "hints": ["Algoritmo de Kadane: em cada número, decida entre continuar o trecho ou começar de novo.", "Duas variáveis: a melhor soma terminando aqui e a melhor soma geral, com Math.max.", "let atual = nums[0], melhor = nums[0];\nfor (let i = 1; i < nums.length; i++) {\n  atual = Math.max(nums[i], atual + nums[i]);\n  melhor = Math.max(melhor, atual);\n}\nreturn melhor;"],
       "starter": "function maiorSubarray(nums) {\n  // Seu código aqui.\n}\n",
       "examples": [
         {"input":"maiorSubarray([-2,1,-3,4,-1,2,1,-5,4])","output":"6"},
@@ -112,6 +117,7 @@
       "title": "O Produto dos Outros",
       "description": "Retorne uma lista em que cada posição i é o produto de todos os números, menos o da posição i. Não use divisão.",
       "functionName": "produtoExceto",
+      "hints": ["Produtos de prefixo e de sufixo: o que vem antes de i vezes o que vem depois.", "Dois laços: um da esquerda para a direita enchendo a resposta, outro da direita para a esquerda multiplicando.", "const res = new Array(nums.length).fill(1);\nlet esq = 1;\nfor (let i = 0; i < nums.length; i++) { res[i] = esq; esq *= nums[i]; }\nlet dir = 1;\nfor (let i = nums.length - 1; i >= 0; i--) { res[i] *= dir; dir *= nums[i]; }\nreturn res;"],
       "starter": "function produtoExceto(nums) {\n  // Seu código aqui.\n}\n",
       "examples": [
         {"input":"produtoExceto([1,2,3,4])","output":"[24,12,8,6]"},
@@ -133,6 +139,7 @@
       "title": "A Letra do Brasão",
       "description": "Conte quantas vezes a letra aparece no texto, sem diferenciar maiúsculas de minúsculas.",
       "functionName": "contarLetra",
+      "hints": ["toLowerCase() nos dois lados para não diferenciar maiúsculas.", "Um contador e um laço for...of pelas letras do texto.", "const alvo = letra.toLowerCase();\nlet total = 0;\nfor (const c of texto.toLowerCase()) if (c === alvo) total++;\nreturn total;"],
       "starter": "function contarLetra(texto, letra) {\n  // Seu código aqui.\n}\n",
       "examples": [
         {"input":"contarLetra(\"Banana\", \"a\")","output":"3"},
@@ -154,6 +161,7 @@
       "title": "O Espelho do Mago",
       "description": "Retorne o texto escrito de trás para a frente.",
       "functionName": "inverterTexto",
+      "hints": ["split(''), reverse() e join('') fazem o trabalho.", "Transforme o texto em lista de letras, inverta a lista e junte de volta.", "return texto.split('').reverse().join('');"],
       "starter": "function inverterTexto(texto) {\n  // Seu código aqui.\n}\n",
       "examples": [
         {"input":"inverterTexto(\"dragao\")","output":"\"oagard\""},
@@ -175,6 +183,7 @@
       "title": "Feitiço Embaralhado",
       "description": "Verifique se os dois textos são anagramas: as mesmas letras na mesma quantidade, ignorando espaços e maiúsculas.",
       "functionName": "anagrama",
+      "hints": ["replace(/\\s/g, '') tira os espaços; toLowerCase() iguala as letras.", "Ordene as letras dos dois textos e compare, ou conte as letras num objeto.", "const norm = t => t.replace(/\\s/g, '').toLowerCase().split('').sort().join('');\nreturn norm(a) === norm(b);"],
       "starter": "function anagrama(a, b) {\n  // Seu código aqui.\n}\n",
       "examples": [
         {"input":"anagrama(\"amor\", \"roma\")","output":"true"},
@@ -196,6 +205,7 @@
       "title": "O Pergaminho Curto",
       "description": "Compacte as sequências de letras repetidas: cada letra seguida da quantidade, se ela aparecer mais de uma vez seguida. Ex.: \"aaabcc\" vira \"a3bc2\".",
       "functionName": "compactar",
+      "hints": ["Percorra com índice e compare cada letra com a anterior.", "Um contador da sequência atual; quando a letra muda, escreva a letra e (se > 1) a quantidade.", "let res = '';\nfor (let i = 0; i < texto.length; ) {\n  let j = i;\n  while (texto[j] === texto[i]) j++;\n  res += texto[i] + (j - i > 1 ? j - i : '');\n  i = j;\n}\nreturn res;"],
       "starter": "function compactar(texto) {\n  // Seu código aqui.\n}\n",
       "examples": [
         {"input":"compactar(\"aaabcc\")","output":"\"a3bc2\""},
@@ -217,6 +227,7 @@
       "title": "O Encanto Sem Eco",
       "description": "Retorne o tamanho do maior trecho contínuo do texto sem nenhum caractere repetido.",
       "functionName": "maiorSemRepetir",
+      "hints": ["Janela deslizante com um Map da última posição de cada caractere.", "Dois índices (início e fim da janela); ao repetir, o início pula para depois da repetição.", "const ultimo = new Map();\nlet inicio = 0, melhor = 0;\nfor (let i = 0; i < texto.length; i++) {\n  if (ultimo.has(texto[i]) && ultimo.get(texto[i]) >= inicio) inicio = ultimo.get(texto[i]) + 1;\n  ultimo.set(texto[i], i);\n  melhor = Math.max(melhor, i - inicio + 1);\n}\nreturn melhor;"],
       "starter": "function maiorSemRepetir(texto) {\n  // Seu código aqui.\n}\n",
       "examples": [
         {"input":"maiorSemRepetir(\"abcabcbb\")","output":"3"},
@@ -238,6 +249,7 @@
       "title": "O Eco do Abismo",
       "description": "Retorne o maior trecho contínuo do texto que é palíndromo. Em empate, o que aparece primeiro.",
       "functionName": "palindromoMaisLongo",
+      "hints": ["Expanda a partir do centro: cada letra (e cada par de letras) pode ser o meio do palíndromo.", "Uma função auxiliar que abre para os dois lados enquanto as pontas forem iguais; guarde o maior.", "let melhor = '';\nconst expandir = (e, d) => {\n  while (e >= 0 && d < texto.length && texto[e] === texto[d]) { e--; d++; }\n  const s = texto.slice(e + 1, d);\n  if (s.length > melhor.length) melhor = s;\n};\nfor (let i = 0; i < texto.length; i++) { expandir(i, i); expandir(i, i + 1); }\nreturn melhor;"],
       "starter": "function palindromoMaisLongo(texto) {\n  // Seu código aqui.\n}\n",
       "examples": [
         {"input":"palindromoMaisLongo(\"babad\")","output":"\"bab\""},
@@ -259,6 +271,7 @@
       "title": "O Impostor",
       "description": "Retorne true se algum número aparece mais de uma vez na lista.",
       "functionName": "temDuplicado",
+      "hints": ["Um Set guarda o que já apareceu; set.has(n) responde na hora.", "Um laço que, antes de guardar, pergunta se o número já está no Set.", "const vistos = new Set();\nfor (const n of nums) { if (vistos.has(n)) return true; vistos.add(n); }\nreturn false;"],
       "starter": "function temDuplicado(nums) {\n  // Seu código aqui.\n}\n",
       "examples": [
         {"input":"temDuplicado([1,2,3,1])","output":"true"},
@@ -280,6 +293,7 @@
       "title": "O Grito da Taverna",
       "description": "Retorne a palavra que mais aparece no texto (palavras separadas por espaço, sem diferenciar maiúsculas; responda em minúsculas). Em empate, a que apareceu primeiro.",
       "functionName": "palavraMaisComum",
+      "hints": ["split(' ') separa as palavras; um objeto (ou Map) conta cada uma.", "Conte num laço e, em outro, escolha a de maior contagem; só troque se for estritamente maior (empate fica com a primeira).", "const conta = new Map();\nfor (const p of texto.toLowerCase().split(' ').filter(Boolean)) conta.set(p, (conta.get(p) ?? 0) + 1);\nlet melhor = '', max = 0;\nfor (const [p, c] of conta) if (c > max) { max = c; melhor = p; }\nreturn melhor;"],
       "starter": "function palavraMaisComum(texto) {\n  // Seu código aqui.\n}\n",
       "examples": [
         {"input":"palavraMaisComum(\"o rei e o reino\")","output":"\"o\""},
@@ -301,6 +315,7 @@
       "title": "Par de Poções",
       "description": "Retorne os índices [i, j], com i < j, de dois números que somam o alvo. Se houver mais de um par, o de menor j; depois, o de menor i. Se não houver, retorne [].",
       "functionName": "somaDois",
+      "hints": ["Um Map do valor para o índice: para cada número, procure alvo - número.", "Um único laço em j; se o complemento já está no Map, ele é o i (guarde só a primeira ocorrência).", "const pos = new Map();\nfor (let j = 0; j < nums.length; j++) {\n  const falta = alvo - nums[j];\n  if (pos.has(falta)) return [pos.get(falta), j];\n  if (!pos.has(nums[j])) pos.set(nums[j], j);\n}\nreturn [];"],
       "starter": "function somaDois(nums, alvo) {\n  // Seu código aqui.\n}\n",
       "examples": [
         {"input":"somaDois([2,7,11,15], 9)","output":"[0,1]"},
@@ -322,6 +337,7 @@
       "title": "A Runa Solitária",
       "description": "Retorne o índice do primeiro caractere que aparece uma única vez no texto, ou -1.",
       "functionName": "primeiroUnico",
+      "hints": ["Conte cada caractere num Map antes de procurar.", "Dois laços: um para contar, outro para achar o primeiro índice com contagem 1.", "const conta = new Map();\nfor (const c of texto) conta.set(c, (conta.get(c) ?? 0) + 1);\nfor (let i = 0; i < texto.length; i++) if (conta.get(texto[i]) === 1) return i;\nreturn -1;"],
       "starter": "function primeiroUnico(texto) {\n  // Seu código aqui.\n}\n",
       "examples": [
         {"input":"primeiroUnico(\"leetcode\")","output":"0"},
@@ -343,6 +359,7 @@
       "title": "A Escadaria",
       "description": "Retorne o tamanho da maior sequência de inteiros consecutivos presentes na lista (em qualquer ordem). Tente resolver sem ordenar.",
       "functionName": "maiorSequencia",
+      "hints": ["Coloque tudo num Set; uma sequência só começa num número cujo anterior (n - 1) não está no Set.", "Para cada começo de sequência, ande n + 1, n + 2... enquanto existir, contando o tamanho.", "const s = new Set(nums);\nlet melhor = 0;\nfor (const n of s) {\n  if (s.has(n - 1)) continue;\n  let t = 1;\n  while (s.has(n + t)) t++;\n  melhor = Math.max(melhor, t);\n}\nreturn melhor;"],
       "starter": "function maiorSequencia(nums) {\n  // Seu código aqui.\n}\n",
       "examples": [
         {"input":"maiorSequencia([100,4,200,1,3,2])","output":"4"},
@@ -364,6 +381,7 @@
       "title": "Os Contratos do Mercador",
       "description": "Conte quantos trechos contínuos da lista somam exatamente k.",
       "functionName": "subarraysSomaK",
+      "hints": ["Soma de prefixos com um Map contando quantas vezes cada soma já apareceu.", "Em cada posição, some ao total quantas vezes (somaAtual - k) já apareceu; comece o Map com {0: 1}.", "const visto = new Map([[0, 1]]);\nlet soma = 0, total = 0;\nfor (const n of nums) {\n  soma += n;\n  total += visto.get(soma - k) ?? 0;\n  visto.set(soma, (visto.get(soma) ?? 0) + 1);\n}\nreturn total;"],
       "starter": "function subarraysSomaK(nums, k) {\n  // Seu código aqui.\n}\n",
       "examples": [
         {"input":"subarraysSomaK([1,1,1], 2)","output":"2"},
@@ -385,6 +403,7 @@
       "title": "As Masmorras Aninhadas",
       "description": "O texto tem parênteses bem formados e outras letras. Retorne a maior profundidade de parênteses abertos ao mesmo tempo.",
       "functionName": "profundidade",
+      "hints": ["Um contador de abertos que sobe no '(' e desce no ')'.", "Um laço pelas letras guardando o maior valor que o contador já teve.", "let abertos = 0, max = 0;\nfor (const c of texto) {\n  if (c === '(') max = Math.max(max, ++abertos);\n  else if (c === ')') abertos--;\n}\nreturn max;"],
       "starter": "function profundidade(texto) {\n  // Seu código aqui.\n}\n",
       "examples": [
         {"input":"profundidade(\"(a(b)c)\")","output":"2"},
@@ -406,6 +425,7 @@
       "title": "Portões Fechados",
       "description": "Verifique se os parênteses do texto estão balanceados: cada \"(\" fecha com um \")\" depois dele. Outros caracteres são ignorados.",
       "functionName": "balanceado",
+      "hints": ["Um contador basta: '(' soma 1, ')' tira 1.", "Se o contador ficar negativo no meio, já não está balanceado; no fim ele precisa ser 0.", "let abertos = 0;\nfor (const c of texto) {\n  if (c === '(') abertos++;\n  else if (c === ')' && --abertos < 0) return false;\n}\nreturn abertos === 0;"],
       "starter": "function balanceado(texto) {\n  // Seu código aqui.\n}\n",
       "examples": [
         {"input":"balanceado(\"(())\")","output":"true"},
@@ -427,6 +447,7 @@
       "title": "Runas que se Anulam",
       "description": "Duas letras iguais lado a lado se anulam e somem; repita até não sobrar par. Retorne o texto final. Ex.: \"abbaca\" vira \"ca\".",
       "functionName": "removerAdjacentes",
+      "hints": ["Uma pilha (array com push e pop).", "Para cada letra: se é igual ao topo da pilha, tire o topo; senão, empilhe.", "const pilha = [];\nfor (const c of texto) {\n  if (pilha[pilha.length - 1] === c) pilha.pop();\n  else pilha.push(c);\n}\nreturn pilha.join('');"],
       "starter": "function removerAdjacentes(texto) {\n  // Seu código aqui.\n}\n",
       "examples": [
         {"input":"removerAdjacentes(\"abbaca\")","output":"\"ca\""},
@@ -448,6 +469,7 @@
       "title": "A Calculadora do Alquimista",
       "description": "Avalie uma expressão em notação pós-fixa (os operadores vêm depois dos números). Operadores: + - * /. A divisão é inteira, truncando em direção a zero.",
       "functionName": "avaliarPosfixa",
+      "hints": ["Uma pilha de números; Math.trunc faz a divisão inteira em direção a zero.", "Número vai para a pilha; operador tira dois (b, depois a), calcula a op b e empilha o resultado.", "const pilha = [];\nfor (const t of tokens) {\n  if (!'+-*/'.includes(t) || t.length > 1) { pilha.push(Number(t)); continue; }\n  const b = pilha.pop(), a = pilha.pop();\n  pilha.push(t === '+' ? a + b : t === '-' ? a - b : t === '*' ? a * b : Math.trunc(a / b));\n}\nreturn pilha.pop();"],
       "starter": "function avaliarPosfixa(tokens) {\n  // Seu código aqui.\n}\n",
       "examples": [
         {"input":"avaliarPosfixa([\"2\",\"1\",\"+\",\"3\",\"*\"])","output":"9"},
@@ -469,6 +491,7 @@
       "title": "O Inverno do Reino",
       "description": "Para cada dia, retorne quantos dias faltam até uma temperatura maior. Se não houver, 0.",
       "functionName": "diasAteCalor",
+      "hints": ["Pilha monotônica guardando os índices dos dias que ainda esperam um dia mais quente.", "Para cada dia, enquanto ele for mais quente que o dia do topo, desempilhe e anote a distância.", "const res = new Array(temps.length).fill(0);\nconst pilha = [];\nfor (let i = 0; i < temps.length; i++) {\n  while (pilha.length && temps[i] > temps[pilha[pilha.length - 1]]) {\n    const j = pilha.pop();\n    res[j] = i - j;\n  }\n  pilha.push(i);\n}\nreturn res;"],
       "starter": "function diasAteCalor(temps) {\n  // Seu código aqui.\n}\n",
       "examples": [
         {"input":"diasAteCalor([73,74,75,71,69,72,76,73])","output":"[1,1,4,2,1,1,0,0]"},
@@ -490,6 +513,7 @@
       "title": "Fuga da Masmorra",
       "description": "A grade é uma lista de textos com \".\" (livre) e \"#\" (parede). Andando nas 4 direções, retorne o menor número de passos do canto superior esquerdo ao inferior direito, ou -1.",
       "functionName": "menorCaminho",
+      "hints": ["Busca em largura (BFS) com uma fila: o primeiro a chegar ao destino usou o menor caminho.", "Fila de [linha, coluna, passos] e um conjunto de visitados; tente as 4 direções a cada passo.", "const L = grade.length, C = grade[0].length;\nif (grade[0][0] === '#' || grade[L - 1][C - 1] === '#') return -1;\nconst fila = [[0, 0, 0]], visto = new Set(['0,0']);\nwhile (fila.length) {\n  const [r, c, d] = fila.shift();\n  if (r === L - 1 && c === C - 1) return d;\n  for (const [dr, dc] of [[1,0],[-1,0],[0,1],[0,-1]]) {\n    const nr = r + dr, nc = c + dc, k = nr + ',' + nc;\n    if (nr >= 0 && nc >= 0 && nr < L && nc < C && grade[nr][nc] === '.' && !visto.has(k)) { visto.add(k); fila.push([nr, nc, d + 1]); }\n  }\n}\nreturn -1;"],
       "starter": "function menorCaminho(grade) {\n  // Seu código aqui.\n}\n",
       "examples": [
         {"input":"menorCaminho([\"...\",\".#.\",\"...\"])","output":"4"},
@@ -511,6 +535,7 @@
       "title": "A Linhagem Real",
       "description": "Retorne o fatorial de n (n ≥ 0). Fatorial de 0 é 1.",
       "functionName": "fatorial",
+      "hints": ["A própria função chamada com n - 1.", "Caso base: n <= 1 devolve 1; senão, n vezes o fatorial de n - 1.", "if (n <= 1) return 1;\nreturn n * fatorial(n - 1);"],
       "starter": "function fatorial(n) {\n  // Seu código aqui.\n}\n",
       "examples": [
         {"input":"fatorial(5)","output":"120"},
@@ -532,6 +557,7 @@
       "title": "Os Dígitos do Selo",
       "description": "Retorne a soma dos dígitos de n (n ≥ 0).",
       "functionName": "somaDigitos",
+      "hints": ["n % 10 dá o último dígito; Math.floor(n / 10) tira esse dígito.", "Caso base n < 10; senão, último dígito mais a soma dos dígitos do resto.", "if (n < 10) return n;\nreturn (n % 10) + somaDigitos(Math.floor(n / 10));"],
       "starter": "function somaDigitos(n) {\n  // Seu código aqui.\n}\n",
       "examples": [
         {"input":"somaDigitos(123)","output":"6"},
@@ -553,6 +579,7 @@
       "title": "O Feitiço Multiplicado",
       "description": "Retorne base elevada a exp (exp inteiro ≥ 0) sem usar ** nem Math.pow. Resultados cabem num número do JavaScript.",
       "functionName": "potencia",
+      "hints": ["Exponenciação rápida: base^exp = (base^(exp/2))².", "Caso base exp === 0 → 1; calcule a metade uma vez só e multiplique por base de novo se exp for ímpar.", "if (exp === 0) return 1;\nconst meio = potencia(base, Math.floor(exp / 2));\nreturn exp % 2 === 0 ? meio * meio : meio * meio * base;"],
       "starter": "function potencia(base, exp) {\n  // Seu código aqui.\n}\n",
       "examples": [
         {"input":"potencia(2, 10)","output":"1024"},
@@ -574,6 +601,7 @@
       "title": "Baús Dentro de Baús",
       "description": "A lista tem números e outras listas, em qualquer profundidade. Retorne todos os números numa lista só, na ordem em que aparecem.",
       "functionName": "achatar",
+      "hints": ["Array.isArray(x) diz se o item é outra lista.", "Percorra a lista: número vai direto para a resposta; lista é achatada pela própria função e espalhada.", "const res = [];\nfor (const x of lista) {\n  if (Array.isArray(x)) res.push(...achatar(x));\n  else res.push(x);\n}\nreturn res;"],
       "starter": "function achatar(lista) {\n  // Seu código aqui.\n}\n",
       "examples": [
         {"input":"achatar([1,[2,[3,4]],5])","output":"[1,2,3,4,5]"},
@@ -595,6 +623,7 @@
       "title": "As Ordens do Conselho",
       "description": "Retorne todas as permutações distintas das letras do texto, em ordem alfabética.",
       "functionName": "permutacoes",
+      "hints": ["Ordene as letras primeiro e use backtracking com um array de usados.", "Para evitar repetidas, pule uma letra igual à anterior quando a anterior não foi usada neste nível.", "const letras = texto.split('').sort(), res = [], usado = [];\nconst gerar = atual => {\n  if (atual.length === letras.length) { res.push(atual); return; }\n  for (let i = 0; i < letras.length; i++) {\n    if (usado[i] || (i > 0 && letras[i] === letras[i - 1] && !usado[i - 1])) continue;\n    usado[i] = true; gerar(atual + letras[i]); usado[i] = false;\n  }\n};\ngerar('');\nreturn res;"],
       "starter": "function permutacoes(texto) {\n  // Seu código aqui.\n}\n",
       "examples": [
         {"input":"permutacoes(\"abc\")","output":"[\"abc\",\"acb\",\"bac\",\"bca\",\"cab\",\"cba\"]"},
@@ -616,6 +645,7 @@
       "title": "O Saque Exato",
       "description": "Conte quantos subconjuntos da lista (escolhendo cada posição ou não) somam exatamente o alvo. O subconjunto vazio soma 0.",
       "functionName": "subconjuntosSoma",
+      "hints": ["Recursão escolhendo ou não cada posição (duas chamadas por nível).", "Uma função auxiliar (i, soma): no fim da lista, conta 1 se soma === alvo; senão, soma as duas escolhas.", "const contar = (i, soma) => {\n  if (i === nums.length) return soma === alvo ? 1 : 0;\n  return contar(i + 1, soma + nums[i]) + contar(i + 1, soma);\n};\nreturn contar(0, 0);"],
       "starter": "function subconjuntosSoma(nums, alvo) {\n  // Seu código aqui.\n}\n",
       "examples": [
         {"input":"subconjuntosSoma([1,2,3], 3)","output":"2"},
@@ -637,6 +667,7 @@
       "title": "O Número Indivisível",
       "description": "Retorne true se n é primo.",
       "functionName": "ehPrimo",
+      "hints": ["Basta testar divisores até Math.sqrt(n).", "Trate n < 2 antes; depois, um laço de i = 2 enquanto i * i <= n, saindo com false se n % i === 0.", "if (n < 2) return false;\nfor (let i = 2; i * i <= n; i++) if (n % i === 0) return false;\nreturn true;"],
       "starter": "function ehPrimo(n) {\n  // Seu código aqui.\n}\n",
       "examples": [
         {"input":"ehPrimo(7)","output":"true"},
@@ -658,6 +689,7 @@
       "title": "A Partilha Justa",
       "description": "Retorne o maior divisor comum de a e b (inteiros positivos).",
       "functionName": "mdc",
+      "hints": ["Algoritmo de Euclides: mdc(a, b) = mdc(b, a % b).", "Um laço enquanto b não for 0, trocando a por b e b por a % b.", "while (b !== 0) [a, b] = [b, a % b];\nreturn a;"],
       "starter": "function mdc(a, b) {\n  // Seu código aqui.\n}\n",
       "examples": [
         {"input":"mdc(12, 18)","output":"6"},
@@ -679,6 +711,7 @@
       "title": "Os Coelhos do Jardim",
       "description": "Retorne o n-ésimo número de Fibonacci: fibonacci(0) = 0, fibonacci(1) = 1. n vai até 70.",
       "functionName": "fibonacci",
+      "hints": ["Não use recursão simples (fica lento): guarde só os dois últimos valores.", "Um laço de 2 até n atualizando o par [anterior, atual].", "if (n < 2) return n;\nlet a = 0, b = 1;\nfor (let i = 2; i <= n; i++) [a, b] = [b, a + b];\nreturn b;"],
       "starter": "function fibonacci(n) {\n  // Seu código aqui.\n}\n",
       "examples": [
         {"input":"fibonacci(10)","output":"55"},
@@ -700,6 +733,7 @@
       "title": "O Número Feliz",
       "description": "Troque o número pela soma dos quadrados dos seus dígitos, repetidamente. Se chegar em 1, ele é feliz (true); se entrar num ciclo sem o 1, não é (false).",
       "functionName": "numeroFeliz",
+      "hints": ["Um Set dos números já vistos detecta o ciclo.", "Um laço enquanto n !== 1: se n já está no Set, é ciclo; senão, troque n pela soma dos quadrados dos dígitos.", "const vistos = new Set();\nwhile (n !== 1) {\n  if (vistos.has(n)) return false;\n  vistos.add(n);\n  n = String(n).split('').reduce((s, d) => s + Number(d) ** 2, 0);\n}\nreturn true;"],
       "starter": "function numeroFeliz(n) {\n  // Seu código aqui.\n}\n",
       "examples": [
         {"input":"numeroFeliz(19)","output":"true"},
@@ -721,6 +755,7 @@
       "title": "O Censo dos Indivisíveis",
       "description": "Conte quantos números primos existem abaixo de n. n pode chegar a 2 milhões: pense no crivo de Eratóstenes.",
       "functionName": "contarPrimos",
+      "hints": ["Crivo de Eratóstenes com um Uint8Array de tamanho n.", "Para cada primo i (com i * i < n), marque os múltiplos a partir de i * i; no fim, conte os não marcados.", "if (n < 3) return 0;\nconst composto = new Uint8Array(n);\nlet total = 0;\nfor (let i = 2; i < n; i++) {\n  if (composto[i]) continue;\n  total++;\n  for (let j = i * i; j < n; j += i) composto[j] = 1;\n}\nreturn total;"],
       "starter": "function contarPrimos(n) {\n  // Seu código aqui.\n}\n",
       "examples": [
         {"input":"contarPrimos(10)","output":"4"},
@@ -742,6 +777,7 @@
       "title": "A Receita Secreta",
       "description": "Retorne os fatores primos de n (n ≥ 2), em ordem crescente e com repetição. Ex.: 12 vira [2, 2, 3].",
       "functionName": "fatoresPrimos",
+      "hints": ["Divida por d enquanto n % d === 0, começando em d = 2.", "Um laço com d * d <= n; o que sobrar maior que 1 no fim também é fator primo.", "const res = [];\nfor (let d = 2; d * d <= n; d++) {\n  while (n % d === 0) { res.push(d); n /= d; }\n}\nif (n > 1) res.push(n);\nreturn res;"],
       "starter": "function fatoresPrimos(n) {\n  // Seu código aqui.\n}\n",
       "examples": [
         {"input":"fatoresPrimos(12)","output":"[2,2,3]"},

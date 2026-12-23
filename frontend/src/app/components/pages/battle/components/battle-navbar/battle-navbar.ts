@@ -4,6 +4,9 @@ import { BattleStateService, DIFFICULTY_ORDER, LANGUAGE_LABELS, LANGUAGE_SHORT }
 import { WalletService } from '../../../../../services/wallet';
 import { Difficulty, ProgrammingLanguage } from '../../../../../core/api/api.models';
 import { PxIcon } from '../../../../../shared/px-icon/px-icon';
+import { PxDialog } from '../../../../../shared/px-dialog/px-dialog';
+import { AcademyApi } from '../../../../../core/api/academy-api';
+import { toApiError } from '../../../../../core/api/api-error';
 
 const DIFFICULTY_LABEL: Record<Difficulty, string> = { Easy: 'FÁCIL', Medium: 'MÉDIO', Hard: 'DIFÍCIL' };
 const DIFFICULTY_LEVEL: Record<Difficulty, string> = { Easy: 'easy', Medium: 'medium', Hard: 'hard' };
@@ -12,7 +15,7 @@ const DIFFICULTY_LEVEL: Record<Difficulty, string> = { Easy: 'easy', Medium: 'me
 @Component({
   selector: 'app-battle-navbar',
   standalone: true,
-  imports: [PxIcon],
+  imports: [PxIcon, PxDialog],
   host: { id: 'battle-navbar' },
   templateUrl: './battle-navbar.html',
   styleUrl: './battle-navbar.css'
@@ -21,6 +24,12 @@ export class BattleNavbar {
   readonly battleState = inject(BattleStateService);
   readonly wallet = inject(WalletService);
   private readonly router = inject(Router);
+  private readonly academy = inject(AcademyApi);
+
+  // Sair no meio do treino: confirma antes, porque o treino não vai contar.
+  readonly confirmingExit = signal(false);
+  readonly leaving = signal(false);
+  readonly leaveError = signal<string | null>(null);
 
   readonly languageLabels = LANGUAGE_LABELS;
   readonly languageShort = LANGUAGE_SHORT;
@@ -84,7 +93,33 @@ export class BattleNavbar {
   }
 
   exitBattle(): void {
-    this.router.navigateByUrl(this.battleState.training() ? '/academia' : '/masmorra');
+    const training = this.battleState.training();
+    // Treino em andamento: pergunta antes; terminado (ou quest), só volta.
+    if (training && !training.finishedAt && !training.abandonedAt) {
+      this.leaveError.set(null);
+      this.confirmingExit.set(true);
+      return;
+    }
+    void this.router.navigateByUrl(training ? '/academia' : '/masmorra');
+  }
+
+  // Confirma a saída: o treino é abandonado (não conta no desempenho nem no histórico; o ouro não volta)
+  // e o jogador volta ao início da Academia para montar outro.
+  confirmLeave(): void {
+    const training = this.battleState.training();
+    if (!training || this.leaving()) return;
+    this.leaving.set(true);
+    this.academy.abandon(training.id).subscribe({
+      next: () => {
+        this.leaving.set(false);
+        this.confirmingExit.set(false);
+        void this.router.navigateByUrl('/academia');
+      },
+      error: err => {
+        this.leaving.set(false);
+        this.leaveError.set(toApiError(err).message);
+      }
+    });
   }
 
   @HostListener('document:keydown.escape')

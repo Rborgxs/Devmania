@@ -3,7 +3,7 @@ import * as Phaser from 'phaser';
 import { AvatarAppearanceDto, ChatLine, TavernPlayerDto, WorldDirection } from '../../../../../core/api/world.models';
 import { WorldClient } from '../../../../../core/realtime/world-client';
 import { GameManifest, Sheet, animFrames, findSheet } from '../../../../../core/game/game-manifest';
-import { DOOR_REACH, knownMap, cameraBounds, IDLE_PAUSE_MS, Rect, TILE, Vector, assetUrl, directionOf, doorLabel, nearest, nextWaypoint, props, routePoints, velocityOf } from './world-logic';
+import { DOOR_REACH, knownMap, mapZoom, cameraBounds, IDLE_PAUSE_MS, Rect, TILE, Vector, assetUrl, directionOf, doorLabel, nearest, nextWaypoint, props, routePoints, velocityOf } from './world-logic';
 
 export interface WorldBridge {
   me: { userId: string; displayName: string };
@@ -79,7 +79,9 @@ export function createWorldGame(parent: HTMLElement, bridge: WorldBridge): World
     pixelArt: true,
     roundPixels: true,
     physics: { default: 'arcade', arcade: { gravity: { x: 0, y: 0 }, debug: false } },
-    scale: { mode: Phaser.Scale.RESIZE, width: parent.clientWidth || 960, height: parent.clientHeight || 600 },
+    // Tamanho controlado só pelo Mundo (ResizeObserver do contêiner → resize()). O modo RESIZE do Phaser media o pai
+    // sozinho e, na troca de layout (sair da casa ou da Taberna pela porta), deixava o canvas com o tamanho antigo.
+    scale: { mode: Phaser.Scale.NONE, width: parent.clientWidth || 960, height: parent.clientHeight || 600 },
     scene: [new PreloadScene(bridge), new WorldScene(bridge)]
   });
   const world = () => game.scene.getScene('World') as WorldScene | null;
@@ -535,7 +537,9 @@ class WorldScene extends Phaser.Scene {
     if (!this.ready || !this.player || width <= 0 || height <= 0) return;
     const camera = this.cameras.main;
     camera.setSize(width, height);
-    const bounds = cameraBounds(this.mapSize.width, this.mapSize.height, width, height, ZOOM);
+    const zoom = mapZoom(this.mapId, this.mapSize.width, this.mapSize.height, width, height, ZOOM);
+    camera.setZoom(zoom);
+    const bounds = cameraBounds(this.mapSize.width, this.mapSize.height, width, height, zoom);
     camera.setBounds(bounds.x, bounds.y, bounds.width, bounds.height);
     camera.centerOn(this.player.x, this.player.y);
     camera.startFollow(this.player, true, 0.2, 0.2);

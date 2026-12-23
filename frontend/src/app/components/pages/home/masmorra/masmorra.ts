@@ -9,13 +9,14 @@ import { QuestCarousel } from './components/quest-carousel/quest-carousel';
 import { WeeklyCard } from './components/weekly-card/weekly-card';
 import { MentorAdvice } from './components/mentor-advice/mentor-advice';
 import { StreakCalendar } from './components/streak-calendar/streak-calendar';
+import { LoadingScreen } from '../../../../shared/loading-screen/loading-screen';
 
 // Home: quests do dia e desafio semanal à esquerda; conselho do mestre e ofensiva à direita.
 // Cada painel carrega sozinho: um erro no mestre não derruba as quests.
 @Component({
   selector: 'app-masmorra',
   standalone: true,
-  imports: [QuestCarousel, WeeklyCard, MentorAdvice, StreakCalendar],
+  imports: [LoadingScreen, QuestCarousel, WeeklyCard, MentorAdvice, StreakCalendar],
   host: { id: 'masmorra' },
   templateUrl: './masmorra.html',
   styleUrl: './masmorra.css'

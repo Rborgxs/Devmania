@@ -10,6 +10,7 @@ import { BuildingShell } from '../../../../shared/building-shell/building-shell'
 import { PxIcon } from '../../../../shared/px-icon/px-icon';
 import { AcademyPerformance } from './components/academy-performance/academy-performance';
 import { AcademyConfig } from './components/academy-config/academy-config';
+import { LoadingScreen } from '../../../../shared/loading-screen/loading-screen';
 import {
   SORT_LABEL, TopicCard, TopicFilter, TopicSort, filterTopics, sortTopics, topicCards, weakestTopic
 } from './academia.logic';
@@ -27,7 +28,7 @@ const FILTERS: { id: TopicFilter; label: string }[] = [
 @Component({
   selector: 'app-academia',
   standalone: true,
-  imports: [BuildingShell, PxIcon, AcademyPerformance, AcademyConfig],
+  imports: [LoadingScreen, BuildingShell, PxIcon, AcademyPerformance, AcademyConfig],
   host: { id: 'academia' },
   templateUrl: './academia.html',
   styleUrl: './academia.css'

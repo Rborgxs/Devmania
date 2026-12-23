@@ -123,4 +123,17 @@ describe('SfxService', () => {
     await flush();
     expect(plays).toEqual(['/game/sfx/click.wav']);
   });
+
+  it('warms up the interface sounds without playing them, so the first click after F5 already has the sound ready', async () => {
+    const { sfx, created, plays } = setup();
+    sfx.warmUp();
+    await flush();
+    expect(created.map(c => c.src[0])).toEqual(['/game/sfx/click.wav', '/game/sfx/hover.wav', '/game/sfx/test-pass.wav', '/game/sfx/test-fail.wav', '/game/sfx/round-won.ogg']);
+    expect(plays).toHaveLength(0);
+    sfx.play('click');
+    await flush();
+    // Reaproveita o som já carregado.
+    expect(created).toHaveLength(5);
+    expect(plays).toEqual(['/game/sfx/click.wav']);
+  });
 });

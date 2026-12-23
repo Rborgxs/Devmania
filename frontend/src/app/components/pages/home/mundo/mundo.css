@@ -28,11 +28,12 @@
   inset: 0;
   z-index: 50;
   display: grid;
-  grid-template-columns: clamp(240px, 19vw, 280px) minmax(0, 1fr) clamp(320px, 28vw, 400px);
+  /* Colunas laterais enxutas: o jogo (coluna do meio) fica com a maior parte da tela. */
+  grid-template-columns: clamp(200px, 16vw, 250px) minmax(0, 1fr) clamp(260px, 22vw, 340px);
   grid-template-rows: auto minmax(0, 1fr);
-  gap: 0 clamp(16px, 2vw, 28px);
+  gap: 0 clamp(12px, 1.4vw, 20px);
   height: auto;
-  padding: clamp(16px, 2.6dvh, 28px) clamp(16px, 2.4vw, 40px) clamp(20px, 3dvh, 32px);
+  padding: clamp(12px, 2dvh, 22px) clamp(12px, 1.6vw, 24px) clamp(14px, 2.4dvh, 24px);
   background: repeating-linear-gradient(90deg, #2a1d14 0 120px, #241810 120px 124px);
 }
 
@@ -151,6 +152,8 @@
   border: 4px solid var(--px-wood-border);
   box-shadow: inset 0 0 0 3px var(--px-gold), 0 6px 0 var(--px-shadow);
 }
+
+.mundo--interior .mundo__prompt { top: 16px; bottom: auto; }
 
 .mundo__prompt kbd {
   display: grid;

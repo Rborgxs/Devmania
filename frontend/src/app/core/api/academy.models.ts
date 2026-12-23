@@ -59,6 +59,8 @@ export interface TrainingItem {
   solved: boolean;
   attempts: number;
   startedAt: string | null;
+  // As 3 orientações da ajuda: 1) a função ou método, 2) a estrutura, 3) o esqueleto.
+  hints?: string[];
 }
 
 export interface TrainingSession {
@@ -71,6 +73,7 @@ export interface TrainingSession {
   startedAt: string;
   finishedAt: string | null;
   items: TrainingItem[];
+  abandonedAt?: string | null;
 }
 
 export interface TrainingSubmitResponse {

@@ -73,3 +73,22 @@
     </span>
   </div>
 </header>
+
+@if (confirmingExit()) {
+  <app-px-dialog labelledBy="leave-title" width="min(520px, 92vw)" (closed)="confirmingExit.set(false)">
+    <div class="leave">
+      <h2 id="leave-title" class="leave__title">Sair do treino?</h2>
+      <p class="leave__text">Se sair agora, este treino não conta: some do histórico e do seu desempenho, e você volta ao início da Academia para montar outro.</p>
+      <p class="leave__warn">O ouro pago não volta.</p>
+      @if (leaveError(); as message) {
+        <p class="leave__error" role="alert">{{ message }}</p>
+      }
+      <div class="leave__actions">
+        <button type="button" class="px-btn" (click)="confirmingExit.set(false)">Continuar treinando</button>
+        <button type="button" class="px-btn px-btn--danger" [disabled]="leaving()" (click)="confirmLeave()">
+          {{ leaving() ? 'Saindo…' : 'Sair do treino' }}
+        </button>
+      </div>
+    </div>
+  </app-px-dialog>
+}

@@ -85,13 +85,14 @@ public class AcademyPurchaseTests
     private readonly InMemoryMentor mentor = new();
     private readonly InMemoryPlayers players = new();
     private readonly InMemoryLedger ledger = new();
+    private readonly InMemorySubmissions submissions = new();
     private readonly AcademyService service;
     private readonly Guid user = Guid.NewGuid();
     private readonly CancellationToken ct = CancellationToken.None;
 
     public AcademyPurchaseTests()
     {
-        service = new AcademyService(academy, mentor, players, ledger, new InMemorySubmissions(), new ScriptedSandbox(), new FakeUnitOfWork(),
+        service = new AcademyService(academy, mentor, players, ledger, submissions, new ScriptedSandbox(), new FakeUnitOfWork(),
             new FixedRandom(), new GuildActivityRecorder(new InMemoryGuilds()), new GameCalendar(time), NullLogger<AcademyService>.Instance);
 
         var profile = PlayerProfile.Create(user, "Arthur", 1, Start.UtcDateTime);
@@ -103,7 +104,8 @@ public class AcademyPurchaseTests
         {
             for (var i = 0; i < 5; i++)
             {
-                academy.Problems.Add(new TrainingProblem(id++, Topic.Arrays, difficulty, $"Problema {id}", "Resolva.", "f", "function f() {}", []));
+                academy.Problems.Add(new TrainingProblem(id++, Topic.Arrays, difficulty, $"Problema {id}", "Resolva.", "f", "function f() {}", [],
+                    ["Use um laço.", "Um acumulador.", "let s = 0;"]));
             }
         }
     }
@@ -159,5 +161,50 @@ public class AcademyPurchaseTests
         await Assert.ThrowsAsync<AppException>(() =>
             service.StartAsync(user, new StartTrainingRequest { Topic = Topic.Arrays, FreeCreditId = credit.Id }, ct));
         Assert.False(credit.IsUsed);
+    }
+
+    [Fact]
+    public async Task TheSession_CarriesTheThreeHintsOfEachQuestion()
+    {
+        var session = await service.StartAsync(user, new StartTrainingRequest { Topic = Topic.Arrays, Difficulty = Difficulty.Easy, Count = 1 }, ct);
+
+        Assert.Equal(["Use um laço.", "Um acumulador.", "let s = 0;"], session.Items.Single().Hints);
+    }
+
+    [Fact]
+    public async Task Abandoning_TheTrainingDoesNotCount_ButTheGoldIsNotReturned()
+    {
+        var dto = await service.StartAsync(user, new StartTrainingRequest { Topic = Topic.Arrays, Difficulty = Difficulty.Medium, Count = 3 }, ct);
+        var problemId = dto.Items[0].ProblemId;
+        submissions.Add(new Submission(Guid.NewGuid(), user, null, SubmissionKind.Submit, "x", ProgrammingLanguage.JavaScript, 1, 3,
+            ErrorType.WrongAnswer, 1000, Start.UtcDateTime.AddMinutes(1), topic: Topic.Arrays, trainingProblemId: problemId));
+        time.Advance(TimeSpan.FromMinutes(5));
+
+        await service.AbandonAsync(user, dto.Id, ct);
+
+        var session = academy.Sessions.Single();
+        Assert.True(session.IsAbandoned);
+        Assert.Empty(submissions.All);
+        Assert.Equal(100 - 60, Gold);
+        Assert.DoesNotContain(ledger.Entries, e => e.Amount > 0 && e.Reason == LedgerReason.TrainingPurchase);
+        var overview = await service.GetOverviewAsync(user, ct);
+        Assert.Empty(overview.Sessions);
+
+        var run = await Assert.ThrowsAsync<DomainException>(() =>
+            service.RunAsync(user, dto.Id, 1, new CodeRequest { Code = "function f() {}", Language = ProgrammingLanguage.JavaScript }, ct));
+        Assert.Equal("training_abandoned", run.Code);
+
+        // Abandonar de novo não faz nada.
+        await service.AbandonAsync(user, dto.Id, ct);
+    }
+
+    [Fact]
+    public void AFinishedTraining_CannotBeAbandoned()
+    {
+        var session = TrainingSession.Start(user, Topic.Arrays, Difficulty.Easy, [1], 0, false, Start.UtcDateTime);
+        session.Solve(1, Start.UtcDateTime);
+
+        var error = Assert.Throws<DomainException>(() => session.Abandon(Start.UtcDateTime));
+        Assert.Equal("training_finished", error.Code);
     }
 }

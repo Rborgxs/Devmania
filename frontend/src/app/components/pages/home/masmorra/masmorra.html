@@ -1,7 +1,7 @@
 <div class="masmorra">
   <div class="masmorra__left">
     @if (loading()) {
-      <p class="masmorra__status" role="status">Abrindo os portões da masmorra...</p>
+      <app-loading-screen class="masmorra__loading" label="Abrindo os portões da masmorra…" />
     } @else if (error(); as message) {
       <p class="masmorra__status masmorra__status--error" role="alert">
         {{ message }}

@@ -93,6 +93,9 @@ public sealed class InMemorySubmissions : ISubmissionRepository
 {
     public List<Submission> All { get; } = [];
     public void Add(Submission submission) => All.Add(submission);
+
+    public Task<int> RemoveTrainingAsync(Guid userId, IReadOnlyCollection<int> trainingProblemIds, DateTime sinceUtc, CancellationToken cancellationToken) =>
+        Task.FromResult(All.RemoveAll(s => s.UserId == userId && s.TrainingProblemId is { } id && trainingProblemIds.Contains(id) && s.CreatedAt >= sinceUtc));
 }
 
 public sealed class InMemoryTerminal : ITerminalCommandRepository

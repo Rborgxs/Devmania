@@ -128,6 +128,48 @@ public sealed class AcademyService(
     public async Task<TrainingSessionDto> GetSessionAsync(Guid userId, Guid sessionId, CancellationToken cancellationToken) =>
         await ToDtoAsync(await LoadAsync(userId, sessionId, cancellationToken), cancellationToken);
 
+    // Voltar no meio do treino: a sessão é abandonada e não conta. Some do histórico, os problemas podem voltar a
+    // ser sorteados e as submissões dela saem do desempenho. O ouro pago não volta.
+    public async Task AbandonAsync(Guid userId, Guid sessionId, CancellationToken cancellationToken)
+    {
+        var now = calendar.UtcNow;
+        await unitOfWork.ExecuteInTransactionAsync(async ct =>
+        {
+            var session = await LoadAsync(userId, sessionId, ct);
+            if (session.IsAbandoned)
+            {
+                return 0;
+            }
+
+            session.Abandon(now);
+            var problemIds = session.Items.Select(i => i.TrainingProblemId).ToList();
+            await submissions.RemoveTrainingAsync(userId, problemIds, session.StartedAt, ct);
+            await RecomputeTopicStatsAsync(userId, now, ct);
+            await unitOfWork.SaveChangesAsync(ct);
+            return 0;
+        }, cancellationToken);
+
+        logger.LogInformation("Treino {SessionId} de {UserId} abandonado", sessionId, userId);
+    }
+
+    // As estatísticas por assunto saem das submissões: refeitas sem as do treino abandonado.
+    private async Task RecomputeTopicStatsAsync(Guid userId, DateTime now, CancellationToken cancellationToken)
+    {
+        var samples = await mentor.GetAttemptsAsync(userId, now.AddDays(-MentorRules.RecentDays * 3), cancellationToken);
+        var aggregates = MentorRules.Aggregate(samples, now);
+        var stats = (await mentor.GetStatsAsync(userId, cancellationToken)).ToDictionary(s => s.Topic);
+        foreach (var aggregate in aggregates)
+        {
+            if (!stats.TryGetValue(aggregate.Topic, out var stat))
+            {
+                stat = new PlayerTopicStat(userId, aggregate.Topic);
+                mentor.Add(stat);
+            }
+
+            stat.Apply(aggregate, now);
+        }
+    }
+
     public async Task<RunResponse> RunAsync(Guid userId, Guid sessionId, int order, CodeRequest request, CancellationToken cancellationToken)
     {
         var (session, item, problem) = await LoadItemAsync(userId, sessionId, order, request, cancellationToken);
@@ -186,6 +228,7 @@ public sealed class AcademyService(
         }
 
         var session = await LoadAsync(userId, sessionId, cancellationToken);
+        session.EnsureOpen();
         var item = session.Item(order);
         var problem = (await academy.GetProblemsAsync([item.TrainingProblemId], cancellationToken)).Single();
         return (session, item, problem);
@@ -206,11 +249,11 @@ public sealed class AcademyService(
             return new TrainingItemDto(i.Order, p.Id, p.Title, p.Description,
                 p.Examples.Select(ExampleDto.From).ToList(),
                 p.Tests.Where(t => !t.Hidden).OrderBy(t => t.Order).Select(t => new PublicTestDto(t.Order, t.InputJson, t.ExpectedJson)).ToList(),
-                p.Tests.Count(t => t.Hidden), p.FunctionName, p.StarterCode, i.SolvedAt is not null, i.Attempts, i.StartedAt);
+                p.Tests.Count(t => t.Hidden), p.FunctionName, p.StarterCode, i.SolvedAt is not null, i.Attempts, i.StartedAt, p.Hints);
         }).ToList();
 
         return new TrainingSessionDto(session.Id, session.Topic, TopicNames.Label(session.Topic), session.Difficulty, session.QuestionCount,
-            session.FromMentor, session.StartedAt, session.FinishedAt, items);
+            session.FromMentor, session.StartedAt, session.FinishedAt, items, session.AbandonedAt);
     }
 
     private async Task<SandboxResult> ExecuteAsync(string code, string functionName, IReadOnlyList<TrainingProblemTest> tests,

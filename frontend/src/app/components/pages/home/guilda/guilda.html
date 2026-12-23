@@ -1,5 +1,5 @@
 @if (loading()) {
-  <p class="guild__state" role="status">Abrindo o salão da guilda...</p>
+  <app-loading-screen label="Abrindo o salão da guilda…" />
 } @else if (error(); as message) {
   <p class="guild__state guild__state--error" role="alert">{{ message }}</p>
 } @else if (guild(); as g) {

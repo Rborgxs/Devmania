@@ -12,7 +12,7 @@ public class TrainingProblem
     }
 
     public TrainingProblem(int id, Topic topic, Difficulty difficulty, string title, string description, string functionName,
-        string starterCode, IEnumerable<QuestExample> examples)
+        string starterCode, IEnumerable<QuestExample> examples, IEnumerable<string>? hints = null)
     {
         Id = id;
         Topic = topic;
@@ -22,6 +22,7 @@ public class TrainingProblem
         FunctionName = functionName;
         StarterCode = starterCode;
         Examples = examples.ToList();
+        Hints = hints?.ToList() ?? [];
     }
 
     public int Id { get; private set; }
@@ -32,6 +33,8 @@ public class TrainingProblem
     public string FunctionName { get; private set; } = string.Empty;
     public string StarterCode { get; private set; } = string.Empty;
     public List<QuestExample> Examples { get; private set; } = [];
+    // As 3 orientações da ajuda do treino: 1) a função ou método, 2) a estrutura, 3) o esqueleto.
+    public List<string> Hints { get; private set; } = [];
 
     public List<TrainingProblemTest> Tests { get; private set; } = [];
 }
@@ -99,10 +102,31 @@ public class TrainingSession
     public bool FromMentor { get; private set; }
     public DateTime StartedAt { get; private set; }
     public DateTime? FinishedAt { get; private set; }
+    // Saiu no meio: a sessão não conta (some do histórico e do desempenho); o ouro pago não volta.
+    public DateTime? AbandonedAt { get; private set; }
 
     public List<TrainingSessionItem> Items { get; private set; } = [];
 
     public bool IsFinished => FinishedAt is not null;
+    public bool IsAbandoned => AbandonedAt is not null;
+
+    public void Abandon(DateTime nowUtc)
+    {
+        if (IsFinished)
+        {
+            throw new DomainException("Este treino já terminou.", "training_finished");
+        }
+
+        AbandonedAt ??= nowUtc;
+    }
+
+    public void EnsureOpen()
+    {
+        if (IsAbandoned)
+        {
+            throw new DomainException("Você saiu deste treino. Comece outro na Academia.", "training_abandoned");
+        }
+    }
 
     public TrainingSessionItem Item(int order) =>
         Items.SingleOrDefault(i => i.Order == order)
@@ -111,6 +135,7 @@ public class TrainingSession
     // Marca a questão como resolvida; a última fecha a sessão.
     public bool Solve(int order, DateTime nowUtc)
     {
+        EnsureOpen();
         var item = Item(order);
         if (item.SolvedAt is not null)
         {

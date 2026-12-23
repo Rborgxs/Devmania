@@ -1,4 +1,4 @@
-import { assetUrl, cameraBounds, directionOf, distanceToRect, doorLabel, nearest, nextWaypoint, props, routePoints, velocityOf, WALK_SPEED, RUN_MULTIPLIER } from './world-logic';
+import { assetUrl, cameraBounds, mapZoom, directionOf, distanceToRect, doorLabel, nearest, nextWaypoint, props, routePoints, velocityOf, WALK_SPEED, RUN_MULTIPLIER } from './world-logic';
 
 const none = { up: false, down: false, left: false, right: false };
 
@@ -49,5 +49,15 @@ describe('world-logic', () => {
     expect(cameraBounds(2000, 1500, 1920, 1080, 3)).toEqual({ x: 0, y: 0, width: 2000, height: 1500 });
     // Só um eixo menor: centra nele e segue no outro.
     expect(cameraBounds(300, 1500, 1920, 1080, 3)).toEqual({ x: -170, y: 0, width: 640, height: 1500 });
+  });
+
+  it('makes an interior fill the whole view (never tiny) and keeps the world zoom', () => {
+    // Casa 288×224 numa área de 700×600: o cômodo preenche a altura (600 / 224).
+    expect(mapZoom('casa', 288, 224, 700, 600, 3)).toBeCloseTo(2.67, 2);
+    // Em 1920×1080 a mesma casa cresce para encher a área, até o limite.
+    expect(mapZoom('casa', 288, 224, 1300, 950, 3)).toBeCloseTo(4.51, 2);
+    expect(mapZoom('casa', 288, 224, 3000, 2000, 3)).toBe(5);
+    expect(mapZoom('mundo', 1280, 960, 557, 509, 3)).toBe(3);
+    expect(mapZoom('taberna', 320, 224, 100, 100, 3)).toBe(1);
   });
 });

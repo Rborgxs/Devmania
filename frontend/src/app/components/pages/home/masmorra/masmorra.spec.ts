@@ -23,6 +23,14 @@ describe('Masmorra', () => {
     return { fixture, el: fixture.nativeElement as HTMLElement };
   }
 
+  it('while loading, shows the walking-rooster loading screen instead of the text', () => {
+    const { el } = render();
+    const loading = el.querySelector('app-loading-screen')!;
+    expect(loading.querySelector('.loading__label')!.textContent).toContain('Abrindo os portões da masmorra');
+    expect((loading.querySelector('.loading__hero') as HTMLElement).style.backgroundImage).toContain('galo.png');
+    http.match(r => r.url.endsWith('/quests/today')).forEach(r => r.flush(TODAY));
+  });
+
   it('shows the quests, the weekly challenge with its 7 bars, the master and the streak', () => {
     const { fixture, el } = render();
     http.expectOne(r => r.url.endsWith('/quests/today')).flush(TODAY);

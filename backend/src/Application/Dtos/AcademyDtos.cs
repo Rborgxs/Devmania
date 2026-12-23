@@ -30,10 +30,10 @@ public sealed record StartTrainingRequest
 
 public sealed record TrainingItemDto(int Order, int ProblemId, string Title, string Description, IReadOnlyList<ExampleDto> Examples,
     IReadOnlyList<PublicTestDto> PublicTests, int HiddenTestCount, string FunctionName, string StarterCode, bool Solved, int Attempts,
-    DateTime? StartedAt);
+    DateTime? StartedAt, IReadOnlyList<string> Hints);
 
 public sealed record TrainingSessionDto(Guid Id, Topic Topic, string TopicLabel, Difficulty Difficulty, int QuestionCount, bool FromMentor,
-    DateTime StartedAt, DateTime? FinishedAt, IReadOnlyList<TrainingItemDto> Items);
+    DateTime StartedAt, DateTime? FinishedAt, IReadOnlyList<TrainingItemDto> Items, DateTime? AbandonedAt = null);
 
 public sealed record TrainingSubmitResponse(bool Passed, bool CompileError, string? Message, int PassedTests, int TotalTests,
     IReadOnlyList<TestResultDto> Tests, bool SessionFinished, int? NextOrder);

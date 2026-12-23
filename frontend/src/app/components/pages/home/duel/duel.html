@@ -11,6 +11,11 @@
     <app-duel-header class="duel__header"></app-duel-header>
 
     <div class="duel__body">
+      <!-- Divisórias arrastáveis: aumentam ou diminuem o enunciado e a saída. -->
+      <app-split-handle class="duel__split duel__split--left" containerSelector=".duel" panelSelector=".duel__left"
+        variable="--duel-left" edge="left" [min]="220" [max]="560" storageKey="duel-left" label="Largura do enunciado" />
+      <app-split-handle class="duel__split duel__split--right" containerSelector=".duel" panelSelector=".duel__right"
+        variable="--duel-right" edge="right" [min]="260" [max]="640" storageKey="duel-right" label="Largura da saída" />
       <div class="duel__left">
         <app-duel-problem-panel [unreadChat]="unreadChat()" (chatRequested)="openChat()" (reportRequested)="reportOpen.set(true)"></app-duel-problem-panel>
         @if (chatOpen()) {

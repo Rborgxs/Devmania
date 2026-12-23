@@ -19,7 +19,7 @@ public static class TrainingSeed
     private sealed record ProblemFile(List<ProblemJson> Problems);
 
     private sealed record ProblemJson(int Id, Topic Topic, Difficulty Difficulty, string Title, string Description,
-        string FunctionName, string Starter, List<QuestExample> Examples, List<TestJson> Tests);
+        string FunctionName, string Starter, List<QuestExample> Examples, List<TestJson> Tests, List<string>? Hints);
 
     private sealed record TestJson(JsonElement Input, JsonElement Expected, bool Hidden);
 
@@ -36,7 +36,7 @@ public static class TrainingSeed
         var tests = new List<TrainingProblemTest>();
         foreach (var p in file.Problems)
         {
-            problems.Add(new TrainingProblem(p.Id, p.Topic, p.Difficulty, p.Title, p.Description, p.FunctionName, p.Starter, p.Examples));
+            problems.Add(new TrainingProblem(p.Id, p.Topic, p.Difficulty, p.Title, p.Description, p.FunctionName, p.Starter, p.Examples, p.Hints));
             for (var i = 0; i < p.Tests.Count; i++)
             {
                 var test = p.Tests[i];

@@ -90,6 +90,9 @@ public interface IQuestProgressRepository
 public interface ISubmissionRepository
 {
     void Add(Submission submission);
+
+    // Apaga as submissões de treino de um jogador nestes problemas desde um instante (treino abandonado não conta).
+    Task<int> RemoveTrainingAsync(Guid userId, IReadOnlyCollection<int> trainingProblemIds, DateTime sinceUtc, CancellationToken cancellationToken);
 }
 
 public interface ITerminalCommandRepository

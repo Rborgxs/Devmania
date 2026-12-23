@@ -16,6 +16,7 @@ import { DuelBanner } from './components/duel-banner/duel-banner';
 import { DuelSfx } from './duel-sfx';
 import { SfxService } from '../../../../services/sfx';
 import { injectMotion } from '../../../../shared/motion/motion';
+import { SplitHandle } from '../../../../shared/split-handle/split-handle';
 
 // A cena de oponente encontrado fica na tela por 3 segundos antes da partida.
 export const FOUND_SCENE_MS = 3000;
@@ -23,7 +24,7 @@ export const FOUND_SCENE_MS = 3000;
 @Component({
   selector: 'app-duel',
   standalone: true,
-  imports: [DuelHeader, DuelProblemPanel, DuelEditor, DuelOutput, DuelResult, DuelDialogs, DuelChat, BattleScene, PxIcon, SkipNotice, DuelBanner],
+  imports: [SplitHandle, DuelHeader, DuelProblemPanel, DuelEditor, DuelOutput, DuelResult, DuelDialogs, DuelChat, BattleScene, PxIcon, SkipNotice, DuelBanner],
   providers: [DuelSession, DuelSfx],
   host: { id: 'duel' },
   templateUrl: './duel.html',

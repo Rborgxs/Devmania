@@ -131,6 +131,17 @@ export interface Bounds {
 
 // Limites da câmera: num eixo em que o mapa é menor que a tela, os limites viram a própria tela centrada no mapa
 // (a câmera fica parada no meio); no outro eixo, o mapa inteiro, e a câmera segue o jogador.
+// Zoom máximo de um interior (telas muito grandes não viram só três tiles).
+export const INTERIOR_MAX_ZOOM = 5;
+
+// Zoom da câmera: o mapa externo usa o zoom padrão; um interior (casa, taberna, prédios) preenche a área toda
+// (sem faixas vazias nem cômodo minúsculo), e a câmera segue o jogador no eixo que sobrar. Nunca abaixo de 1.
+export function mapZoom(mapId: string, mapWidth: number, mapHeight: number, viewWidth: number, viewHeight: number, base: number): number {
+  if (mapId === 'mundo' || mapWidth <= 0 || mapHeight <= 0 || viewWidth <= 0 || viewHeight <= 0) return base;
+  const cover = Math.max(viewWidth / mapWidth, viewHeight / mapHeight);
+  return Math.max(1, Math.min(INTERIOR_MAX_ZOOM, Math.floor(cover * 100) / 100));
+}
+
 export function cameraBounds(mapWidth: number, mapHeight: number, viewWidth: number, viewHeight: number, zoom: number): Bounds {
   const viewW = viewWidth / zoom;
   const viewH = viewHeight / zoom;

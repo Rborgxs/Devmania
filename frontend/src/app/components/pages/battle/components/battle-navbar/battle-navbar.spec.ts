@@ -2,6 +2,9 @@ import { TestBed } from '@angular/core/testing';
 import { BattleNavbar } from './battle-navbar';
 import { BattleStateService } from '../../../../../services/battle-state';
 import { QuestDetail, TodayResponse } from '../../../../../core/api/api.models';
+import { HttpTestingController } from '@angular/common/http/testing';
+import { Router } from '@angular/router';
+import { TrainingSession } from '../../../../../core/api/academy.models';
 
 function quest(overrides: Partial<QuestDetail>): QuestDetail {
   return {
@@ -65,5 +68,39 @@ describe('BattleNavbar', () => {
     expect(state.timerHidden()).toBe(true);
     expect((fixture.nativeElement.querySelector('.header__time') as HTMLElement).textContent?.trim()).toBe('--:--');
     expect(eye.getAttribute('aria-label')).toBe('Mostrar o cronômetro');
+  });
+
+  it('Voltar in the middle of a training asks first; confirming abandons it (not counted) and goes back to the Academia start', () => {
+    const state = TestBed.inject(BattleStateService);
+    state.quest.set(quest({}));
+    state.training.set({ id: 's9', questionCount: 3, finishedAt: null, items: [] } as unknown as TrainingSession);
+    const router = TestBed.inject(Router);
+    const navigate = vi.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
+    const fixture = TestBed.createComponent(BattleNavbar);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+
+    (el.querySelector('.header__back') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(navigate).not.toHaveBeenCalled();
+    expect(el.querySelector('#leave-title')!.textContent).toContain('Sair do treino?');
+    expect(el.textContent).toContain('O ouro pago não volta.');
+
+    const leave = Array.from(el.querySelectorAll<HTMLButtonElement>('.leave__actions button')).find(b => b.textContent!.includes('Sair do treino'))!;
+    leave.click();
+    const http = TestBed.inject(HttpTestingController);
+    http.expectOne(r => r.url.endsWith('/academy/sessions/s9/abandon') && r.method === 'POST').flush(null);
+    expect(navigate).toHaveBeenCalledWith('/academia');
+  });
+
+  it('Voltar from a finished training (or a quest) just goes back, without asking', () => {
+    const state = TestBed.inject(BattleStateService);
+    state.quest.set(quest({}));
+    state.training.set({ id: 's9', questionCount: 1, finishedAt: '2026-12-22T10:00:00Z', items: [] } as unknown as TrainingSession);
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+    const fixture = TestBed.createComponent(BattleNavbar);
+    fixture.detectChanges();
+    (fixture.nativeElement.querySelector('.header__back') as HTMLButtonElement).click();
+    expect(navigate).toHaveBeenCalledWith('/academia');
   });
 });

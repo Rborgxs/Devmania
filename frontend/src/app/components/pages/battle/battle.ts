@@ -10,12 +10,13 @@ import { RewardPopup } from './components/reward-popup/reward-popup';
 import { BattleStateService } from '../../../services/battle-state';
 import { CodeExecutionService } from '../../../services/code-execution';
 import { PxIcon } from '../../../shared/px-icon/px-icon';
+import { SplitHandle } from '../../../shared/split-handle/split-handle';
 
 // Tela da Prática (e do treino da Academia): header, pergaminho da quest, editor e Output.
 @Component({
   selector: 'app-battle',
   standalone: true,
-  imports: [BattleNavbar, InfoPanel, CodeEditor, Terminal, SubmitFlow, RewardPopup, PxIcon],
+  imports: [SplitHandle, BattleNavbar, InfoPanel, CodeEditor, Terminal, SubmitFlow, RewardPopup, PxIcon],
   host: { id: 'battle' },
   templateUrl: './battle.html',
   styleUrl: './battle.css'

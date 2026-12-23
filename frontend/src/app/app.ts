@@ -1,4 +1,4 @@
-import { Component, DestroyRef, effect, inject, signal } from '@angular/core';
+import { Component, DestroyRef, afterNextRender, effect, inject, signal } from '@angular/core';
 import { NavigationCancel, NavigationEnd, NavigationError, NavigationStart, Router, RouterOutlet } from '@angular/router';
 import { LoadingScreen } from './shared/loading-screen/loading-screen';
 import { AuthService } from './services/auth';
@@ -38,6 +38,8 @@ export class App {
   private routeTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor() {
+    // Sons da interface prontos antes do primeiro clique (também depois do F5).
+    afterNextRender(() => this.sound.warmUp());
     const navigation = this.router.events.subscribe(event => {
       if (event instanceof NavigationStart) {
         this.clearRouteTimer();

@@ -28,8 +28,8 @@
   color: var(--px-text);
 }
 
-.output__line { margin: 0 0 4px; word-break: break-word; }
-.output__pre { white-space: pre-wrap; font-family: var(--font-num); }
+.output__line { margin: 0 0 4px; overflow-wrap: anywhere; word-break: break-word; }
+.output__pre { white-space: pre-wrap; overflow-wrap: anywhere; font-family: var(--font-num); }
 .output__line--muted { color: var(--px-muted); }
 .output__line--pass { color: var(--px-success); }
 .output__line--fail { color: var(--px-error); }

@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { QuestCarousel } from './quest-carousel';
+import { AUTOPLAY_MS, QuestCarousel } from './quest-carousel';
 import { QuestSummary } from '../../../../../../core/api/api.models';
 
 function quest(id: number, title: string, difficulty: QuestSummary['difficulty'], completed = false): QuestSummary {
@@ -21,86 +21,68 @@ describe('QuestCarousel', () => {
     fixture.componentRef.setInput('quests', quests);
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
-    const titles = () => Array.from(el.querySelectorAll('.quest__title')).map(t => t.textContent!.trim());
-    return { fixture, el, titles };
+    const title = () => el.querySelector('.quest__title')!.textContent!.trim();
+    return { fixture, el, title };
   }
 
-  const SIX = [...QUESTS, quest(4, 'Torre de Hanói', 'Hard'), quest(5, 'Ponte', 'Easy'), quest(6, 'Cifra', 'Medium')];
-
-  it('shows the three daily quests side by side, each with seal, title, description, gold and "Entrar na quest"', () => {
-    const { el, titles } = render();
-    const cards = Array.from(el.querySelectorAll<HTMLElement>('.quest'));
-    expect(cards.length).toBe(3);
-    expect(titles()).toEqual(['Soma dos pares', 'O mapa do tesouro', 'Labirinto']);
-    expect(cards.map(c => c.querySelector('.quest__seal')!.textContent!.trim())).toEqual(['Fácil', 'Média', 'Difícil']);
-    expect(cards[0].querySelector('.quest__bg')!.getAttribute('src')).toContain('bg_quest_3');
-    expect(cards[0].querySelector('.quest__description')!.textContent).toContain('Descrição 1');
-    expect(cards[0].querySelector('.card__gold')!.textContent).toContain('10 de ouro');
-    const start = cards[0].querySelector('.quest__start')!;
+  it('shows one quest at a time in the wide card of the weekly challenge: kicker with difficulty, big title, description, gold and "Entrar na quest"', () => {
+    const { el, title } = render();
+    expect(el.querySelectorAll('.quest__content').length).toBe(1);
+    expect(title()).toBe('Soma dos pares');
+    expect(el.querySelector('.quest__seal')!.textContent!.trim()).toBe('Fácil');
+    expect(el.querySelector('.quest__count')!.textContent).toContain('1 de 3');
+    expect(el.querySelector('.quest__description')!.textContent).toContain('Descrição 1');
+    expect(el.querySelector('.quest__gold')!.textContent).toContain('+10');
+    const start = el.querySelector('.quest__start')!;
     expect(start.textContent!.trim()).toBe('Entrar na quest');
     expect(start.getAttribute('href')).toBe('/batalha/1');
-    // Com até 3 quests não há carrossel.
-    expect(el.querySelector('.carousel__nav')).toBeNull();
+    expect((el.querySelector('.quest') as HTMLElement).style.getPropertyValue('--quest-image')).toContain('bg_quest_3');
   });
 
-  it('shows "Resolvida" and "Rever" for a solved quest', () => {
-    const { el } = render([QUESTS[2]]);
-    expect(el.querySelector('.card__done')!.textContent).toContain('Resolvida');
-    const review = el.querySelector('.card__start--review')!;
-    expect(review.textContent!.trim()).toBe('Rever');
-    expect(review.getAttribute('href')).toBe('/quests/3/solucoes');
-    expect(el.querySelector('.card__gold')).toBeNull();
-  });
-
-  it('with more than three, pages 3 by 3 with the arrows, wrapping around, and the dots', () => {
-    const { fixture, el, titles } = render(SIX);
-    expect(titles()).toEqual(['Soma dos pares', 'O mapa do tesouro', 'Labirinto']);
-    const [prev, next] = Array.from(el.querySelectorAll<HTMLButtonElement>('.carousel__arrow'));
-
+  it('passes with the arrows, wrapping around, and jumps with the dots', () => {
+    const { fixture, el, title } = render();
+    const [prev, next] = Array.from(el.querySelectorAll<HTMLButtonElement>('.quest__arrow'));
     next.click();
     fixture.detectChanges();
-    expect(titles()).toEqual(['Torre de Hanói', 'Ponte', 'Cifra']);
-    next.click();
-    fixture.detectChanges();
-    expect(titles()[0]).toBe('Soma dos pares');
-
+    expect(title()).toBe('O mapa do tesouro');
+    expect(el.querySelector('.quest__seal')!.textContent!.trim()).toBe('Média');
+    prev.click();
     prev.click();
     fixture.detectChanges();
-    expect(titles()[0]).toBe('Torre de Hanói');
+    expect(title()).toBe('Labirinto');
 
     const dots = Array.from(el.querySelectorAll<HTMLButtonElement>('.dot'));
-    expect(dots.length).toBe(2);
     dots[0].click();
     fixture.detectChanges();
-    expect(titles()[0]).toBe('Soma dos pares');
-    expect(dots[0].getAttribute('aria-current')).toBe('true');
+    expect(title()).toBe('Soma dos pares');
+    expect(el.querySelector('.dot')!.getAttribute('aria-current')).toBe('true');
   });
 
-  it('pages with a swipe past the threshold, and not with a small one', () => {
-    const { fixture, el, titles } = render(SIX);
-    const grid = el.querySelector('.carousel__grid')!;
+  it('passes with a swipe past the threshold, and not with a small one', () => {
+    const { fixture, el, title } = render();
+    const card = el.querySelector('.quest')!;
     const swipe = (from: number, to: number) => {
-      grid.dispatchEvent(Object.assign(new Event('pointerdown'), { clientX: from, pointerId: 1 }));
-      grid.dispatchEvent(Object.assign(new Event('pointerup'), { clientX: to, pointerId: 1 }));
+      card.dispatchEvent(Object.assign(new Event('pointerdown'), { clientX: from, pointerId: 1 }));
+      card.dispatchEvent(Object.assign(new Event('pointerup'), { clientX: to, pointerId: 1 }));
       fixture.detectChanges();
     };
     swipe(300, 280);
-    expect(titles()[0]).toBe('Soma dos pares');
+    expect(title()).toBe('Soma dos pares');
     swipe(300, 200);
-    expect(titles()[0]).toBe('Torre de Hanói');
+    expect(title()).toBe('O mapa do tesouro');
   });
 
-  it('pages with the keyboard arrows, but not while typing or with a visible pop-up', () => {
-    const { fixture, titles } = render(SIX);
+  it('passes with the keyboard arrows, but not while typing or with a visible pop-up', () => {
+    const { fixture, title } = render();
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }));
     fixture.detectChanges();
-    expect(titles()[0]).toBe('Torre de Hanói');
+    expect(title()).toBe('O mapa do tesouro');
 
     const input = document.createElement('input');
     document.body.appendChild(input);
     input.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
     fixture.detectChanges();
-    expect(titles()[0]).toBe('Torre de Hanói');
+    expect(title()).toBe('O mapa do tesouro');
     input.remove();
 
     const modal = document.createElement('div');
@@ -108,14 +90,39 @@ describe('QuestCarousel', () => {
     document.body.appendChild(modal);
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }));
     fixture.detectChanges();
-    expect(titles()[0]).toBe('Torre de Hanói');
+    expect(title()).toBe('O mapa do tesouro');
     modal.remove();
   });
 
-  it('leaves the arrow keys alone with only three quests', () => {
-    render();
-    const event = new KeyboardEvent('keydown', { key: 'ArrowRight', cancelable: true });
-    document.dispatchEvent(event);
-    expect(event.defaultPrevented).toBe(false);
+  it('shows "Resolvida" and "Rever" for a solved quest, without arrows when it is the only one', () => {
+    const { el } = render([QUESTS[2]]);
+    expect(el.querySelector('.card__done')!.textContent).toContain('Resolvida');
+    const review = el.querySelector('.card__start--review')!;
+    expect(review.textContent!.trim()).toBe('Rever');
+    expect(review.getAttribute('href')).toBe('/quests/3/solucoes');
+    expect(el.querySelector('.quest__arrow')).toBeNull();
+  });
+
+  it('passes by itself every few seconds, but not while the mouse is over it', () => {
+    vi.useFakeTimers();
+    try {
+      const { fixture, el, title } = render();
+      vi.advanceTimersByTime(AUTOPLAY_MS);
+      fixture.detectChanges();
+      expect(title()).toBe('O mapa do tesouro');
+
+      el.dispatchEvent(new MouseEvent('mouseenter'));
+      vi.advanceTimersByTime(AUTOPLAY_MS * 2);
+      fixture.detectChanges();
+      expect(title()).toBe('O mapa do tesouro');
+
+      el.dispatchEvent(new MouseEvent('mouseleave'));
+      vi.advanceTimersByTime(AUTOPLAY_MS);
+      fixture.detectChanges();
+      expect(title()).toBe('Labirinto');
+      fixture.destroy();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

@@ -1,0 +1,32 @@
+<section class="help" aria-labelledby="help-title">
+  <header class="help__head">
+    <h3 id="help-title" class="help__title">Ajuda do treino</h3>
+    <p class="help__lead">Travou? Peça até 3 orientações para esta questão, uma de cada vez.</p>
+  </header>
+
+  <ol class="help__list" aria-live="polite">
+    @for (hint of shown(); track $index; let i = $index) {
+      <li class="bubble">
+        <span class="bubble__tag">{{ i + 1 }}ª orientação · {{ steps[i] }}</span>
+        @if (isCode(i)) {
+          <pre class="bubble__code"><code>{{ hint }}</code></pre>
+        } @else {
+          <p class="bubble__text">{{ hint }}</p>
+        }
+      </li>
+    }
+    @if (hints().length === 0) {
+      <li class="help__empty">Esta questão ainda não tem orientações.</li>
+    }
+  </ol>
+
+  @if (hints().length > 0) {
+    <button type="button" class="px-btn px-btn--blue help__ask" [disabled]="!canAsk()" (click)="ask()">
+      @if (canAsk()) {
+        Pedir orientação ({{ revealed() + 1 }}/{{ steps.length }}): {{ steps[revealed()] }}
+      } @else {
+        Você já viu as 3 orientações
+      }
+    </button>
+  }
+</section>

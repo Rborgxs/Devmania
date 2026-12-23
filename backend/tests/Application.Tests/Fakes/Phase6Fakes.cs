@@ -25,14 +25,14 @@ public sealed class InMemoryAcademy : IAcademyRepository
     }
 
     public Task<IReadOnlySet<int>> GetSolvedSinceAsync(Guid userId, DateTime sinceUtc, CancellationToken cancellationToken) =>
-        Task.FromResult<IReadOnlySet<int>>(Sessions.Where(s => s.UserId == userId)
+        Task.FromResult<IReadOnlySet<int>>(Sessions.Where(s => s.UserId == userId && !s.IsAbandoned)
             .SelectMany(s => s.Items).Where(i => i.SolvedAt >= sinceUtc).Select(i => i.TrainingProblemId).ToHashSet());
 
     public Task<TrainingSession?> GetSessionAsync(Guid userId, Guid sessionId, CancellationToken cancellationToken) =>
         Task.FromResult(Sessions.SingleOrDefault(s => s.Id == sessionId && s.UserId == userId));
 
     public Task<IReadOnlyList<TrainingSession>> GetRecentSessionsAsync(Guid userId, int take, CancellationToken cancellationToken) =>
-        Task.FromResult<IReadOnlyList<TrainingSession>>(Sessions.Where(s => s.UserId == userId).OrderByDescending(s => s.StartedAt).Take(take).ToList());
+        Task.FromResult<IReadOnlyList<TrainingSession>>(Sessions.Where(s => s.UserId == userId && !s.IsAbandoned).OrderByDescending(s => s.StartedAt).Take(take).ToList());
 
     public void Add(TrainingSession session) => Sessions.Add(session);
 }

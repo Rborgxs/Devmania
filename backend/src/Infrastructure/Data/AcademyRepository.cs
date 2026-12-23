@@ -34,7 +34,7 @@ public sealed class AcademyRepository(DevManiaDbContext db) : IAcademyRepository
     {
         var ids = await (from item in db.TrainingSessionItems.AsNoTracking()
                          join session in db.TrainingSessions.AsNoTracking() on item.SessionId equals session.Id
-                         where session.UserId == userId && item.SolvedAt != null && item.SolvedAt >= sinceUtc
+                         where session.UserId == userId && session.AbandonedAt == null && item.SolvedAt != null && item.SolvedAt >= sinceUtc
                          select item.TrainingProblemId)
             .Distinct()
             .ToListAsync(cancellationToken);
@@ -47,7 +47,7 @@ public sealed class AcademyRepository(DevManiaDbContext db) : IAcademyRepository
     public async Task<IReadOnlyList<TrainingSession>> GetRecentSessionsAsync(Guid userId, int take, CancellationToken cancellationToken) =>
         await db.TrainingSessions.AsNoTracking()
             .Include(s => s.Items)
-            .Where(s => s.UserId == userId)
+            .Where(s => s.UserId == userId && s.AbandonedAt == null)
             .OrderByDescending(s => s.StartedAt)
             .Take(take)
             .ToListAsync(cancellationToken);

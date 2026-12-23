@@ -91,6 +91,12 @@ public sealed class QuestProgressRepository(DevManiaDbContext db) : IQuestProgre
 public sealed class SubmissionRepository(DevManiaDbContext db) : ISubmissionRepository
 {
     public void Add(Submission submission) => db.Submissions.Add(submission);
+
+    public Task<int> RemoveTrainingAsync(Guid userId, IReadOnlyCollection<int> trainingProblemIds, DateTime sinceUtc,
+        CancellationToken cancellationToken) =>
+        db.Submissions
+            .Where(s => s.UserId == userId && s.TrainingProblemId != null && trainingProblemIds.Contains(s.TrainingProblemId.Value) && s.CreatedAt >= sinceUtc)
+            .ExecuteDeleteAsync(cancellationToken);
 }
 
 public sealed class TerminalCommandRepository(DevManiaDbContext db) : ITerminalCommandRepository

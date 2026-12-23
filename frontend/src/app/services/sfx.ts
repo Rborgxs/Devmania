@@ -43,6 +43,10 @@ export type SoundName = SfxName;
 export const SFX = [...Object.keys(SFX_FILES), ...Object.keys(SYNTH_SOUNDS)] as SfxName[];
 const SYNTH_GAIN = 0.12;
 
+// Sons da interface carregados assim que o app abre: o Howler já está pronto (e escutando o primeiro gesto para
+// destravar o áudio) quando vem o primeiro clique, inclusive depois do F5. Sem isso, o 1º som saía fora do gesto e era bloqueado.
+export const WARM_SOUNDS: readonly FileSoundName[] = ['click', 'hover', 'buy', 'error', 'reward'];
+
 export const SFX_BASE = '/game/sfx';
 export const SFX_THROTTLE_MS = 80;
 
@@ -87,6 +91,13 @@ export class SoundService {
     if (this.broken.has(name)) return;
     this.lastPlayed.set(name, now);
     void this.load(name, master).then(sound => sound?.play());
+  }
+
+  // Pré-carrega os sons da interface (sem tocar).
+  warmUp(): void {
+    if (!this.browser) return;
+    const volume = this.master();
+    for (const name of WARM_SOUNDS) if (!this.broken.has(name)) void this.load(name, volume);
   }
 
   private master(): number {

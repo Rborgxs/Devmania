@@ -1,6 +1,6 @@
 <section class="panel px-parchment" aria-label="Quest">
   <nav class="panel__tabs" role="tablist" aria-label="Abas da quest">
-    @for (tab of tabs; track tab.id) {
+    @for (tab of tabs(); track tab.id) {
       <button class="panel__tab" type="button" role="tab" [attr.aria-selected]="battleState.activeTab() === tab.id"
         [class.panel__tab--active]="battleState.activeTab() === tab.id" (click)="battleState.setActiveTab(tab.id)">
         <app-px-icon [name]="tab.icon" [size]="22" />
@@ -18,7 +18,9 @@
       @case ('problema') { <app-tab-objective /> }
       @case ('pasta') { <app-tab-files /> }
       @case ('testes') { <app-tab-tests /> }
-      @case ('chat') { <app-tab-mentor-chat /> }
+      @case ('chat') {
+        @if (battleState.training()) { <app-tab-training-help /> } @else { <app-tab-mentor-chat /> }
+      }
     }
   </div>
 </section>

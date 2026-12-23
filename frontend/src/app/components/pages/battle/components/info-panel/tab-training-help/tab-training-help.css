@@ -1,0 +1,60 @@
+:host { display: block; height: 100%; min-height: 0; }
+
+.help {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 10px;
+  height: 100%;
+  min-height: 0;
+}
+
+.help__title { margin: 0; font-family: var(--font-title); font-size: 1.6rem; color: var(--px-parchment-text, #3a2414); }
+.help__lead { margin: 2px 0 0; font-family: var(--font-ui); font-size: 0.95rem; color: var(--px-parchment-muted, #6b4a2a); }
+
+.help__list {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  min-height: 0;
+  margin: 0;
+  padding: 0 2px 0 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.bubble {
+  padding: 10px 12px;
+  background: rgba(255, 248, 228, 0.75);
+  border: 3px solid var(--px-parchment-inner, #c9a86a);
+  box-shadow: 0 3px 0 rgba(58, 36, 20, 0.25);
+}
+
+.bubble__tag {
+  display: inline-block;
+  margin-bottom: 4px;
+  padding: 2px 8px;
+  font-family: var(--font-ui);
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
+  color: #f4ead5;
+  background: #5b4a8a;
+}
+
+.bubble__text { margin: 0; font-family: var(--font-ui); font-size: 1rem; line-height: 1.4; color: var(--px-parchment-text, #3a2414); }
+
+.bubble__code {
+  margin: 0;
+  padding: 8px;
+  overflow-x: auto;
+  font-family: var(--font-code);
+  font-size: 0.85rem;
+  line-height: 1.45;
+  white-space: pre;
+  color: #f4ead5;
+  background: #1d1622;
+  border: 2px solid #3a2a44;
+}
+
+.help__empty { font-family: var(--font-ui); color: var(--px-parchment-muted, #6b4a2a); }
+
+.help__ask { width: 100%; justify-content: center; white-space: normal; }

@@ -8,7 +8,7 @@
           <button type="button" class="px-btn" (click)="load()">Tentar de novo</button>
         </p>
       } @else if (!overview()) {
-        <p class="academy__loading" role="status">Abrindo a Academia...</p>
+        <app-loading-screen class="academy__loading" label="Abrindo a Academia…" />
       } @else if (card(); as c) {
         <app-academy-config [card]="c" [overview]="overview()!" (back)="selected.set(null)" (started)="closed.emit()" />
       } @else {

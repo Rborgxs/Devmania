@@ -136,6 +136,8 @@ export class Mundo {
   // Na casa, o mesmo layout de três colunas.
   readonly houseMode = computed(() => this.events.map() === 'casa');
   readonly sideMode = computed(() => this.tavernMode() || this.houseMode());
+  // Dentro de uma construção (qualquer mapa que não seja o mundo): o aviso "E" vai para o alto, longe da porta.
+  readonly interior = computed(() => this.events.map() !== 'mundo');
   readonly isHouseOwner = computed(() => this.houseHost()?.userId === this.player()?.userId);
   readonly residents = computed<HouseResident[]>(() => {
     const me = this.player();

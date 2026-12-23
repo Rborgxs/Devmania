@@ -1,0 +1,25 @@
+/* Fica no meio do vão entre os painéis (o contêiner posiciona com left/right). */
+:host {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 12;
+  display: grid;
+  place-items: center;
+  width: 12px;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.split-handle__grip {
+  width: 4px;
+  height: 48px;
+  background: repeating-linear-gradient(180deg, var(--px-gold, #c99a3a) 0 4px, transparent 4px 8px);
+  opacity: 0.45;
+  transition: opacity 0.15s, height 0.15s;
+}
+
+:host(:hover) .split-handle__grip,
+:host(:focus-visible) .split-handle__grip { opacity: 1; height: 96px; }
+
+:host(:focus-visible) { outline: 2px solid var(--px-gold-light, #f3d27a); outline-offset: -2px; }

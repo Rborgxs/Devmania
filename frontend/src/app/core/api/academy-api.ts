@@ -29,6 +29,11 @@ export class AcademyApi {
     return this.http.post<TrainingSubmitResponse>(`${API_BASE}/academy/sessions/${id}/items/${order}/submit`, { code, language: 'JavaScript' });
   }
 
+  // Sair no meio: o treino não conta (some do histórico e do desempenho); o ouro não volta.
+  abandon(id: string): Observable<void> {
+    return this.http.post<void>(`${API_BASE}/academy/sessions/${id}/abandon`, {});
+  }
+
   stats(): Observable<PlayerStats> {
     return this.http.get<PlayerStats>(`${API_BASE}/stats/me`);
   }

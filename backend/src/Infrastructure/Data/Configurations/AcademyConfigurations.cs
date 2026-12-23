@@ -19,6 +19,7 @@ public sealed class TrainingProblemConfiguration : IEntityTypeConfiguration<Trai
         builder.Property(p => p.FunctionName).HasMaxLength(80).IsRequired();
         builder.Property(p => p.StarterCode).HasColumnType("text").IsRequired();
         builder.Property(p => p.Examples).HasColumnName("ExamplesJson").HasJsonConversion();
+        builder.Property(p => p.Hints).HasColumnName("HintsJson").HasJsonConversion();
         builder.HasIndex(p => new { p.Topic, p.Difficulty });
         builder.HasMany(p => p.Tests).WithOne().HasForeignKey(t => t.TrainingProblemId).OnDelete(DeleteBehavior.Cascade);
 
@@ -53,6 +54,7 @@ public sealed class TrainingSessionConfiguration : IEntityTypeConfiguration<Trai
         builder.HasKey(s => s.Id);
         builder.Property(s => s.Id).ValueGeneratedNever();
         builder.Ignore(s => s.IsFinished);
+        builder.Ignore(s => s.IsAbandoned);
         builder.HasIndex(s => new { s.UserId, s.StartedAt });
         builder.HasMany(s => s.Items).WithOne().HasForeignKey(i => i.SessionId).OnDelete(DeleteBehavior.Cascade);
         builder.HasOne<ApplicationUser>().WithMany().HasForeignKey(s => s.UserId).OnDelete(DeleteBehavior.Cascade);

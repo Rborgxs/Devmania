@@ -35,6 +35,17 @@ public sealed class AcademyController(AcademyService academy) : ControllerBase
     public Task<TrainingSessionDto> Session(Guid id, CancellationToken cancellationToken) =>
         academy.GetSessionAsync(User.GetUserId(), id, cancellationToken);
 
+    [HttpPost("academy/sessions/{id:guid}/abandon")]
+    [EndpointSummary("Sai do treino no meio: a sessão não conta (some do histórico e do desempenho); o ouro não volta.")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> Abandon(Guid id, CancellationToken cancellationToken)
+    {
+        await academy.AbandonAsync(User.GetUserId(), id, cancellationToken);
+        return NoContent();
+    }
+
     [HttpPost("academy/sessions/{id:guid}/items/{order:int}/run")]
     [EndpointSummary("Roda os testes públicos de uma questão do treino.")]
     [ProducesResponseType<RunResponse>(StatusCodes.Status200OK)]

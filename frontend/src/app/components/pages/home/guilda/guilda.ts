@@ -18,6 +18,7 @@ import { GuildEventTab } from './event-tab/event-tab';
 import { GuildHall } from './hall/hall';
 import { GuildMembersTab } from './members-tab/members-tab';
 import { NoGuild } from './no-guild/no-guild';
+import { LoadingScreen } from '../../../../shared/loading-screen/loading-screen';
 
 export type GuildTab = 'chat' | 'evento' | 'membros';
 
@@ -27,7 +28,7 @@ const RELOAD_DEBOUNCE_MS = 1000;
 @Component({
   selector: 'app-guilda',
   standalone: true,
-  imports: [TavernChat, GuildEmblem, GuildEventTab, GuildHall, GuildMembersTab, NoGuild, FriendProfileDialog, ChallengeDialog, PxDialog, SheetPreview],
+  imports: [LoadingScreen, TavernChat, GuildEmblem, GuildEventTab, GuildHall, GuildMembersTab, NoGuild, FriendProfileDialog, ChallengeDialog, PxDialog, SheetPreview],
   host: { id: 'guilda' },
   templateUrl: './guilda.html',
   styleUrl: './guilda.css'

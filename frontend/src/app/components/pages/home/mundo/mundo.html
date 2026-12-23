@@ -1,4 +1,4 @@
-<div class="mundo" [class.mundo--taberna]="sideMode()" [class.mundo--casa]="houseMode()">
+<div class="mundo" [class.mundo--taberna]="sideMode()" [class.mundo--casa]="houseMode()" [class.mundo--interior]="interior()">
   @if (tavernMode()) {
     <app-tavern-rooms class="mundo__rooms" [current]="tavernTheme()" [refresh]="roomsRefresh()"
       (choose)="chooseTavern($event)" (leave)="leaveTavern()" />

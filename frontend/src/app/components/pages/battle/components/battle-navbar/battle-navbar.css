@@ -96,3 +96,11 @@
 @media (max-width: 1100px) {
   .header { grid-template-columns: auto 1fr auto; }
 }
+
+/* Confirmação de sair do treino no meio. */
+.leave { display: grid; gap: 10px; padding: 8px 4px 4px; }
+.leave__title { margin: 0; font-family: var(--font-title); font-size: 2rem; color: var(--px-gold-light); }
+.leave__text { margin: 0; font-family: var(--font-ui); font-size: 1.05rem; line-height: 1.45; color: var(--px-text); }
+.leave__warn { margin: 0; font-family: var(--font-ui); color: #f3d27a; }
+.leave__error { margin: 0; font-family: var(--font-ui); color: var(--px-error); }
+.leave__actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 12px; margin-top: 6px; }
