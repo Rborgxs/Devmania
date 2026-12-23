@@ -1,6 +1,6 @@
 :host { display: block; height: 100%; min-height: 0; }
 
-.column { display: grid; grid-template-rows: minmax(0, 1fr) auto auto; gap: 14px; height: 100%; min-height: 0; position: relative; }
+.column { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto auto; gap: 14px; height: 100%; min-height: 0; position: relative; }
 
 .output {
   display: flex;
@@ -34,7 +34,7 @@
 .line--summary { color: var(--px-gold-light); margin-top: 4px; }
 .line--gap { margin-top: 14px; }
 
-.actions { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.actions { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
 .actions--single { grid-template-columns: 1fr; }
 .action { padding: 0.65rem 0.5rem; font-size: 1.2rem; }
 .action--skip { color: var(--px-gold-light); }

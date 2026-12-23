@@ -2,6 +2,7 @@
 
 .help {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr) auto;
   gap: 10px;
   height: 100%;
@@ -13,6 +14,8 @@
 
 .help__list {
   display: grid;
+  /* A coluna nunca passa da largura do painel: o esqueleto (pre) rola por dentro e o texto quebra. */
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
   gap: 10px;
   min-height: 0;
@@ -23,6 +26,7 @@
 }
 
 .bubble {
+  min-width: 0;
   padding: 10px 12px;
   background: rgba(255, 248, 228, 0.75);
   border: 3px solid var(--px-parchment-inner, #c9a86a);
@@ -40,7 +44,7 @@
   background: #5b4a8a;
 }
 
-.bubble__text { margin: 0; font-family: var(--font-ui); font-size: 1rem; line-height: 1.4; color: var(--px-parchment-text, #3a2414); }
+.bubble__text { margin: 0; overflow-wrap: anywhere; font-family: var(--font-ui); font-size: 1rem; line-height: 1.4; color: var(--px-parchment-text, #3a2414); }
 
 .bubble__code {
   margin: 0;

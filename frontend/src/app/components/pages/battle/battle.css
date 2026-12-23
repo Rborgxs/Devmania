@@ -30,9 +30,10 @@
 .battle__split--left { left: calc(var(--battle-left) + 2px); }
 .battle__split--right { right: calc(var(--battle-right) + 2px); }
 
-.battle__right { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 16px; min-height: 0; overflow: hidden; }
+.battle__right { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; gap: 16px; min-width: 0; min-height: 0; overflow: hidden; }
 .battle__output { min-height: 0; }
-.battle__actions { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.battle__actions { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
+.battle__action { min-width: 0; white-space: normal; }
 .battle__action { padding: 0.9rem 0.5rem; font-size: 1.35rem; }
 
 .battle__status {
