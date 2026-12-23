@@ -21,11 +21,17 @@ export class PlayerLookupDialog {
 
   readonly social = inject(SocialService);
   readonly sent = signal(false);
-  readonly accepted = signal(false);
 
   readonly profile = computed(() => this.result().profile);
   readonly league = computed(() => leagueLabel(this.profile().league.league, this.profile().league.division));
-  readonly relation = computed(() => (this.sent() ? 'Outgoing' : this.accepted() ? 'Friend' : this.result().relation));
+  // A relação segue a lista de amigos real: só vira "amigos" ou "convite enviado" depois que a API confirmou.
+  readonly relation = computed(() => {
+    const id = this.profile().userId;
+    const lists = this.social.friends();
+    if (lists.friends.some(f => f.userId === id)) return 'Friend';
+    if (this.sent() || lists.outgoing.some(f => f.userId === id)) return 'Outgoing';
+    return this.result().relation;
+  });
 
   add(): void {
     this.social.invite(this.result().userName, () => this.sent.set(true));
@@ -35,6 +41,5 @@ export class PlayerLookupDialog {
     const id = this.result().friendshipId;
     if (!id) return;
     this.social.accept(id);
-    this.accepted.set(true);
   }
 }

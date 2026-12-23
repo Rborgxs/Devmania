@@ -98,7 +98,7 @@ describe('FriendsPanel', () => {
     fixture.detectChanges();
     const accept = Array.from(document.querySelectorAll<HTMLButtonElement>('app-player-lookup-dialog button')).find(b => b.textContent!.includes('Aceitar convite'))!;
     accept.click();
-    http.expectOne(r => r.url.endsWith('/friends/f-77/accept')).flush(LIST);
+    http.expectOne(r => r.url.endsWith('/friends/f-77/accept')).flush({ ...LIST, friends: [...LIST.friends, friend('u9', 'Zeca')], incoming: [] });
     fixture.detectChanges();
     expect(document.querySelector('app-player-lookup-dialog')!.textContent).toContain('Vocês já são amigos');
   });

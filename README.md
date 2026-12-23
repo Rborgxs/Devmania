@@ -179,8 +179,10 @@ Todas as rotas ficam sob o prefixo `/api/v1`. As marcadas com 🔒 exigem o toke
 | `POST` | `/pets/{itemId}/care` 🔒 | Alimenta o pet ou brinca com ele |
 | `GET` | `/mentor/today` 🔒 | Traz os conselhos do dia e as estatísticas por assunto |
 | `POST` | `/academy/sessions` 🔒 | Compra uma sessão de treino na Academia |
+| `POST` | `/academy/sessions/{id}/abandon` 🔒 | Sai do treino no meio: ele não conta no histórico nem no desempenho (o ouro não volta) |
 | `GET` | `/stats/me` 🔒 | Retorna os gráficos de desempenho do jogador |
 | `GET` | `/friends` 🔒 | Lista os amigos e os convites pendentes |
+| `GET` | `/players/lookup?userName=` 🔒 | Busca um jogador pelo nome: perfil público e a relação com você, antes de convidar |
 | `POST` | `/friends` 🔒 | Envia um convite de amizade pelo nome de usuário |
 | `POST` | `/guilds` 🔒 | Cria uma guilda |
 | `POST` | `/guilds/duels` 🔒 | Desafia um membro da guilda para um duelo sem rating |

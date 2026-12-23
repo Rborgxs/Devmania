@@ -1950,6 +1950,44 @@
           ]
         },
         {
+          "name": "Buscar jogador pelo @nome (perfil antes de convidar)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/players/lookup?userName={{friendUserName}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "players",
+                "lookup"
+              ],
+              "query": [
+                {
+                  "key": "userName",
+                  "value": "{{friendUserName}}"
+                }
+              ]
+            },
+            "description": "Perfil público do jogador e a relação com você (None, Friend, Outgoing, Incoming ou Self). Não envia convite: o convite é o POST /friends."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"traz perfil e relação\", () => { const r = pm.response.json(); pm.expect(r.profile).to.be.an(\"object\"); pm.expect(r.relation).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
           "name": "Convidar",
           "request": {
             "method": "POST",
@@ -2502,6 +2540,39 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Sair do treino no meio (abandonar)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/academy/sessions/{{trainingSessionId}}/abandon",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "academy",
+                "sessions",
+                "{{trainingSessionId}}",
+                "abandon"
+              ]
+            },
+            "description": "Abandona a sessão: ela some do histórico e do desempenho e não aceita mais Rodar/Verificar. O ouro pago não volta. 422 se o treino já terminou."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 204 ou 422 (treino já terminado)\", () => pm.expect([204, 422]).to.include(pm.response.code));"
                 ]
               }
             }
