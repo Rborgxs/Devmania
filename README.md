@@ -46,39 +46,16 @@ git clone https://github.com/Rborgxs/Devmania.git
 cd Devmania
 ```
 
-Em seguida, configure a chave do JWT e a Connection String do seu MySQL local. Elas ficam nos user-secrets da sua máquina e nunca vão para o Git, por isso substitua os textos entre aspas pelos seus valores.
-
-A chave do JWT precisa ter pelo menos 32 caracteres e ser aleatória. Gere uma no PowerShell e copie o resultado:
-
-```powershell
-$bytes = New-Object byte[] 48; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes); [Convert]::ToBase64String($bytes)
-```
-
-No Git Bash, `openssl rand -base64 48` faz o mesmo. Depois, grave a chave e a conexão:
+Em seguida, gere uma chave aleatória para o JWT e grave a chave e a Connection String nos user-secrets (eles nunca vão para o Git):
 
 ```powershell
 cd backend
+$bytes = New-Object byte[] 48; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes); [Convert]::ToBase64String($bytes)
 dotnet user-secrets set "Jwt:Key" "cole-aqui-a-chave-gerada" --project src/Api
 dotnet user-secrets set "ConnectionStrings:DefaultConnection" "server=localhost;port=3306;database=devmania;user=devmania_app;password=sua-senha" --project src/Api
 ```
 
-#### Se a porta 3306 estiver ocupada ou bloqueada
-
-Rode o MySQL em outra porta, como a 3309, e aponte o projeto para ela.
-
-1. No `my.ini` do MySQL (normalmente em `C:\ProgramData\MySQL\MySQL Server 8.0\my.ini`), troque `port=3306` por `port=3309` na seção `[mysqld]` e reinicie o serviço num PowerShell como administrador (o nome pode variar):
-
-   ```powershell
-   Restart-Service MySQL80
-   ```
-
-2. Troque a porta na Connection String:
-
-   ```powershell
-   dotnet user-secrets set "ConnectionStrings:DefaultConnection" "server=localhost;port=3309;database=devmania;user=devmania_app;password=sua-senha" --project src/Api
-   ```
-
-Para ver quem está usando a 3306: `netstat -ano | findstr :3306` (cmd) e depois `tasklist /FI "PID eq <número>"`.
+Se a porta 3306 estiver ocupada ou bloqueada, troque `port=3306` por `port=3309` no `my.ini` do MySQL (`C:\ProgramData\MySQL\MySQL Server 8.0\my.ini`), reinicie o serviço como administrador (`Restart-Service MySQL80`) e use `port=3309` na Connection String acima.
 
 Com a conexão pronta, execute as migrations para criar as tabelas no banco de dados:
 
