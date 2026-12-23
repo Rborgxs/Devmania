@@ -72,13 +72,14 @@ public sealed class PlayerOverviewService(
         return new LedgerPageDto(items, page, pageSize, total);
     }
 
-    public async Task<PlayerProfileDto> GetProfileAsync(Guid userId, CancellationToken cancellationToken)
+    // ownView: o próprio jogador vendo o perfil (o rating aparece sempre). No perfil de um amigo vale a regra da liga.
+    public async Task<PlayerProfileDto> GetProfileAsync(Guid userId, CancellationToken cancellationToken, bool ownView = true)
     {
         var profile = await players.GetProfileAsync(userId, cancellationToken)
             ?? throw AppException.NotFound("player_not_found", "Jogador não encontrado.");
         var master = profile.MasterId is { } masterId ? await masters.GetAsync(masterId, cancellationToken) : null;
         var league = PlayerLeagueDto.From(await players.GetLeagueAsync(userId, cancellationToken));
-        var ratings = PlayerService.BuildRatings(await players.GetRatingsAsync(userId, cancellationToken), league.RatingVisible);
+        var ratings = PlayerService.BuildRatings(await players.GetRatingsAsync(userId, cancellationToken), ownView || league.RatingVisible);
         var (wins, losses) = await queries.CountRankedResultsAsync(userId, cancellationToken);
         var streak = await social.GetStreakAsync(userId, cancellationToken);
 
@@ -109,7 +110,7 @@ public sealed class PlayerOverviewService(
             throw AppException.Forbidden("not_friends", "Só dá para ver o perfil de um amigo.");
         }
 
-        var profile = await GetProfileAsync(friendId, cancellationToken);
+        var profile = await GetProfileAsync(friendId, cancellationToken, ownView: false);
         var guild = await queries.GetGuildAsync(friendId, cancellationToken);
         var (theirWins, myWins) = await queries.CountFriendlyResultsAsync(friendId, viewerId, cancellationToken);
         var status = presence?.StatusOf(friendId) ?? FriendPresence.Offline;

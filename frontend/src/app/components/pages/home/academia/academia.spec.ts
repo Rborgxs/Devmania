@@ -116,4 +116,13 @@ describe('Academia', () => {
     expect(el.querySelector('.total__missing .price-shortfall__balance')!.textContent).toBe('50 de ouro');
     expect(el.textContent).not.toContain('Faltam');
   });
+
+  it('as a page (/academia), Voltar goes to the map instead of history back (which could reopen a training)', () => {
+    const { fixture } = open();
+    fixture.componentRef.setInput('mode', 'route');
+    fixture.detectChanges();
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+    fixture.componentInstance.back();
+    expect(navigate).toHaveBeenCalledWith('/mundo');
+  });
 });

@@ -50,7 +50,7 @@ export class Arena implements OnInit {
 
   readonly player = this.auth.player;
   readonly skin = computed(() => this.player()?.skin ?? null);
-  readonly heroHeight = 180;
+  readonly heroHeight = 140;
   readonly placementDone = computed(() => this.player()?.league.placementDone ?? true);
   readonly unlocked = computed<GameModeName[]>(() => this.player()?.league.unlockedModes ?? ['Fit']);
   readonly league = computed(() => this.player()?.league.league ?? null);

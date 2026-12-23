@@ -1,6 +1,6 @@
 import { Component, HostListener, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { BattleStateService, DIFFICULTY_ORDER, LANGUAGE_LABELS, LANGUAGE_SHORT } from '../../../../../services/battle-state';
+import { ACADEMY_HOME, BattleStateService, DIFFICULTY_ORDER, LANGUAGE_LABELS, LANGUAGE_SHORT } from '../../../../../services/battle-state';
 import { WalletService } from '../../../../../services/wallet';
 import { Difficulty, ProgrammingLanguage } from '../../../../../core/api/api.models';
 import { PxIcon } from '../../../../../shared/px-icon/px-icon';
@@ -100,7 +100,8 @@ export class BattleNavbar {
       this.confirmingExit.set(true);
       return;
     }
-    void this.router.navigateByUrl(training ? '/academia' : '/masmorra');
+    if (training) void this.router.navigateByUrl(ACADEMY_HOME, { replaceUrl: true });
+    else void this.router.navigateByUrl('/masmorra');
   }
 
   // Confirma a saída: o treino é abandonado (não conta no desempenho nem no histórico; o ouro não volta)
@@ -113,7 +114,7 @@ export class BattleNavbar {
       next: () => {
         this.leaving.set(false);
         this.confirmingExit.set(false);
-        void this.router.navigateByUrl('/academia');
+        void this.router.navigateByUrl(ACADEMY_HOME, { replaceUrl: true });
       },
       error: err => {
         this.leaving.set(false);

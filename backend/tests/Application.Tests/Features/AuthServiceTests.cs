@@ -175,8 +175,9 @@ public class AuthServiceTests
         Assert.Equal(7, response.Player.Master?.Id);
         Assert.Null(response.Player.League.League);
         Assert.False(response.Player.League.PlacementDone);
+        // Na liga o rating fica oculto, mas o próprio jogador já vê o seu (inicial, 500).
         Assert.False(response.Player.League.RatingVisible);
-        Assert.Null(response.Player.Ratings.Overall);
+        Assert.Equal(500, response.Player.Ratings.Overall);
 
         var userId = response.Player.UserId;
         var bonus = Assert.Single(ledger.Entries);

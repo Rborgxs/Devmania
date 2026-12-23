@@ -15,7 +15,10 @@
 
 .duel__header { min-height: 0; }
 .duel__body { position: relative; display: grid; grid-template-columns: var(--duel-left) minmax(0, 1fr) var(--duel-right); gap: 16px; min-height: 0; }
-.duel__left { position: relative; min-height: 0; }
+/* Posições fixas: o aviso de "pular" ocupa a mesma célula do editor (por cima) e não pode empurrar os painéis. */
+.duel__left { grid-column: 1; grid-row: 1; position: relative; min-height: 0; }
+.duel__center { grid-column: 2; grid-row: 1; }
+.duel__right { grid-column: 3; grid-row: 1; }
 .duel__split--left { left: calc(var(--duel-left) + 2px); }
 .duel__split--right { right: calc(var(--duel-right) + 2px); }
 .duel__center, .duel__right { min-width: 0; min-height: 0; overflow: hidden; }

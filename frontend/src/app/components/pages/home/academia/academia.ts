@@ -1,6 +1,5 @@
 import { Component, OnInit, computed, inject, input, output, signal } from '@angular/core';
-import { Location } from '@angular/common';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { AcademyApi } from '../../../../core/api/academy-api';
 import { AcademyOverview, PlayerStats } from '../../../../core/api/academy.models';
 import { MentorApi } from '../../../../core/api/mentor-api';
@@ -40,7 +39,7 @@ export class Academia implements OnInit {
   private readonly api = inject(AcademyApi);
   private readonly mentor = inject(MentorApi);
   private readonly route = inject(ActivatedRoute);
-  private readonly location = inject(Location);
+  private readonly router = inject(Router);
 
   readonly overview = signal<AcademyOverview | null>(null);
   readonly stats = signal<PlayerStats | null>(null);
@@ -106,8 +105,10 @@ export class Academia implements OnInit {
     this.sortOpen.set(false);
   }
 
+  // No mapa, fecha a tela do prédio. Como página (/academia), vai para o mapa: o histórico pode ter um treino
+  // logo antes, e voltar por ele reabriria o treino em vez de sair da Academia.
   back(): void {
     if (this.mode() === 'map') this.closed.emit();
-    else this.location.back();
+    else void this.router.navigateByUrl('/mundo');
   }
 }

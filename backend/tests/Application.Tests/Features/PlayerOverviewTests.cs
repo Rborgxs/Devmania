@@ -205,7 +205,7 @@ public class PlayerOverviewTests
     }
 
     [Fact]
-    public async Task Profile_HidesRatingsBelowSafira_AndHasNoPetOrGuild()
+    public async Task Profile_ShowsOwnRatingsBelowSafira_ButHidesThemFromOthers_AndHasNoPetOrGuild()
     {
         var league = PlayerLeague.CreateUnplaced(userId);
         league.CompletePlacement(150); // Pedra
@@ -213,9 +213,11 @@ public class PlayerOverviewTests
         players.AddRatings(PlayerModeRating.CreateInitial(userId));
 
         var result = await service.GetProfileAsync(userId, CancellationToken.None);
-
-        Assert.Null(result.Ratings.Fit);
-        Assert.Null(result.Ratings.Overall);
+        // O próprio jogador vê o seu rating; outro jogador (perfil de amigo) segue a regra da liga.
+        Assert.Equal(500, result.Ratings.Fit);
+        var seenByOthers = await service.GetProfileAsync(userId, CancellationToken.None, ownView: false);
+        Assert.Null(seenByOthers.Ratings.Fit);
+        Assert.Null(seenByOthers.Ratings.Overall);
         Assert.Null(result.Pet);
         Assert.Null(result.GuildTag);
         Assert.Equal((0, 0), (result.Streak.Current, result.Streak.Best));

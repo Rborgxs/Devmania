@@ -70,7 +70,7 @@ describe('BattleNavbar', () => {
     expect(eye.getAttribute('aria-label')).toBe('Mostrar o cronômetro');
   });
 
-  it('Voltar in the middle of a training asks first; confirming abandons it (not counted) and goes back to the Academia start', () => {
+  it('Voltar in the middle of a training asks first; confirming abandons it (not counted) and goes back to the Academia start in the map, replacing the training in the history', () => {
     const state = TestBed.inject(BattleStateService);
     state.quest.set(quest({}));
     state.training.set({ id: 's9', questionCount: 3, finishedAt: null, items: [] } as unknown as TrainingSession);
@@ -90,7 +90,7 @@ describe('BattleNavbar', () => {
     leave.click();
     const http = TestBed.inject(HttpTestingController);
     http.expectOne(r => r.url.endsWith('/academy/sessions/s9/abandon') && r.method === 'POST').flush(null);
-    expect(navigate).toHaveBeenCalledWith('/academia');
+    expect(navigate).toHaveBeenCalledWith('/mundo?predio=academia', { replaceUrl: true });
   });
 
   it('Voltar from a finished training (or a quest) just goes back, without asking', () => {
@@ -101,6 +101,6 @@ describe('BattleNavbar', () => {
     const fixture = TestBed.createComponent(BattleNavbar);
     fixture.detectChanges();
     (fixture.nativeElement.querySelector('.header__back') as HTMLButtonElement).click();
-    expect(navigate).toHaveBeenCalledWith('/academia');
+    expect(navigate).toHaveBeenCalledWith('/mundo?predio=academia', { replaceUrl: true });
   });
 });

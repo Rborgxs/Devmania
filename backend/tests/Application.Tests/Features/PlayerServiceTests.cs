@@ -32,7 +32,7 @@ public class PlayerServiceTests
     }
 
     [Fact]
-    public async Task GetMe_UnplacedPlayer_HidesRatings()
+    public async Task GetMe_UnplacedPlayer_SeesOwnRatings_HiddenOnlyInTheLeague()
     {
         players.Add(PlayerLeague.CreateUnplaced(userId));
         var me = await service.GetMeAsync(userId, CancellationToken.None);
@@ -41,11 +41,11 @@ public class PlayerServiceTests
         Assert.Equal(50, me.Gold);
         Assert.Equal("Cauã", me.Master?.Name);
         Assert.False(me.League.RatingVisible);
-        Assert.Equal(new PlayerRatingsDto(null, null, null, null), me.Ratings);
+        Assert.Equal(new PlayerRatingsDto(500, 500, 500, 500), me.Ratings);
     }
 
     [Fact]
-    public async Task GetMe_BaseLeague_HidesRatings()
+    public async Task GetMe_BaseLeague_SeesOwnRatings()
     {
         var league = PlayerLeague.CreateUnplaced(userId);
         league.CompletePlacement(150); // Pedra 3
@@ -55,7 +55,7 @@ public class PlayerServiceTests
         Assert.Equal(League.Pedra, me.League.League);
         Assert.Equal(3, me.League.Division);
         Assert.False(me.League.RatingVisible);
-        Assert.Null(me.Ratings.Fit);
+        Assert.Equal(500, me.Ratings.Fit);
     }
 
     [Fact]

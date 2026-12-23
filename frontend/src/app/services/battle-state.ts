@@ -68,6 +68,9 @@ export interface ConsoleOutput {
   at: string;
 }
 
+// Começo da Academia: a tela do prédio dentro do mapa, com a lista de assuntos.
+export const ACADEMY_HOME = '/mundo?predio=academia';
+
 @Injectable({ providedIn: 'root' })
 export class BattleStateService {
   private readonly api = inject(PracticeApi);
@@ -85,6 +88,8 @@ export class BattleStateService {
   readonly isWeeklyChallenge = computed(() => this.quest()?.kind === 'Weekly');
 
   // ---------- Treino da Academia (a mesma tela, sem ouro nem dicas) ----------
+  // Para onde o treino volta: a Academia dentro do mapa (o começo, com os assuntos). Troca o treino no histórico
+  // (replaceUrl): o "Voltar" de lá não reabre o treino.
   readonly training = signal<TrainingSession | null>(null);
   readonly trainingOrder = signal(1);
   readonly trainingResult = signal<TrainingSubmitResponse | null>(null);

@@ -11,6 +11,11 @@
   font-family: var(--font-ui);
 }
 
+/* Colunas fixas: enquanto os jogadores carregam, o centro (rodada e cronômetro) fica no meio, não na 1ª coluna. */
+.side--me { grid-column: 1; }
+.center { grid-column: 2; }
+.side--opponent { grid-column: 3; }
+
 .side { display: flex; align-items: center; gap: 16px; min-width: 0; }
 .side--opponent { justify-content: flex-end; }
 .side__info { display: grid; gap: 3px; min-width: 0; }
@@ -100,15 +105,15 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 12px;
-  width: 200px;
-  height: 64px;
+  gap: 8px;
+  width: 140px;
+  height: 44px;
   color: var(--px-gold);
   background: #120d0a;
-  border: 5px solid #e0b84a;
+  border: 4px solid #e0b84a;
   box-shadow: 0 5px 0 #0d0907;
 }
-.timer__value { font-family: var(--font-num); font-size: 3.4rem; line-height: 1; color: #f3d27a; }
+.timer__value { font-family: var(--font-num); font-size: 2.2rem; line-height: 1; color: #f3d27a; }
 .timer--urgent { border-color: #ff6a55; color: #ff6a55; animation: pulse 1s ease-in-out infinite; }
 .timer--urgent .timer__value { color: #ff8a7a; }
 
@@ -124,8 +129,8 @@
   .portrait { width: 96px; height: 96px; }
   .portrait app-sheet-preview { max-width: 82px; }
   .side__name { font-size: 1.35rem; }
-  .timer { width: 176px; height: 56px; }
-  .timer__value { font-size: 2.8rem; }
+  .timer { width: 120px; height: 40px; }
+  .timer__value { font-size: 1.9rem; }
   .pip { width: 20px; height: 20px; }
 }
 

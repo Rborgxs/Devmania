@@ -349,3 +349,35 @@ html.prefs-reduce-motion #duel :is(.px-btn, .duel-dialog__btn, .skip__btn, .duel
 
 /* Enquanto uma divisória é arrastada: sem seleção de texto e o cursor de redimensionar em tudo. */
 .is-resizing, .is-resizing * { user-select: none !important; cursor: col-resize !important; }
+
+/* Scrollbars do jogo: trilho de madeira escura e alça dourada com borda, sem cantos arredondados (pixel art).
+   As propriedades padrão ficam só no Firefox: no Chrome/Edge elas desligariam os estilos ::-webkit-scrollbar. */
+@supports (-moz-appearance: none) {
+  * { scrollbar-width: thin; scrollbar-color: var(--px-gold, #c99a3a) var(--px-wood-dark, #2a1a10); }
+  .px-parchment, .px-parchment * { scrollbar-color: #8a5a2e #d9c39a; }
+}
+
+::-webkit-scrollbar { width: 12px; height: 12px; }
+
+::-webkit-scrollbar-track {
+  background: var(--px-wood-dark, #2a1a10);
+  box-shadow: inset 0 0 0 2px var(--px-wood-border, #1f130b);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--px-gold, #c99a3a);
+  border: 2px solid var(--px-wood-border, #1f130b);
+  box-shadow: inset 0 2px 0 var(--px-gold-light, #f3d27a), inset 0 -2px 0 #8a5a1a;
+  border-radius: 0;
+}
+
+::-webkit-scrollbar-thumb:hover { background: var(--px-gold-light, #f3d27a); }
+::-webkit-scrollbar-thumb:active { background: #e0a83a; }
+::-webkit-scrollbar-corner { background: var(--px-wood-dark, #2a1a10); }
+::-webkit-scrollbar-button { display: none; }
+
+/* Áreas de pergaminho (painéis claros): trilho em pergaminho escuro, alça marrom. */
+.px-parchment ::-webkit-scrollbar-track,
+.px-parchment::-webkit-scrollbar-track { background: #d9c39a; box-shadow: inset 0 0 0 2px #b8986a; }
+.px-parchment ::-webkit-scrollbar-thumb,
+.px-parchment::-webkit-scrollbar-thumb { background: #8a5a2e; border-color: #5c3a1c; box-shadow: inset 0 2px 0 #b07a44, inset 0 -2px 0 #5c3a1c; }

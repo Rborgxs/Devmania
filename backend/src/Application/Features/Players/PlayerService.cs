@@ -28,9 +28,9 @@ public sealed class PlayerService(
         var ratings = await players.GetRatingsAsync(userId, cancellationToken);
         var league = await players.GetLeagueAsync(userId, cancellationToken);
 
-        // Sem liga (antes da colocação) o jogador conta como base: rating oculto.
+        // O próprio jogador sempre vê o seu rating; a regra da liga (oculto abaixo de Safira) vale só para os outros.
         var leagueDto = PlayerLeagueDto.From(league);
-        var ratingsDto = BuildRatings(ratings, leagueDto.RatingVisible);
+        var ratingsDto = BuildRatings(ratings, visible: true);
 
         return new PlayerMeResponse(
             account.Id,

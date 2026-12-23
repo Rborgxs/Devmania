@@ -16,21 +16,21 @@
 .arena__cards { grid-column: 1 / -1; grid-row: 2; }
 
 /* ---------- Rating ---------- */
-.rating { display: flex; flex-direction: column; justify-content: center; gap: clamp(10px, 1.8dvh, 18px); min-height: 0; }
+.rating { display: flex; flex-direction: column; justify-content: center; gap: clamp(6px, 1.2dvh, 14px); min-height: 0; overflow: hidden; }
 .rating__body { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: clamp(12px, 1.4vw, 24px); min-height: 0; }
 .rating__hero { display: grid; place-items: center; min-width: 0; filter: drop-shadow(0 6px 0 var(--px-shadow)); }
-.rating__bars { display: flex; flex-direction: column; gap: clamp(10px, 1.8dvh, 18px); min-width: 0; }
-.rating__title { margin: 0; font-family: var(--font-title); font-size: clamp(2.2rem, 5dvh, 3rem); color: var(--px-gold-light); text-shadow: 0 3px 0 var(--px-shadow); }
+.rating__bars { display: flex; flex-direction: column; gap: clamp(6px, 1.2dvh, 14px); min-width: 0; }
+.rating__title { margin: 0; font-family: var(--font-title); font-size: clamp(1.8rem, 4dvh, 2.6rem); color: var(--px-gold-light); text-shadow: 0 3px 0 var(--px-shadow); }
 
 .overall__head, .mode__head { display: flex; justify-content: space-between; align-items: baseline; }
 .overall__label { font-family: var(--font-ui); font-size: 1.6rem; color: var(--px-parchment); }
-.overall__value { font-family: var(--font-num); font-size: clamp(2.6rem, 6dvh, 3.4rem); line-height: 1; }
+.overall__value { font-family: var(--font-num); font-size: clamp(2.2rem, 5dvh, 3.2rem); line-height: 1; }
 .mode__label { font-family: var(--font-ui); font-size: 1.2rem; color: var(--px-text); }
 .mode__value { font-family: var(--font-num); font-size: 1.6rem; line-height: 1; }
 .mode__lock { font-family: var(--font-ui); font-size: 0.95rem; color: #b9a581; }
 
 .track { display: block; height: 12px; margin-top: 6px; background: rgba(13, 9, 7, 0.7); border: 3px solid var(--px-wood-border); }
-.track--big { height: 22px; }
+.track--big { height: clamp(14px, 2.4dvh, 22px); }
 .track__fill { display: block; height: 100%; }
 .mode--locked .track { opacity: 0.45; }
 

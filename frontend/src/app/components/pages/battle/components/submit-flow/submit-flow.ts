@@ -1,6 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { Router } from '@angular/router';
-import { BattleStateService } from '../../../../../services/battle-state';
+import { ACADEMY_HOME, BattleStateService } from '../../../../../services/battle-state';
 
 @Component({
   selector: 'app-submit-flow',
@@ -38,7 +38,7 @@ export class SubmitFlow {
 
   backToAcademy(): void {
     this.battleState.setSubmitPhase('idle');
-    this.router.navigateByUrl('/academia');
+    void this.router.navigateByUrl(ACADEMY_HOME, { replaceUrl: true });
   }
 
   backToDungeon(): void {

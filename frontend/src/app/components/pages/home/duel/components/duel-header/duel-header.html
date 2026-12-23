@@ -25,7 +25,7 @@
   <div class="center">
     <span class="center__round">RODADA {{ session.round() }}</span>
     <div class="timer" [class.timer--urgent]="urgent()" role="timer" [attr.aria-label]="'Tempo da rodada ' + clock()">
-      <app-px-icon name="timer" [size]="30" [stroke]="2.6" />
+      <app-px-icon name="timer" [size]="22" [stroke]="2.6" />
       <span class="timer__value">{{ clock() }}</span>
     </div>
   </div>
