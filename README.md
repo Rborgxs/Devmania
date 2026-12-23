@@ -72,8 +72,6 @@ Rode o MySQL em outra porta, como a 3309, e aponte o projeto para ela.
    Restart-Service MySQL80
    ```
 
-   Com Docker, basta subir o MySQL já na 3309: `docker run -d --name devmania-mysql -p 3309:3306 -e MYSQL_ROOT_PASSWORD=sua-senha -e MYSQL_DATABASE=devmania mysql:8`.
-
 2. Troque a porta na Connection String:
 
    ```powershell
