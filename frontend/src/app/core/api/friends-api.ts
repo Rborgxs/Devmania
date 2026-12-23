@@ -1,9 +1,10 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { API_BASE } from './api-error';
 import { FriendDuelChallengeDto, FriendDuelStartedDto, FriendsDto } from './social.models';
 import { GameMode } from './duel.models';
+import { PlayerLookupDto } from './api.models';
 
 @Injectable({ providedIn: 'root' })
 export class FriendsApi {
@@ -11,6 +12,11 @@ export class FriendsApi {
 
   list(): Observable<FriendsDto> {
     return this.http.get<FriendsDto>(`${API_BASE}/friends`);
+  }
+
+  // Perfil público de um jogador pelo @nome, antes de convidar.
+  lookup(userName: string): Observable<PlayerLookupDto> {
+    return this.http.get<PlayerLookupDto>(`${API_BASE}/players/lookup`, { params: new HttpParams().set('userName', userName) });
   }
 
   invite(userName: string): Observable<FriendsDto> {

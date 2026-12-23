@@ -62,4 +62,26 @@ public class DevSeedRouteTests(DevManiaApiFactory factory)
         Assert.Equal(5, group.MatchesPlayed);
         Assert.Equal(last.InGroup, group.InGroup);
     }
+
+    [MySqlFact]
+    public async Task Lookup_ShowsTheProfileBeforeInviting_And404ForUnknown_And401WithoutLogin()
+    {
+        var prefix = $"l{Guid.NewGuid():N}"[..9];
+        var seed = await factory.CreateClient().PostAsJsonAsync("/api/v1/dev/players/seed",
+            new { count = 2, prefix, friends = false, rankedWeek = 0, trainings = 0 }, Json);
+        var accounts = (await seed.Content.ReadFromJsonAsync<DevSeedResultDto>(Json))!.Accounts;
+        var login = await factory.CreateClient().PostAsJsonAsync("/api/v1/auth/login", new { login = accounts[0].UserName, password = accounts[0].Password });
+        var auth = (await login.Content.ReadFromJsonAsync<AuthResponse>(Json))!;
+        var client = factory.CreateClient();
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", auth.AccessToken);
+
+        var found = await client.GetFromJsonAsync<PlayerLookupDto>($"/api/v1/players/lookup?userName={accounts[1].UserName}", Json);
+        Assert.Equal(accounts[1].UserId, found!.Profile.UserId);
+        Assert.Equal(PlayerRelation.None, found.Relation);
+        // Buscar não convida ninguém.
+        Assert.Empty((await client.GetFromJsonAsync<FriendsDto>("/api/v1/friends", Json))!.Outgoing);
+
+        Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync("/api/v1/players/lookup?userName=ninguem-aqui")).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await factory.CreateClient().GetAsync($"/api/v1/players/lookup?userName={accounts[1].UserName}")).StatusCode);
+    }
 }

@@ -33,6 +33,7 @@ public static class DependencyInjection
         services.AddScoped<AuthService>();
         services.AddScoped<PlayerService>();
         services.AddScoped<PlayerOverviewService>();
+        services.AddScoped<PlayerLookupService>();
         services.AddScoped<AccountService>();
         services.AddScoped<DevSeedService>();
         services.AddScoped<LedgerDescriber>();
@@ -72,6 +73,7 @@ public static class DependencyInjection
         // Mestre por regras.
         services.AddScoped<MentorService>();
         services.AddScoped<AcademyService>();
+        services.AddScoped<TopicStatsRecomputer>();
 
         // Soluções da Prática.
         services.AddSingleton<CommentThrottle>();

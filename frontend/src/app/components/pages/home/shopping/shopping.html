@@ -12,7 +12,7 @@
         @if (selected(); as item) {
           <div class="stage">
             <span class="rarity" [attr.data-rarity]="item.rarity">{{ rarity[item.rarity] }}</span>
-            <app-sheet-preview [sheetId]="item.assetUrl" [height]="item.slot === 'Pet' ? 180 : 300" [label]="item.name" />
+            <app-sheet-preview [sheetId]="item.assetUrl" [height]="item.slot === 'Pet' ? petPreviewHeight() : previewHeight()" [label]="item.name" />
           </div>
           <h2 class="showcase__name">{{ item.name }}</h2>
           <p class="showcase__desc">{{ item.description }}</p>

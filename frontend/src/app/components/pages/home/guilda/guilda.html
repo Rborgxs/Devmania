@@ -8,7 +8,7 @@
 
     <section class="guild__panel" aria-labelledby="guild-name">
       <header class="guild__head">
-        <app-guild-emblem [icon]="g.emblemIcon ?? 'shield'" [color]="g.emblemColor ?? 'azul'" [tag]="g.tag" [size]="116" />
+        <app-guild-emblem [icon]="g.emblemIcon ?? 'shield'" [color]="g.emblemColor ?? 'azul'" [tag]="g.tag" [size]="72" />
         <div class="guild__titles">
           <h1 id="guild-name" class="guild__name">{{ g.name }} <span class="guild__tag">[{{ g.tag }}]</span></h1>
           <div class="guild__tabs" role="tablist" aria-label="Seções da guilda" (keydown)="onTabKey($event)">
@@ -23,7 +23,7 @@
       <div class="guild__pane px-wood" role="tabpanel" [id]="'guild-pane-' + tab()" [attr.aria-labelledby]="'guild-tab-' + tab()">
         @switch (tab()) {
           @case ('chat') {
-            <app-tavern-chat [feed]="feed()" table="guilda" heading="Chat da guilda" placeholder="Mensagem para a guilda..."
+            <app-tavern-chat [compact]="true" [feed]="feed()" table="guilda" heading="Chat da guilda" placeholder="Mensagem para a guilda..."
               inputLabel="Mensagem para a guilda" [myId]="myId()" [skins]="skins()" [nameColors]="nameColors()" [badges]="badges()"
               [error]="chatError()" (send)="sendChat($event)" />
           }

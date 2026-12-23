@@ -40,8 +40,10 @@
   position: relative;
   display: grid;
   place-items: end center;
-  min-height: clamp(180px, 34dvh, 330px);
-  padding-bottom: 18px;
+  min-height: clamp(170px, 30dvh, 280px);
+  max-height: clamp(190px, 34dvh, 300px);
+  overflow: hidden;
+  padding-bottom: 14px;
   background: radial-gradient(ellipse at 50% 55%, #4a3626, #1a120c 75%);
   border: 4px solid #5c4330;
   box-shadow: inset 0 0 0 4px var(--px-wood-border);

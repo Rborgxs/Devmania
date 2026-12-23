@@ -1,0 +1,33 @@
+<app-px-dialog labelledBy="leagues-title" width="min(860px, 94vw)" (closed)="closed.emit()">
+  <div class="leagues">
+    <h2 id="leagues-title" class="leagues__title">Ligas</h2>
+    <p class="leagues__lead">Toda semana você joga ranqueadas no seu grupo de 30. No domingo, os primeiros sobem e os últimos caem.</p>
+
+    <ol class="leagues__list">
+      @for (l of leagues; track l.league) {
+        <li class="league" [class.league--here]="here(l.league)" [style.--league]="colors()[l.league]">
+          <span class="league__shield" aria-hidden="true"><span class="league__gem"></span></span>
+          <div class="league__body">
+            <div class="league__head">
+              <h3 class="league__name">{{ l.league }}</h3>
+              <span class="league__divisions">{{ l.divisions === 1 ? 'divisão única' : l.divisions + ' divisões' }}</span>
+              @if (here(l.league); as label) {
+                <span class="league__here">Você está aqui · {{ label }}</span>
+              }
+            </div>
+            <p class="league__meta">
+              Ranking por {{ l.metric === 'Bits' ? 'bits da semana' : 'rating' }} · {{ zones(l.promotion, l.relegation, l.league) }}
+            </p>
+            @if (l.unlocks.length) {
+              <ul class="league__unlocks">
+                @for (u of l.unlocks; track u) {
+                  <li class="league__unlock">Libera: {{ u }}</li>
+                }
+              </ul>
+            }
+          </div>
+        </li>
+      }
+    </ol>
+  </div>
+</app-px-dialog>

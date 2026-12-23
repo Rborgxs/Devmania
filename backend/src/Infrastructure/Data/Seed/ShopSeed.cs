@@ -66,7 +66,8 @@ public static class ShopSeed
         Pet(42, "Galo", "Canta quando o build quebra.", ItemRarity.Common, 50, "galo"),
         Pet(43, "Ovelha", "Conta linhas de código para dormir.", ItemRarity.Rare, 90, "ovelha"),
         Pet(44, "Peru", "Desconfia de qualquer dezembro.", ItemRarity.Uncommon, 70, "peru"),
-        Pet(45, "Gato", "Nasceu num vaso e nunca mais saiu de perto.", ItemRarity.Rare, 100, "gato")
+        // Gato fora da loja (pedido do jogo); quem já comprou continua com ele.
+        Pet(45, "Gato", "Nasceu num vaso e nunca mais saiu de perto.", ItemRarity.Rare, 100, "gato").Retire()
     ];
 
     private static Item Skin(int id, string name, string description, ItemSlot slot, ItemRarity rarity, int price) =>

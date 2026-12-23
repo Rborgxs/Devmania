@@ -93,7 +93,7 @@ public class AcademyPurchaseTests
     public AcademyPurchaseTests()
     {
         service = new AcademyService(academy, mentor, players, ledger, submissions, new ScriptedSandbox(), new FakeUnitOfWork(),
-            new FixedRandom(), new GuildActivityRecorder(new InMemoryGuilds()), new GameCalendar(time), NullLogger<AcademyService>.Instance);
+            new FixedRandom(), new GuildActivityRecorder(new InMemoryGuilds()), new GameCalendar(time), NullLogger<AcademyService>.Instance, new TopicStatsRecomputer(mentor));
 
         var profile = PlayerProfile.Create(user, "Arthur", 1, Start.UtcDateTime);
         profile.Post(Currency.Gold, 100, LedgerReason.DevGrant, null, null, Start.UtcDateTime);

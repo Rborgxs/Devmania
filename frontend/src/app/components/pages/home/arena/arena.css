@@ -68,6 +68,8 @@
   box-shadow: 0 0 0 6px rgba(0, 0, 0, 0.18);
 }
 
+.crest__row { position: relative; display: flex; align-items: center; gap: 14px; }
+.crest__all { gap: 6px; padding: 4px 12px; font-size: 0.95rem; }
 .crest__name { position: relative; margin: 0; font-family: var(--font-title); font-size: clamp(2.4rem, 5.4dvh, 3.4rem); color: #dbe6ff; text-shadow: 0 4px 0 var(--px-shadow); }
 
 /* ---------- Ranking | Amigos ---------- */

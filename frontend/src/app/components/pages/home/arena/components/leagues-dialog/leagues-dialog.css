@@ -1,0 +1,46 @@
+.leagues { display: grid; gap: 10px; padding: 4px; max-height: min(78dvh, 760px); min-height: 0; }
+.leagues__title { margin: 0; font-family: var(--font-title); font-size: 2.2rem; font-weight: normal; color: var(--px-gold-light); }
+.leagues__lead { margin: 0; font-family: var(--font-ui); color: var(--px-text); }
+
+.leagues__list { display: grid; gap: 8px; margin: 0; padding: 0 6px 0 0; overflow-y: auto; list-style: none; }
+
+.league {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+  padding: 10px 12px;
+  background: rgba(14, 10, 8, 0.55);
+  border: 3px solid var(--px-wood-border);
+}
+
+.league--here { border-color: var(--league); box-shadow: 0 0 0 2px var(--league), inset 0 0 0 2px rgba(255, 255, 255, 0.06); }
+
+/* Escudo pequeno na cor da liga, igual ao brasão da Arena. */
+.league__shield {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 46px;
+  background: var(--league);
+  clip-path: polygon(0 0, 100% 0, 100% 62%, 50% 100%, 0 62%);
+}
+
+.league__gem { width: 14px; height: 14px; background: rgba(255, 255, 255, 0.55); transform: rotate(45deg); }
+
+.league__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; }
+.league__name { margin: 0; font-family: var(--font-title); font-size: 1.5rem; font-weight: normal; color: var(--px-parchment); }
+.league__divisions { font-family: var(--font-ui); font-size: 0.9rem; color: var(--px-muted); }
+.league__here {
+  margin-left: auto;
+  padding: 1px 8px;
+  font-family: var(--font-ui);
+  font-size: 0.85rem;
+  color: #14100c;
+  background: var(--league);
+}
+
+.league__meta { margin: 2px 0 0; font-family: var(--font-ui); font-size: 0.95rem; color: var(--px-text); }
+.league__unlocks { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 0; padding: 0; list-style: none; }
+.league__unlock { padding: 1px 8px; font-family: var(--font-ui); font-size: 0.85rem; color: #f3d27a; border: 2px solid rgba(224, 184, 74, 0.5); }

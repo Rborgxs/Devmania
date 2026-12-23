@@ -17,7 +17,7 @@
     @for (m of guild().members; track m.userId) {
       <li class="row">
         <span class="row__avatar" [attr.data-presence]="m.presence ?? 'Offline'" aria-hidden="true">
-          @if (m.skin) { <app-sheet-preview [sheetId]="m.skin" [height]="44" /> }
+          @if (m.skin) { <app-sheet-preview [sheetId]="m.skin" [height]="34" /> }
           @else { <span class="row__initial">{{ m.displayName.charAt(0).toUpperCase() }}</span> }
         </span>
         <span class="row__info">

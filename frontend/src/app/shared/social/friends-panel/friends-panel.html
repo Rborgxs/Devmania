@@ -2,15 +2,15 @@
   <div class="friends__side">
     @if (variant() === 'wide') {
       <h2 id="friends-title" class="friends__title">Amigos</h2>
-      <p class="group__head group__head--static">Adicionar amigo</p>
+      <p class="group__head group__head--static">Buscar amigo</p>
     }
-    <form class="add" (submit)="invite($event)">
+    <form class="add" (submit)="search($event)">
       <label class="sr" for="friend-user">Nome de usuário do amigo</label>
       <input id="friend-user" class="add__input" type="text" placeholder="@nome de usuário" autocomplete="off" [value]="userName()"
         (input)="userName.set($any($event.target).value)" (keydown)="$event.stopPropagation()">
-      <button type="submit" class="add__btn" aria-label="Enviar convite de amizade" title="Enviar convite" [disabled]="!userName().trim()">
-        <app-px-icon name="plus" [size]="20" />
-        @if (variant() === 'wide') { <span>Convidar</span> }
+      <button type="submit" class="add__btn" aria-label="Buscar jogador" title="Buscar e ver o perfil" [disabled]="!userName().trim() || searching()">
+        <app-px-icon name="search" [size]="20" />
+        @if (variant() === 'wide') { <span>Buscar</span> }
       </button>
     </form>
     @if (feedback(); as f) {
@@ -128,4 +128,8 @@
 }
 @if (challengeOf(); as t) {
   <app-challenge-dialog [target]="t" (closed)="challengeOf.set(null)" />
+}
+
+@if (found(); as result) {
+  <app-player-lookup-dialog [result]="result" (closed)="found.set(null)" />
 }

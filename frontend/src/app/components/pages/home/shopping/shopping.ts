@@ -25,10 +25,20 @@ const PET_FILTERS: { id: PetFilter; label: string }[] = [
   selector: 'app-shopping',
   standalone: true,
   imports: [BuildingShell, PxIcon, SheetPreview, PetNameDialog, PriceShortfall],
+  host: { '(window:resize)': 'onResize()' },
   templateUrl: './shopping.html',
   styleUrl: './shopping.css'
 })
 export class Shopping implements OnInit {
+  // Altura da prévia da vitrine acompanha a tela: ~180 px em 720 de altura, no máximo 240 (pet a 60%).
+  private readonly viewportHeight = signal(typeof window !== 'undefined' ? window.innerHeight : 900);
+  readonly previewHeight = computed(() => Math.round(Math.max(150, Math.min(240, this.viewportHeight() * 0.25))));
+  readonly petPreviewHeight = computed(() => Math.round(this.previewHeight() * 0.6));
+
+  onResize(): void {
+    if (typeof window !== 'undefined') this.viewportHeight.set(window.innerHeight);
+  }
+
   readonly initialTab = input<ShoppingTab>('skins');
   readonly closed = output<void>();
 

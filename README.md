@@ -120,16 +120,16 @@ O jogo abre em **http://localhost:4200** e a interface do Swagger, para testar a
 
 Para testar sem passar pelo cadastro com código de e-mail, a API tem uma rota que cria contas de teste em lote: `POST /api/v1/dev/players/seed`. Ela só existe quando a API roda no ambiente de desenvolvimento (o padrão do `dotnet run`) e não precisa de login. Cada conta já sai pronta para jogar, com mestre, skins iniciais, liga, saldo e, se você pedir, amizades aceitas entre elas.
 
-Com a API rodando, este comando cria dez contas na mesma liga (Safira 2), sem amizade entre elas:
+Com a API rodando, este comando cria dez contas sem amizade entre elas. Pelo padrão, todas já saem prontas para testar tudo: na liga Rubi 2 (os três modos, torneios e rating visível liberados), com 50.000 de ouro e 1.000 joias, já competindo na semana (8 partidas ranqueadas, no grupo e no ranking) e com 6 treinos no histórico da Academia:
 
 ```powershell
-Invoke-RestMethod -Method Post -Uri http://localhost:5103/api/v1/dev/players/seed -ContentType "application/json" -Body '{ "count": 10, "league": "Safira", "division": 2, "friends": false }'
+Invoke-RestMethod -Method Post -Uri http://localhost:5103/api/v1/dev/players/seed -ContentType "application/json" -Body '{ "count": 10, "friends": false }'
 ```
 
 No Prompt de Comando (cmd), o mesmo comando usa o `curl`, que já vem no Windows 10 e 11:
 
 ```cmd
-curl -X POST http://localhost:5103/api/v1/dev/players/seed -H "Content-Type: application/json" -d "{\"count\": 10, \"league\": \"Safira\", \"division\": 2, \"friends\": false}"
+curl -X POST http://localhost:5103/api/v1/dev/players/seed -H "Content-Type: application/json" -d "{\"count\": 10, \"friends\": false}"
 ```
 
 A resposta lista as contas criadas. Os nomes de usuário são o prefixo seguido de um número livre (`teste1`, `teste2`...), o e-mail é `<usuário>@devmania.test` e a senha padrão é `teste1234`. Para entrar no jogo, use o nome de usuário ou o e-mail com essa senha na tela de login.
@@ -141,12 +141,13 @@ Para outros cenários, mude os campos do corpo. Todos são opcionais:
 | `count` | `4` | Quantas contas criar, de 1 a 20 |
 | `prefix` | `"teste"` | Início do nome de usuário, com 3 a 12 letras minúsculas ou números |
 | `password` | `"teste1234"` | Senha de todas as contas |
-| `league` | `"Pedra"` | Liga: `Madeira`, `Pedra`, `Safira`, `Rubi`, `Ametista`, `Diamante` ou `Cristal` |
-| `division` | `3` | Divisão dentro da liga: de 1 a 4 até Rubi, de 1 a 3 em Ametista e Diamante, e 1 no Cristal |
-| `gold` / `jewels` | `500` / `0` | Saldo inicial de ouro e de joias |
+| `league` | `"Rubi"` | Liga: `Madeira`, `Pedra`, `Safira`, `Rubi`, `Ametista`, `Diamante` ou `Cristal` |
+| `division` | `2` | Divisão dentro da liga: de 1 a 4 até Rubi, de 1 a 3 em Ametista e Diamante, e 1 no Cristal |
+| `gold` / `jewels` | `50000` / `1000` | Saldo inicial de ouro e de joias |
 | `friends` | `true` | Faz as contas criadas virarem amigas entre si |
 | `ratingMin` / `ratingMax` | sem valor | Espalha o rating de cada modo da primeira conta (mínimo) até a última (máximo). Sem os dois, todas ficam com o rating inicial, 500 |
-| `rankedWeek` | `0` | Partidas ranqueadas já registradas na semana atual, de 0 a 20. Com 5 ou mais, a conta já entra no grupo da liga e aparece no ranking |
+| `rankedWeek` | `8` | Partidas ranqueadas já registradas na semana atual, de 0 a 20. Com 5 ou mais, a conta já entra no grupo da liga e aparece no ranking |
+| `trainings` | `6` | Treinos da Academia já terminados nos últimos 10 dias, de 0 a 20, em assuntos e dificuldades variados (com erros e acertos no desempenho) |
 
 Se você chamar a rota com o token de uma conta sua no cabeçalho `Authorization: Bearer` e `friends` ligado, as contas novas também viram suas amigas. Se o prefixo já estiver em uso, a numeração continua do próximo número livre. A mesma rota aparece no Swagger, no grupo **Dev (só no Development)**, junto com outras ajudas de teste: crédito de ouro e joias, definir a liga da conta logada e virar a semana das ligas na hora.
 

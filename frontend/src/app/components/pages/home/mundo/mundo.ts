@@ -329,6 +329,14 @@ export class Mundo {
 
   private ownPet: { asset: string; sad: boolean } | null = null;
 
+  // "Levar comigo" no Veterinário: o novo pet passa a seguir o jogador no mapa na hora.
+  onPetChanged(pet: { asset: string | null; sad: boolean }): void {
+    this.ownPet = pet.asset ? { asset: pet.asset, sad: pet.sad } : null;
+    const host = this.houseHost();
+    if (host && host.userId === this.player()?.userId) this.houseHost.set({ ...host, pet: this.ownPet });
+    this.game?.changePet(pet.asset, pet.sad);
+  }
+
   onPresence(event: PresenceEvent): void {
     const next = new Map(event.kind === 'snapshot' ? [] : this.roomPlayers());
     for (const p of event.players) {

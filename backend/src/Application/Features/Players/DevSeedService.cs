@@ -1,29 +1,35 @@
 using DevMania.Application.Abstractions;
 using DevMania.Application.Common;
+using DevMania.Application.Features.Academy;
 using DevMania.Application.Features.Auth;
 using DevMania.Application.Features.Leagues;
+using DevMania.Domain.Academy;
 using DevMania.Domain.Entities;
 using DevMania.Domain.Enums;
 using DevMania.Domain.Rules;
 
 namespace DevMania.Application.Features.Players;
 
+// Padrões pensados para testar tudo de cara: Rubi (os três modos, torneios e rating visível), saldo alto,
+// já competindo na semana e com histórico de treinos na Academia.
 public sealed record DevSeedRequest
 {
     public int Count { get; init; } = 4;
     public string Prefix { get; init; } = "teste";
     public string Password { get; init; } = DevSeedService.DefaultPassword;
-    public League League { get; init; } = League.Pedra;
-    public int Division { get; init; } = 3;
-    public int Gold { get; init; } = 500;
-    public int Jewels { get; init; }
+    public League League { get; init; } = League.Rubi;
+    public int Division { get; init; } = 2;
+    public int Gold { get; init; } = 50_000;
+    public int Jewels { get; init; } = 1_000;
     // Liga as contas novas como amigas entre si (e de quem chamou a rota, se estiver logado).
     public bool Friends { get; init; } = true;
     // Rating de cada modo, espalhado de RatingMin (primeira conta) a RatingMax (última). Sem os dois, fica o inicial (500).
     public int? RatingMin { get; init; }
     public int? RatingMax { get; init; }
     // Partidas ranqueadas já registradas na semana atual (com bits variados). 5 ou mais coloca a conta no grupo da liga.
-    public int RankedWeek { get; init; }
+    public int RankedWeek { get; init; } = 8;
+    // Treinos já terminados nos últimos dias, em assuntos e dificuldades variados (com erros e acertos no desempenho).
+    public int Trainings { get; init; } = 6;
 }
 
 public sealed record DevSeedAccountDto(Guid UserId, string UserName, string Email, string Password, int Rating, int WeekMatches, decimal WeekBits,
@@ -43,9 +49,15 @@ public sealed class DevSeedService(
     ILeagueRepository leagues,
     LeagueService leagueService,
     IUnitOfWork unitOfWork,
-    GameCalendar calendar)
+    GameCalendar calendar,
+    IAcademyRepository academy,
+    ISubmissionRepository submissions,
+    TopicStatsRecomputer topicStats)
 {
     public const int MaxRankedWeek = 20;
+    public const int MaxTrainings = 20;
+    // Janela do histórico de treinos, em dias até hoje.
+    public const int TrainingHistoryDays = 10;
 
     public const string DefaultPassword = "teste1234";
     public const int MaxCount = 20;
@@ -77,6 +89,11 @@ public sealed class DevSeedService(
         if (request.RankedWeek is < 0 or > MaxRankedWeek)
         {
             throw AppException.Validation("invalid_ranked_week", $"Registre de 0 a {MaxRankedWeek} partidas na semana.");
+        }
+
+        if (request.Trainings is < 0 or > MaxTrainings)
+        {
+            throw AppException.Validation("invalid_trainings", $"Crie de 0 a {MaxTrainings} treinos por conta.");
         }
 
         var (ratingMin, ratingMax) = (request.RatingMin ?? request.RatingMax, request.RatingMax ?? request.RatingMin);
@@ -122,6 +139,13 @@ public sealed class DevSeedService(
                     await unitOfWork.SaveChangesAsync(ct);
                 }
 
+                if (request.Trainings > 0)
+                {
+                    await SeedTrainingsAsync(userId, i, request.Trainings, now, ct);
+                    await unitOfWork.SaveChangesAsync(ct);
+                    await topicStats.RecomputeAsync(userId, now, ct);
+                }
+
                 await unitOfWork.SaveChangesAsync(ct);
                 var week = request.RankedWeek > 0 ? await leagues.GetWeekContainingAsync(now, ct) : null;
                 var member = week is null ? null : await leagues.GetMemberAsync(week.Id, userId, ct);
@@ -155,6 +179,41 @@ public sealed class DevSeedService(
             await unitOfWork.SaveChangesAsync(ct);
             return new DevSeedResultDto(accounts, friendships);
         }, cancellationToken);
+    }
+
+    // Treinos terminados espalhados pelos últimos dias: cada um com 1 questão, algumas tentativas erradas e a certa,
+    // como se a conta tivesse treinado de verdade (sem cobrar ouro).
+    private async Task SeedTrainingsAsync(Guid userId, int account, int count, DateTime now, CancellationToken ct)
+    {
+        var topics = Enum.GetValues<Topic>();
+        var difficulties = Enum.GetValues<Difficulty>();
+        for (var t = 0; t < count; t++)
+        {
+            var topic = topics[(t + account) % topics.Length];
+            var difficulty = difficulties[t % difficulties.Length];
+            var problems = await academy.GetProblemIdsAsync(topic, difficulty, ct);
+            if (problems.Count == 0) continue;
+            var problemId = problems[(t + account) % problems.Count];
+
+            var startedAt = now.AddDays(-TrainingHistoryDays + (double)t * TrainingHistoryDays / count).AddHours(-1);
+            var session = TrainingSession.Start(userId, topic, difficulty, [problemId], 0, false, startedAt);
+            var item = session.Item(1);
+            item.Begin(startedAt);
+
+            var misses = (t + account) % 3;
+            for (var a = 0; a <= misses; a++)
+            {
+                var at = startedAt.AddMinutes(3 + a * 4);
+                var passed = a == misses;
+                item.CountAttempt();
+                submissions.Add(new Submission(Guid.NewGuid(), userId, null, SubmissionKind.Submit, "// treino da conta de teste",
+                    ProgrammingLanguage.JavaScript, passed ? 4 : 2, 4, passed ? ErrorType.None : ErrorType.WrongAnswer,
+                    (long)(at - startedAt).TotalMilliseconds, at, topic: topic, trainingProblemId: problemId));
+                if (passed) session.Solve(1, at);
+            }
+
+            academy.Add(session);
+        }
     }
 
     public static int RatingFor(int index, int count, int? min, int? max)

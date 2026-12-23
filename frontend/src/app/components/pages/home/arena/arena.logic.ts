@@ -1,4 +1,5 @@
 import { LeagueStandingDto, MyLeagueDto } from '../../../../core/api/league.models';
+import { League } from '../../../../core/api/api.models';
 
 export type RankingItem =
   | { kind: 'band'; zone: 'promotion' | 'relegation'; label: string }
@@ -53,3 +54,24 @@ export const MODE_CARDS = [
 ];
 
 export const TOURNAMENT_COLOR = '#e0b84a';
+
+// As 7 ligas, espelhando LeagueRules do backend: divisões, o que libera, métrica do ranking e as zonas da semana
+// (num grupo de 30). O Cristal é o top 100 global, sem grupo.
+export interface LeagueInfo {
+  league: League;
+  divisions: number;
+  unlocks: string[];
+  metric: 'Bits' | 'Rating';
+  promotion: number;
+  relegation: number;
+}
+
+export const LEAGUE_INFO: readonly LeagueInfo[] = [
+  { league: 'Madeira', divisions: 4, unlocks: ['Modo Feat'], metric: 'Bits', promotion: 10, relegation: 0 },
+  { league: 'Pedra', divisions: 4, unlocks: [], metric: 'Bits', promotion: 8, relegation: 3 },
+  { league: 'Safira', divisions: 4, unlocks: ['Modo Fix', 'Rating visível na liga', 'Torneios'], metric: 'Bits', promotion: 6, relegation: 5 },
+  { league: 'Rubi', divisions: 4, unlocks: ['Modo Style'], metric: 'Bits', promotion: 4, relegation: 5 },
+  { league: 'Ametista', divisions: 3, unlocks: ['Ranking por rating'], metric: 'Rating', promotion: 3, relegation: 5 },
+  { league: 'Diamante', divisions: 3, unlocks: [], metric: 'Rating', promotion: 2, relegation: 5 },
+  { league: 'Cristal', divisions: 1, unlocks: ['Top 100 global'], metric: 'Rating', promotion: 0, relegation: 0 }
+];

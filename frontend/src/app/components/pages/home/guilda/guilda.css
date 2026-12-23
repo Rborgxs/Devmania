@@ -4,20 +4,21 @@
 .guild__state--error { color: var(--px-error); }
 
 .guild {
-  display: grid; grid-template-columns: minmax(320px, 44%) 1fr; gap: 22px;
-  height: 100%; min-height: 0; padding: 22px; box-sizing: border-box;
+  display: grid; grid-template-columns: minmax(300px, 40%) 1fr; gap: 16px;
+  height: 100%; min-height: 0; padding: 14px; box-sizing: border-box;
 }
 .guild__hall { min-height: 0; }
 
-.guild__panel { display: flex; flex-direction: column; gap: 14px; min-height: 0; }
-.guild__head { display: flex; align-items: center; gap: 18px; }
-.guild__titles { display: grid; gap: 10px; min-width: 0; }
-.guild__name { margin: 0; font-family: var(--font-title); font-size: 2.8rem; font-weight: normal; line-height: 1; color: var(--px-gold-light); }
-.guild__tag { font-family: var(--font-num); font-size: 1.6rem; color: #7fa7e8; vertical-align: middle; }
+.guild__panel { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+/* Cabeçalho baixo: o espaço vai para o histórico do chat. */
+.guild__head { display: flex; align-items: center; gap: 12px; }
+.guild__titles { display: grid; gap: 6px; min-width: 0; }
+.guild__name { margin: 0; font-family: var(--font-title); font-size: clamp(1.6rem, 3.4dvh, 2.2rem); font-weight: normal; line-height: 1; color: var(--px-gold-light); }
+.guild__tag { font-family: var(--font-num); font-size: clamp(1.1rem, 2.2dvh, 1.4rem); color: #7fa7e8; vertical-align: middle; }
 
-.guild__tabs { display: flex; width: max-content; border: 4px solid var(--px-wood-border); background: var(--px-wood-dark); }
+.guild__tabs { display: flex; width: max-content; border: 3px solid var(--px-wood-border); background: var(--px-wood-dark); }
 .guild__tab {
-  padding: 8px 22px; font-family: var(--font-ui); font-size: 1.15rem; cursor: pointer;
+  padding: 6px 14px; font-family: var(--font-ui); font-size: 0.95rem; cursor: pointer;
   background: var(--px-wood-dark); color: var(--px-text); border: 0; border-right: 3px solid var(--px-wood-border);
 }
 .guild__tab:last-child { border-right: 0; }

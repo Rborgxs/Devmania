@@ -29,6 +29,8 @@ export class Veterinario implements OnInit {
   readonly mode = input<VetMode>('route');
   readonly closed = output<void>();
   readonly openShop = output<void>();
+  // O pet que vai com o jogador mudou: o mapa troca o pet que segue sem recarregar.
+  readonly petChanged = output<{ asset: string | null; sad: boolean }>();
 
   private readonly api = inject(PetApi);
   private readonly shop = inject(ShopApi);
@@ -135,6 +137,7 @@ export class Veterinario implements OnInit {
     this.shop.equip('Pet', pet.itemId).subscribe({
       next: () => {
         this.pets.update(list => list?.map(p => ({ ...p, equipped: p.itemId === pet.itemId })) ?? null);
+        this.petChanged.emit({ asset: pet.assetUrl, sad: pet.sad });
         this.busy.set(false);
       },
       error: err => {

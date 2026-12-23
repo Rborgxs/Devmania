@@ -37,7 +37,12 @@
   <section class="crest" aria-label="Liga atual">
     <span class="crest__rays" aria-hidden="true"></span>
     <span class="crest__shield" [style.--league]="crestColor()" aria-hidden="true"><span class="crest__gem"></span></span>
-    <p class="crest__name">{{ leagueName() }}</p>
+    <div class="crest__row">
+      <p class="crest__name">{{ leagueName() }}</p>
+      <button type="button" class="px-btn crest__all" (click)="leaguesOpen.set(true)" aria-haspopup="dialog" title="Ver todas as ligas">
+        <app-px-icon name="trophy" [size]="16" /> Ligas
+      </button>
+    </div>
   </section>
 
   <section class="side">
@@ -63,6 +68,9 @@
 
 @if (isSearching()) {
   <app-duel-search-modal [mode]="apiMode()" (cancel)="isSearching.set(false)" />
+}
+@if (leaguesOpen()) {
+  <app-leagues-dialog [current]="league()" [division]="player()?.league?.division ?? null" [colors]="leagueColors" (closed)="leaguesOpen.set(false)" />
 }
 @if (tournamentOpen()) {
   <app-tournament-dialog (closed)="tournamentOpen.set(false)" />

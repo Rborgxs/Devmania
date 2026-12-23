@@ -23,7 +23,8 @@ public sealed class AcademyService(
     IRandomSource random,
     GuildActivityRecorder guildActivity,
     GameCalendar calendar,
-    ILogger<AcademyService> logger)
+    ILogger<AcademyService> logger,
+    TopicStatsRecomputer topicStats)
 {
     private const int RecentSessions = 10;
     private const int ChartDays = 30;
@@ -144,30 +145,12 @@ public sealed class AcademyService(
             session.Abandon(now);
             var problemIds = session.Items.Select(i => i.TrainingProblemId).ToList();
             await submissions.RemoveTrainingAsync(userId, problemIds, session.StartedAt, ct);
-            await RecomputeTopicStatsAsync(userId, now, ct);
+            await topicStats.RecomputeAsync(userId, now, ct);
             await unitOfWork.SaveChangesAsync(ct);
             return 0;
         }, cancellationToken);
 
         logger.LogInformation("Treino {SessionId} de {UserId} abandonado", sessionId, userId);
-    }
-
-    // As estatísticas por assunto saem das submissões: refeitas sem as do treino abandonado.
-    private async Task RecomputeTopicStatsAsync(Guid userId, DateTime now, CancellationToken cancellationToken)
-    {
-        var samples = await mentor.GetAttemptsAsync(userId, now.AddDays(-MentorRules.RecentDays * 3), cancellationToken);
-        var aggregates = MentorRules.Aggregate(samples, now);
-        var stats = (await mentor.GetStatsAsync(userId, cancellationToken)).ToDictionary(s => s.Topic);
-        foreach (var aggregate in aggregates)
-        {
-            if (!stats.TryGetValue(aggregate.Topic, out var stat))
-            {
-                stat = new PlayerTopicStat(userId, aggregate.Topic);
-                mentor.Add(stat);
-            }
-
-            stat.Apply(aggregate, now);
-        }
     }
 
     public async Task<RunResponse> RunAsync(Guid userId, Guid sessionId, int order, CodeRequest request, CancellationToken cancellationToken)

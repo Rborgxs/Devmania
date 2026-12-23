@@ -76,7 +76,7 @@
   @switch (building()) {
     @case ('biblioteca') { <app-biblioteca (closed)="closeBuilding()" /> }
     @case ('academia') { <app-academia mode="map" (closed)="closeBuilding()" /> }
-    @case ('pets') { <app-veterinario mode="map" (closed)="closeBuilding()" (openShop)="openShopPets()" /> }
+    @case ('pets') { <app-veterinario mode="map" (closed)="closeBuilding()" (openShop)="openShopPets()" (petChanged)="onPetChanged($event)" /> }
     @case ('loja') { <app-shopping [initialTab]="shopTab()" (closed)="closeBuilding()" /> }
   }
 </div>

@@ -67,6 +67,15 @@ describe('Veterinario', () => {
     expect(el.querySelector('.action--take')).toBeNull();
   });
 
+  it('Levar comigo tells the map which pet now follows the player', () => {
+    const { fixture, el } = open();
+    const changed: { asset: string | null; sad: boolean }[] = [];
+    fixture.componentInstance.petChanged.subscribe(p => changed.push(p));
+    (el.querySelector('.action--take') as HTMLButtonElement).click();
+    http.expectOne(r => r.url.endsWith('/inventory/equipment/Pet')).flush({ items: [], equipped: [] });
+    expect(changed).toEqual([{ asset: 'porquinho', sad: true }]);
+  });
+
   it('shows the play cooldown', () => {
     const later = new Date(Date.now() + 25 * 60_000).toISOString();
     const { el } = open([{ ...cat, canPlayAt: later }]);

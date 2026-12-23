@@ -21,6 +21,9 @@ public class DevSeedTests
     private readonly InMemoryMasters masters = new();
     private readonly FakeUnitOfWork unitOfWork = new();
     private readonly InMemoryLeagues leagues = new();
+    private readonly InMemoryAcademy academy = new();
+    private readonly InMemorySubmissions submissions = new();
+    private readonly InMemoryMentor mentor = new();
     private readonly DevSeedService seed;
     private readonly CancellationToken ct = CancellationToken.None;
 
@@ -31,7 +34,8 @@ public class DevSeedTests
         var auth = new AuthService(identity, new InMemoryEmailCodes(), players, ledger, masters, unitOfWork, new FakeJwtTokenService(),
             new CapturingEmailSender(), new FixedRandom(code: "482915"), calendar, playerService, social, shop, NullLogger<AuthService>.Instance);
         seed = new DevSeedService(auth, identity, players, masters, ledger, social, leagues,
-            new DevMania.Application.Features.Leagues.LeagueService(leagues, players, unitOfWork), unitOfWork, calendar);
+            new DevMania.Application.Features.Leagues.LeagueService(leagues, players, unitOfWork), unitOfWork, calendar,
+            academy, submissions, new DevMania.Application.Features.Academy.TopicStatsRecomputer(mentor));
     }
 
     [Fact]
@@ -94,5 +98,40 @@ public class DevSeedTests
             seed.SeedAsync(new DevSeedRequest { RatingMin = 900, RatingMax = 600 }, null, ct))).Code);
         Assert.Equal("invalid_ranked_week", (await Assert.ThrowsAsync<AppException>(() =>
             seed.SeedAsync(new DevSeedRequest { RankedWeek = 21 }, null, ct))).Code);
+    }
+
+    [Fact]
+    public async Task ByDefault_AccountsAreReadyToTestEverything_RubiRichCompetingAndWithTrainingHistory()
+    {
+        var id = 1;
+        foreach (var topic in Enum.GetValues<Topic>())
+        {
+            foreach (var difficulty in Enum.GetValues<Difficulty>())
+            {
+                academy.Problems.Add(new DevMania.Domain.Academy.TrainingProblem(id++, topic, difficulty, "Problema", "Resolva.", "f", "function f() {}", []));
+            }
+        }
+
+        var result = await seed.SeedAsync(new DevSeedRequest { Count = 2, Friends = false }, null, ct);
+
+        Assert.All(result.Accounts, a =>
+        {
+            var league = players.Leagues.Single(l => l.UserId == a.UserId);
+            Assert.Equal((League.Rubi, 2), (league.League, league.Division));
+            var profile = players.Profiles.Single(p => p.UserId == a.UserId);
+            Assert.Equal((50 + 50_000, 1_000), (profile.GoldBalance, profile.JewelBalance));
+            Assert.Equal(8, a.WeekMatches);
+            Assert.True(a.InGroup);
+
+            var sessions = academy.Sessions.Where(s => s.UserId == a.UserId).ToList();
+            Assert.Equal(6, sessions.Count);
+            Assert.All(sessions, s => Assert.True(s.IsFinished));
+            Assert.All(sessions, s => Assert.InRange(s.StartedAt, time.GetUtcNow().UtcDateTime.AddDays(-11), time.GetUtcNow().UtcDateTime));
+            // Pelo menos uma tentativa certa por treino, algumas erradas antes.
+            var mine = submissions.All.Where(s => s.UserId == a.UserId).ToList();
+            Assert.True(mine.Count > 6);
+            Assert.Contains(mine, s => s.ErrorType == ErrorType.WrongAnswer);
+        });
+        Assert.Empty(social.Friendships);
     }
 }

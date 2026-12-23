@@ -18,6 +18,7 @@ describe('Mundo', () => {
   let sizes: [number, number][];
   let left: string[];
   let sent: [string, string][];
+  let pets: [string | null, boolean][];
 
   beforeEach(() => {
     sessionStorage.clear();
@@ -28,6 +29,7 @@ describe('Mundo', () => {
     sizes = [];
     left = [];
     sent = [];
+    pets = [];
     TestBed.configureTestingModule({
       imports: [Mundo],
       providers: [
@@ -42,6 +44,7 @@ describe('Mundo', () => {
               destroy: () => (destroyed = true),
               resume: () => resumed++,
               changeSkin: (id: string) => skins.push(id),
+              changePet: (asset: string | null, sad: boolean) => pets.push([asset, sad]),
               resize: (w: number, h: number) => sizes.push([w, h]),
               leave: (destino: string) => left.push(destino),
               switchRoom: () => undefined,
@@ -451,5 +454,13 @@ describe('Mundo', () => {
     await again.whenStable();
     await new Promise(resolve => setTimeout(resolve));
     expect(created).toBe(2);
+  });
+
+  it('taking a pet along at the Vet makes it follow the player on the map right away, without reloading', async () => {
+    const fixture = await open();
+    bridge?.interact('pets');
+    fixture.detectChanges();
+    fixture.componentInstance.onPetChanged({ asset: 'galo', sad: false });
+    expect(pets).toEqual([['galo', false]]);
   });
 });

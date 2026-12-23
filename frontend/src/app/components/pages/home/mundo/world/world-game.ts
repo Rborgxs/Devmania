@@ -54,6 +54,8 @@ export interface PresenceEvent {
 export interface WorldGame {
   destroy(): void;
   changeSkin(id: string): void;
+  // Pet que segue o jogador (null: nenhum), trocado na hora: "Levar comigo" no Veterinário.
+  changePet(asset: string | null, sad: boolean): void;
   resume(): void;
   // Troca de sala sem sair do mapa (os temas da Taberna).
   switchRoom(room: string): void;
@@ -88,6 +90,7 @@ export function createWorldGame(parent: HTMLElement, bridge: WorldBridge): World
   return {
     destroy: () => game.destroy(true),
     changeSkin: id => world()?.changeSkin(id),
+    changePet: (asset, sad) => world()?.changePet(asset, sad),
     resume: () => world()?.resume(),
     switchRoom: room => world()?.switchRoom(room),
     sendChat: text => world()?.sendChat(text) ?? Promise.reject(new Error('Sem sala.')),
@@ -526,6 +529,16 @@ class WorldScene extends Phaser.Scene {
     this.player.setTexture(textureKey(this.skin.anims['idle'].file), 0);
     this.setupPlayerBody();
     play(this.player, this.skin, 'idle', this.direction);
+  }
+
+  // Troca o pet que segue o jogador sem recarregar o mapa. Na própria casa o pet passeia sozinho (não segue).
+  changePet(asset: string | null, sad: boolean): void {
+    this.bridge.appearance = { ...this.bridge.appearance, pet: asset, petSad: sad };
+    if (!this.ready) return;
+    this.pet?.sprite.destroy();
+    this.pet = null;
+    if (this.bridge.roomFor(this.mapId) === `casa:${this.bridge.me.userId}`) return;
+    this.placePet({ x: this.player.x, y: this.player.y });
   }
 
   resume(): void {

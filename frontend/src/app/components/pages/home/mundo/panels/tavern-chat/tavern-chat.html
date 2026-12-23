@@ -8,7 +8,7 @@
         [attr.tabindex]="tab() === 'mesa' ? 0 : -1" (click)="selectTab('mesa')" (keydown)="onTabKey($event)">Mesa do {{ table() }}</button>
     </div>
   } @else {
-    <h2 id="chat-title" class="chat__title">{{ heading() }}</h2>
+    <h2 id="chat-title" class="chat__title" [class.sr-only]="compact()">{{ heading() }}</h2>
   }
   <ol class="chat__feed" #list aria-live="polite">
     <li class="chat__notice">— Mostrando as {{ history }} últimas mensagens —</li>
@@ -19,7 +19,7 @@
         <li class="msg" [class.msg--mine]="item.line.userId === myId()">
           <span class="msg__avatar" aria-hidden="true">
             @if (skins().get(item.line.userId); as skin) {
-              <app-sheet-preview [sheetId]="skin" [height]="44" />
+              <app-sheet-preview [sheetId]="skin" [height]="compact() ? 30 : 44" />
             } @else {
               <span class="msg__initial">{{ item.line.displayName.charAt(0).toUpperCase() }}</span>
             }

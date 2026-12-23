@@ -16,6 +16,7 @@ const NAME_COLORS = ['#7fa7e8', '#8fe39a', '#ff8a7a', '#f3d27a', '#c9a8ff', '#f0
   selector: 'app-tavern-chat',
   standalone: true,
   imports: [SheetPreview],
+  host: { '[class.chat-compact]': 'compact()' },
   templateUrl: './tavern-chat.html',
   styleUrl: './tavern-chat.css'
 })
@@ -27,6 +28,8 @@ export class TavernChat {
   readonly error = input<string | null>(null);
   // Textos da casa; sem eles, os da mesa da Taberna.
   readonly heading = input('Chat da mesa');
+  // Versão enxuta (Guilda): sem o título grande, mensagens e campo menores, para caber mais histórico.
+  readonly compact = input(false);
   readonly placeholder = input<string | null>(null);
   readonly inputLabel = input('Mensagem para a mesa');
   // Guilda: cor e selo de cargo por jogador.

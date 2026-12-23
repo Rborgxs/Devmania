@@ -1,0 +1,14 @@
+.lookup { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 18px; align-items: start; padding: 6px 4px; }
+.lookup__hero { display: grid; place-items: center; padding: 8px; background: rgba(14, 10, 8, 0.55); border: 3px solid var(--px-wood-border); }
+.lookup__info { display: grid; gap: 6px; min-width: 0; }
+.lookup__name { margin: 0; font-family: var(--font-title); font-size: 1.9rem; font-weight: normal; color: var(--px-gold-light); }
+.lookup__user { margin: 0; font-family: var(--font-num); font-size: 1.2rem; color: var(--px-muted); }
+.lookup__meta { margin: 0; font-family: var(--font-ui); color: var(--px-text); }
+.lookup__league { color: #f3d27a; }
+.lookup__bio { margin: 0; font-family: var(--font-ui); font-style: italic; color: var(--px-text); }
+.lookup__numbers { display: flex; gap: 18px; margin: 4px 0 0; }
+.lookup__numbers dt { font-family: var(--font-ui); font-size: 0.85rem; color: var(--px-muted); }
+.lookup__numbers dd { margin: 0; font-family: var(--font-num); font-size: 1.5rem; color: var(--px-parchment); }
+.lookup__actions { margin-top: 8px; }
+.lookup__state { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-family: var(--font-ui); color: var(--px-success); }
+.lookup__error { margin: 0; font-family: var(--font-ui); color: var(--px-error); }

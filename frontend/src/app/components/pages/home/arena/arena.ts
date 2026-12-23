@@ -12,6 +12,8 @@ import { GameModeName, League } from '../../../../core/api/api.models';
 import { leagueLabel } from '../../../../shared/league-label';
 import { MODE_COLOR, MODE_UNLOCK, modeLabel } from '../../../../shared/social/social-format';
 import { SheetPreview } from '../../../../shared/sheet-preview/sheet-preview';
+import { PxIcon } from '../../../../shared/px-icon/px-icon';
+import { LeaguesDialog } from './components/leagues-dialog/leagues-dialog';
 
 export type ArenaTab = 'ranking' | 'friends';
 
@@ -32,7 +34,7 @@ export const LEAGUE_COLOR: Record<League, string> = {
 @Component({
   selector: 'app-arena',
   standalone: true,
-  imports: [DuelSearchModal, ArenaRanking, ModeCards, TournamentDialog, FriendsPanel, SheetPreview],
+  imports: [DuelSearchModal, ArenaRanking, ModeCards, TournamentDialog, FriendsPanel, SheetPreview, LeaguesDialog, PxIcon],
   providers: [TournamentStore],
   host: { id: 'arena' },
   templateUrl: './arena.html',
@@ -46,6 +48,8 @@ export class Arena implements OnInit {
   readonly tab = signal<ArenaTab>('ranking');
   readonly isSearching = signal(false);
   readonly tournamentOpen = signal(false);
+  readonly leaguesOpen = signal(false);
+  readonly leagueColors = LEAGUE_COLOR;
   readonly apiMode = signal<GameMode>('Fit');
 
   readonly player = this.auth.player;

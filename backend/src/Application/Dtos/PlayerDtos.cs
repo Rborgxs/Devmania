@@ -126,3 +126,21 @@ public sealed record DeleteAccountRequest
     [Required(ErrorMessage = "Digite o seu nome de usuário para confirmar.")]
     public string UserName { get; init; } = string.Empty;
 }
+
+// Relação de quem buscou com o jogador encontrado.
+public enum PlayerRelation
+{
+    None,
+    Friend,
+    Outgoing,
+    Incoming,
+    Self
+}
+
+// Resultado da busca por @nome: o perfil público, a relação e, com convite pendente, o id da amizade (para aceitar).
+public sealed record PlayerLookupDto(
+    PlayerProfileDto Profile,
+    string UserName,
+    string? GuildName,
+    PlayerRelation Relation,
+    Guid? FriendshipId);

@@ -312,6 +312,18 @@ export interface PlayerProfileDto {
   createdAt: string;
 }
 
+// Busca de jogador pelo @nome: perfil público e a relação com quem buscou.
+export type PlayerRelation = 'None' | 'Friend' | 'Outgoing' | 'Incoming' | 'Self';
+
+export interface PlayerLookupDto {
+  profile: PlayerProfileDto;
+  userName: string;
+  guildName: string | null;
+  relation: PlayerRelation;
+  // Com convite pendente: o id da amizade (para aceitar).
+  friendshipId: string | null;
+}
+
 export interface HeadToHeadDto {
   myWins: number;
   theirWins: number;

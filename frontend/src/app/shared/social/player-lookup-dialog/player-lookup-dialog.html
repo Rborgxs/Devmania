@@ -1,0 +1,45 @@
+<app-px-dialog labelledBy="lookup-title" width="min(560px, 94vw)" (closed)="closed.emit()">
+  <div class="lookup">
+    <div class="lookup__hero">
+      <app-sheet-preview [sheetId]="profile().skin" [height]="120" direction="baixo" [label]="profile().displayName" />
+    </div>
+    <div class="lookup__info">
+      <h2 id="lookup-title" class="lookup__name">{{ profile().displayName }}</h2>
+      <p class="lookup__user">&#64;{{ result().userName }}</p>
+      <p class="lookup__meta">
+        <span class="lookup__league">{{ league() }}</span>
+        @if (result().guildName; as guild) { · Guilda {{ guild }} @if (profile().guildTag) { [{{ profile().guildTag }}] } }
+        @if (profile().master; as m) { · Mestre {{ m.name }} }
+      </p>
+      @if (profile().bio) {
+        <p class="lookup__bio">{{ profile().bio }}</p>
+      }
+      <dl class="lookup__numbers">
+        <div><dt>Vitórias</dt><dd>{{ profile().wins }}</dd></div>
+        <div><dt>Quests</dt><dd>{{ profile().questsSolved }}</dd></div>
+        <div><dt>Ofensiva</dt><dd>{{ profile().streak.current }}</dd></div>
+      </dl>
+
+      <div class="lookup__actions">
+        @switch (relation()) {
+          @case ('None') {
+            <button type="button" class="px-btn px-btn--green" (click)="add()">
+              <app-px-icon name="plus" [size]="16" /> Adicionar amigo
+            </button>
+          }
+          @case ('Outgoing') { <p class="lookup__state" role="status"><app-px-icon name="check" [size]="16" /> Convite enviado</p> }
+          @case ('Incoming') {
+            <button type="button" class="px-btn px-btn--green" (click)="accept()">
+              <app-px-icon name="check" [size]="16" /> Aceitar convite
+            </button>
+          }
+          @case ('Friend') { <p class="lookup__state" role="status">Vocês já são amigos</p> }
+          @case ('Self') { <p class="lookup__state" role="status">Este é você</p> }
+        }
+      </div>
+      @if (social.error(); as message) {
+        <p class="lookup__error" role="alert">{{ message }}</p>
+      }
+    </div>
+  </div>
+</app-px-dialog>

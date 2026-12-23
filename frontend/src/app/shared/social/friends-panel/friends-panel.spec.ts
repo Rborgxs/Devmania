@@ -47,18 +47,69 @@ describe('FriendsPanel', () => {
     expect(buttons(rows[0])[1].getAttribute('aria-label')).toBe('Desafiar NoiteDev');
   });
 
-  it('invites by user name and shows the confirmation', () => {
-    const { fixture, el } = open();
+  function lookupResult(relation: string, friendshipId: string | null = null) {
+    return {
+      userName: 'zeca', guildName: 'Os Devs', relation, friendshipId,
+      profile: {
+        userId: 'u9', displayName: 'Zeca', bio: 'Curto recursão.', skin: 'orc-2', guildTag: 'DEV',
+        league: { league: 'Rubi', division: 2, placementDone: true, ratingVisible: true, unlockedModes: ['Fit', 'Fix', 'Style'], canJoinTournaments: true },
+        ratings: { fit: 900, fix: 880, style: 870, overall: 885 }, wins: 12, losses: 4, questsSolved: 30,
+        streak: { current: 5, best: 9 }, master: { id: 1, name: 'Cauã' }, masterSince: '', pet: null, createdAt: ''
+      }
+    };
+  }
+
+  function search(fixture: ReturnType<typeof open>['fixture'], el: HTMLElement, name: string) {
     const input = el.querySelector('.add__input') as HTMLInputElement;
-    input.value = '@zeca';
+    input.value = name;
     input.dispatchEvent(new Event('input'));
     fixture.detectChanges();
     (el.querySelector('.add') as HTMLFormElement).dispatchEvent(new Event('submit'));
-    const req = http.expectOne(r => r.url.endsWith('/friends') && r.method === 'POST');
-    expect(req.request.body).toEqual({ userName: 'zeca' });
-    req.flush(LIST);
+  }
+
+  it('searching by @name shows the profile first and only the button sends the invite', () => {
+    const { fixture, el } = open();
+    search(fixture, el, '@zeca');
+    const req = http.expectOne(r => r.url.endsWith('/players/lookup'));
+    expect(req.request.params.get('userName')).toBe('zeca');
+    req.flush(lookupResult('None'));
     fixture.detectChanges();
-    expect(el.querySelector('.note[data-tone="ok"]')!.textContent).toContain('Convite enviado para @zeca');
+    // Nenhum convite saiu só por buscar.
+    http.expectNone(r => r.url.endsWith('/friends') && r.method === 'POST');
+
+    const dialog = document.querySelector('app-player-lookup-dialog')!;
+    expect(dialog.querySelector('#lookup-title')!.textContent).toContain('Zeca');
+    expect(dialog.textContent).toContain('@zeca');
+    expect(dialog.textContent).toContain('Rubi II');
+
+    const add = Array.from(dialog.querySelectorAll<HTMLButtonElement>('button')).find(b => b.textContent!.includes('Adicionar amigo'))!;
+    add.click();
+    const invite = http.expectOne(r => r.url.endsWith('/friends') && r.method === 'POST');
+    expect(invite.request.body).toEqual({ userName: 'zeca' });
+    invite.flush(LIST);
+    fixture.detectChanges();
+    expect(dialog.textContent).toContain('Convite enviado');
+  });
+
+  it('the profile shows the relation: friend, invite sent, or accept a received invite', () => {
+    const { fixture, el } = open();
+    search(fixture, el, 'zeca');
+    http.expectOne(r => r.url.endsWith('/players/lookup')).flush(lookupResult('Incoming', 'f-77'));
+    fixture.detectChanges();
+    const accept = Array.from(document.querySelectorAll<HTMLButtonElement>('app-player-lookup-dialog button')).find(b => b.textContent!.includes('Aceitar convite'))!;
+    accept.click();
+    http.expectOne(r => r.url.endsWith('/friends/f-77/accept')).flush(LIST);
+    fixture.detectChanges();
+    expect(document.querySelector('app-player-lookup-dialog')!.textContent).toContain('Vocês já são amigos');
+  });
+
+  it('an unknown name shows the error, without a profile', () => {
+    const { fixture, el } = open();
+    search(fixture, el, 'ninguem');
+    http.expectOne(r => r.url.endsWith('/players/lookup')).flush({ detail: 'Nenhum jogador com esse nome de usuário.', code: 'player_not_found' }, { status: 404, statusText: 'Not Found' });
+    fixture.detectChanges();
+    expect(el.querySelector('.note[data-tone="error"]')!.textContent).toContain('Nenhum jogador');
+    expect(document.querySelector('app-player-lookup-dialog')).toBeNull();
   });
 
   it('accepts and declines received invites, and cancels sent ones', () => {

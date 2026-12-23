@@ -11,7 +11,8 @@ namespace DevMania.Api.Controllers;
 [Authorize]
 [Route("api/v1/players")]
 [Produces("application/json")]
-public sealed class PlayersController(PlayerService players, PlayerOverviewService overview, AccountService account) : ControllerBase
+public sealed class PlayersController(PlayerService players, PlayerOverviewService overview, AccountService account,
+    PlayerLookupService lookup) : ControllerBase
 {
     [HttpGet("me/settings")]
     [EndpointSummary("Preferências de aviso no inbox (conselhos, convites, eventos, pet).")]
@@ -44,6 +45,15 @@ public sealed class PlayersController(PlayerService players, PlayerOverviewServi
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     public Task<PlayerProfileDto> GetProfile(CancellationToken cancellationToken) =>
         overview.GetProfileAsync(User.GetUserId(), cancellationToken);
+
+    [HttpGet("lookup")]
+    [EndpointSummary("Busca um jogador pelo nome de usuário: perfil público e a relação (amigo, convite enviado ou recebido).")]
+    [ProducesResponseType<PlayerLookupDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public Task<PlayerLookupDto> Lookup([FromQuery] string? userName, CancellationToken cancellationToken) =>
+        lookup.LookupAsync(User.GetUserId(), userName, cancellationToken);
 
     [HttpGet("{userId:guid}/profile")]
     [EndpointSummary("Perfil de um amigo: o mesmo do pop-up do perfil, mais presença, amizade e o placar dos amistosos.")]
