@@ -77,6 +77,50 @@ npx ng serve
 
 O jogo abre em **http://localhost:4200** e a interface do Swagger, para testar a API pelo navegador, fica em **http://localhost:5103/swagger**. Como o envio de e-mail não é configurado no ambiente de desenvolvimento, o código de verificação do cadastro aparece na janela da API. Para duelar sozinho no mesmo computador, use duas contas em navegadores diferentes, ou uma janela normal e outra anônima.
 
+### Contas de teste
+
+Para testar sem passar pelo cadastro com código de e-mail, a API tem uma rota que cria contas de teste em lote: `POST /api/v1/dev/players/seed`. Ela só existe quando a API roda no ambiente de desenvolvimento (o padrão do `dotnet run`) e não precisa de login. Cada conta já sai pronta para jogar, com mestre, skins iniciais, liga, saldo e, se você pedir, amizades aceitas entre elas.
+
+Com a API rodando, este comando cria quatro contas na liga Pedra, amigas entre si:
+
+```powershell
+Invoke-RestMethod -Method Post -Uri http://localhost:5103/api/v1/dev/players/seed -ContentType "application/json" -Body '{}'
+```
+
+A resposta lista as contas criadas. Os nomes de usuário são o prefixo seguido de um número livre (`teste1`, `teste2`...), o e-mail é `<usuário>@devmania.test` e a senha padrão é `teste1234`. Para entrar no jogo, use o nome de usuário ou o e-mail com essa senha na tela de login.
+
+Todos os campos do corpo são opcionais:
+
+| Campo | Padrão | O que faz |
+|---|---|---|
+| `count` | `4` | Quantas contas criar, de 1 a 20 |
+| `prefix` | `"teste"` | Início do nome de usuário, com 3 a 12 letras minúsculas ou números |
+| `password` | `"teste1234"` | Senha de todas as contas |
+| `league` | `"Pedra"` | Liga: `Madeira`, `Pedra`, `Safira`, `Rubi`, `Ametista`, `Diamante` ou `Cristal` |
+| `division` | `3` | Divisão dentro da liga: de 1 a 4 até Rubi, de 1 a 3 em Ametista e Diamante, e 1 no Cristal |
+| `gold` / `jewels` | `500` / `0` | Saldo inicial de ouro e de joias |
+| `friends` | `true` | Faz as contas criadas virarem amigas entre si |
+| `ratingMin` / `ratingMax` | sem valor | Espalha o rating de cada modo da primeira conta (mínimo) até a última (máximo). Sem os dois, todas ficam com o rating inicial, 500 |
+| `rankedWeek` | `0` | Partidas ranqueadas já registradas na semana atual, de 0 a 20. Com 5 ou mais, a conta já entra no grupo da liga e aparece no ranking |
+
+Alguns exemplos úteis:
+
+```powershell
+# Dois amigos para testar o desafio entre amigos, o perfil e a casa
+Invoke-RestMethod -Method Post -Uri http://localhost:5103/api/v1/dev/players/seed -ContentType "application/json" `
+  -Body '{ "count": 2, "prefix": "amigo" }'
+
+# Dez jogadores na Safira, sem amizade, com ratings de 600 a 1400 e já no ranking da semana
+Invoke-RestMethod -Method Post -Uri http://localhost:5103/api/v1/dev/players/seed -ContentType "application/json" `
+  -Body '{ "count": 10, "prefix": "rival", "league": "Safira", "division": 2, "friends": false, "ratingMin": 600, "ratingMax": 1400, "rankedWeek": 8 }'
+
+# Conta rica na Rubi, com os três modos liberados (Feat, Fix e Style)
+Invoke-RestMethod -Method Post -Uri http://localhost:5103/api/v1/dev/players/seed -ContentType "application/json" `
+  -Body '{ "count": 1, "prefix": "rico", "league": "Rubi", "division": 1, "gold": 5000, "jewels": 50 }'
+```
+
+Se você chamar a rota com o token de uma conta sua no cabeçalho `Authorization: Bearer` e `friends` ligado, as contas novas também viram suas amigas. Se o prefixo já estiver em uso, a numeração continua do próximo número livre. A mesma rota aparece no Swagger, no grupo **Dev (só no Development)**, junto com outras ajudas de teste: crédito de ouro e joias, definir a liga da conta logada e virar a semana das ligas na hora.
+
 Os testes automatizados rodam com `dotnet test` na pasta `backend` e com `npx ng test --watch=false` na pasta `frontend`.
 
 ## 4. Endpoints da API
