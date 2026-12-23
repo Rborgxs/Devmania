@@ -378,6 +378,18 @@ public sealed class DuelMatch
 
         var events = new List<DuelEvent> { new StyleScored(Round, scores.ToDictionary(p => p.Key, p => p.Value)) };
         var bothSubmitted = styleSubmissions.Count == players.Count;
+
+        // Empate de nota com as duas telas entregues: ninguém leva, vai para a próxima rodada (tela nova).
+        // Na última rodada, desempata quem entregou primeiro.
+        if (bothSubmitted && ranked.Count == players.Count && ranked[0].Score == ranked[1].Score && Round < DuelRules.MaxRounds)
+        {
+            DiscardQueue(events);
+            Round++;
+            AwaitingProblem = true;
+            events.Add(new ProblemNeeded(Round, DifficultyFor(Round), ProblemChangeReason.NewRound));
+            return events;
+        }
+
         var winner = bothSubmitted && ranked.Count == players.Count
             ? ranked[0].PlayerId
             : !bothSubmitted && ranked.Count == 1 && ranked[0].Score >= VisualSimilarity.SoloWinMinimum
@@ -621,7 +633,7 @@ public sealed class DuelMatch
         winner.RoundsWon++;
         events.Add(new RoundWon(Round, playerId, Score()));
 
-        if (winner.RoundsWon >= DuelRules.RoundsToWin)
+        if (winner.RoundsWon >= DuelRules.RoundsToWinFor(Mode))
         {
             events.AddRange(Finish(new DuelOutcome(MatchEndReason.RoundsWon, playerId, OpponentOf(playerId), Round, Score(), solvedDifficulties.ToList())));
             return events;

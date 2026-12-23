@@ -35,6 +35,11 @@ export class GuildApi {
     return this.http.post<void>(`${this.base}/invites`, { userName });
   }
 
+  // Entra direto numa guilda com vaga, sem convite.
+  join(id: string): Observable<MyGuild> {
+    return this.http.post<MyGuild>(`${this.base}/${id}/join`, {});
+  }
+
   acceptInvite(id: string): Observable<MyGuild> {
     return this.http.post<MyGuild>(`${this.base}/invites/${id}/accept`, {});
   }

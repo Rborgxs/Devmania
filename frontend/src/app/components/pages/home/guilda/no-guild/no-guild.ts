@@ -75,6 +75,22 @@ export class NoGuild implements OnInit {
     this.check();
   }
 
+  join(guild: GuildSummary): void {
+    if (this.busy() || guild.members >= guild.maxMembers) return;
+    this.busy.set(true);
+    this.error.set(null);
+    this.api.join(guild.id).subscribe({
+      next: mine => {
+        this.busy.set(false);
+        if (mine.guild) this.joined.emit(mine);
+      },
+      error: err => {
+        this.busy.set(false);
+        this.error.set(toApiError(err).message);
+      }
+    });
+  }
+
   answer(invite: GuildInvite, accept: boolean): void {
     this.busy.set(true);
     this.error.set(null);

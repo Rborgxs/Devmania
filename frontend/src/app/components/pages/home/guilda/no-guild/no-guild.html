@@ -43,6 +43,10 @@
               <span class="card__name">{{ r.name }} <span class="card__tag">[{{ r.tag }}]</span></span>
               <span class="card__meta">{{ r.members }}/{{ r.maxMembers }} membros · liga média {{ r.averageLeague ?? '—' }}</span>
             </span>
+            <button type="button" class="px-btn px-btn--green card__join" [disabled]="busy() || r.members >= r.maxMembers" (click)="join(r)"
+              [attr.aria-label]="'Entrar na guilda ' + r.name">
+              {{ r.members >= r.maxMembers ? 'Cheia' : 'Entrar' }}
+            </button>
           </li>
         } @empty {
           <li class="empty">Nenhuma guilda encontrada.</li>

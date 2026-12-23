@@ -185,6 +185,37 @@ public sealed class GuildService(
         return await GetMineAsync(userId, cancellationToken);
     }
 
+    // Entrar direto numa guilda com vaga (Procurar guildas → Entrar), sem precisar de convite.
+    public async Task<MyGuildDto> JoinAsync(Guid userId, Guid guildId, CancellationToken cancellationToken)
+    {
+        if (await guilds.GetMembershipAsync(userId, cancellationToken) is not null)
+        {
+            throw AppException.Conflict("already_in_guild", "Saia da sua guilda antes de entrar em outra.");
+        }
+
+        if (await guilds.GetAsync(guildId, cancellationToken) is null)
+        {
+            throw GuildNotFound();
+        }
+
+        GuildRules.EnsureRoom(await guilds.CountMembersAsync(guildId, cancellationToken));
+        var now = calendar.UtcNow;
+        guilds.Add(new GuildMember(guildId, userId, GuildRole.Member, now));
+
+        try
+        {
+            await unitOfWork.SaveChangesAsync(cancellationToken);
+        }
+        catch (UniqueConstraintViolationException)
+        {
+            unitOfWork.ClearTracking();
+            throw AppException.Conflict("already_in_guild", "Você já está numa guilda.");
+        }
+
+        await notifier.ToGuildAsync(guildId, ChangedEvent, new { GuildId = guildId });
+        return await GetMineAsync(userId, cancellationToken);
+    }
+
     public async Task LeaveAsync(Guid userId, CancellationToken cancellationToken)
     {
         var me = await RequireMembershipAsync(userId, cancellationToken);

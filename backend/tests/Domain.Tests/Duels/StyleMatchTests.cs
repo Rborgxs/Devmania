@@ -60,7 +60,7 @@ public class StyleMatchTests
     }
 
     [Fact]
-    public void HigherScore_WinsTheRound()
+    public void HigherScore_WinsTheMatch_InASingleRound()
     {
         var match = Started();
         match.SubmitStyle(A, "a", T0.AddMinutes(1));
@@ -71,11 +71,14 @@ public class StyleMatchTests
 
         Assert.Equal(B, Assert.Single(events.OfType<RoundWon>()).WinnerId);
         Assert.Equal(88, Assert.Single(events.OfType<StyleScored>()).Scores[B]);
-        Assert.Equal(2, match.Round);
+        // O Style se decide numa rodada só.
+        Assert.True(match.IsFinished);
+        Assert.Equal(B, Assert.Single(events.OfType<MatchFinished>()).Outcome.WinnerId);
+        Assert.Equal(1, match.Round);
     }
 
     [Fact]
-    public void Tie_GoesToWhoSubmittedFirst()
+    public void Tie_GoesToASecondRound_WithANewScreen()
     {
         var match = Started();
         match.SubmitStyle(B, "b", T0.AddMinutes(1));
@@ -83,7 +86,34 @@ public class StyleMatchTests
 
         var events = match.CompleteStyleEvaluation(match.RoundToken, new Dictionary<Guid, int> { [A] = 75, [B] = 75 }, T0.AddMinutes(3));
 
+        Assert.Empty(events.OfType<RoundWon>());
+        Assert.False(match.IsFinished);
+        var next = Assert.Single(events.OfType<ProblemNeeded>());
+        Assert.Equal((2, ProblemChangeReason.NewRound), (next.Round, next.Reason));
+        Assert.Equal(0, match.RoundsWon(A) + match.RoundsWon(B));
+    }
+
+    [Fact]
+    public void Tie_InTheSecondRound_IsDecidedThere_AndOnTheLastRound_WhoSubmittedFirstWins()
+    {
+        var match = Started();
+        // Cada rodada começa quando a anterior empata: o relógio anda 3 minutos por rodada.
+        var start = T0;
+        for (var round = 1; round < DevMania.Domain.Rules.DuelRules.MaxRounds; round++)
+        {
+            match.SubmitStyle(A, "a", start.AddMinutes(1));
+            match.SubmitStyle(B, "b", start.AddMinutes(2));
+            start = start.AddMinutes(3);
+            Feed(match, match.CompleteStyleEvaluation(match.RoundToken, new Dictionary<Guid, int> { [A] = 60, [B] = 60 }, start), start);
+        }
+
+        Assert.Equal(DevMania.Domain.Rules.DuelRules.MaxRounds, match.Round);
+        match.SubmitStyle(B, "b", start.AddMinutes(1));
+        match.SubmitStyle(A, "a", start.AddMinutes(2));
+        var events = match.CompleteStyleEvaluation(match.RoundToken, new Dictionary<Guid, int> { [A] = 70, [B] = 70 }, start.AddMinutes(3));
+
         Assert.Equal(B, Assert.Single(events.OfType<RoundWon>()).WinnerId);
+        Assert.True(match.IsFinished);
     }
 
     [Fact]

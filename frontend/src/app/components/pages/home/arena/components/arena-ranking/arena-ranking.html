@@ -36,3 +36,9 @@
     }
   </ol>
 }
+@if (league(); as l) {
+  @if (l.league === 'Madeira' || l.league === 'Pedra') {
+    <!-- O rating dos jogadores só aparece no ranking a partir de Safira. -->
+    <p class="hint">O rating aparece no ranking a partir de Safira.</p>
+  }
+}

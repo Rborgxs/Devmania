@@ -110,6 +110,34 @@ public class GuildTests
     }
 
     [Fact]
+    public async Task Join_FromTheSearch_EntersAsMember_WithoutAnInvite()
+    {
+        var (_, guildId) = await GuildAsync();
+        var morgana = Player("morgana");
+
+        var mine = await service.JoinAsync(morgana, guildId, ct);
+
+        Assert.Equal((guildId, GuildRole.Member), (mine.Guild!.Id, mine.Guild.MyRole));
+        Assert.Empty(guilds.Invites);
+        Assert.Contains(notifier.Sent, s => s.Target == guildId && s.Event == GuildService.ChangedEvent);
+        Assert.Equal("already_in_guild", (await Assert.ThrowsAsync<AppException>(() => service.JoinAsync(morgana, guildId, ct))).Code);
+    }
+
+    [Fact]
+    public async Task Join_AFullOrMissingGuild_IsRefused()
+    {
+        var (_, guildId) = await GuildAsync();
+        for (var i = 1; i < GuildRules.MaxMembers; i++)
+        {
+            guilds.Members.Add(new GuildMember(guildId, Guid.NewGuid(), GuildRole.Member, bed.Now));
+        }
+
+        var late = Player("atrasado");
+        Assert.Equal("guild_full", (await Assert.ThrowsAsync<DomainException>(() => service.JoinAsync(late, guildId, ct))).Code);
+        Assert.Equal("guild_not_found", (await Assert.ThrowsAsync<AppException>(() => service.JoinAsync(late, Guid.NewGuid(), ct))).Code);
+    }
+
+    [Fact]
     public async Task AFullGuild_TakesNoInvite_NorANewMember()
     {
         var (leader, guildId) = await GuildAsync();

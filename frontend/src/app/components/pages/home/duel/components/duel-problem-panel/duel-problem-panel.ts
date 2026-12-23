@@ -4,6 +4,7 @@ import { DuelApi } from '../../../../../../core/api/duel-api';
 import { DuelSession } from '../../../../../../services/duel-session';
 import { AuthService } from '../../../../../../services/auth';
 import { PxIcon } from '../../../../../../shared/px-icon/px-icon';
+import { PxDialog } from '../../../../../../shared/px-dialog/px-dialog';
 import { difficultyLabel, masterProfileSrc } from '../../duel-format';
 import { SfxDirective } from '../../../../../../shared/sfx/sfx.directive';
 
@@ -11,7 +12,7 @@ import { SfxDirective } from '../../../../../../shared/sfx/sfx.directive';
 @Component({
   selector: 'app-duel-problem-panel',
   standalone: true,
-  imports: [PxIcon, SfxDirective],
+  imports: [PxIcon, SfxDirective, PxDialog],
   host: { id: 'duel-problem-panel' },
   templateUrl: './duel-problem-panel.html',
   styleUrl: './duel-problem-panel.css'
@@ -29,6 +30,8 @@ export class DuelProblemPanel {
   readonly styleDifficulty = computed(() => difficultyLabel(this.session.style()?.difficulty));
 
   readonly referenceUrl = signal<string | null>(null);
+  // Referência do Style aberta em tela cheia.
+  readonly referenceOpen = signal(false);
   private readonly api = inject(DuelApi);
   readonly master = computed(() => this.auth.player()?.master ?? null);
   readonly masterAvatar = computed(() => masterProfileSrc(this.master()?.imageUrl));

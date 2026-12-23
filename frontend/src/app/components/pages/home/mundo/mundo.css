@@ -37,6 +37,15 @@
   background: repeating-linear-gradient(90deg, #2a1d14 0 120px, #241810 120px 124px);
 }
 
+/* Taberna: só jogo | chat (sem a coluna de salas). */
+/* Mais específicas que as regras de .mundo--taberna (casa, 3 colunas), que vêm depois e venceriam. */
+.mundo--taberna.mundo--tavern { grid-template-columns: minmax(0, 1fr) clamp(300px, 28vw, 400px); }
+.mundo--taberna.mundo--tavern .mundo__table,
+.mundo--taberna.mundo--tavern .mundo__stage { grid-column: 1; }
+.mundo--taberna.mundo--tavern .mundo__table { margin-top: 0; }
+.mundo--taberna.mundo--tavern .mundo__chat { grid-column: 2; margin-top: 0; }
+.mundo__leave { margin-left: auto; gap: 6px; padding: 4px 12px; font-size: 0.95rem; }
+
 .mundo--taberna .mundo__rooms { position: relative; z-index: 2; grid-column: 1; grid-row: 1 / -1; min-width: 0; min-height: 0; }
 .mundo--taberna .mundo__chat { position: relative; z-index: 2; grid-column: 3; grid-row: 1 / -1; min-width: 0; min-height: 0; margin-top: 76px; }
 
@@ -228,4 +237,5 @@
 /* Telas estreitas: as colunas de salas e de chat encolhem antes de encostar no jogo. */
 @media (max-width: 1100px) {
   .mundo--taberna { grid-template-columns: 190px minmax(0, 1fr) 270px; gap: 0 12px; padding-inline: 12px; }
+  .mundo--taberna.mundo--tavern { grid-template-columns: minmax(0, 1fr) 270px; }
 }

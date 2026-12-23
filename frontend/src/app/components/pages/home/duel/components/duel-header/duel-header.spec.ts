@@ -55,4 +55,10 @@ describe('DuelHeader', () => {
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('.bubble')).toBeNull();
   });
+
+  it('in Style, a single pip per side: one round decides (a tie goes to another round)', () => {
+    const { fixture } = setup({ mode: 'Style' });
+    expect(fixture.nativeElement.querySelectorAll('.side--me .pip').length).toBe(1);
+    expect(fixture.nativeElement.querySelectorAll('.side--opponent .pip').length).toBe(1);
+  });
 });

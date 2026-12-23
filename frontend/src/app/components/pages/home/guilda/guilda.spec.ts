@@ -347,4 +347,25 @@ describe('Guilda', () => {
       vi.useRealTimers();
     }
   });
+
+  it('without a guild: the search lists the guilds with "Entrar", and entering opens the guild (no invite needed)', async () => {
+    const { fixture, el } = await open(withGuild(null));
+    const none = fixture.debugElement.query(d => d.name === 'app-guild-none').componentInstance;
+    none.search();
+    http.expectOne(r => r.url.endsWith('/guilds') && r.method === 'GET').flush([
+      { id: 'g1', name: 'Os Devs', tag: 'DEV', description: null, members: 3, maxMembers: 20, emblemIcon: 'shield', emblemColor: 'azul', averageLeague: 'Rubi' },
+      { id: 'g2', name: 'Lotada', tag: 'FULL', description: null, members: 20, maxMembers: 20, emblemIcon: 'shield', emblemColor: 'azul', averageLeague: null }
+    ]);
+    fixture.detectChanges();
+
+    const buttons = Array.from(el.querySelectorAll<HTMLButtonElement>('.card__join'));
+    expect(buttons.map(b => [b.textContent!.trim(), b.disabled])).toEqual([['Entrar', false], ['Cheia', true]]);
+
+    buttons[0].click();
+    const join = http.expectOne(r => r.url.endsWith('/guilds/g1/join') && r.method === 'POST');
+    join.flush(withGuild(detail()));
+    http.expectOne(r => r.url.endsWith('/guilds/chat')).flush([]);
+    fixture.detectChanges();
+    expect(el.querySelector('app-guild-none')).toBeNull();
+  });
 });

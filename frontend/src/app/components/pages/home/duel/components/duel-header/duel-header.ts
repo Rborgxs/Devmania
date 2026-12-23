@@ -29,7 +29,8 @@ export class DuelHeader {
     const left = this.session.remainingMs();
     return left !== null && left <= 60_000 && !this.session.finished();
   });
-  readonly pips = computed(() => Array.from({ length: this.session.isPlacement() ? 3 : 2 }, (_, i) => i));
+  // Rodadas para vencer: 2 (melhor de 3), 1 no Style (empate vai para outra rodada), 3 marcos na colocação.
+  readonly pips = computed(() => Array.from({ length: this.session.isPlacement() ? 3 : this.session.isStyle() ? 1 : 2 }, (_, i) => i));
 
   // A última fala do oponente aparece como balão por alguns segundos.
   readonly bubble = computed(() => {

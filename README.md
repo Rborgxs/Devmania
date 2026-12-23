@@ -148,6 +148,7 @@ Todas as rotas ficam sob o prefixo `/api/v1`. As marcadas com 🔒 exigem o toke
 | `GET` | `/friends` 🔒 | Lista os amigos e os convites pendentes |
 | `GET` | `/players/lookup?userName=` 🔒 | Busca um jogador pelo nome: perfil público e a relação com você, antes de convidar |
 | `POST` | `/friends` 🔒 | Envia um convite de amizade pelo nome de usuário |
+| `POST` | `/guilds/{id}/join` 🔒 | Entra numa guilda com vaga, sem precisar de convite |
 | `POST` | `/guilds` 🔒 | Cria uma guilda |
 | `POST` | `/guilds/duels` 🔒 | Desafia um membro da guilda para um duelo sem rating |
 | `GET` | `/tavern/rooms` 🔒 | Lista as salas de conversa da Taberna |

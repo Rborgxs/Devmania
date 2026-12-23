@@ -5,20 +5,19 @@
       <span>{{ session.isStyle() ? 'Tela' : session.isFix() ? 'Projeto' : 'Problema' }}</span>
     </header>
 
-    <div class="sheet__body">
+    <div class="sheet__body" [class.sheet__body--style]="session.style()">
       @if (session.style(); as style) {
-        <span class="sheet__label">{{ styleDifficulty() }} · {{ style.width }}×{{ style.height }} px</span>
-        <h2 class="sheet__title">{{ style.title }}</h2>
-        <p class="sheet__text">{{ style.description }}</p>
-        <div class="sheet__box">
-          <span class="sheet__box-label">Referência</span>
-          @if (referenceUrl(); as url) {
-            <img class="sheet__reference" [src]="url" [alt]="'Tela de referência: ' + style.title">
-          } @else {
-            <p class="sheet__text">Carregando a tela de referência…</p>
-          }
-        </div>
-        <p class="sheet__note">HTML com o CSS dentro de &lt;style&gt;, sem script nem internet. Vence a maior semelhança (0 a 100).</p>
+        <!-- Style: só a imagem de referência, o maior possível sem distorcer, e o botão de tela cheia. -->
+        @if (referenceUrl(); as url) {
+          <div class="reference">
+            <img class="reference__img" [src]="url" [alt]="'Tela de referência: ' + style.title" (click)="referenceOpen.set(true)">
+            <button type="button" class="px-icon-btn reference__full" (click)="referenceOpen.set(true)" aria-label="Ver a referência em tela cheia" title="Tela cheia">
+              <app-px-icon name="focus" [size]="18" />
+            </button>
+          </div>
+        } @else {
+          <p class="sheet__text">Carregando a tela de referência…</p>
+        }
       } @else if (session.fix(); as fix) {
         <span class="sheet__label">{{ fixDifficulty() }} · {{ fix.totalBugs }} bugs · {{ fix.files.length }} {{ fix.files.length === 1 ? 'arquivo' : 'arquivos' }}</span>
         <h2 class="sheet__title">{{ fix.title }}</h2>
@@ -66,3 +65,10 @@
     </button>
   </div>
 </div>
+
+@if (referenceOpen() && referenceUrl(); as url) {
+  <app-px-dialog labelledBy="reference-full-title" width="min(1400px, 96vw)" (closed)="referenceOpen.set(false)">
+    <h2 id="reference-full-title" class="sr">Tela de referência</h2>
+    <img class="reference__full-img" [src]="url" alt="Tela de referência em tela cheia">
+  </app-px-dialog>
+}

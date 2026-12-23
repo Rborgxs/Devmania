@@ -57,3 +57,4 @@
   .none { overflow-y: auto; }
   .none__grid { grid-template-columns: 1fr; }
 }
+.card__join { flex: none; padding: 4px 12px; font-size: 0.95rem; }

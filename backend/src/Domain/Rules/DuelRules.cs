@@ -8,6 +8,10 @@ public static class DuelRules
 {
     public const int RoundsToWin = 2;
     public const int MaxRounds = 3;
+    // Style: uma rodada decide. Empate de nota leva a uma segunda rodada (e, se empatar de novo, a uma terceira).
+    public const int StyleRoundsToWin = 1;
+
+    public static int RoundsToWinFor(GameMode mode) => mode == GameMode.Style ? StyleRoundsToWin : RoundsToWin;
     public const int MaxSkipsPerPlayer = 2;
     public const int RecentChallengesKept = 3;
     public const int WinGold = 30;

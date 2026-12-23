@@ -112,4 +112,10 @@ describe('Arena', () => {
     const labels = Array.from(el.querySelectorAll('.mode__label')).map(l => l.textContent!.trim());
     expect(labels).toEqual(['Feat', 'Fix', 'Style']);
   });
+
+  it('the "rating appears" note lives in the ranking, for Madeira and Pedra groups', () => {
+    const { el } = open(me('Pedra'), { ...GROUP, league: 'Pedra' });
+    expect(el.querySelector('app-arena-ranking .hint')!.textContent).toContain('O rating aparece no ranking a partir de Safira');
+    expect(el.querySelector('.rating__hint')).toBeNull();
+  });
 });

@@ -27,9 +27,6 @@
         <span class="track"><span class="track__fill" [style.background]="m.color" [style.width.%]="m.locked ? 0 : width(m.value)"></span></span>
       </div>
     }
-    @if (player()?.league?.ratingVisible === false) {
-      <p class="rating__hint">Na liga, os outros só veem o seu rating a partir de Safira.</p>
-    }
     </div>
     </div>
   </section>

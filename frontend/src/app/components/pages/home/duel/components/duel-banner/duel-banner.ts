@@ -5,7 +5,6 @@ import { injectMotion } from '../../../../../../shared/motion/motion';
 
 export const BANNER_MS = 2000;
 export const FORFEIT_BANNER_MS = 2600;
-const ROUNDS_TO_WIN = 2;
 
 export type BannerKind = 'won' | 'lost' | 'skipped' | 'forfeit-win' | 'forfeit-loss';
 
@@ -27,7 +26,10 @@ export interface Banner {
 export class DuelBanner {
   private readonly session = inject(DuelSession);
   readonly banner = signal<Banner | null>(null);
-  readonly stars = Array.from({ length: ROUNDS_TO_WIN }, (_, i) => i);
+  // Estrelas da vitória: 2 rodadas (1 no Style, que se decide numa rodada só).
+  get stars(): number[] {
+    return Array.from({ length: this.session.isStyle() ? 1 : 2 }, (_, i) => i);
+  }
   private timer: ReturnType<typeof setTimeout> | null = null;
   private readonly motion = injectMotion();
 

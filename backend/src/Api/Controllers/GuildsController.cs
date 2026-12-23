@@ -54,6 +54,15 @@ public sealed class GuildsController(GuildService guilds, ChatService chat) : Co
         return NoContent();
     }
 
+    [HttpPost("{id:guid}/join")]
+    [EndpointSummary("Entra numa guilda com vaga, sem convite (Procurar guildas → Entrar).")]
+    [ProducesResponseType<MyGuildDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public Task<MyGuildDto> Join(Guid id, CancellationToken cancellationToken) =>
+        guilds.JoinAsync(User.GetUserId(), id, cancellationToken);
+
     [HttpPost("invites/{id:guid}/accept")]
     [EndpointSummary("Aceita um convite de guilda.")]
     [ProducesResponseType<MyGuildDto>(StatusCodes.Status200OK)]

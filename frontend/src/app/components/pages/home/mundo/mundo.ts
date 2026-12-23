@@ -17,7 +17,7 @@ import { FriendsDialog } from '../../../../shared/social/friends-dialog/friends-
 import { PxIcon } from '../../../../shared/px-icon/px-icon';
 import { LoadingScreen } from '../../../../shared/loading-screen/loading-screen';
 import { PlayerApi } from '../../../../core/api/player-api';
-import { TAVERN_LOOK, TavernRooms } from './panels/tavern-rooms/tavern-rooms';
+import { TAVERN_LOOK } from './panels/tavern-rooms/tavern-rooms';
 import { TavernChat, TavernFeedItem, CHAT_HISTORY } from './panels/tavern-chat/tavern-chat';
 import { LayoutService } from '../../../../services/layout';
 import { Biblioteca } from '../biblioteca/biblioteca';
@@ -79,7 +79,7 @@ interface HouseHost {
 @Component({
   selector: 'app-mundo',
   standalone: true,
-  imports: [SkinWardrobe, Veterinario, TavernRooms, TavernChat, HouseSide, FriendsDialog, PxIcon, Biblioteca, Academia, Shopping, LoadingScreen],
+  imports: [SkinWardrobe, Veterinario, TavernChat, HouseSide, FriendsDialog, PxIcon, Biblioteca, Academia, Shopping, LoadingScreen],
   host: { id: 'mundo', '(window:resize)': 'refit()', '(document:keydown.escape)': 'onEscape($event)' },
   templateUrl: './mundo.html',
   styleUrl: './mundo.css'

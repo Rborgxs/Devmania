@@ -43,8 +43,10 @@ public class StyleDuelTests
         var scores = bed.Notifier.Payloads<StyleScoresDto>(DuelEvents.StyleScores).Single();
         Assert.Equal(60, scores.Scores[a]);
         Assert.Equal(90, scores.Scores[b]);
-        Assert.Equal(1, bed.Registry.Get(matchId)!.Match.RoundsWon(b));
-        Assert.Equal(2, bed.Notifier.Payloads<RoundStartedDto>(DuelEvents.RoundStarted).Last().Round);
+        // Uma rodada decide o Style: a partida termina com a vitória de quem ficou mais parecido.
+        Assert.Equal(DuelResult.Victory, bed.Notifier.ToPlayer<MatchRewardDto>(b, DuelEvents.MatchEnded).Single().Result);
+        Assert.Equal(DuelResult.Defeat, bed.Notifier.ToPlayer<MatchRewardDto>(a, DuelEvents.MatchEnded).Single().Result);
+        Assert.DoesNotContain(bed.Notifier.Payloads<RoundStartedDto>(DuelEvents.RoundStarted), r => r.Round == 2);
     }
 
     [Fact]
@@ -78,7 +80,7 @@ public class StyleDuelTests
         bed.Time.Advance(TimeSpan.FromMinutes(12));
         await bed.Coordinator.TickAsync(CancellationToken.None);
 
-        Assert.Equal(1, bed.Registry.Get(matchId)!.Match.RoundsWon(a));
+        Assert.Equal(DuelResult.Victory, bed.Notifier.ToPlayer<MatchRewardDto>(a, DuelEvents.MatchEnded).Single().Result);
     }
 
     [Fact]

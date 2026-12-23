@@ -1,14 +1,16 @@
-<div class="mundo" [class.mundo--taberna]="sideMode()" [class.mundo--casa]="houseMode()" [class.mundo--interior]="interior()">
+<div class="mundo" [class.mundo--taberna]="sideMode()" [class.mundo--tavern]="tavernMode()" [class.mundo--casa]="houseMode()" [class.mundo--interior]="interior()">
   @if (tavernMode()) {
-    <app-tavern-rooms class="mundo__rooms" [current]="tavernTheme()" [refresh]="roomsRefresh()"
-      (choose)="chooseTavern($event)" (leave)="leaveTavern()" />
+    <!-- Taberna sem a coluna de salas: jogo | chat. O "Sair" fica no cabeçalho da mesa. -->
     <header class="mundo__table">
       <span class="mundo__table-icon" [style.background]="tavernLook[tavernTheme()]?.color" [style.color]="tavernLook[tavernTheme()]?.ink"
         aria-hidden="true">
         @if (tavernLook[tavernTheme()]?.icon === 'mug') { <span class="mundo__mug"></span> } @else { {{ tavernLook[tavernTheme()]?.icon }} }
       </span>
-      <h2 class="mundo__table-name">Mesa do {{ tableName() }}</h2>
+      <h2 class="mundo__table-name">Taberna</h2>
       <span class="mundo__table-count">■ {{ roomCount() }} na sala</span>
+      <button type="button" class="px-btn mundo__leave" (click)="leaveTavern()">
+        <app-px-icon name="chevron-left" [size]="16" /> Sair da taberna
+      </button>
     </header>
   }
   @if (houseMode()) {
@@ -44,8 +46,9 @@
   </div>
 
   @if (tavernMode()) {
-    <app-tavern-chat class="mundo__chat" [feed]="feed()" [generalFeed]="generalFeed()" [table]="tableName()" [myId]="player()?.userId ?? null"
-      [skins]="chatSkins()" [error]="tavernError()" (send)="sendChat($event)" (sendGeneral)="sendGeneralChat($event)" />
+    <!-- Um chat só: sem as salas, todos na Taberna estão na mesma mesa (é o canal que vira balão de fala no jogo). -->
+    <app-tavern-chat class="mundo__chat" [feed]="feed()" table="taberna" heading="Chat da Taberna" placeholder="Fale com quem está na Taberna..."
+      inputLabel="Mensagem para a Taberna" [myId]="player()?.userId ?? null" [skins]="chatSkins()" [error]="tavernError()" (send)="sendChat($event)" />
   }
   @if (houseMode()) {
     <app-tavern-chat class="mundo__chat" [feed]="feed()" table="casa" heading="Conversa da casa" placeholder="Fale com quem está na casa..."

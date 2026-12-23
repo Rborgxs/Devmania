@@ -34,3 +34,5 @@
 .gap { padding: 0 14px; font-family: var(--font-num); font-size: 1.2rem; line-height: 1; color: var(--px-muted); }
 
 .empty { margin: 24px 6px; font-family: var(--font-ui); font-size: 1.05rem; line-height: 1.5; color: var(--px-muted); }
+
+.hint { margin: 8px 0 0; padding: 0 4px; font-family: var(--font-ui); font-size: 0.85rem; color: #b9a581; }

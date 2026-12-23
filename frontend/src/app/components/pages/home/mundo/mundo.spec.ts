@@ -148,7 +148,7 @@ describe('Mundo', () => {
     expect(fixture.componentInstance.building()).toBeNull();
   });
 
-  it('in the tavern map, switches to rooms | game | chat without the HUD, and "Sair da taberna" leaves by the door', async () => {
+  it('in the tavern map, shows game | chat (no rooms column) without the HUD, and "Sair da taberna" leaves by the door', async () => {
     const fixture = await open();
     bridge?.mapChanged('taberna');
     fixture.detectChanges();
@@ -156,34 +156,28 @@ describe('Mundo', () => {
     http.expectOne(r => r.url.endsWith('/tavern/rooms/papo/chat')).flush([
       { id: 1, channel: 'taberna:papo', userId: 'u2', displayName: 'NoiteDev', text: 'oi!', createdAt: '2026-12-22T01:38:00Z' }
     ]);
-    http.expectOne(r => r.url.endsWith('/tavern/rooms/geral/chat')).flush([
-      { id: 9, channel: 'taberna:geral', userId: 'u4', displayName: 'Lambda', text: 'boa noite, Taberna', createdAt: '2026-12-22T01:30:00Z' }
-    ]);
+    http.match(r => r.url.endsWith('/tavern/rooms/geral/chat')).forEach(r => r.flush([]));
     fixture.detectChanges();
 
     const el = fixture.nativeElement as HTMLElement;
-    expect(el.querySelector('.mundo--taberna')).not.toBeNull();
+    expect(el.querySelector('.mundo--tavern')).not.toBeNull();
+    expect(el.querySelector('app-tavern-rooms')).toBeNull();
     expect(TestBed.inject(LayoutService).hudHidden()).toBe(true);
-    expect(el.querySelector('.mundo__table-name')!.textContent).toContain('Mesa do Papo livre');
+    expect(el.querySelector('.mundo__table-name')!.textContent).toContain('Taberna');
 
-    // Entra no Geral; a mesa fica na outra aba, com as linhas separadas por canal.
-    expect(el.querySelector('.chat__tab[aria-selected="true"]')!.textContent).toContain('Geral');
-    expect(Array.from(el.querySelectorAll('.msg__text')).map(m => m.textContent)).toEqual(['boa noite, Taberna']);
-    bridge?.chat({ id: 10, channel: 'taberna:geral', userId: 'u5', displayName: 'Pixel', text: 'de outra sala', createdAt: '2026-12-22T01:40:00Z' });
+    // Um chat só, sem abas de canal.
+    expect(el.querySelector('.chat__tab')).toBeNull();
+    expect(el.querySelector('#chat-title')!.textContent).toContain('Chat da Taberna');
     bridge?.chat({ id: 2, channel: 'taberna:papo', userId: 'u2', displayName: 'NoiteDev', text: 'na mesa', createdAt: '2026-12-22T01:41:00Z' });
     fixture.detectChanges();
-    expect(Array.from(el.querySelectorAll('.msg__text')).map(m => m.textContent)).toEqual(['boa noite, Taberna', 'de outra sala']);
+    expect(Array.from(el.querySelectorAll('.msg__text')).map(m => m.textContent)).toEqual(['oi!', 'na mesa']);
 
     const input = el.querySelector('.chat__input') as HTMLInputElement;
     input.value = 'olá a todos';
     input.dispatchEvent(new Event('input'));
     fixture.detectChanges();
     (el.querySelector('.chat__form') as HTMLFormElement).dispatchEvent(new Event('submit'));
-    expect(sent).toEqual([['geral', 'olá a todos']]);
-
-    (el.querySelector('.chat__tab[data-tab="mesa"]') as HTMLButtonElement).click();
-    fixture.detectChanges();
-    expect(Array.from(el.querySelectorAll('.msg__text')).map(m => m.textContent)).toEqual(['oi!', 'na mesa']);
+    expect(sent).toEqual([['mesa', 'olá a todos']]);
 
     bridge?.presence?.({ kind: 'snapshot', players: [{ userId: 'u2', displayName: 'NoiteDev', skin: 'monstro-1' }] });
     bridge?.presence?.({ kind: 'joined', players: [{ userId: 'u3', displayName: 'Closura', skin: 'orc-1' }] });
@@ -191,7 +185,7 @@ describe('Mundo', () => {
     expect(el.querySelector('.mundo__table-count')!.textContent).toContain('3 na sala');
     expect(Array.from(el.querySelectorAll('.chat__notice')).map(n => n.textContent)).toContain('— Closura entrou na sala —');
 
-    (el.querySelector('.rooms__leave') as HTMLButtonElement).click();
+    (el.querySelector('.mundo__leave') as HTMLButtonElement).click();
     expect(left).toEqual(['mundo']);
 
     bridge?.mapChanged('mundo');

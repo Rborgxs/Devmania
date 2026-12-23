@@ -72,6 +72,8 @@ const ZOOM = 3;
 const MOVE_INTERVAL_MS = 100;
 const ABOVE_DEPTH = 100000;
 const BUBBLE_MS = 5000;
+// Limite de caracteres do balão de fala (a mensagem inteira continua no chat).
+export const BUBBLE_MAX_CHARS = 40;
 
 export function createWorldGame(parent: HTMLElement, bridge: WorldBridge): WorldGame {
   const game = new Phaser.Game({
@@ -757,9 +759,11 @@ class WorldScene extends Phaser.Scene {
   private showBubble(userId: string, message: string): void {
     if (!this.sys.isActive()) return;
     this.clearBubble(userId);
-    const text = this.add.text(0, 0, message.length > 80 ? `${message.slice(0, 79)}…` : message, {
+    // Balão curto: até BUBBLE_MAX_CHARS caracteres (o resto fica só no chat), quebrando em no máximo ~3 linhas.
+    const short = message.length > BUBBLE_MAX_CHARS ? `${message.slice(0, BUBBLE_MAX_CHARS - 1).trimEnd()}…` : message;
+    const text = this.add.text(0, 0, short, {
       fontFamily: 'MedievalSharp, serif', fontSize: '22px', color: '#2b1d12', backgroundColor: '#e9d8a6',
-      padding: { x: 10, y: 6 }, wordWrap: { width: 300 }
+      padding: { x: 10, y: 6 }, wordWrap: { width: 200 }
     }).setOrigin(0.5, 1).setScale(1 / ZOOM).setDepth(ABOVE_DEPTH * 3);
     const timer = this.time.delayedCall(BUBBLE_MS, () => this.clearBubble(userId));
     this.bubbles.set(userId, { text, timer });
