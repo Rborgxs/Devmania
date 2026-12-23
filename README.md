@@ -46,52 +46,41 @@ git clone https://github.com/Rborgxs/Devmania.git
 cd Devmania
 ```
 
-Em seguida, configure a chave do JWT e a Connection String do seu MySQL local. Elas ficam nos user-secrets da sua máquina e nunca vão para o Git, por isso substitua os textos entre aspas pelos seus valores:
+Em seguida, configure a chave do JWT e a Connection String do seu MySQL local. Elas ficam nos user-secrets da sua máquina e nunca vão para o Git, por isso substitua os textos entre aspas pelos seus valores.
+
+A chave do JWT precisa ter pelo menos 32 caracteres e ser aleatória. Gere uma no PowerShell e copie o resultado:
+
+```powershell
+$bytes = New-Object byte[] 48; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes); [Convert]::ToBase64String($bytes)
+```
+
+No Git Bash, `openssl rand -base64 48` faz o mesmo. Depois, grave a chave e a conexão:
 
 ```powershell
 cd backend
-dotnet user-secrets set "Jwt:Key" "uma frase longa e aleatória com pelo menos 32 caracteres" --project src/Api
+dotnet user-secrets set "Jwt:Key" "cole-aqui-a-chave-gerada" --project src/Api
 dotnet user-secrets set "ConnectionStrings:DefaultConnection" "server=localhost;port=3306;database=devmania;user=devmania_app;password=sua-senha" --project src/Api
 ```
 
 #### Se a porta 3306 estiver ocupada ou bloqueada
 
-O projeto não depende da porta 3306: ela vem só da Connection String. Se outro programa já usa a 3306, ou se a máquina bloqueia essa porta, rode o MySQL em outra, como a 3307. Para descobrir se há algo ocupando a 3306:
+Rode o MySQL em outra porta, como a 3309, e aponte o projeto para ela.
 
-```powershell
-Get-NetTCPConnection -LocalPort 3306 -State Listen -ErrorAction SilentlyContinue | ForEach-Object { Get-Process -Id $_.OwningProcess }
-```
+1. No `my.ini` do MySQL (normalmente em `C:\ProgramData\MySQL\MySQL Server 8.0\my.ini`), troque `port=3306` por `port=3309` na seção `[mysqld]` e reinicie o serviço num PowerShell como administrador (o nome pode variar):
 
-No Prompt de Comando (cmd), o `netstat` mostra o número do processo (última coluna) e o `tasklist` diz qual programa ele é:
+   ```powershell
+   Restart-Service MySQL80
+   ```
 
-```cmd
-netstat -ano | findstr :3306
-tasklist /FI "PID eq 1234"
-```
+   Com Docker, basta subir o MySQL já na 3309: `docker run -d --name devmania-mysql -p 3309:3306 -e MYSQL_ROOT_PASSWORD=sua-senha -e MYSQL_DATABASE=devmania mysql:8`.
 
-Troque `1234` pelo número que aparecer no `netstat`.
+2. Troque a porta na Connection String:
 
-Se aparecer um processo (outro MySQL, o MariaDB do XAMPP...), a porta está em uso. Se não aparecer nada e mesmo assim a conexão falhar, é bloqueio do firewall ou da rede. Nos dois casos, escolha uma das formas abaixo para usar a 3307.
+   ```powershell
+   dotnet user-secrets set "ConnectionStrings:DefaultConnection" "server=localhost;port=3309;database=devmania;user=devmania_app;password=sua-senha" --project src/Api
+   ```
 
-Com o MySQL instalado, abra o `my.ini` (normalmente em `C:\ProgramData\MySQL\MySQL Server 8.0\my.ini`), troque `port=3306` por `port=3307` na seção `[mysqld]` e reinicie o serviço num PowerShell aberto como administrador (o nome do serviço pode variar):
-
-```powershell
-Restart-Service MySQL80
-```
-
-Com o Docker, suba um MySQL já na 3307 (dentro do container ele continua na 3306):
-
-```powershell
-docker run -d --name devmania-mysql -p 3307:3306 -e MYSQL_ROOT_PASSWORD=sua-senha -e MYSQL_DATABASE=devmania mysql:8
-```
-
-Depois, aponte o projeto para a porta nova, trocando `port=3306` por `port=3307` na Connection String (no Docker, use o usuário `root` e a senha do comando acima, ou crie um usuário próprio):
-
-```powershell
-dotnet user-secrets set "ConnectionStrings:DefaultConnection" "server=localhost;port=3307;database=devmania;user=devmania_app;password=sua-senha" --project src/Api
-```
-
-Se a 3307 também estiver bloqueada, qualquer porta livre serve (por exemplo, 13306). Sem acesso de administrador não dá para mudar a porta do serviço nem o firewall: nesse caso, use o Docker ou peça a liberação a quem administra a máquina.
+Para ver quem está usando a 3306: `netstat -ano | findstr :3306` (cmd) e depois `tasklist /FI "PID eq <número>"`.
 
 Com a conexão pronta, execute as migrations para criar as tabelas no banco de dados:
 
