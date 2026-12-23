@@ -52,7 +52,8 @@ public sealed class DevSeedService(
     GameCalendar calendar,
     IAcademyRepository academy,
     ISubmissionRepository submissions,
-    TopicStatsRecomputer topicStats)
+    TopicStatsRecomputer topicStats,
+    WeeklyCloseService? weeklyClose = null)
 {
     public const int MaxRankedWeek = 20;
     public const int MaxTrainings = 20;
@@ -106,7 +107,7 @@ public sealed class DevSeedService(
         var masterIds = (await masters.ListAsync(cancellationToken)).Select(m => m.Id).ToList();
         var names = await FreeNamesAsync(prefix, request.Count, cancellationToken);
 
-        return await unitOfWork.ExecuteInTransactionAsync(async ct =>
+        var seeded = await unitOfWork.ExecuteInTransactionAsync(async ct =>
         {
             var now = calendar.UtcNow;
             if (request.RankedWeek > 0) await leagueService.EnsureCurrentWeekAsync(now, ct);
@@ -179,6 +180,28 @@ public sealed class DevSeedService(
             await unitOfWork.SaveChangesAsync(ct);
             return new DevSeedResultDto(accounts, friendships);
         }, cancellationToken);
+
+        // O grupo da semana só se forma com a semana anterior fechada. Sem os Workers rodando (comum no desenvolvimento),
+        // ela fica aberta e as contas não entram: roda o mesmo fechamento do job (só semanas que já acabaram) e quem
+        // completou as partidas entra no grupo.
+        if (request.RankedWeek > 0 && weeklyClose is not null)
+        {
+            await weeklyClose.CloseDueWeeksAsync(calendar.UtcNow, cancellationToken);
+            var week = await leagues.GetWeekContainingAsync(calendar.UtcNow, cancellationToken);
+            if (week is not null)
+            {
+                var refreshed = new List<DevSeedAccountDto>();
+                foreach (var account in seeded.Accounts)
+                {
+                    var member = await leagues.GetMemberAsync(week.Id, account.UserId, cancellationToken);
+                    refreshed.Add(account with { InGroup = member?.HasGroup == true });
+                }
+
+                seeded = seeded with { Accounts = refreshed };
+            }
+        }
+
+        return seeded;
     }
 
     // Treinos terminados espalhados pelos últimos dias: cada um com 1 questão, algumas tentativas erradas e a certa,

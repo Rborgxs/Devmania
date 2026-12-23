@@ -120,7 +120,8 @@
 .chat__error { margin: 6px 0 0; font-family: var(--font-ui); font-size: 0.95rem; color: var(--px-error); }
 
 /* Modo compacto (Guilda): o título fica só para leitores de tela e tudo encolhe para o histórico aparecer. */
-:host(.chat-compact) .chat { border-width: 3px; box-shadow: inset 0 0 0 2px var(--px-wood-inner); }
+/* O título escondido sai da grade (position absolute): sobram só o histórico (o resto da altura) e o campo. */
+:host(.chat-compact) .chat { grid-template-rows: minmax(0, 1fr) auto; box-sizing: border-box; border-width: 3px; box-shadow: inset 0 0 0 2px var(--px-wood-inner); }
 :host(.chat-compact) .chat__feed { gap: 8px; padding: 10px 12px; }
 :host(.chat-compact) .msg { gap: 8px; }
 :host(.chat-compact) .msg__avatar { width: 34px; height: 34px; border-width: 2px; }

@@ -13258,7 +13258,7 @@ namespace DevMania.Infrastructure.Data.Migrations
                             Id = 45,
                             AssetUrl = "gato",
                             Description = "Nasceu num vaso e nunca mais saiu de perto.",
-                            IsActive = true,
+                            IsActive = false,
                             IsStarter = false,
                             LayerOrder = 0,
                             Name = "Gato",

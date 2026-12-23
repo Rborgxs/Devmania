@@ -121,8 +121,8 @@ public class LeagueAndShopTests(DevManiaApiFactory factory)
         var client = await NewPlayerClientAsync();
         await GrantAsync(client, Currency.Gold, 100); // 50 do cadastro + 100 = 150
 
-        // Skins e pets de 100 a 120 de ouro: qualquer um cabe em 150, dois nunca.
-        int[] items = [31, 32, 33, 37, 45, 31, 32, 33, 37, 45];
+        // Skins e pets de 90 a 120 de ouro: qualquer um cabe em 150, dois nunca (o Gato, 45, saiu da loja: entra a Ovelha, 43).
+        int[] items = [31, 32, 33, 37, 43, 31, 32, 33, 37, 43];
         var responses = await Task.WhenAll(items.Select(id => client.PostAsync($"/api/v1/shop/items/{id}/purchase", null)));
 
         var succeeded = responses.Where(r => r.IsSuccessStatusCode).ToList();
