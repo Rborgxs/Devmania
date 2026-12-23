@@ -54,6 +54,36 @@ dotnet user-secrets set "Jwt:Key" "uma frase longa e aleatória com pelo menos 3
 dotnet user-secrets set "ConnectionStrings:DefaultConnection" "server=localhost;port=3306;database=devmania;user=devmania_app;password=sua-senha" --project src/Api
 ```
 
+#### Se a porta 3306 estiver ocupada ou bloqueada
+
+O projeto não depende da porta 3306: ela vem só da Connection String. Se outro programa já usa a 3306, ou se a máquina bloqueia essa porta, rode o MySQL em outra, como a 3307. Para descobrir se há algo ocupando a 3306:
+
+```powershell
+Get-NetTCPConnection -LocalPort 3306 -State Listen -ErrorAction SilentlyContinue | ForEach-Object { Get-Process -Id $_.OwningProcess }
+```
+
+Se aparecer um processo (outro MySQL, o MariaDB do XAMPP...), a porta está em uso. Se não aparecer nada e mesmo assim a conexão falhar, é bloqueio do firewall ou da rede. Nos dois casos, escolha uma das formas abaixo para usar a 3307.
+
+Com o MySQL instalado, abra o `my.ini` (normalmente em `C:\ProgramData\MySQL\MySQL Server 8.0\my.ini`), troque `port=3306` por `port=3307` na seção `[mysqld]` e reinicie o serviço num PowerShell aberto como administrador (o nome do serviço pode variar):
+
+```powershell
+Restart-Service MySQL80
+```
+
+Com o Docker, suba um MySQL já na 3307 (dentro do container ele continua na 3306):
+
+```powershell
+docker run -d --name devmania-mysql -p 3307:3306 -e MYSQL_ROOT_PASSWORD=sua-senha -e MYSQL_DATABASE=devmania mysql:8
+```
+
+Depois, aponte o projeto para a porta nova, trocando `port=3306` por `port=3307` na Connection String (no Docker, use o usuário `root` e a senha do comando acima, ou crie um usuário próprio):
+
+```powershell
+dotnet user-secrets set "ConnectionStrings:DefaultConnection" "server=localhost;port=3307;database=devmania;user=devmania_app;password=sua-senha" --project src/Api
+```
+
+Se a 3307 também estiver bloqueada, qualquer porta livre serve (por exemplo, 13306). Sem acesso de administrador não dá para mudar a porta do serviço nem o firewall: nesse caso, use o Docker ou peça a liberação a quem administra a máquina.
+
 Com a conexão pronta, execute as migrations para criar as tabelas no banco de dados:
 
 ```powershell
@@ -81,15 +111,15 @@ O jogo abre em **http://localhost:4200** e a interface do Swagger, para testar a
 
 Para testar sem passar pelo cadastro com código de e-mail, a API tem uma rota que cria contas de teste em lote: `POST /api/v1/dev/players/seed`. Ela só existe quando a API roda no ambiente de desenvolvimento (o padrão do `dotnet run`) e não precisa de login. Cada conta já sai pronta para jogar, com mestre, skins iniciais, liga, saldo e, se você pedir, amizades aceitas entre elas.
 
-Com a API rodando, este comando cria quatro contas na liga Pedra, amigas entre si:
+Com a API rodando, este comando cria dez contas na mesma liga (Safira 2), sem amizade entre elas:
 
 ```powershell
-Invoke-RestMethod -Method Post -Uri http://localhost:5103/api/v1/dev/players/seed -ContentType "application/json" -Body '{}'
+Invoke-RestMethod -Method Post -Uri http://localhost:5103/api/v1/dev/players/seed -ContentType "application/json" -Body '{ "count": 10, "league": "Safira", "division": 2, "friends": false }'
 ```
 
 A resposta lista as contas criadas. Os nomes de usuário são o prefixo seguido de um número livre (`teste1`, `teste2`...), o e-mail é `<usuário>@devmania.test` e a senha padrão é `teste1234`. Para entrar no jogo, use o nome de usuário ou o e-mail com essa senha na tela de login.
 
-Todos os campos do corpo são opcionais:
+Para outros cenários, mude os campos do corpo. Todos são opcionais:
 
 | Campo | Padrão | O que faz |
 |---|---|---|
@@ -102,22 +132,6 @@ Todos os campos do corpo são opcionais:
 | `friends` | `true` | Faz as contas criadas virarem amigas entre si |
 | `ratingMin` / `ratingMax` | sem valor | Espalha o rating de cada modo da primeira conta (mínimo) até a última (máximo). Sem os dois, todas ficam com o rating inicial, 500 |
 | `rankedWeek` | `0` | Partidas ranqueadas já registradas na semana atual, de 0 a 20. Com 5 ou mais, a conta já entra no grupo da liga e aparece no ranking |
-
-Alguns exemplos úteis:
-
-```powershell
-# Dois amigos para testar o desafio entre amigos, o perfil e a casa
-Invoke-RestMethod -Method Post -Uri http://localhost:5103/api/v1/dev/players/seed -ContentType "application/json" `
-  -Body '{ "count": 2, "prefix": "amigo" }'
-
-# Dez jogadores na Safira, sem amizade, com ratings de 600 a 1400 e já no ranking da semana
-Invoke-RestMethod -Method Post -Uri http://localhost:5103/api/v1/dev/players/seed -ContentType "application/json" `
-  -Body '{ "count": 10, "prefix": "rival", "league": "Safira", "division": 2, "friends": false, "ratingMin": 600, "ratingMax": 1400, "rankedWeek": 8 }'
-
-# Conta rica na Rubi, com os três modos liberados (Feat, Fix e Style)
-Invoke-RestMethod -Method Post -Uri http://localhost:5103/api/v1/dev/players/seed -ContentType "application/json" `
-  -Body '{ "count": 1, "prefix": "rico", "league": "Rubi", "division": 1, "gold": 5000, "jewels": 50 }'
-```
 
 Se você chamar a rota com o token de uma conta sua no cabeçalho `Authorization: Bearer` e `friends` ligado, as contas novas também viram suas amigas. Se o prefixo já estiver em uso, a numeração continua do próximo número livre. A mesma rota aparece no Swagger, no grupo **Dev (só no Development)**, junto com outras ajudas de teste: crédito de ouro e joias, definir a liga da conta logada e virar a semana das ligas na hora.
 
